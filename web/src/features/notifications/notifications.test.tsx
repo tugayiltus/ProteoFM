@@ -2,10 +2,11 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
+import { WASTE_WATER } from '../../../test/environment';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import {
   APPROVED, ASKED_LEAVE, COMMENTED, DUE_CONTROL, ENDING_CERTIFICATE, GRANTED_LEAVE, HIDDEN, LATE_CLEANING, LATE_CORRECTION,
-  LOW_STOCK, MISSED_POINT, NEW_INCIDENT, NEW_MESSAGE, NOTIFICATIONS, PREFERENCES, REFUSED_FILE, WAITING_PERMIT,
+  LOW_STOCK, MISSED_POINT, MISSING_RECORD, NEW_INCIDENT, NEW_MESSAGE, NOTIFICATIONS, PREFERENCES, REFUSED_FILE, WAITING_PERMIT,
 } from '../../../test/notifications';
 import { openApp } from '../../../test/openApp';
 import { account, administrator, NORTH, WHOLE_ORGANIZATION } from '../../../test/people';
@@ -112,6 +113,13 @@ test('a notice about a work permit leads to its work', async () => {
 
   const waiting = await row('A work permit waits for your decision');
   expect(waiting.getByRole('link', { name: new RegExp(PUMP_CHECK.title) })).toHaveAttribute('href', `/work-orders/${PUMP_CHECK.id}`);
+});
+
+test('a notice about an environmental obligation leads to it', async () => {
+  await openApp('/notifications', signedIn({ [LIST]: { items: [MISSING_RECORD], total: 1 } }));
+
+  const missing = await row('An environmental obligation was breached');
+  expect(missing.getByRole('link', { name: new RegExp(WASTE_WATER.item.name) })).toHaveAttribute('href', `/environment/obligations/${WASTE_WATER.item.id}`);
 });
 
 test('work that the person may not see any more has no link', async () => {

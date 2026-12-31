@@ -948,7 +948,8 @@ The state changes to Passed with the first green run.
 | G7 (F2) | Work permits | G7-T | Tests are written and not run yet, see the rows of G7 |
 | G7: a vendor does not begin work that needs a permit, and reads nothing about permits | `VendorPermitTests.AVendorDoesNotBeginWorkThatNeedsAPermit`, `VendorPermitTests.ReturnedWorkOfAVendorDoesNotGoOnWithoutAPermit`, `VendorPermitTests.TheDatabaseHidesEveryPermitFromAVendor` | Written, not run yet |
 | G7: the time up to the end of a permit is a cost of labour, and an own role that approves permits is asked | `WorkPermitExpiryTests.TheTimeUpToTheEndOfThePeriodIsACost`, `WorkPermitExpiryTests.AnOwnRoleThatApprovesPermitsIsAsked` | Written, not run yet |
-| G8 (F2) | Environmental duties | G8-T | Planned |
+| G8 (F2) | Environmental duties | G8-T: `EnvironmentPeriodTests`, `EnvironmentThresholdTests`, `EnvironmentBreachTests`, `EnvironmentEvidenceTests`; web: `environment.test.tsx`, `obligationSteps.test.tsx`, `evidence.test.tsx`, `notifications.test.tsx`, `environment.spec.ts` | Server part and pages written, not run yet |
+| G8: a vendor reads nothing of the environment, own roles decide on limits and hear of a breach, and the worker opens corrective work by the rule | `EnvironmentBreachTests.TheDatabaseHidesTheEnvironmentFromAVendor`, `EnvironmentBreachTests.AnOwnRoleThatPlansHearsOfABreach`, `EnvironmentBreachTests.TheWorkerOpensCorrectiveWorkByTheRule`, `EnvironmentThresholdTests.AnOwnRoleDecidesOnLimitsOnlyWithThePermission` | Written, not run yet |
 | G9 (F2) | Continuous location during a shift | G9-T | Planned |
 | S1 (F3) | Parts and stores | S1-T, S1-E, E10-T, U17, U18, U19 | Written |
 | S2 (F3) | Suppliers and outside service | S2-T, S2-E, E11-T, U21, U23, U24 | Written |

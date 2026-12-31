@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Controls;
+using ProteoFM.Modules.EnvironmentDuties;
 using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Findings;
@@ -1314,7 +1315,9 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
         builder.ToTable("notifications", Schemas.Organization, table => table.HasCheckConstraint(
             "ck_notifications_subject",
             "num_nonnulls(work_order_id, file_id, finding_id, leave_request_id, round_id, control_plan_id, certificate_id, "
-            + "proposal_id, vendor_id, conversation_id, patrol_round_id, incident_id) = 1 "
+            + "proposal_id, vendor_id, conversation_id, patrol_round_id, incident_id, "
+            + "environment_obligation_id) = 1 "
+            + "AND (kind LIKE 'Environment%') = (environment_obligation_id IS NOT NULL) "
             + "AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) "
             + "AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL) "
             + "AND (kind LIKE 'Leave%') = (leave_request_id IS NOT NULL) "
@@ -1362,6 +1365,10 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Vendor>().WithMany().HasForeignKey(row => new { row.TenantId, row.VendorId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<EnvironmentObligation>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.EnvironmentObligationId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

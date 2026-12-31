@@ -5,6 +5,7 @@ import { MAKE_UP, MISSED_CLEANING, MORNING_CLEANING, WAITING_CLEANING } from '..
 import { LDAP, OIDC } from '../test/connections';
 import { OUTSIDE, RESTING, VESSEL, YEARLY } from '../test/controls';
 import { MANAGING_COSTS, onCosts } from '../test/costs';
+import { NOISE, WASTE_WATER } from '../test/environment';
 import { problem } from '../test/fakeApi';
 import { CAN_ON_SITE, HIDDEN_VISIT, MY_VISIT } from '../test/fieldService';
 import { FINDING_LIST, PROGRAM } from '../test/findings';
@@ -91,6 +92,10 @@ const PRIVATE = [
   `/work-orders?measure=Overdue&type=${INSPECTION.id}&from=2027-01-04&to=2027-01-05`, '/work-orders/new', `/work-orders/new?asset=${BOOSTER.id}`, `/work-orders/new?location=${BUILDING.id}`,
   `/work-orders/new?template=${FILTER_CHANGE.id}&location=${BUILDING.id}`,
   `/work-orders/${PUMP_CHECK.id}`, `/work-orders/${PUMP_CHECK.id}/edit`, `/work-orders/${DRIP.id}`,
+  '/environment/obligations', `/environment/obligations?medium=Water&missing=yes&site=${SITE.id}&page=2`,
+  ...[WASTE_WATER, NOISE].map(({ item }) => `/environment/obligations/${item.id}`),
+  '/environment/obligations/new', `/environment/obligations/${WASTE_WATER.item.id}/edit`,
+  `/environment/obligations/${WASTE_WATER.item.id}?status=Missing&page=2`,
   '/work-permits', `/work-permits?search=pump&status=Suspended&type=${HOT_WORK.id}&site=${SITE.id}&page=2`,
   ...[REVIEWED_PERMIT, DRAFT_PERMIT, OWN_PERMIT, SUSPENDED_PERMIT].map(({ item }) => `/work-permits/${item.id}`),
   '/findings', '/findings?queue=Overdue&severity=High&mine=true&page=2', `/findings?queue=WaitingSignature&site=${SITE.id}&program=${PROGRAM.id}`,

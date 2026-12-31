@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using ProteoFM.IntegrationTests.Support;
@@ -188,6 +189,24 @@ public abstract class WorkOrderTestBase(DatabaseFixture database) : IAsyncLifeti
 
     private async Task<int> VersionAsync(Guid id) =>
         (int)(await Organization.ExecuteAsync("SELECT version FROM org.work_orders WHERE id = $1", id))!;
+
+    protected Task GiveOwnRoleAsync(Person person, string name, params string[] permissions) =>
+        GiveOwnRoleAsync(person, name, Organization.FacilityId, permissions);
+
+    /// <summary>Makes an own role and gives it in place of the own roles before. The role of the app stays.</summary>
+    protected async Task GiveOwnRoleAsync(Person person, string name, Guid? facility, params string[] permissions)
+    {
+        ArgumentNullException.ThrowIfNull(person);
+        var profile = await Admin.PostAsync("role-profiles", new { name, permissions });
+        Assert.True(profile.Status == HttpStatusCode.Created, $"own role: {profile.Status} {profile.Body}");
+        var version = Convert.ToInt32(
+            await Organization.ExecuteAsync("SELECT version FROM identity.memberships WHERE id = $1", person.Member),
+            CultureInfo.InvariantCulture);
+        var given = await Admin.PutAsync(
+            $"members/{person.Member}/role-profiles",
+            new { version, grants = new[] { new { profileId = profile.Id, facilityId = facility } } });
+        Assert.True(given.Status == HttpStatusCode.OK, $"own role: {given.Status} {given.Body}");
+    }
 
     protected sealed record Person(OrganizationClient Client, Guid Member, string Email);
 }

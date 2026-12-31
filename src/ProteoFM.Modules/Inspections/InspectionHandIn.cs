@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.EnvironmentDuties;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Identity;
@@ -12,7 +13,7 @@ namespace ProteoFM.Modules.Inspections;
 /// <summary>Takes a filled inspection. The server alone decides whether it is complete.</summary>
 public sealed class InspectionHandIn(
     ProteoDbContext context, InspectionWriter writer, InspectionForms forms, InspectionReader reader,
-    InspectionFindings findings, InspectionRoundClosing closing, ComplianceRecorder records, EventRecorder events,
+    InspectionFindings findings, InspectionRoundClosing closing, EnvironmentRecorder duties, ComplianceRecorder records, EventRecorder events,
     TimeProvider clock)
 {
     /// <param name="version">The inspection as the person has seen it.</param>
@@ -56,6 +57,7 @@ public sealed class InspectionHandIn(
             row.Heading = await reader.ReadHeadingAsync(row, token);
             events.Audit("inspection.handed_in", Inspection.Subject, id, active.UserId);
             await findings.RecordAsync(row, form, active.UserId, token);
+            await duties.RecordAsync(row, form, active.UserId, token);
             if (row.RoundCheckpointId is { } checkpointId)
             {
                 var round = await context.InspectionRounds.SingleAsync(

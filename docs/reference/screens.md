@@ -1368,6 +1368,23 @@ connection shows.
 - **Period:** a date or time that cannot be read is refused and nothing is saved.
 - **Tests:** `permits.test.tsx`, `work-permits.spec.ts`, `screens.spec.ts`, `WorkPermitTests`, `WorkPermitVisibilityTests`.
 
+## `/environment/obligations` Environmental obligations, `/environment/obligations/:id` One obligation, `/environment/obligations/new` New obligation, `/environment/obligations/:id/edit` Change an obligation
+
+- **Who:** whoever can see the work of the site sees its obligations.
+- **Shows:** what a site has to record for waste, water, air and noise, who is responsible, and how many records are missing or
+  outside the limit. One obligation shows its limits with their approval, its documents, the result of each period
+  and its breaches. Each breach leads to its one case in the findings, or says that the case is open to other persons only.
+- **Evidence:** whoever manages the work of a site downloads a table for a range of days. The list asks for the site, the page of an
+  obligation keeps its own.
+- **Filters:** area, site, and only with missing records. One obligation filters its periods by result. They stay in the address.
+- **Does:** with the right to manage work at the site: a new obligation, a change of its name, source, owner and last day, a new limit, a
+  document, its renewal and its one file. Whoever may record opens the form of a period and hands it in on the page of the inspection.
+- **Limits:** another person with the right `ApproveEnvironmentLimits` approves or refuses a limit, the refusal with a reason.
+- **Errors:** when the form of the obligation has changed, or somebody else was faster, the page says so and offers the current version.
+- **Wording:** a limit is one of the organization. No text says that a value is allowed by law, and a period without a record or
+  without an approved limit is never shown as within the limit (ADR-0071).
+- **Tests:** `environment.test.tsx`, `obligationSteps.test.tsx`, `evidence.test.tsx`, `environment.spec.ts`, `screens.spec.ts`.
+
 ## `/admin/work-permit-types` Types of work permits, `/admin/work-permit-types/:id` One type
 
 - **Who:** `ManageCategories` for the whole organization.

@@ -48,7 +48,8 @@ public sealed class FindingIsolationTests(DatabaseFixture database) : IAsyncLife
     [Theory]
     [InlineData("SELECT root_cause FROM org.finding_corrections")]
     [InlineData("SELECT reason FROM org.finding_verifications")]
-    [InlineData("SELECT automatic_work FROM org.finding_rules")]
+    [InlineData("SELECT changed_at FROM org.finding_rules")]
+    [InlineData("UPDATE org.finding_rules SET automatic_work = 'Never'")]
     [InlineData("SELECT diagnosis FROM org.work_order_dependencies")]
     [InlineData("UPDATE org.findings SET state = 'InCorrection'")]
     public async Task TheWorkerOnlyCountsTheNotices(string sql)

@@ -277,6 +277,14 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `control.prevention_required` | 422 | A last control failed. Write what keeps this from happening again. | The correction belongs to a finding of a last control, so it also needs a preventive action. `errors` names the field. |
 | `conversation.person_gone` | 409 | The other person can no longer read messages here. | The other person of a conversation has no access any more. The history stays, and nobody writes into it. |
 | `certificate.has_file` | 409 | This version already has a file. Renew the certificate to add another one. | A version of a certificate takes one file, because nothing of it changes later. |
+| `environment.already_decided` | 409 | Somebody has already decided about these limits. | Limits are approved or refused once. A repeated decision changes nothing. |
+| `environment.already_recorded` | 409 | This period already has its record. | The result of a period never changes. |
+| `environment.already_renewed` | 409 | This document already has a renewal. | One document takes the place of one other, so what counts is never in doubt. |
+| `environment.draft_waits` | 409 | Other limits still wait for a decision. New ones can follow after it. | An obligation has one draft of its limits at a time. |
+| `environment.ended` | 409 | This obligation has ended. Set up a new one to go on. | What was owed in the past stays as it was. |
+| `environment.form_changed` | 409 | The newest version of the form does not measure this value in the same unit any more. | A value in another unit cannot be held against the limits. |
+| `environment.has_file` | 409 | This document already has a file. Add a renewal to add another one. | A document takes one file, because nothing of it changes later. |
+| `environment.own_limits` | 409 | You wrote these limits. Another person has to decide about them. | Whoever writes the limits never approves or refuses them. |
 | `calibration.already_recorded` | 409 | This measurement is already recorded. | The same device, name, reference value and moment were recorded before. Nothing was added, also no second finding. |
 | `finding.critical_question` | 422 | The procedure calls this question critical, so its severity stays critical. | The procedure calls the question critical, so nobody lowers the severity. |
 | `finding.no_work_type` | 409 | No work type is in use. Activate one first. | Corrective work needs a type. The type `corrective` comes first, then the oldest one in use. |

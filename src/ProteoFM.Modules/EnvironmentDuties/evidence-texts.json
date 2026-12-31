@@ -1,0 +1,497 @@
+{
+  "en": {
+    "site": "Site",
+    "from": "From",
+    "to": "To",
+    "createdAt": "Created at",
+    "note": "Note",
+    "missingNote": "A period without a record is missing. It never counts as within the limit.",
+    "yes": "Yes",
+    "no": "No",
+    "sheets": {
+      "Cover": "Overview",
+      "Obligations": "Obligations",
+      "Periods": "Periods",
+      "Thresholds": "Limits",
+      "Breaches": "Breaches",
+      "Documents": "Documents"
+    },
+    "columns": {
+      "Cover": [
+        "Item",
+        "Value"
+      ],
+      "Obligations": [
+        "Obligation",
+        "Area",
+        "Source",
+        "Responsible",
+        "Form",
+        "Measured value",
+        "Unit",
+        "First day",
+        "Last day"
+      ],
+      "Periods": [
+        "Obligation",
+        "First day",
+        "Last day",
+        "Due at",
+        "Result",
+        "Late",
+        "Value",
+        "Unit",
+        "Version of the limits",
+        "Recorded at",
+        "Recorded by"
+      ],
+      "Thresholds": [
+        "Obligation",
+        "Version",
+        "Lowest value",
+        "Highest value",
+        "Unit",
+        "Reason",
+        "Written by",
+        "Approved by",
+        "Approved at"
+      ],
+      "Breaches": [
+        "Obligation",
+        "Kind",
+        "First day of the period",
+        "Document",
+        "Opened at",
+        "State of the case"
+      ],
+      "Documents": [
+        "Obligation",
+        "Document",
+        "Number",
+        "Valid until",
+        "File"
+      ]
+    },
+    "media": {
+      "Waste": "Waste",
+      "Water": "Water",
+      "Air": "Air",
+      "Noise": "Noise"
+    },
+    "states": {
+      "Waiting": "Still open",
+      "Missing": "Missing",
+      "Within": "Within the limit of the organization",
+      "Outside": "Outside the limit of the organization",
+      "Unjudged": "Recorded without approved limits"
+    },
+    "kinds": {
+      "Late": "Record not in time",
+      "Threshold": "Value outside the limit",
+      "RenewalLapsed": "Document ended without a renewal"
+    },
+    "cases": {
+      "Open": "Open",
+      "InCorrection": "In correction",
+      "AwaitingVerification": "Awaiting verification",
+      "Closed": "Closed",
+      "Reopened": "Opened again"
+    }
+  },
+  "de": {
+    "site": "Standort",
+    "from": "Von",
+    "to": "Bis",
+    "createdAt": "Erstellt am",
+    "note": "Hinweis",
+    "missingNote": "Ein Zeitraum ohne Eintrag fehlt. Er zählt nie als innerhalb des Grenzwerts.",
+    "yes": "Ja",
+    "no": "Nein",
+    "sheets": {
+      "Cover": "Übersicht",
+      "Obligations": "Pflichten",
+      "Periods": "Zeiträume",
+      "Thresholds": "Grenzwerte",
+      "Breaches": "Verstöße",
+      "Documents": "Dokumente"
+    },
+    "columns": {
+      "Cover": [
+        "Angabe",
+        "Wert"
+      ],
+      "Obligations": [
+        "Pflicht",
+        "Bereich",
+        "Quelle",
+        "Zuständig",
+        "Formular",
+        "Messwert",
+        "Einheit",
+        "Erster Tag",
+        "Letzter Tag"
+      ],
+      "Periods": [
+        "Pflicht",
+        "Erster Tag",
+        "Letzter Tag",
+        "Fällig am",
+        "Ergebnis",
+        "Verspätet",
+        "Wert",
+        "Einheit",
+        "Version der Grenzwerte",
+        "Eingetragen am",
+        "Eingetragen von"
+      ],
+      "Thresholds": [
+        "Pflicht",
+        "Version",
+        "Niedrigster Wert",
+        "Höchster Wert",
+        "Einheit",
+        "Begründung",
+        "Geschrieben von",
+        "Freigegeben von",
+        "Freigegeben am"
+      ],
+      "Breaches": [
+        "Pflicht",
+        "Art",
+        "Erster Tag des Zeitraums",
+        "Dokument",
+        "Eröffnet am",
+        "Stand des Falls"
+      ],
+      "Documents": [
+        "Pflicht",
+        "Dokument",
+        "Nummer",
+        "Gültig bis",
+        "Datei"
+      ]
+    },
+    "media": {
+      "Waste": "Abfall",
+      "Water": "Wasser",
+      "Air": "Luft",
+      "Noise": "Lärm"
+    },
+    "states": {
+      "Waiting": "Noch offen",
+      "Missing": "Fehlt",
+      "Within": "Innerhalb des Grenzwerts der Organisation",
+      "Outside": "Außerhalb des Grenzwerts der Organisation",
+      "Unjudged": "Ohne freigegebene Grenzwerte eingetragen"
+    },
+    "kinds": {
+      "Late": "Eintrag nicht rechtzeitig",
+      "Threshold": "Wert außerhalb des Grenzwerts",
+      "RenewalLapsed": "Dokument ohne Verlängerung abgelaufen"
+    },
+    "cases": {
+      "Open": "Offen",
+      "InCorrection": "In Korrektur",
+      "AwaitingVerification": "Wartet auf Prüfung",
+      "Closed": "Geschlossen",
+      "Reopened": "Wieder geöffnet"
+    }
+  },
+  "fr": {
+    "site": "Site",
+    "from": "Du",
+    "to": "Au",
+    "createdAt": "Créé le",
+    "note": "Remarque",
+    "missingNote": "Une période sans relevé est manquante. Elle ne compte jamais comme respectant la limite.",
+    "yes": "Oui",
+    "no": "Non",
+    "sheets": {
+      "Cover": "Aperçu",
+      "Obligations": "Obligations",
+      "Periods": "Périodes",
+      "Thresholds": "Limites",
+      "Breaches": "Écarts",
+      "Documents": "Documents"
+    },
+    "columns": {
+      "Cover": [
+        "Élément",
+        "Valeur"
+      ],
+      "Obligations": [
+        "Obligation",
+        "Domaine",
+        "Source",
+        "Responsable",
+        "Formulaire",
+        "Valeur mesurée",
+        "Unité",
+        "Premier jour",
+        "Dernier jour"
+      ],
+      "Periods": [
+        "Obligation",
+        "Premier jour",
+        "Dernier jour",
+        "Échéance",
+        "Résultat",
+        "En retard",
+        "Valeur",
+        "Unité",
+        "Version des limites",
+        "Relevé le",
+        "Relevé par"
+      ],
+      "Thresholds": [
+        "Obligation",
+        "Version",
+        "Valeur minimale",
+        "Valeur maximale",
+        "Unité",
+        "Motif",
+        "Rédigé par",
+        "Approuvé par",
+        "Approuvé le"
+      ],
+      "Breaches": [
+        "Obligation",
+        "Type",
+        "Premier jour de la période",
+        "Document",
+        "Ouvert le",
+        "État du cas"
+      ],
+      "Documents": [
+        "Obligation",
+        "Document",
+        "Numéro",
+        "Valable jusqu'au",
+        "Fichier"
+      ]
+    },
+    "media": {
+      "Waste": "Déchets",
+      "Water": "Eau",
+      "Air": "Air",
+      "Noise": "Bruit"
+    },
+    "states": {
+      "Waiting": "Encore ouvert",
+      "Missing": "Manquant",
+      "Within": "Dans la limite de l'organisation",
+      "Outside": "Hors de la limite de l'organisation",
+      "Unjudged": "Relevé sans limites approuvées"
+    },
+    "kinds": {
+      "Late": "Relevé hors délai",
+      "Threshold": "Valeur hors de la limite",
+      "RenewalLapsed": "Document expiré sans renouvellement"
+    },
+    "cases": {
+      "Open": "Ouvert",
+      "InCorrection": "En correction",
+      "AwaitingVerification": "En attente de vérification",
+      "Closed": "Clos",
+      "Reopened": "Rouvert"
+    }
+  },
+  "es": {
+    "site": "Sede",
+    "from": "Desde",
+    "to": "Hasta",
+    "createdAt": "Creado el",
+    "note": "Nota",
+    "missingNote": "Un período sin registro falta. Nunca cuenta como dentro del límite.",
+    "yes": "Sí",
+    "no": "No",
+    "sheets": {
+      "Cover": "Resumen",
+      "Obligations": "Obligaciones",
+      "Periods": "Períodos",
+      "Thresholds": "Límites",
+      "Breaches": "Incumplimientos",
+      "Documents": "Documentos"
+    },
+    "columns": {
+      "Cover": [
+        "Dato",
+        "Valor"
+      ],
+      "Obligations": [
+        "Obligación",
+        "Ámbito",
+        "Fuente",
+        "Responsable",
+        "Formulario",
+        "Valor medido",
+        "Unidad",
+        "Primer día",
+        "Último día"
+      ],
+      "Periods": [
+        "Obligación",
+        "Primer día",
+        "Último día",
+        "Vence el",
+        "Resultado",
+        "Con retraso",
+        "Valor",
+        "Unidad",
+        "Versión de los límites",
+        "Registrado el",
+        "Registrado por"
+      ],
+      "Thresholds": [
+        "Obligación",
+        "Versión",
+        "Valor mínimo",
+        "Valor máximo",
+        "Unidad",
+        "Motivo",
+        "Escrito por",
+        "Aprobado por",
+        "Aprobado el"
+      ],
+      "Breaches": [
+        "Obligación",
+        "Tipo",
+        "Primer día del período",
+        "Documento",
+        "Abierto el",
+        "Estado del caso"
+      ],
+      "Documents": [
+        "Obligación",
+        "Documento",
+        "Número",
+        "Válido hasta",
+        "Archivo"
+      ]
+    },
+    "media": {
+      "Waste": "Residuos",
+      "Water": "Agua",
+      "Air": "Aire",
+      "Noise": "Ruido"
+    },
+    "states": {
+      "Waiting": "Aún abierto",
+      "Missing": "Falta",
+      "Within": "Dentro del límite de la organización",
+      "Outside": "Fuera del límite de la organización",
+      "Unjudged": "Registrado sin límites aprobados"
+    },
+    "kinds": {
+      "Late": "Registro fuera de plazo",
+      "Threshold": "Valor fuera del límite",
+      "RenewalLapsed": "Documento vencido sin renovación"
+    },
+    "cases": {
+      "Open": "Abierto",
+      "InCorrection": "En corrección",
+      "AwaitingVerification": "Pendiente de verificación",
+      "Closed": "Cerrado",
+      "Reopened": "Abierto de nuevo"
+    }
+  },
+  "tr": {
+    "site": "Tesis",
+    "from": "Başlangıç",
+    "to": "Bitiş",
+    "createdAt": "Oluşturulma",
+    "note": "Not",
+    "missingNote": "Kaydı olmayan dönem eksiktir. Hiçbir zaman sınır içinde sayılmaz.",
+    "yes": "Evet",
+    "no": "Hayır",
+    "sheets": {
+      "Cover": "Özet",
+      "Obligations": "Yükümlülükler",
+      "Periods": "Dönemler",
+      "Thresholds": "Sınırlar",
+      "Breaches": "İhlaller",
+      "Documents": "Belgeler"
+    },
+    "columns": {
+      "Cover": [
+        "Bilgi",
+        "Değer"
+      ],
+      "Obligations": [
+        "Yükümlülük",
+        "Alan",
+        "Kaynak",
+        "Sorumlu",
+        "Form",
+        "Ölçülen değer",
+        "Birim",
+        "İlk gün",
+        "Son gün"
+      ],
+      "Periods": [
+        "Yükümlülük",
+        "İlk gün",
+        "Son gün",
+        "Son zaman",
+        "Sonuç",
+        "Gecikmiş",
+        "Değer",
+        "Birim",
+        "Sınırların sürümü",
+        "Kayıt zamanı",
+        "Kaydeden"
+      ],
+      "Thresholds": [
+        "Yükümlülük",
+        "Sürüm",
+        "En düşük değer",
+        "En yüksek değer",
+        "Birim",
+        "Gerekçe",
+        "Yazan",
+        "Onaylayan",
+        "Onay zamanı"
+      ],
+      "Breaches": [
+        "Yükümlülük",
+        "Tür",
+        "Dönemin ilk günü",
+        "Belge",
+        "Açılma zamanı",
+        "Vakanın durumu"
+      ],
+      "Documents": [
+        "Yükümlülük",
+        "Belge",
+        "Numara",
+        "Son geçerlilik günü",
+        "Dosya"
+      ]
+    },
+    "media": {
+      "Waste": "Atık",
+      "Water": "Su",
+      "Air": "Hava",
+      "Noise": "Gürültü"
+    },
+    "states": {
+      "Waiting": "Hâlâ açık",
+      "Missing": "Eksik",
+      "Within": "Kuruluşun sınırı içinde",
+      "Outside": "Kuruluşun sınırı dışında",
+      "Unjudged": "Onaylı sınır olmadan kaydedildi"
+    },
+    "kinds": {
+      "Late": "Kayıt zamanında değil",
+      "Threshold": "Değer sınırın dışında",
+      "RenewalLapsed": "Belge yenilenmeden sona erdi"
+    },
+    "cases": {
+      "Open": "Açık",
+      "InCorrection": "Düzeltiliyor",
+      "AwaitingVerification": "Doğrulama bekliyor",
+      "Closed": "Kapalı",
+      "Reopened": "Yeniden açıldı"
+    }
+  }
+}

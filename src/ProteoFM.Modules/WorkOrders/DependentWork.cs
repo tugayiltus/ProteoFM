@@ -43,8 +43,8 @@ public sealed record WorkLinks(
 /// <summary>Opens work for another team out of present work, and keeps the two together.</summary>
 public sealed class DependentWork(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, PlaceRules places,
-    AssignmentRules assignments, ScheduledWork works, PersonDirectory people, IdempotencyGuard idempotency,
-    EventRecorder events, TimeProvider clock)
+    AssignmentRules assignments, ScheduledWork works, DependencyLinks dependencies, PersonDirectory people,
+    IdempotencyGuard idempotency, EventRecorder events)
 {
     public Task<WorkLinks> ReadAsync(ActiveSession active, Guid id, CancellationToken cancellationToken)
     {
@@ -144,7 +144,7 @@ public sealed class DependentWork(
                     assignment.TeamId, assignment.DepartmentId, RecursFromId: null, active.UserId, KeepsCategory: true),
                 new WorkPlace(main.FacilityId, place), token);
             events.Audit("work_order.created", WorkOrder.Subject, made.Id, active.UserId, assignment);
-            Link(main, made.Id, isOpened: true, request.IsRequired, request.Diagnosis, request.Reason, active.UserId);
+            dependencies.Add(main, made.Id, isOpened: true, request.IsRequired, request.Diagnosis, request.Reason, active.UserId);
             idempotency.Complete(key, $"{collection}/{made.Id}");
             return made.Id;
         }, cancellationToken);
@@ -183,7 +183,7 @@ public sealed class DependentWork(
                 throw new RejectedException(RejectionKind.Conflict, "work_order.has_main");
             }
 
-            Link(main, other.Id, isOpened: false, request.IsRequired, request.Diagnosis, request.Reason, active.UserId);
+            dependencies.Add(main, other.Id, isOpened: false, request.IsRequired, request.Diagnosis, request.Reason, active.UserId);
             idempotency.Complete(key, $"{collection}/{main.Id}");
             return other.Id;
         }, cancellationToken);
@@ -220,28 +220,6 @@ public sealed class DependentWork(
             await context.SaveOrRejectAsync("version.conflict", token);
             return (id, await DescribeAsync(main, grants, active.UserId, token));
         }, cancellationToken);
-
-    /// <summary>Writes the link. The caller holds the main work and has checked both.</summary>
-    internal void Link(
-        WorkOrder main, Guid dependentId, bool isOpened, bool isRequired, string diagnosis, string reason, Guid userId)
-    {
-        context.Add(new WorkOrderDependency
-        {
-            TenantId = main.TenantId,
-            WorkOrderId = dependentId,
-            MainWorkOrderId = main.Id,
-            FacilityId = main.FacilityId,
-            IsRequired = isRequired,
-            IsOpened = isOpened,
-            Diagnosis = diagnosis.Trim(),
-            Reason = reason.Trim(),
-            CreatedBy = userId,
-            CreatedAt = clock.GetUtcNow(),
-        });
-        events.Audit(
-            "work_order.dependent_added", WorkOrder.Subject, main.Id, userId,
-            new { DependentId = dependentId, IsRequired = isRequired });
-    }
 
     /// <summary>Walks up from the main work. Each work has one main work, so there is one way to the top.</summary>
     private async Task RequireNoCircleAsync(Guid mainId, Guid dependentId, CancellationToken cancellationToken)

@@ -16,7 +16,8 @@ internal sealed record NotificationRequest(
     int Schema, Guid? WorkOrderId, string EventKey, Guid? ActorId, IReadOnlyList<NotificationTarget> Targets,
     Guid? FileId = null, Guid? FindingId = null, Guid? LeaveRequestId = null, Guid? ControlPlanId = null,
     Guid? CertificateId = null, Guid? RoundId = null, Guid? ProposalId = null, Guid? VendorId = null,
-    Guid? ConversationId = null, Guid? PatrolRoundId = null, Guid? IncidentId = null);
+    Guid? ConversationId = null, Guid? PatrolRoundId = null, Guid? IncidentId = null,
+    Guid? EnvironmentObligationId = null);
 
 /// <summary>
 /// The way to tell people about work, findings, their files, leaves, low stock, vendors and messages, for the API and the worker. Rights and preferences are checked when the event is
@@ -81,6 +82,12 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events, Work
         Guid incidentId, string eventKey, Guid? actorUserId, IEnumerable<NotificationTarget> targets) =>
         Request(new NotificationRequest(
             Schema, WorkOrderId: null, eventKey, actorUserId, [.. targets], IncidentId: incidentId));
+
+    /// <summary>The same for an environmental obligation.</summary>
+    internal void NotifyAboutEnvironment(
+        Guid obligationId, string eventKey, Guid? actorUserId, IEnumerable<NotificationTarget> targets) =>
+        Request(new NotificationRequest(
+            Schema, WorkOrderId: null, eventKey, actorUserId, [.. targets], EnvironmentObligationId: obligationId));
 
     /// <summary>The same for a control plan. The worker reminds, so nobody has caused it.</summary>
     internal void NotifyAboutControl(Guid controlPlanId, string eventKey, IEnumerable<NotificationTarget> targets) =>

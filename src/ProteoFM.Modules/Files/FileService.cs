@@ -4,6 +4,7 @@ using ProteoFM.Images;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.EnvironmentDuties;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Locations;
@@ -31,11 +32,13 @@ public sealed record FileContent(Stream Content, string ContentType, string Name
 
 /// <summary>
 /// Keeps the photos and documents of assets and locations, the photos of requests, the evidence of work and of inspections, the
-/// files that explain a procedure, the papers of certificates and vendors, the photos of parts, the files of messages and the logo of the organization.
+/// files that explain a procedure, the papers of certificates, vendors and
+/// environmental obligations, the photos of parts, the files of messages and the logo of the organization.
 /// </summary>
 public sealed class FileService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, LocationReader locations,
     WorkOrderReader workOrders, InspectionReader inspections, CertificateReader certificates, IncidentReader incidents,
+    EnvironmentReader obligations,
     IObjectStorage storage, ImageServiceClient images, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
 {
     public const string DeletedEvent = "file.deleted";
@@ -376,6 +379,40 @@ public sealed class FileService(
             }, token), cancellationToken);
     }
 
+    /// <summary>Adds the scan of a document of an environmental obligation. A document has one.</summary>
+    public async Task<FileItem> AddToEnvironmentDocumentAsync(
+        ActiveSession active, Guid obligationId, Guid documentId, Upload upload, WriteKey? key, string location,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(upload);
+        await access.ExecuteAsync(active, Permission.ManageWorkOrders, async (scope, token) =>
+        {
+            await obligations.FindDocumentAsync(scope, obligationId, documentId, token);
+            return CheckType(upload, FilePurpose.Environment);
+        }, cancellationToken);
+        return await StoreAsync(active.TenantId, active.UserId, new FileOwner(FilePurpose.Environment), upload, (file, token) => access.ExecuteAsync(
+            active, Permission.ManageWorkOrders, async (scope, inner) =>
+            {
+                await idempotency.EnterAsync(key, inner);
+                await context.LockEnvironmentObligationAsync(obligationId, inner);
+                var document = await obligations.FindDocumentAsync(scope, obligationId, documentId, inner);
+                if (document.FileId is not null)
+                {
+                    throw new RejectedException(RejectionKind.Conflict, "environment.has_file");
+                }
+
+                context.Add(file);
+                document.FileId = file.Id;
+                events.Audit(
+                    "environment.file_added", EnvironmentObligation.Subject, obligationId, active.UserId,
+                    new { fileId = file.Id });
+                idempotency.Complete(key, location);
+                await context.SaveChangesAsync(inner);
+                return await DescribeAsync(file, inner);
+            }, token), cancellationToken);
+    }
+
     /// <summary>
     /// Takes a file away from a procedure that uses it neither in its draft nor in a version. The file itself goes with the
     /// last procedure that has it.
@@ -471,6 +508,9 @@ public sealed class FileService(
                     AccessRules.ScopeOf(grants, Permission.HandleIncidents) ?? throw NotFound(), id, token)
                     ? found
                     : throw NotFound(),
+                { Purpose: FilePurpose.Environment } => await obligations.HasFileAsync(grants, active.UserId, id, token)
+                    ? found
+                    : throw NotFound(),
                 { Purpose: FilePurpose.Vendor } => await VendorPaperService.HasFileAsync(
                     context, AccessRules.ScopeOf(grants, Permission.ViewVendors) ?? throw NotFound(), id, token)
                     ? found
@@ -538,7 +578,7 @@ public sealed class FileService(
             }
             else if (file.Purpose is FilePurpose.Request or FilePurpose.Work or FilePurpose.Procedure or FilePurpose.Inspection
                 or FilePurpose.Certificate or FilePurpose.Vendor or FilePurpose.Qualification or FilePurpose.Message
-                or FilePurpose.Incident)
+                or FilePurpose.Incident or FilePurpose.Environment)
             {
                 // It belongs to what the planner decides about or to a history that stays, or goes only through the
                 // procedure or the qualification that has it.
@@ -669,7 +709,7 @@ public sealed class FileService(
                 || (claimed == FileKinds.Pdf
                     && purpose is FilePurpose.Asset or FilePurpose.Work or FilePurpose.Location or FilePurpose.Procedure
                         or FilePurpose.Inspection or FilePurpose.Certificate or FilePurpose.Vendor or FilePurpose.Qualification
-                        or FilePurpose.MessageDraft or FilePurpose.Incident)
+                        or FilePurpose.MessageDraft or FilePurpose.Incident or FilePurpose.Environment)
                 || (claimed == FileKinds.Video && purpose == FilePurpose.Procedure);
         return fits ? claimed : throw WrongType();
     }

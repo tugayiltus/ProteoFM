@@ -150,6 +150,25 @@ erDiagram
   org_failure_modes ||--o{ org_downtimes : ""
   platform_tenants ||--o{ org_downtimes : ""
   org_work_orders ||--o{ org_downtimes : ""
+  org_environment_documents ||--o{ org_environment_breaches : ""
+  org_environment_obligations ||--o{ org_environment_breaches : ""
+  org_environment_periods ||--o{ org_environment_breaches : ""
+  org_findings ||--o{ org_environment_breaches : ""
+  platform_tenants ||--o{ org_environment_breaches : ""
+  org_environment_documents ||--o{ org_environment_documents : ""
+  org_environment_obligations ||--o{ org_environment_documents : ""
+  org_files ||--o{ org_environment_documents : ""
+  platform_tenants ||--o{ org_environment_documents : ""
+  org_facilities ||--o{ org_environment_obligations : ""
+  identity_memberships ||--o{ org_environment_obligations : ""
+  org_procedures ||--o{ org_environment_obligations : ""
+  org_teams ||--o{ org_environment_obligations : ""
+  platform_tenants ||--o{ org_environment_obligations : ""
+  org_environment_obligations ||--o{ org_environment_periods : ""
+  org_environment_thresholds ||--o{ org_environment_periods : ""
+  platform_tenants ||--o{ org_environment_periods : ""
+  org_environment_obligations ||--o{ org_environment_thresholds : ""
+  platform_tenants ||--o{ org_environment_thresholds : ""
   org_facilities ||--o{ org_escalation_rule_sets : ""
   platform_tenants ||--o{ org_escalation_rule_sets : ""
   org_sla_periods ||--o{ org_escalations : ""
@@ -226,6 +245,7 @@ erDiagram
   org_teams ||--o{ org_inspection_rounds : ""
   platform_tenants ||--o{ org_inspection_rounds : ""
   org_assets ||--o{ org_inspections : ""
+  org_environment_periods ||--o{ org_inspections : ""
   org_facilities ||--o{ org_inspections : ""
   org_inspection_round_checkpoints ||--o{ org_inspections : ""
   org_last_controls ||--o{ org_inspections : ""
@@ -296,6 +316,7 @@ erDiagram
   org_cleaning_rounds ||--o{ org_notifications : ""
   org_control_plans ||--o{ org_notifications : ""
   org_conversations ||--o{ org_notifications : ""
+  org_environment_obligations ||--o{ org_notifications : ""
   org_findings ||--o{ org_notifications : ""
   org_leave_requests ||--o{ org_notifications : ""
   org_patrol_rounds ||--o{ org_notifications : ""
@@ -2013,6 +2034,156 @@ API: read, add, change. Worker: nothing.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
 
+## org.environment_breaches
+
+Joins each breach with its one case, a finding. One period has at most one of each kind, and a document has one.
+
+API: read, add. Worker: read, add.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `obligation_id` | uuid | no |  |
+| `period_id` | uuid | yes |  |
+| `document_id` | uuid | yes |  |
+| `kind` | character varying(50) | no | `Late`, `Threshold` or `RenewalLapsed`. |
+| `finding_id` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, facility_id, obligation_id, document_id` refers to `org.environment_documents`.
+
+`tenant_id, facility_id, obligation_id` refers to `org.environment_obligations`.
+
+`tenant_id, facility_id, obligation_id, period_id` refers to `org.environment_periods`.
+
+`tenant_id, facility_id, finding_id` refers to `org.findings`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.environment_documents
+
+The papers of an obligation, such as a permit. A renewal is a new one.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `obligation_id` | uuid | no |  |
+| `name` | character varying(200) | no |  |
+| `document_number` | character varying(200) | yes |  |
+| `valid_until` | date | yes | The last day. Empty: it does not end. |
+| `renews_id` | uuid | yes | The document that this one takes the place of. Each has at most one renewal. |
+| `file_id` | uuid | yes | The scan. Empty until somebody adds it, and again when it was harmful and is deleted. |
+| `reminded_at` | timestamp with time zone | yes | When people were told that it ends soon. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, facility_id, obligation_id, renews_id` refers to `org.environment_documents`.
+
+`tenant_id, facility_id, obligation_id` refers to `org.environment_obligations`.
+
+`tenant_id, file_id` refers to `org.files`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.environment_obligations
+
+What an organization has to measure at a site, again and again. The rule and the limits are its own; the application ships none.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `medium` | character varying(50) | no |  |
+| `name` | character varying(200) | no |  |
+| `source` | character varying(1000) | no | Where the requirement comes from, as the organization writes it down. |
+| `responsible_id` | uuid | yes |  |
+| `team_id` | uuid | yes |  |
+| `procedure_id` | uuid | no |  |
+| `field_id` | uuid | no | The number in the form that is held against the limits. |
+| `unit` | character varying(200) | no | The unit of that number. A form that measures in another one records nothing any more. |
+| `period_unit` | character varying(50) | no |  |
+| `period_every` | integer | no |  |
+| `starts_on` | date | no | The first day of the first period. All others are counted from it. |
+| `grace_days` | integer | no | The days after a period in which its record is still in time. |
+| `ends_on` | date | yes | No period begins after this day. Empty: without an end. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `next_look_at` | timestamp with time zone | yes | When the worker looks again. Empty when nothing can become due any more. |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, responsible_id` refers to `identity.memberships`.
+
+`tenant_id, procedure_id` refers to `org.procedures`.
+
+`tenant_id, facility_id, team_id` refers to `org.teams`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.environment_periods
+
+One period of an obligation. A row is made with its record, or when the record is late. Lists count the periods from the calendar, so one without a row is not lost.
+
+API: read, add, change. Worker: read, add.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `obligation_id` | uuid | no |  |
+| `first_day` | date | no |  |
+| `last_day` | date | no |  |
+| `due_at` | timestamp with time zone | no | From this moment on the record is late. |
+| `value` | numeric | yes |  |
+| `threshold_id` | uuid | yes | The version of the limits that judged the value. A later one never judges it again. |
+| `outcome` | character varying(50) | yes | `Within`, `Outside`, or `Unjudged` without approved limits. Empty until the record is handed in. A missing value is never within. |
+| `recorded_at` | timestamp with time zone | yes |  |
+| `recorded_by` | uuid | yes |  |
+
+`tenant_id, facility_id, obligation_id` refers to `org.environment_obligations`.
+
+`tenant_id, facility_id, obligation_id, threshold_id` refers to `org.environment_thresholds`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.environment_thresholds
+
+The versions of the limits. A decided one never changes, and it judges only what is handed in after its approval.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `obligation_id` | uuid | no |  |
+| `number` | integer | no |  |
+| `least` | numeric | yes |  |
+| `most` | numeric | yes |  |
+| `basis` | character varying(1000) | no | Why the organization sets these limits. |
+| `state` | character varying(50) | no |  |
+| `written_by` | uuid | no |  |
+| `written_at` | timestamp with time zone | no |  |
+| `decided_by` | uuid | yes | Who approved or refused it. Never the person who wrote it. |
+| `decided_at` | timestamp with time zone | yes |  |
+| `refusal_reason` | character varying(1000) | yes |  |
+
+`tenant_id, facility_id, obligation_id` refers to `org.environment_obligations`.
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.escalation_rule_sets
 
 The levels at which late work reaches other people. One set for the organization and one for each site that has its own.
@@ -2268,7 +2439,7 @@ API: read, add. Worker: nothing.
 
 Which findings of inspections and measurements get corrective work at once. Without a row there is none.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -2305,7 +2476,7 @@ API: read, add. Worker: nothing.
 
 Something that is not as it should be, from a failed question of an inspection, from a final measurement outside its limits or written down by a person. It stays until a second person has verified its correction.
 
-API: read, add, change. Worker: read, change.
+API: read, add, change. Worker: read, add, change.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -2690,8 +2861,11 @@ API: read, add, change. Worker: read.
 | `answers_version` | integer | no | Counts every change of an answer and of its evidence. A signature names it. |
 | `version` | integer | no | Counts every change of the inspection, of its answers and of its evidence. |
 | `last_control_id` | uuid | yes | The last control that it fills. It then stands alone, with the place of the work. |
+| `environment_period_id` | uuid | yes | The period that this form records. A period has at most one live form. |
 
 `tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, facility_id, environment_period_id` refers to `org.environment_periods`.
 
 `tenant_id, facility_id` refers to `org.facilities`.
 
@@ -3248,6 +3422,7 @@ API: read, change. Worker: read, add.
 | `vendor_id` | uuid | yes | The vendor. Set exactly when the notification is about the end of a document or a contract. |
 | `incident_id` | uuid | yes | Set exactly when the event is about a security incident. The row never has its words. |
 | `patrol_round_id` | uuid | yes | Set exactly when the event is about a patrol. |
+| `environment_obligation_id` | uuid | yes |  |
 
 `tenant_id, certificate_id` refers to `org.certificates`.
 
@@ -3256,6 +3431,8 @@ API: read, change. Worker: read, add.
 `tenant_id, control_plan_id` refers to `org.control_plans`.
 
 `tenant_id, conversation_id` refers to `org.conversations`.
+
+`tenant_id, environment_obligation_id` refers to `org.environment_obligations`.
 
 `tenant_id, finding_id` refers to `org.findings`.
 

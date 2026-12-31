@@ -45,3 +45,4 @@ A role is given for one facility or for the whole organization. Everything that 
 | `RequestWorkPermits` | yes | yes | yes | yes | – | – | – | – |
 | `ApproveWorkPermits` | yes | yes | – | – | – | – | – | – |
 | `StartWorkPermits` | yes | yes | yes | yes | – | – | – | – |
+| `ApproveEnvironmentLimits` | yes | yes | – | – | – | – | – | – |

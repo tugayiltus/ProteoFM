@@ -1620,6 +1620,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/environment-evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExportEnvironmentEvidence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/last-controls": {
         parameters: {
             query?: never;
@@ -2270,6 +2286,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["UploadCertificateFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/environment-obligations/{id}/documents/{documentId}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UploadEnvironmentFile"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6622,6 +6654,134 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["RenewCertificate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/environment-obligations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListEnvironmentObligations"];
+        put?: never;
+        post: operations["CreateEnvironmentObligation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/environment-obligations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetEnvironmentObligation"];
+        put: operations["UpdateEnvironmentObligation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/environment-obligations/{id}/periods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListEnvironmentPeriods"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/environment-obligations/{id}/periods/{firstDay}/record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RecordEnvironmentPeriod"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/environment-obligations/{id}/thresholds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AddEnvironmentThreshold"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/environment-obligations/{id}/thresholds/{thresholdId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ApproveEnvironmentThreshold"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/environment-obligations/{id}/thresholds/{thresholdId}/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RefuseEnvironmentThreshold"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/environment-obligations/{id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AddEnvironmentDocument"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11592,6 +11752,166 @@ export interface components {
             canWrite: boolean;
             administration: null | components["schemas"]["TrialAdministration"];
         };
+        EnvironmentBreachItem: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["EnvironmentBreachKind"];
+            /** Format: date */
+            periodFirstDay: null | string;
+            /** Format: uuid */
+            documentId: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            state: components["schemas"]["FindingState"];
+            /** Format: uuid */
+            findingId: null | string;
+        };
+        /** @enum {unknown} */
+        EnvironmentBreachKind: "Late" | "Threshold" | "RenewalLapsed";
+        EnvironmentCounts: {
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            waiting: number;
+            /** Format: int32 */
+            missing: number;
+            /** Format: int32 */
+            within: number;
+            /** Format: int32 */
+            outside: number;
+            /** Format: int32 */
+            unjudged: number;
+        };
+        EnvironmentDocumentItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            documentNumber: null | string;
+            /** Format: date */
+            validUntil: null | string;
+            hasEnded: boolean;
+            /** Format: uuid */
+            renewsId: null | string;
+            /** Format: uuid */
+            renewedById: null | string;
+            file: null | components["schemas"]["EnvironmentFile"];
+            createdBy: null | string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        EnvironmentFile: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            contentType: string;
+            scanState: components["schemas"]["FileScanState"];
+        };
+        /** @enum {unknown} */
+        EnvironmentMedium: "Waste" | "Water" | "Air" | "Noise";
+        EnvironmentObligationChange: {
+            /** Format: int32 */
+            version: number;
+            name: string;
+            source: string;
+            /** Format: uuid */
+            responsibleId: null | string;
+            /** Format: uuid */
+            teamId: null | string;
+            /** Format: date */
+            endsOn: null | string;
+        };
+        EnvironmentObligationDetails: {
+            item: components["schemas"]["EnvironmentObligationItem"];
+            thresholds: components["schemas"]["EnvironmentThresholdItem"][];
+            documents: components["schemas"]["EnvironmentDocumentItem"][];
+            breaches: components["schemas"]["EnvironmentBreachItem"][];
+            canChange: boolean;
+            canRecord: boolean;
+        };
+        EnvironmentObligationItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            facilityId: string;
+            facilityName: string;
+            medium: components["schemas"]["EnvironmentMedium"];
+            name: string;
+            source: string;
+            responsible: null | components["schemas"]["PersonItem"];
+            team: null | components["schemas"]["EnvironmentTeam"];
+            /** Format: uuid */
+            procedureId: string;
+            procedureTitle: string;
+            /** Format: uuid */
+            fieldId: string;
+            fieldLabel: null | string;
+            unit: string;
+            periodUnit: components["schemas"]["RecurrenceUnit"];
+            /** Format: int32 */
+            periodEvery: number;
+            /** Format: date */
+            startsOn: string;
+            /** Format: int32 */
+            graceDays: number;
+            /** Format: date */
+            endsOn: null | string;
+            counts: components["schemas"]["EnvironmentCounts"];
+        };
+        EnvironmentPeriodItem: {
+            /** Format: date */
+            firstDay: string;
+            /** Format: date */
+            lastDay: string;
+            /** Format: date-time */
+            dueAt: string;
+            state: components["schemas"]["EnvironmentPeriodState"];
+            isLate: boolean;
+            /** Format: double */
+            value: null | number;
+            unit: string;
+            /** Format: int32 */
+            thresholdNumber: null | number;
+            /** Format: date-time */
+            recordedAt: null | string;
+            recordedBy: null | string;
+            /** Format: uuid */
+            inspectionId: null | string;
+        };
+        /** @enum {unknown} */
+        EnvironmentPeriodState: "Waiting" | "Missing" | "Within" | "Outside" | "Unjudged";
+        EnvironmentTeam: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        EnvironmentThresholdItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            number: number;
+            /** Format: double */
+            least: null | number;
+            /** Format: double */
+            most: null | number;
+            basis: string;
+            state: components["schemas"]["EnvironmentThresholdState"];
+            isCurrent: boolean;
+            writtenBy: null | string;
+            /** Format: date-time */
+            writtenAt: string;
+            decidedBy: null | string;
+            /** Format: date-time */
+            decidedAt: null | string;
+            refusalReason: null | string;
+            canDecide: boolean;
+        };
+        EnvironmentThresholdRefusal: {
+            reason: string;
+        };
+        /** @enum {unknown} */
+        EnvironmentThresholdState: "Draft" | "Approved" | "Refused";
         EquivalentPart: {
             /** Format: uuid */
             id: string;
@@ -13863,6 +14183,45 @@ export interface components {
             reason: string;
             isRequired: boolean;
         };
+        NewEnvironmentDocument: {
+            name: string;
+            documentNumber: null | string;
+            /** Format: date */
+            validUntil: null | string;
+            /** Format: uuid */
+            renewsId: null | string;
+        };
+        NewEnvironmentObligation: {
+            /** Format: uuid */
+            facilityId: string;
+            medium: components["schemas"]["EnvironmentMedium"];
+            name: string;
+            source: string;
+            /** Format: uuid */
+            responsibleId: null | string;
+            /** Format: uuid */
+            teamId: null | string;
+            /** Format: uuid */
+            procedureId: string;
+            /** Format: uuid */
+            fieldId: string;
+            periodUnit: components["schemas"]["RecurrenceUnit"];
+            /** Format: int32 */
+            periodEvery: number;
+            /** Format: date */
+            startsOn: string;
+            /** Format: int32 */
+            graceDays: number;
+            /** Format: date */
+            endsOn: null | string;
+        };
+        NewEnvironmentThreshold: {
+            /** Format: double */
+            least: null | number;
+            /** Format: double */
+            most: null | number;
+            basis: string;
+        };
         NewEquivalent: {
             /** Format: uuid */
             equivalentId: string;
@@ -14490,9 +14849,11 @@ export interface components {
             patrolRoundId?: null | string;
             /** Format: uuid */
             incidentId?: null | string;
+            /** Format: uuid */
+            environmentObligationId?: null | string;
         };
         /** @enum {unknown} */
-        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "CleaningRoundLate" | "CleaningPlaceLeftOut" | "ApprovalRequested" | "LeaveRequested" | "LeaveApproved" | "LeaveRejected" | "ControlDue" | "CertificateEnding" | "StockLow" | "MessageReceived" | "MessageMentioned" | "SupportRequested" | "SupportDecided" | "VendorDocumentEnding" | "VendorContractEnding" | "VendorReplied" | "RuleNotice" | "PatrolPointMissed" | "IncidentReported" | "IncidentUnanswered" | "IncidentReturned" | "WorkPermitSubmitted" | "WorkPermitDecided" | "WorkPermitEnded";
+        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "CleaningRoundLate" | "CleaningPlaceLeftOut" | "ApprovalRequested" | "LeaveRequested" | "LeaveApproved" | "LeaveRejected" | "ControlDue" | "CertificateEnding" | "StockLow" | "MessageReceived" | "MessageMentioned" | "SupportRequested" | "SupportDecided" | "VendorDocumentEnding" | "VendorContractEnding" | "VendorReplied" | "RuleNotice" | "PatrolPointMissed" | "IncidentReported" | "IncidentUnanswered" | "IncidentReturned" | "WorkPermitSubmitted" | "WorkPermitDecided" | "WorkPermitEnded" | "EnvironmentBreached" | "EnvironmentDocumentEnding";
         NotificationPreferences: {
             comments: boolean;
             mentions: boolean;
@@ -14725,6 +15086,16 @@ export interface components {
         };
         PageOfDowntimeItem: {
             items: components["schemas"]["DowntimeItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfEnvironmentObligationItem: {
+            items: components["schemas"]["EnvironmentObligationItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfEnvironmentPeriodItem: {
+            items: components["schemas"]["EnvironmentPeriodItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -15379,7 +15750,7 @@ export interface components {
             recipientIds: string[];
         };
         /** @enum {unknown} */
-        Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports" | "ManagePersonalData" | "DecideQualityHolds" | "ViewStock" | "ViewStockCosts" | "ReceiveStock" | "IssueStock" | "TransferStock" | "CountStock" | "ManageParts" | "ViewVendors" | "ManageVendors" | "RequestPurchases" | "ManagePurchases" | "ApprovePurchases" | "ManageCosts" | "HandleIncidents" | "ManageVisitors" | "RequestWorkPermits" | "ApproveWorkPermits" | "StartWorkPermits";
+        Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports" | "ManagePersonalData" | "DecideQualityHolds" | "ViewStock" | "ViewStockCosts" | "ReceiveStock" | "IssueStock" | "TransferStock" | "CountStock" | "ManageParts" | "ViewVendors" | "ManageVendors" | "RequestPurchases" | "ManagePurchases" | "ApprovePurchases" | "ManageCosts" | "HandleIncidents" | "ManageVisitors" | "RequestWorkPermits" | "ApproveWorkPermits" | "StartWorkPermits" | "ApproveEnvironmentLimits";
         PermissionScope: {
             permission: components["schemas"]["Permission"];
             facilityIds: null | string[];
@@ -22068,6 +22439,33 @@ export interface operations {
             };
         };
     };
+    ExportEnvironmentEvidence: {
+        parameters: {
+            query: {
+                facilityId: string;
+                from: string;
+                to: string;
+                language?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["Stream"];
+                };
+            };
+        };
+    };
     ListLastControls: {
         parameters: {
             query?: {
@@ -23219,6 +23617,36 @@ export interface operations {
                 orgId: string;
                 id: string;
                 versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "*/*": components["schemas"]["Stream"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileItem"];
+                };
+            };
+        };
+    };
+    UploadEnvironmentFile: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                documentId: string;
             };
             cookie?: never;
         };
@@ -32037,6 +32465,267 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CertificateItem"];
+                };
+            };
+        };
+    };
+    ListEnvironmentObligations: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                medium?: components["schemas"]["EnvironmentMedium"];
+                hasMissing?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfEnvironmentObligationItem"];
+                };
+            };
+        };
+    };
+    CreateEnvironmentObligation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewEnvironmentObligation"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnvironmentObligationDetails"];
+                };
+            };
+        };
+    };
+    GetEnvironmentObligation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnvironmentObligationDetails"];
+                };
+            };
+        };
+    };
+    UpdateEnvironmentObligation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnvironmentObligationChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnvironmentObligationDetails"];
+                };
+            };
+        };
+    };
+    ListEnvironmentPeriods: {
+        parameters: {
+            query?: {
+                state?: components["schemas"]["EnvironmentPeriodState"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfEnvironmentPeriodItem"];
+                };
+            };
+        };
+    };
+    RecordEnvironmentPeriod: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                firstDay: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionDetails"];
+                };
+            };
+        };
+    };
+    AddEnvironmentThreshold: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewEnvironmentThreshold"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnvironmentObligationDetails"];
+                };
+            };
+        };
+    };
+    ApproveEnvironmentThreshold: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                thresholdId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnvironmentObligationDetails"];
+                };
+            };
+        };
+    };
+    RefuseEnvironmentThreshold: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                thresholdId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnvironmentThresholdRefusal"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnvironmentObligationDetails"];
+                };
+            };
+        };
+    };
+    AddEnvironmentDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewEnvironmentDocument"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnvironmentObligationDetails"];
                 };
             };
         };

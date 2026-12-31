@@ -36,7 +36,7 @@ public sealed class NotificationMail(
         if (person?.Email is not { } address || !preferences.Email || !preferences.Allows(row.Kind) || !mail.Allows(row.Kind)
             || !await access.MayReadAsync(row.UserId, row.WorkOrderId, row.FindingId, row.LeaveRequestId,
                 row.ControlPlanId, row.CertificateId, row.RoundId, row.ProposalId, row.VendorId, row.ConversationId,
-                row.PatrolRoundId, row.IncidentId, row.Kind, cancellationToken))
+                row.PatrolRoundId, row.IncidentId, row.EnvironmentObligationId, row.Kind, cancellationToken))
         {
             return;
         }
@@ -136,6 +136,14 @@ public sealed class NotificationMail(
         {
             return (
                 await context.ControlPlans.Where(plan => plan.Id == planId).Select(plan => plan.Title)
+                    .SingleAsync(cancellationToken),
+                options.Value.CreateNotificationsLink());
+        }
+
+        if (row.EnvironmentObligationId is { } obligationId)
+        {
+            return (
+                await context.EnvironmentObligations.Where(duty => duty.Id == obligationId).Select(duty => duty.Name)
                     .SingleAsync(cancellationToken),
                 options.Value.CreateNotificationsLink());
         }

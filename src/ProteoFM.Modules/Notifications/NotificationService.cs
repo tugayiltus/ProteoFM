@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.EnvironmentDuties;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Identity;
@@ -35,12 +36,13 @@ namespace ProteoFM.Modules.Notifications;
 /// <param name="IncidentId">
 /// The same for a security incident. It comes without a title and without a name, because the list is open to every eye.
 /// </param>
+/// <param name="EnvironmentObligationId">The same for an environmental obligation, with its name as the title.</param>
 public sealed record NotificationItem(
     Guid Id, NotificationKind Kind, string? ActorName, Guid? WorkOrderId, string? Number, string? Title,
     DateTimeOffset CreatedAt, DateTimeOffset? ReadAt, Guid? FindingId = null, Guid? ControlPlanId = null,
     Guid? CertificateId = null, Guid? CleaningRoundId = null, Guid? ProposalId = null,
     NotifiedLeave? Leave = null, Guid? VendorId = null, Guid? ConversationId = null, Guid? PatrolRoundId = null,
-    Guid? IncidentId = null);
+    Guid? IncidentId = null, Guid? EnvironmentObligationId = null);
 
 /// <param name="Name">Who asked for the leave.</param>
 /// <param name="LastDay">Belongs to the leave.</param>
@@ -52,7 +54,7 @@ public sealed record UnreadCount(int Count);
 public sealed class NotificationService(
     ProteoDbContext context, OrganizationAccess organization, WorkOrderReader workOrders, NotificationAccess access,
     FindingReader findings, ControlPlanReader reminders, CertificateReader papers, InspectionRoundReader rounds,
-    PersonDirectory people, TimeProvider clock)
+    PersonDirectory people, EnvironmentReader duties, TimeProvider clock)
 {
     /// <summary>The latest first.</summary>
     public Task<Page<NotificationItem>> ListAsync(
@@ -269,6 +271,11 @@ public sealed class NotificationService(
                 .Where(row => incidentIds.Contains(row.Id)
                     && (incidentScope.FacilityIds == null || incidentScope.FacilityIds.Contains(row.FacilityId)))
                 .Select(row => row.Id).ToHashSetAsync(cancellationToken);
+        var obligationIds = rows.Select(row => row.EnvironmentObligationId).OfType<Guid>().ToList();
+        var obligations = !seesWork || obligationIds.Count == 0
+            ? []
+            : await duties.Visible(grants, userId).Where(row => obligationIds.Contains(row.Id))
+                .ToDictionaryAsync(row => row.Id, row => row.Name, cancellationToken);
         var actorIds = rows.Select(row => row.ActorId).ToList();
         var actors = await context.MemberProfiles.Where(profile => actorIds.Contains(profile.UserId))
             .ToDictionaryAsync(profile => profile.UserId, profile => profile.DisplayName, cancellationToken);
@@ -290,6 +297,9 @@ public sealed class NotificationService(
                 var vendorId = row.VendorId is { } partner && vendors.ContainsKey(partner) ? row.VendorId : null;
                 var conversationId = row.ConversationId is { } spoken && conversations.ContainsKey(spoken)
                     ? row.ConversationId : null;
+                var obligationId = row.EnvironmentObligationId is { } duty && obligations.ContainsKey(duty)
+                    ? row.EnvironmentObligationId
+                    : null;
                 var title = row.FileId is { } fileId ? files.GetValueOrDefault(fileId)
                     : findingId is { } known ? found[known]
                     : controlPlanId is { } control ? controls[control]
@@ -298,18 +308,19 @@ public sealed class NotificationService(
                     : roundId is { } seen ? zones[seen]
                     : patrolId is { } patrol ? routes[patrol]
                     : proposalId is { } shown ? proposals[shown]
-                    : vendorId is { } vendor ? vendors[vendor] : subject?.Title;
+                    : vendorId is { } vendor ? vendors[vendor]
+                    : obligationId is { } owed ? obligations[owed] : subject?.Title;
 
                 // The portal does not say who decided, so the notification does not either.
                 var leave = row.LeaveRequestId is { } leaveId ? leaves.GetValueOrDefault(leaveId) : null;
                 var isShown = subject is not null || findingId is not null || roundId is not null || leave is not null
-                    || conversationId is not null || patrolId is not null;
+                    || conversationId is not null || patrolId is not null || obligationId is not null;
                 var actor = isShown && !isForRequester && row.ActorId is { } actorId
                     ? actors.GetValueOrDefault(actorId) : null;
                 return new NotificationItem(
                     row.Id, row.Kind, actor, subject?.Id, subject?.Number, title, row.CreatedAt, row.ReadAt,
                     findingId, controlPlanId, certificateId, roundId, proposalId, leave, vendorId, conversationId,
-                    patrolId, incidentId);
+                    patrolId, incidentId, obligationId);
             }),
         ];
     }

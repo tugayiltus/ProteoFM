@@ -925,6 +925,35 @@ internal static class IsolationSeed
             now(), 1
         FROM org.work_orders WHERE tenant_id = $1
         """,
+        $$"""
+        WITH obligation AS (
+            INSERT INTO org.environment_obligations (tenant_id, id, facility_id, medium, name, source, responsible_id,
+                procedure_id, field_id, unit, period_unit, period_every, starts_on, grace_days, created_by, created_at,
+                next_look_at, version)
+            SELECT $1, gen_random_uuid(), site.id, 'Water', 'E', 'E', {{Member}}, form.id, gen_random_uuid(), 'm3', 'Month',
+                1, '2099-01-01', 0, {{Person}}, now(), '2099-01-01Z', 1
+            FROM (SELECT id FROM org.facilities WHERE tenant_id = $1 LIMIT 1) site,
+                (SELECT id FROM org.procedures WHERE tenant_id = $1 LIMIT 1) form
+            RETURNING id, facility_id),
+        threshold AS (
+            INSERT INTO org.environment_thresholds (tenant_id, id, facility_id, obligation_id, number, most, basis, state,
+                written_by, written_at, decided_by, decided_at)
+            SELECT $1, gen_random_uuid(), facility_id, id, 1, 1, 'E', 'Approved', {{Person}}, now(), gen_random_uuid(), now()
+            FROM obligation RETURNING id, facility_id, obligation_id),
+        period AS (
+            INSERT INTO org.environment_periods (tenant_id, id, facility_id, obligation_id, first_day, last_day, due_at, value,
+                threshold_id, outcome, recorded_at, recorded_by)
+            SELECT $1, gen_random_uuid(), facility_id, obligation_id, '2099-01-01', '2099-01-31', '2099-02-01Z', 2, id,
+                'Outside', now(), {{Person}}
+            FROM threshold RETURNING id, facility_id, obligation_id),
+        breach AS (
+            INSERT INTO org.environment_breaches (tenant_id, id, facility_id, obligation_id, period_id, kind, finding_id,
+                created_at)
+            SELECT $1, gen_random_uuid(), period.facility_id, period.obligation_id, period.id, 'Threshold', finding.id, now()
+            FROM period, (SELECT id FROM org.findings WHERE tenant_id = $1) finding)
+        INSERT INTO org.environment_documents (tenant_id, id, facility_id, obligation_id, name, created_by, created_at)
+        SELECT $1, gen_random_uuid(), facility_id, id, 'E', {{Person}}, now() FROM obligation
+        """,
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """

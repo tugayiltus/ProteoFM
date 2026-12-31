@@ -5,6 +5,7 @@ import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
 import { roundAddress } from '../cleaning/rounds';
 import { certificateAddress, controlAddress } from '../controls/controls';
+import { obligationAddress } from '../environment/environment';
 import { findingAddress } from '../findings/findings';
 import { conversationAddress } from '../messages/messages';
 import { proposalAddress } from '../parts/parts';
@@ -26,7 +27,7 @@ const messageKey = (orgId: string) => [...preferencesKey(orgId), 'messages'] as 
 /** Where a notification leads. A person who asked for the work reads it in the portal. */
 export function notificationAddress({
   kind, workOrderId, findingId, controlPlanId, certificateId, cleaningRoundId, proposalId, leave, conversationId, patrolRoundId,
-  incidentId,
+  incidentId, environmentObligationId,
 }: NotificationItem): string | null {
   if (conversationId) {
     return conversationAddress(conversationId);
@@ -58,6 +59,10 @@ export function notificationAddress({
 
   if (certificateId) {
     return certificateAddress(certificateId);
+  }
+
+  if (environmentObligationId) {
+    return obligationAddress(environmentObligationId);
   }
 
   if (proposalId) {

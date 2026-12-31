@@ -24,7 +24,8 @@ public sealed record NotificationPreferences(
             or NotificationKind.FindingOverdue or NotificationKind.FindingEscalated or NotificationKind.ControlDue
             or NotificationKind.CertificateEnding or NotificationKind.CleaningRoundLate
             or NotificationKind.VendorDocumentEnding or NotificationKind.VendorContractEnding
-            or NotificationKind.PatrolPointMissed => Overdue,
+            or NotificationKind.PatrolPointMissed or NotificationKind.EnvironmentBreached
+            or NotificationKind.EnvironmentDocumentEnding => Overdue,
 
         // Nobody else does this work, so it is not one of the messages that can be turned off.
         NotificationKind.ApprovalRequested or NotificationKind.WorkPermitSubmitted => true,
