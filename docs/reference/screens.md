@@ -1773,6 +1773,18 @@ connection shows.
 - **API of the annual plans:** `GET /annual-budgets`.
 - **Tests:** `budgets.test.tsx`, `plans.test.tsx`, `costs.spec.ts`, `screens.spec.ts`, `BudgetTests`, `AnnualBudgetTests`.
 
+## `/budgets/scenario` Maintenance scenario
+
+- **Who:** `ManageWorkOrders` and `ViewStockCosts` for the site. The other pages of the costs show the link only to these people.
+- **Question:** first and last day, site, and one active maintenance plan with another distance. All of it stands in the address.
+  Without days it is the twelve months after this one.
+- **Answer:** number of works and expected cost of both distances over the same days, and their difference in words. Then all
+  works of the period, and what was spent on the same days a year before. Currencies are never added. A cost that nobody knows
+  yet is "Not known yet", not 0.
+- **Nothing changes:** the page says that a scenario changes no plan, and it sends no write.
+- **API:** `GET /budget-scenarios`, `GET /maintenance-plans`.
+- **Tests:** `scenario.test.tsx`, `budgets.spec.ts`, `screens.spec.ts`, `BudgetScenarioTests`.
+
 ## `/budgets/annual/new` New annual plan
 
 - **Who:** `ManageCosts` in every site of the plan.

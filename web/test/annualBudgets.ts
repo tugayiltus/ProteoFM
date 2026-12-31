@@ -1,6 +1,7 @@
 import type { components } from '../src/api/schema';
 import type { FakeApi } from './fakeApi';
 import { OTHER_SITE, SITE } from './locations';
+import { ACTIVE_PLAN } from './maintenance';
 import { NORTH } from './people';
 
 type Schemas = components['schemas'];
@@ -94,3 +95,27 @@ export function onAnnualBudgets(api: FakeApi) {
     }),
   });
 }
+
+export const SCENARIO = `/orgs/${NORTH.id}/budget-scenarios`;
+const lira = (amount: number) => [{ currency: 'TRY', amount }];
+
+/** Four works in three months each, 1,000 a work. With four months between them three works are left. */
+export const PLAIN_SCENARIO: Schemas['BudgetScenario'] = {
+  from: '2027-02-01', to: '2028-01-31', isWithoutLabour: false, comparison: null, totals: lira(4000),
+  plans: [
+    { planId: ACTIVE_PLAN.id, title: 'Check the pump', facilityId: SITE.id, unit: 'Month', every: 3, works: 4, basisWorks: 6, costs: lira(4000) },
+    { planId: id('d420'), title: 'Clean the tank', facilityId: OTHER_SITE.id, unit: 'Month', every: 6, works: 2, basisWorks: 0, costs: [] },
+  ],
+  earlierUse: [
+    { facilityId: SITE.id, kind: 'Part', currency: 'TRY', amount: 2500 }, { facilityId: SITE.id, kind: 'Part', currency: 'EUR', amount: 90 },
+  ],
+};
+export const COMPARED: NonNullable<Schemas['BudgetScenario']['comparison']> = {
+  planId: ACTIVE_PLAN.id, worksDifference: -1, costDifference: lira(-1000),
+  current: { unit: 'Month', every: 3, works: 4, costs: lira(4000) }, alternative: { unit: 'Month', every: 4, works: 3, costs: lira(3000) },
+};
+
+/** Compares only when a plan and a distance are asked for, like the server. */
+export const onScenario = (api: FakeApi) => api.on({
+  [`GET ${SCENARIO}`]: (_body, _path, query) => ({ ...PLAIN_SCENARIO, comparison: query?.get('planId') && query.get('every') ? COMPARED : null }),
+});

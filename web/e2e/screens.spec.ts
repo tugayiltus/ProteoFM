@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { onAnnualBudgets, YEAR_PLAN } from '../test/annualBudgets';
+import { onAnnualBudgets, onScenario, YEAR_PLAN } from '../test/annualBudgets';
 import { onAssetLife } from '../test/assetLife';
 import { BOOSTER, MOTOR, SCRAPPED } from '../test/assets';
 import { MAKE_UP, MISSED_CLEANING, MORNING_CLEANING, WAITING_CLEANING } from '../test/cleaning';
 import { LDAP, OIDC } from '../test/connections';
 import { OUTSIDE, RESTING, VESSEL, YEARLY } from '../test/controls';
-import { MANAGING_COSTS, onCosts } from '../test/costs';
+import { onCosts, PLANNING_COSTS } from '../test/costs';
 import { MORNING_VIEW, MY_NOTES } from '../test/dashboards';
 import { NOISE, WASTE_WATER } from '../test/environment';
 import { problem } from '../test/fakeApi';
@@ -18,7 +18,7 @@ import { CODE } from '../test/invitations';
 import { LINK_CODE, PROOF_CODE } from '../test/joining';
 import { REVOKED_CODE } from '../test/labels';
 import { BUILDING, FLOOR, ROOM, SITE } from '../test/locations';
-import { ACTIVE_PLAN, DRAFT_PLAN, MOVED_PERIOD, SUSPENDED_PLAN } from '../test/maintenance';
+import { ACTIVE_PLAN, DRAFT_PLAN, MOVED_PERIOD, onMaintenance, SUSPENDED_PLAN } from '../test/maintenance';
 import { COLD_STORE, PRESSURE } from '../test/measurements';
 import { BORA } from '../test/members';
 import { DIRECT } from '../test/messages';
@@ -217,11 +217,13 @@ const COST_PAGES = [
   '/budgets?tab=annual', `/budgets?tab=annual&site=${SITE.id}&year=2027&page=2`, '/budgets/annual/new',
   `/budgets/annual/${YEAR_PLAN.id}`, `/budgets/annual/${YEAR_PLAN.id}?by=site&site=${SITE.id}`, `/budgets/annual/${YEAR_PLAN.id}?tab=commitments&month=3`,
   `/budgets/annual/${YEAR_PLAN.id}?tab=versions&version=1`, `/budgets/annual/${YEAR_PLAN.id}/edit`,
+  '/budgets/scenario', `/budgets/scenario?site=${SITE.id}&from=2027-02-01&to=2028-01-31&plan=${ACTIVE_PLAN.id}&every=4&unit=Month`,
 ];
 
 for (const path of COST_PAGES) {
   test(`${path} is accessible and fits on a narrow screen with large text`, async ({ page }) => {
-    await open(page, path, onAssetLife(onAnnualBudgets(onCosts(server()))).on({ 'GET /me': administrator({ permissions: MANAGING_COSTS }) }));
+    const api = onScenario(onAssetLife(onAnnualBudgets(onCosts(onMaintenance(server())))));
+    await open(page, path, api.on({ 'GET /me': administrator({ permissions: PLANNING_COSTS }) }));
     await expectGoodScreen(page);
   });
 }
