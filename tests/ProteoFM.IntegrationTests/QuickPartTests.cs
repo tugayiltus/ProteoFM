@@ -408,22 +408,22 @@ public sealed class QuickPartTests(DatabaseFixture database) : IntegrationTestBa
     [Fact]
     public async Task MoreKnownEntriesThanTheAnswerHoldsAreNotMissing()
     {
-        const int entries = 502;
+        const int Entries = 502;
         var connection = await ConnectAsync();
         await SucceedAsync(SendEventAsync(connection, OrderEvent("PO-1")));
         await Organization.ExecuteAsync(
             "INSERT INTO org.inbox_events SELECT (jsonb_populate_record(entry, "
             + "jsonb_build_object('id', gen_random_uuid(), 'external_key', 'PO-' || number))).* "
             + "FROM org.inbox_events entry, generate_series(2, $2) number WHERE entry.tenant_id = $1",
-            Organization.Id, entries);
-        Assert.Equal(entries, await CountAsync("inbox_events"));
+            Organization.Id, Entries);
+        Assert.Equal(Entries, await CountAsync("inbox_events"));
         await WriteAsync(
-            [.. Enumerable.Range(1, entries + 1).Select(number => RecordOf("erp", OrderEvent($"PO-{number}")))]);
+            [.. Enumerable.Range(1, Entries + 1).Select(number => RecordOf("erp", OrderEvent($"PO-{number}")))]);
 
         var answer = await Admin.ReadAsync($"{Connectors}/{connection.Id}/differences?kind=Order");
 
         var difference = Assert.Single(RowsOf(answer, "differences"));
-        Assert.Equal(($"PO-{entries + 1}", "Missing"), (TextOf(difference, "key"), TextOf(difference, "kind")));
+        Assert.Equal(($"PO-{Entries + 1}", "Missing"), (TextOf(difference, "key"), TextOf(difference, "kind")));
     }
 
     /// <summary>A supplier always has its sites. One without any is unknown everywhere, also to a connection for all sites.</summary>
