@@ -161,10 +161,13 @@ internal static class ReportEndpoints
         string viewId, HttpContext http, OperationViewService service, CancellationToken cancellationToken,
         DateOnly? from = null, TimeOnly? fromTime = null, DateOnly? to = null, TimeOnly? toTime = null,
         Guid? facilityId = null, Guid? workTypeId = null, WorkOrderStatus? status = null, Guid? departmentId = null,
-        Guid? teamId = null, bool byPerson = false, int? page = null, int? pageSize = null) =>
+        Guid? teamId = null, bool byPerson = false, WorkPriority? priority = null, Guid? assigneeId = null,
+        Guid? shiftId = null, int? hour = null, int? page = null, int? pageSize = null) =>
         TypedResults.Ok(await service.ReadAsync(
             http.GetSession(), viewId,
-            FilterOf(from, fromTime, to, toTime, facilityId, workTypeId, status, departmentId, teamId, byPerson),
+            FilterOf(
+                from, fromTime, to, toTime, facilityId, workTypeId, status, departmentId, teamId, byPerson, priority, assigneeId,
+                shiftId, hour),
             new PageRequest(page, pageSize), cancellationToken));
 
     /// <summary>The works behind one count of a view. Without a row it is a count of the totals.</summary>
@@ -173,12 +176,16 @@ internal static class ReportEndpoints
         CancellationToken cancellationToken, string? row = null, DateOnly? from = null, TimeOnly? fromTime = null,
         DateOnly? to = null, TimeOnly? toTime = null, Guid? facilityId = null, Guid? workTypeId = null,
         WorkOrderStatus? status = null, Guid? departmentId = null, Guid? teamId = null, bool byPerson = false,
+        WorkPriority? priority = null, Guid? assigneeId = null, Guid? shiftId = null, int? hour = null,
         int? page = null, int? pageSize = null)
     {
         QueryValues.Check(("figure", figure));
         return TypedResults.Ok(await service.ListWorksAsync(
             http.GetSession(), viewId,
-            FilterOf(from, fromTime, to, toTime, facilityId, workTypeId, status, departmentId, teamId, byPerson), row, figure,
+            FilterOf(
+                from, fromTime, to, toTime, facilityId, workTypeId, status, departmentId, teamId, byPerson, priority, assigneeId,
+                shiftId, hour),
+            row, figure,
             new PageRequest(page, pageSize), cancellationToken));
     }
 
@@ -186,23 +193,27 @@ internal static class ReportEndpoints
         string viewId, ExportFormat format, HttpContext http, OperationViewService service,
         CancellationToken cancellationToken, string? language = null, DateOnly? from = null, TimeOnly? fromTime = null,
         DateOnly? to = null, TimeOnly? toTime = null, Guid? facilityId = null, Guid? workTypeId = null,
-        WorkOrderStatus? status = null, Guid? departmentId = null, Guid? teamId = null, bool byPerson = false)
+        WorkOrderStatus? status = null, Guid? departmentId = null, Guid? teamId = null, bool byPerson = false,
+        WorkPriority? priority = null, Guid? assigneeId = null, Guid? shiftId = null, int? hour = null)
     {
         QueryValues.Check(("format", format));
         return http.Download(await service.ExportAsync(
             http.GetSession(), viewId,
-            FilterOf(from, fromTime, to, toTime, facilityId, workTypeId, status, departmentId, teamId, byPerson), format,
-            language, cancellationToken));
+            FilterOf(
+                from, fromTime, to, toTime, facilityId, workTypeId, status, departmentId, teamId, byPerson, priority, assigneeId,
+                shiftId, hour),
+            format, language, cancellationToken));
     }
 
     private static OperationFilter FilterOf(
         DateOnly? from, TimeOnly? fromTime, DateOnly? to, TimeOnly? toTime, Guid? facilityId, Guid? workTypeId,
-        WorkOrderStatus? status, Guid? departmentId, Guid? teamId, bool byPerson)
+        WorkOrderStatus? status, Guid? departmentId, Guid? teamId, bool byPerson, WorkPriority? priority,
+        Guid? assigneeId, Guid? shiftId, int? hour)
     {
-        QueryValues.Check(("status", status));
+        QueryValues.Check(("status", status), ("priority", priority));
         return new OperationFilter(
             WorkPeriod.Read(false, from, to, fromTime, toTime), facilityId, workTypeId, status, departmentId, teamId,
-            byPerson);
+            byPerson, priority, assigneeId, shiftId, hour);
     }
 
     private static WorkOrderFilter FilterOf(

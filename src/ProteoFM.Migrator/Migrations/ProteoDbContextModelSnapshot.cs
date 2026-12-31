@@ -8794,6 +8794,12 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("character varying(2000)")
                         .HasColumnName("personal_data_note");
 
+                    b.Property<int>("RepeatDays")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(30)
+                        .HasColumnName("repeat_days");
+
                     b.Property<string>("Sector")
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
@@ -8825,6 +8831,8 @@ namespace ProteoFM.Migrator.Migrations
 
                     b.ToTable("tenants", "platform", t =>
                         {
+                            t.HasCheckConstraint("ck_tenants_repeat_days", "repeat_days BETWEEN 1 AND 365");
+
                             t.HasCheckConstraint("ck_tenants_slug", "slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'");
                         });
                 });

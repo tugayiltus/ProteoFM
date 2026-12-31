@@ -12,7 +12,7 @@ namespace ProteoFM.Modules.Reports;
 
 /// <summary>The views that count works or show them one by one.</summary>
 public sealed class OperationWorkViews(
-    ProteoDbContext context, OperationWorks works, LocationReader locations, CostReader costs)
+    ProteoDbContext context, OperationWorks works, OperationPlaceReader places, CostReader costs)
 {
     private const int DaysInWeek = 7;
 
@@ -149,36 +149,15 @@ public sealed class OperationWorkViews(
     internal async Task<OperationSheet> LocationsAsync(OperationQuestion question, CancellationToken cancellationToken)
     {
         var lives = await works.ReadLivesAsync(question, cancellationToken);
-
-        // Without the right to see locations a work stands at its site, as if nobody had said where exactly.
-        Guid PlaceOf(WorkOrder row) => question.Sites[row.FacilityId].ShowsLocations ? row.LocationId ?? row.FacilityId : row.FacilityId;
-        var places = lives.Select(life => PlaceOf(life.Work)).Distinct().ToList();
-        var paths = await locations.PathAsync(places, cancellationToken);
-        var steps = paths.Values.SelectMany(path => path).Select(step => step.Id).Distinct().ToList();
-        var kinds = await context.LocationNodes.Where(row => steps.Contains(row.Id))
-            .ToDictionaryAsync(row => row.Id, row => row.Kind, cancellationToken);
+        var found = await places.ReadAsync(question, lives.ConvertAll(life => life.Work), cancellationToken);
         return new OperationSheet(
             [
-                .. lives.GroupBy(life => (Place: PlaceOf(life.Work), life.Work.FacilityId))
-                    .Select(group => (group.Key, Lives: group.ToList(), Names: paths[group.Key.Place]
-                        .Select(step => (Kind: kinds[step.Id], step.Name)).ToLookup(step => step.Kind, step => step.Name)))
-                    .OrderBy(group => string.Join('\n', paths[group.Key.Place].Select(step => step.Name)), question.Names)
-                    .ThenBy(group => group.Key.Place)
-                    .Select(group =>
-                    {
-                        OperationFigure StepOf(LocationKind kind) => question.Sites[group.Key.FacilityId].ShowsLocations
-                            ? OperationFigure.Of(string.Join(" / ", group.Names[kind]) is { Length: > 0 } name ? name : null)
-                            : OperationFigure.Missing(OperationGap.NoRight);
-                        return new OperationLine(
-                            group.Key.Place.ToString(),
-                            new Dictionary<OperationColumnId, OperationFigure>(StatesOf(group.Lives, question))
-                            {
-                                [OperationColumnId.Site] = OperationFigure.Of(question.Sites[group.Key.FacilityId].Name),
-                                [OperationColumnId.Building] = StepOf(LocationKind.Building),
-                                [OperationColumnId.Floor] = StepOf(LocationKind.Floor),
-                                [OperationColumnId.Area] = StepOf(LocationKind.Area),
-                            });
-                    }),
+                .. lives.GroupBy(life => (Place: found.PlaceOf(life.Work), life.Work.FacilityId))
+                    .OrderBy(group => found.PathOf(group.Key.Place), question.Names).ThenBy(group => group.Key.Place)
+                    .Select(group => new OperationLine(
+                        group.Key.Place.ToString(),
+                        new Dictionary<OperationColumnId, OperationFigure>(
+                            [.. StatesOf([.. group], question), .. found.StepsOf(group.Key.Place, group.Key.FacilityId)]))),
             ],
             new OperationLine(string.Empty, StatesOf(lives, question)));
     }
@@ -296,7 +275,7 @@ public sealed class OperationWorkViews(
         return (amounts.ToLookup(row => row.WorkOrderId!.Value, row => new OperationAmount(row.Currency, row.Amount)), [.. partial]);
     }
 
-    private static OperationLine LineOf(
+    internal static OperationLine LineOf(
         OperationQuestion question, WorkOrder row, Dictionary<OperationColumnId, OperationFigure> figures)
     {
         figures[OperationColumnId.Works] = OperationFigure.Count([row.Id]);
@@ -307,12 +286,12 @@ public sealed class OperationWorkViews(
         };
     }
 
-    private static OperationLine TotalOf(IEnumerable<Guid> ids) => new(
+    internal static OperationLine TotalOf(IEnumerable<Guid> ids) => new(
         string.Empty,
         new Dictionary<OperationColumnId, OperationFigure> { [OperationColumnId.Works] = OperationFigure.Count(ids) });
 
     /// <summary>How the works stand now, and which of them were finished in the period.</summary>
-    private static Dictionary<OperationColumnId, OperationFigure> StatesOf(
+    internal static Dictionary<OperationColumnId, OperationFigure> StatesOf(
         List<OperationLife> lives, OperationQuestion question)
     {
         var open = lives.FindAll(life => WorkMeasures.IsOpen(life.Work.Status));
@@ -374,14 +353,14 @@ public sealed class OperationWorkViews(
         return parts;
     }
 
-    private static DateTimeOffset? FirstOf(IEnumerable<DateTimeOffset> times) =>
+    internal static DateTimeOffset? FirstOf(IEnumerable<DateTimeOffset> times) =>
         times.Select(time => (DateTimeOffset?)time).Min();
 
-    private static DateTimeOffset Earlier(DateTimeOffset one, DateTimeOffset other) => one < other ? one : other;
+    internal static DateTimeOffset Earlier(DateTimeOffset one, DateTimeOffset other) => one < other ? one : other;
 
     private static DateOnly Earlier(DateOnly one, DateOnly other) => one < other ? one : other;
 
-    private static string KeyOf(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    internal static string KeyOf(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private sealed record Part(DateOnly On, DateTimeOffset Start, DateTimeOffset End);
 }

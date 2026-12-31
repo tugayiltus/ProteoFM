@@ -14,13 +14,16 @@ namespace ProteoFM.Modules.Organizations;
 /// <param name="LogoState">What is known about the logo that was chosen last. Null without one.</param>
 /// <param name="Version">Has to be sent back with a change.</param>
 /// <param name="PersonalDataNote">What the organization says about keeping and deleting personal data, if anything.</param>
+/// <param name="RepeatDays">The days in which a second fault of the same kind at the same asset counts as a repeated one.</param>
 public sealed record OrganizationSettings(
     string Name, string Slug, string DefaultLocale, string TimeZone, Guid? LogoId, FileScanState? LogoState,
-    int Version, string? PersonalDataNote = null);
+    int Version, string? PersonalDataNote = null, int RepeatDays = Tenant.DefaultRepeatDays);
 
 /// <param name="PersonalDataNote">Without it the text stays, because older clients do not know it. An empty one removes it.</param>
+/// <param name="RepeatDays">Without it the number stays, for the same reason.</param>
 public sealed record OrganizationSettingsChange(
-    string? Name, string? DefaultLocale, string? TimeZone, int Version, string? PersonalDataNote = null);
+    string? Name, string? DefaultLocale, string? TimeZone, int Version, string? PersonalDataNote = null,
+    int? RepeatDays = null);
 
 public enum SetupStep
 {
@@ -73,6 +76,7 @@ public sealed class SettingsService(
                 tenant.PersonalDataNote = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
             }
 
+            tenant.RepeatDays = change.RepeatDays ?? tenant.RepeatDays;
             tenant.Version++;
             events.Audit(
                 "organization.settings_changed", "organization", tenant.Id, active.UserId, new { tenant.Version });
@@ -112,6 +116,11 @@ public sealed class SettingsService(
             errors["timeZone"] = ["not_supported"];
         }
 
+        if (change.RepeatDays is < 1 or > Tenant.MostRepeatDays)
+        {
+            errors["repeatDays"] = ["not_supported"];
+        }
+
         RejectedException.ThrowIfAny(errors);
     }
 
@@ -122,6 +131,6 @@ public sealed class SettingsService(
         return new OrganizationSettings(
             tenant.Name, tenant.Slug, tenant.DefaultLocale, tenant.TimeZone,
             logo?.ScanState == FileScanState.Clean ? logo.Id : null, logo?.ScanState, tenant.Version,
-            tenant.PersonalDataNote);
+            tenant.PersonalDataNote, tenant.RepeatDays);
     }
 }

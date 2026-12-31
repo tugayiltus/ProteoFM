@@ -11,15 +11,20 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
+import { DemandByHour } from './DemandByHour';
 import { OperationFile } from './OperationFile';
 import { OperationFilters } from './OperationFilters';
 import { OperationPivot } from './OperationPivot';
 import { OperationProblem } from './OperationProblem';
 import { OperationTable, OperationTotals } from './OperationTable';
+import { StateStrips } from './StateStrips';
 import { TimeHelp } from './TimeHelp';
+import { ViewHelp } from './ViewHelp';
+import { WorkSteps } from './WorkSteps';
 import { questionOf } from './filter';
 import { knownView, OPERATIONS_ADDRESS, useOperationView, useOperationViews, type OperationViewItem } from './operationViews';
 import { useSpanText } from './useSpanText';
+import { leftOut, originOf } from './ways';
 
 function Result({ view }: { view: OperationViewItem }) {
   const { t } = useTranslation();
@@ -29,10 +34,12 @@ function Result({ view }: { view: OperationViewItem }) {
   const question = questionOf(address, view);
   const { data, error } = useOperationView(view.id, question, address.page);
   const known = knownView(view.id);
+  const lost = leftOut(t, address.text);
   return (
     <VStack gap={6}>
       {known && <Text>{t(`operationViews.help.${known}`)}</Text>}
       <OperationFilters view={view} address={address} error={error} />
+      {lost.length > 0 && <Banner status="info" container="card" title={t('operationViews.leftOut', { filters: lost.join(', ') })} />}
       <OperationProblem error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
@@ -41,12 +48,19 @@ function Result({ view }: { view: OperationViewItem }) {
       {data?.hidesPersons && <Banner status="info" container="card" title={t('operationViews.hidesPersons')} />}
       <OperationFile id={view.id} question={question} isReady={data !== undefined} />
       {view.columns.some(({ id }) => id === 'ElapsedMinutes') && <TimeHelp />}
+      {data && <ViewHelp view={data} />}
       {data && <OperationTotals view={data} address={address} />}
+      {data?.id === 'V01' && data.rows.items.length > 0 && <DemandByHour view={data} />}
+      {data?.id === 'V05' && data.rows.items.length > 0 && <StateStrips view={data} />}
       {data?.pivot && data.rows.items.length > 0 && <OperationPivot view={data} pivot={data.pivot} address={address} />}
       {data && (
-        <ListFrame address={address} none={t('operationViews.none')} error={null} data={data.rows}>
-          <OperationTable name={known ? t(`operationViews.name.${known}`) : view.id} view={data} address={address} />
-        </ListFrame>
+        <WorkSteps>
+          {(choose) => (
+            <ListFrame address={address} none={t('operationViews.none')} error={null} data={data.rows}>
+              <OperationTable name={known ? t(`operationViews.name.${known}`) : view.id} view={data} address={address} onStep={choose} />
+            </ListFrame>
+          )}
+        </WorkSteps>
       )}
     </VStack>
   );
@@ -56,13 +70,19 @@ function Result({ view }: { view: OperationViewItem }) {
 export default function OperationViewPage() {
   const { t } = useTranslation();
   const { viewId = '' } = useParams();
+  const origin = originOf(t, useAddressFilter().text);
   const { data: views, error } = useOperationViews();
   const view = views?.find(({ id }) => id === viewId);
   const known = view && knownView(view.id);
   return (
     <Page
       title={known ? t(`operationViews.name.${known}`) : view?.id ?? t('operationViews.view')}
-      actions={<Button label={t('operationViews.title')} href={OPERATIONS_ADDRESS} />}
+      actions={(
+        <>
+          {origin && <Button label={t('operationViews.backTo', { page: origin.name })} href={origin.href} />}
+          <Button label={t('operationViews.title')} href={OPERATIONS_ADDRESS} />
+        </>
+      )}
     >
       <ProblemBanner error={error} />
       {!views && !error && <Spinner label={t('common.loading')} />}

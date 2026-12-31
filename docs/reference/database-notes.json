@@ -1,6 +1,7 @@
 {
   "platform.tenants": "The organizations. Every other row belongs to one of them, directly or through a person.",
   "platform.tenants.personal_data_note": "What the organization tells people about keeping and deleting their data.",
+  "platform.tenants.repeat_days": "The days in which a second fault of the same kind at the same asset counts as a repeated one.",
   "platform.tenants.slug": "The name in addresses, for example at sign-in.",
   "platform.tenants.sector": "The field of work that the founder chose. Empty for an organization of the operator.",
   "platform.tenants.is_tour_open": "Whether the start page shows the next steps to the administrators.",

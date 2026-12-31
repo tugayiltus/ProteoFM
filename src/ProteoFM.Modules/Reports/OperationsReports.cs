@@ -20,19 +20,19 @@ public sealed class OperationsReports(
     /// <summary>What the schedule shows at most.</summary>
     internal const int LongestCapacity = 42;
     private const int PageSize = 100;
-    private const string Postponed = PostponedWork.Action;
-    private const string Held = "work_order.held";
-    private const string Assigned = "work_order.assigned";
-    private const string PermitStopped = "work_order.permit_stopped";
-    private const string PermitReturned = "work_permit.handed_back";
+    internal const string Postponed = PostponedWork.Action;
+    internal const string Held = "work_order.held";
+    internal const string Assigned = "work_order.assigned";
+    internal const string PermitStopped = "work_order.permit_stopped";
+    internal const string PermitReturned = "work_permit.handed_back";
 
-    private static readonly string[] Assignments =
+    internal static readonly string[] Assignments =
     [
         Assigned, "work_order.assigned_automatically", "work_order.claimed", "work_order.call_taken",
     ];
 
     /// <summary>Everything that ends a stop. A second hold ends the first one, because it names another reason.</summary>
-    private static readonly string[] Stops =
+    internal static readonly string[] Stops =
     [
         Held, Postponed, "work_order.resumed", "work_order.postponement_ended", "work_order.started", "work_order.submitted",
         "work_order.closed", "work_order.cancelled", "work_order.reopened", Assigned, PermitStopped,
@@ -190,7 +190,7 @@ public sealed class OperationsReports(
 
     private static ReportKind KindOf(StopStep step) => step.Action switch
     {
-        Held => ReasonOf(step.Details),
+        Held => ReportKind.Of(ReasonOf(step.Details)),
         PermitStopped => ReportKind.Of(HoldReason.Approval),
         _ => ReportKind.Of(WorkOrderStatus.Postponed),
     };
@@ -335,13 +335,13 @@ public sealed class OperationsReports(
         : new ReportKind($"WorkType.{row.TypeId}", row.TypeName);
 
     /// <summary>The reason as the event of the hold names it.</summary>
-    private static ReportKind ReasonOf(string details)
+    internal static HoldReason ReasonOf(string details)
     {
         using var document = JsonDocument.Parse(details);
         var reason = document.RootElement.EnumerateObject()
             .Where(field => field.NameEquals("reason") || field.NameEquals("Reason"))
             .Select(field => field.Value.ToString()).FirstOrDefault();
-        return ReportKind.Of(Enum.TryParse<HoldReason>(reason, ignoreCase: true, out var known) ? known : HoldReason.Other);
+        return Enum.TryParse<HoldReason>(reason, ignoreCase: true, out var known) ? known : HoldReason.Other;
     }
 
     private static string NameOf(int year, int sequence, string title) =>

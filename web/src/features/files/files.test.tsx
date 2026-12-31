@@ -108,6 +108,23 @@ test('a file is deleted only after a question', async () => {
   await waitFor(() => expect(api.asked(`GET ${LIST}`)).toHaveLength(2));
 });
 
+test('after the last file is deleted, the focus goes to the title', async () => {
+  let items = [MANUAL];
+  const api = server().on({
+    [`GET ${LIST}`]: () => ({ items, total: items.length }),
+    [`DELETE ${ORG}/files/${MANUAL.id}`]: () => {
+      items = [];
+      return undefined;
+    },
+  });
+  const { user } = await openApp(PAGE, api);
+  const name = 'Delete manual.pdf';
+  await user.click((await rowOf(MANUAL.name)).getByRole('button', { name }));
+  await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name }));
+  await waitFor(() => expect(screen.queryByRole('button', { name })).not.toBeInTheDocument());
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+});
+
 test('a technician sees the files and changes none', async () => {
   await openApp(PAGE, server(['ViewAssets']));
 

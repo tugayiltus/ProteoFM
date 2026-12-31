@@ -115,6 +115,26 @@ public sealed class InspectionEvidenceTests(DatabaseFixture database, StorageFix
     }
 
     [Fact]
+    public async Task TheViewOfInspectionsCountsSignaturesAndOnlyTheInspectionShowsThem()
+    {
+        var id = await OwnAsync(await PublishedWithAsync(FilterField(), MediaField("signature", Signature, isRequired: true)));
+        await AnswerAsync(id, YesNo(Seal, true), Seal);
+        await SignAsync(Technician.Client, id, IdOf(await AddAsync(id, Signature)), 1);
+        await Organization.PassFilesAsync();
+        Assert.Equal(HttpStatusCode.OK, (await StepAsync(Technician.Client, id, "submit")).Status);
+        var reader = await SignInAsync("reader", Role.Requester);
+        await GiveOwnRoleAsync(reader, "Reader", "ViewReports", "ViewWorkOrders");
+
+        var answer = await Admin.TryOperationAsync("V08");
+
+        var row = Assert.Single(new OperationSheet(answer.Body).Rows);
+        Assert.Equal((id.ToString(), 1m), (row.Key, row.Value("Signatures")));
+        Assert.DoesNotContain("Caretaker", answer.Body.GetRawText(), StringComparison.Ordinal);
+        Assert.Empty((await reader.Client.OperationAsync("V08")).Rows);
+        Assert.Equal(HttpStatusCode.NotFound, (await reader.Client.GetAsync($"{Inspections}/{id}")).Status);
+    }
+
+    [Fact]
     public async Task ASignatureEndsWhenTheScanRefusesWhatItCovered()
     {
         var id = await OwnAsync(await PublishedWithAsync(

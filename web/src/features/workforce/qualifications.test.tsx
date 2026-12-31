@@ -76,3 +76,19 @@ test('a qualification is removed after a question', async () => {
   await user.click(within(await screen.findByRole('alertdialog', { name })).getByRole('button', { name }));
   await waitFor(() => expect(server.asked(route)).toHaveLength(1));
 });
+
+test('after the last qualification is removed, the focus stays inside the dialog', async () => {
+  let items = [ELECTRICAL_PROOF];
+  const { user, dialog } = await openQualifications({
+    [`GET ${PROOFS}`]: () => items,
+    [`DELETE ${PROOFS}/${ELECTRICAL_PROOF.id}`]: () => {
+      items = [];
+      return items;
+    },
+  });
+  const name = `Remove ${ELECTRICAL.name} from Jan 15, 2026`;
+  await user.click(dialog.getByRole('button', { name }));
+  await user.click(within(await screen.findByRole('alertdialog', { name })).getByRole('button', { name }));
+  expect(await dialog.findByText('No qualification')).toBeInTheDocument();
+  await waitFor(() => expect(dialog.getByRole('group', { name: 'Qualifications' })).toHaveFocus());
+});

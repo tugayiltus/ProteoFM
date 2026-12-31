@@ -1,6 +1,10 @@
 /** What an asset did. The chart shows one lane for each of them, always in this order. */
 export const CONDITIONS = ['Running', 'PlannedStop', 'UnplannedStop'] as const;
 export type Condition = (typeof CONDITIONS)[number];
+/** Words stand beside every one of them, so no color carries the meaning alone. */
+export const CONDITION_COLORS = {
+  Running: 'var(--color-success)', PlannedStop: 'var(--color-warning)', UnplannedStop: 'var(--color-error)',
+} as const satisfies Record<Condition, string>;
 
 /** Time without a change. The stretches of an answer have no gaps between them. */
 export interface Stretch { from: string; to: string; condition: Condition }

@@ -115,6 +115,17 @@ export function useShifts(site: string, state: StateFilter, page: number) {
   });
 }
 
+/** Every shift of a site, also the ones out of use, because work of the past can belong to them. */
+export function useAllShifts(site: string) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...workforceRoot(orgId), 'shifts', 'all', site],
+    queryFn: ({ signal }) => readAll((query) => (
+      unwrap(api.GET('/api/v1/orgs/{orgId}/shifts', { params: { path: { orgId }, query: { ...query, facilityId: site } }, signal }))
+    )),
+  });
+}
+
 /** How far the site lets the assistant assign work. */
 export function useAssignmentPolicy(site: string) {
   const orgId = useOrgId();

@@ -164,6 +164,28 @@ public sealed class SlaTests(DatabaseFixture database) : SlaTestBase(database)
     }
 
     [Fact]
+    public async Task ThePauseInTheViewGrowsWhileTheClockOfTheServiceLevelStands()
+    {
+        await PublishAsync(resolution: 600);
+        var id = await CreateAsync(Member);
+        await MoveAsync(Technician, id, "start", version => new { version });
+        await MoveAsync(Technician, id, "hold", version => new { version, reason = "Parts" });
+        var pausedAt = Now;
+
+        Assert.Equal((0m, 0m), await PauseAsync());
+        Api.Clock.Advance(TimeSpan.FromHours(2));
+
+        Same(pausedAt, (await ReadAsync(id)).GetProperty("sla").GetProperty("pausedAt"));
+        Assert.Equal((120m, 120m), await PauseAsync());
+
+        async Task<(decimal?, decimal?)> PauseAsync()
+        {
+            var row = Assert.Single((await Admin.OperationAsync("A13")).Rows);
+            return (row.Value("PausedMinutes"), row.Value("TotalWaitingMinutes"));
+        }
+    }
+
+    [Fact]
     public async Task PostponedWorkStopsTheClockUntilTheWorkerBringsItBack()
     {
         await PublishAsync();
