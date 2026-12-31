@@ -50,9 +50,15 @@ function MeterPicker({ value, onChange, status }: { value: Entry | null; onChang
       unwrap(api.GET('/api/v1/orgs/{orgId}/meters', { params })),
       unwrap(api.GET('/api/v1/orgs/{orgId}/measurements', { params })),
     ]);
-    return [...meters.items, ...measurements.items]
-      .filter(({ isActive, facilityId }) => isActive && isAllowedIn(account, 'ManageWorkOrders', facilityId))
-      .slice(0, LARGEST_ANSWER)
+    const isUsable = ({ isActive, facilityId }: { isActive: boolean; facilityId: string }) => (
+      isActive && isAllowedIn(account, 'ManageWorkOrders', facilityId)
+    );
+    const ofMeters = meters.items.filter(isUsable);
+    const ofMeasurements = measurements.items.filter(isUsable);
+    // Many meters leave half of the places to the measurements, or more when there are fewer meters.
+    const places = Math.max(LARGEST_ANSWER / 2, LARGEST_ANSWER - ofMeters.length);
+    const chosen = ofMeasurements.slice(0, places);
+    return [...ofMeters.slice(0, LARGEST_ANSWER - chosen.length), ...chosen]
       .map(({ id, name, unit }) => ({ id, label: `${name}, ${unit}` }));
   }, [orgId, account]);
   return (

@@ -38,6 +38,7 @@ public enum CostFilterLine
     WorkOrder,
     Department,
     Kind,
+    Currency,
 }
 
 /// <summary>The words of the files about the stock and the ledger.</summary>

@@ -62,9 +62,15 @@ public sealed class MeterFeed(
 
         var definition = await context.MeasurementDefinitions.AsNoTracking()
             .SingleOrDefaultAsync(row => row.MeterId == meter.Id, cancellationToken);
+        if (meter.Kind is MeterKind.Gauge)
+        {
+            live = await KeepNewestAsync(channel, live, cancellationToken);
+        }
+
         if (definition is not null)
         {
-            live = await KeepNewestAsync(channel, live, now, cancellationToken);
+            // An alarm tells what is true now, however seldom the channel sends.
+            live.RemoveAll(row => row.ObservedAt < now - Between);
         }
 
         var conversion = SampleUnits.Of(channel, meter.Unit);
@@ -102,16 +108,15 @@ public sealed class MeterFeed(
     }
 
     /// <summary>
-    /// An alarm tells what is true now. So only the newest value of a measurement is judged, and only when it is not old,
-    /// however seldom the channel sends.
+    /// A gauge shows a state, and an older state is over. So only its newest value is judged. A counter needs them all.
     /// </summary>
     private async Task<List<Sample>> KeepNewestAsync(
-        Channel channel, List<Sample> live, DateTimeOffset now, CancellationToken cancellationToken)
+        Channel channel, List<Sample> live, CancellationToken cancellationToken)
     {
         var newest = await context.Samples
             .Where(row => row.ChannelId == channel.Id && row.Quality != SampleQuality.Bad)
             .MaxAsync(row => (DateTimeOffset?)row.ObservedAt, cancellationToken);
-        return live.FindAll(row => row.ObservedAt == newest && row.ObservedAt >= now - Between);
+        return live.FindAll(row => row.ObservedAt == newest);
     }
 
     /// <summary>The same steps as for a reading of a person.</summary>

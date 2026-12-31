@@ -4,6 +4,7 @@ import type { components } from '../../api/schema';
 import { sendOnce } from '../../api/sendOnce';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { assetRoot, useOrgId } from '../assets/assets';
+import { channelRoot } from '../channels/channelRoot';
 import { workOrderRoot } from '../workOrders/workOrders';
 
 type Schemas = components['schemas'];
@@ -32,11 +33,12 @@ export const newMeterAddress = (assetId?: string) => `${METERS_ADDRESS}/new${ass
 
 const root = (orgId: string) => ['orgs', orgId, 'meters'] as const;
 
-/** Reads everything again that a reading can reach: also the work that it makes and the page of the asset. */
+/** Reads everything again that a reading can reach: also the course of the meter, the work that it makes and the page of the asset. */
 export function useRefreshMeters() {
   const orgId = useOrgId();
   const client = useQueryClient();
-  return () => Promise.all([root(orgId), workOrderRoot(orgId), assetRoot(orgId)].map((queryKey) => client.invalidateQueries({ queryKey })));
+  const roots = [root(orgId), channelRoot(orgId), workOrderRoot(orgId), assetRoot(orgId)];
+  return () => Promise.all(roots.map((queryKey) => client.invalidateQueries({ queryKey })));
 }
 
 export function useMeters({ search, site, asset, isOverdue, page }: {

@@ -4,8 +4,9 @@ import { problem } from '../test/fakeApi';
 import { CYCLES } from '../test/meters';
 import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
+/** Both fields search in their list, so each one is a button that opens it. */
 const choose = async (page: Page, field: RegExp, option: string) => {
-  await page.getByRole('combobox', { name: field }).click();
+  await page.getByRole('button', { name: field }).click();
   await page.getByRole('option', { name: option, exact: true }).click();
 };
 const fits = async (page: Page) => {
@@ -45,7 +46,7 @@ test('a machine is connected on a phone: a wrong unit is refused, an example che
   await expect(page.getByRole('heading', { level: 1, name: 'Pump controller' })).toBeVisible();
   expect(api.sent(create).at(-1)).toMatchObject({ meterId: CYCLES.meter.id, unit: 'pcs', source: 'Machine', expectedSeconds: 900 });
 
-  await page.getByRole('spinbutton', { name: /^Value/ }).fill('41500');
+  await page.getByRole('spinbutton', { name: /^Reading/ }).fill('41500');
   await page.getByRole('button', { name: 'Check the value' }).click();
   await expect(page.getByText('The value would be taken', { exact: true })).toBeVisible();
   await expect(page.getByText('This was only a check. Nothing was stored.').first()).toBeVisible();

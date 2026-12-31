@@ -1386,6 +1386,33 @@ public sealed class UpgradeTests(DatabaseFixture database)
     public Task TheIntegrationMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Interventions", "Integrations");
 
     [Fact]
+    public Task TheReportLanguageMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("Integrations", "ReportLanguage");
+
+    /// <summary>A plan that was there before has no language, so its recipients keep their own.</summary>
+    [Fact]
+    public async Task APlannedReportFromBeforeKeepsTheLanguageOfItsRecipients()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Integrations", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(
+            connection,
+            """
+            INSERT INTO org.report_schedules (tenant_id, id, user_id, facility_id, name, report_id, filter, format, frequency,
+                minute, recipient_ids, valid_until, state, next_run_at, created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'R', 'R01', '{}', 'Csv', 'Daily',
+                480, ARRAY[gen_random_uuid()], '2099-01-01', 'Active', now(), now(), 1)
+            """);
+
+        await context.Database.MigrateAsync("ReportLanguage", Token);
+
+        Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.report_schedules WHERE language IS NULL"));
+    }
+
+    [Fact]
     public async Task TheWayBackStopsWhileThereAreConnections()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();
@@ -1414,7 +1441,7 @@ public sealed class UpgradeTests(DatabaseFixture database)
     }
 
     [Fact]
-    public Task TheSensorMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Integrations", "Sensors");
+    public Task TheSensorMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("ReportLanguage", "Sensors");
 
     [Fact]
     public async Task TheWayBackStopsWhileThereAreChannels()
@@ -1435,13 +1462,13 @@ public sealed class UpgradeTests(DatabaseFixture database)
         var before = await DescribeAsync(connection);
 
         var refusal = await Assert.ThrowsAsync<PostgresException>(
-            () => context.Database.MigrateAsync("Integrations", Token));
+            () => context.Database.MigrateAsync("ReportLanguage", Token));
 
         Assert.StartsWith("There are channels of sensors", refusal.MessageText, StringComparison.Ordinal);
         Assert.Equal(before, await DescribeAsync(connection));
         Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.channels"));
         await ExecuteAsync(connection, "DELETE FROM org.channels");
-        await context.Database.MigrateAsync("Integrations", Token);
+        await context.Database.MigrateAsync("ReportLanguage", Token);
     }
 
     [Fact]

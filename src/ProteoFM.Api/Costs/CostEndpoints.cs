@@ -64,13 +64,13 @@ internal static class CostEndpoints
     private static async Task<FileContentHttpResult> ExportAsync(
         ExportFormat format, HttpContext http, CostExportService costs, CancellationToken cancellationToken,
         string? language = null, Guid? facilityId = null, Guid? assetId = null, Guid? workOrderId = null,
-        Guid? departmentId = null, CostKind? kind = null, DateOnly? from = null, DateOnly? to = null)
+        Guid? departmentId = null, CostKind? kind = null, DateOnly? from = null, DateOnly? to = null, string? currency = null)
     {
         QueryValues.Check(("format", format), ("kind", kind));
         return http.Download(await costs.ExportAsync(
             http.GetSession(),
-            new CostFilter(facilityId, assetId, workOrderId, departmentId, kind, WorkPeriod.Read(null, from, to)), format,
-            language, cancellationToken));
+            new CostFilter(facilityId, assetId, workOrderId, departmentId, kind, WorkPeriod.Read(null, from, to), currency),
+            format, language, cancellationToken));
     }
 
     private static async Task<Created<CostItem>> AddAsync(

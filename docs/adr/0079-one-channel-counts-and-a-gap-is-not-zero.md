@@ -34,8 +34,10 @@ same use as the same day among others.
 
 **Warnings stay where they are.** The channel that counts writes readings into the meter: at most one an hour, and one at once
 when the answer of a rule or a limit changes. The settlement of the meter then makes the work or the alarm, once for each
-crossing. A sample that arrives late stands in the trend and makes neither. Of a measurement only the newest sample is judged,
-and only when it is at most one hour old, whatever the expected interval is: an alarm tells what is true now.
+crossing. A sample that arrives late stands in the trend and makes neither. Of a gauge only the newest good or uncertain sample
+of the channel is judged, because an older state is over. It may be as old as the expected interval of the channel, or one hour
+when that is longer. For a measurement it is at most one hour old, whatever the expected interval is: an alarm tells what is true
+now.
 
 **Values only come in.** No route, no field and no outgoing call can reach a machine through a channel. The two checks answer
 what would be stored and store nothing.

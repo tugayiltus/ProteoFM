@@ -56,10 +56,52 @@ test('a report is planned for people who can open it, by the clock of a site', a
   await save(app, await plan(app));
   await closed();
   expect(server.sent(CREATE)).toEqual([{
-    name: 'Work of the week', reportId: COMPLETED_WORK.id, facilityId: SITE.id, filter: {}, format: 'Pdf', frequency: 'Weekly', day: 1, minute: 420,
+    name: 'Work of the week', reportId: COMPLETED_WORK.id, facilityId: SITE.id, filter: {}, format: 'Pdf', language: null, frequency: 'Weekly', day: 1, minute: 420,
     recipientIds: [ADA.id], validUntil: '2027-06-30',
   }]);
   expect(server.asked(`GET ${SCHEDULES}/recipients`)[0]).toBe(`reportId=${COMPLETED_WORK.id}`);
+});
+
+test('a plan can have one language for everybody, and the first choice leaves it to each recipient', async () => {
+  const server = planning({ [CREATE]: () => WEEKLY_WORK });
+  const app = await openApp(PLANS, server);
+  const dialog = await plan(app);
+  const language = dialog.getByRole('combobox', { name: /^Language of the mail and the file/ });
+  expect(language).toHaveTextContent('Language of each recipient');
+  expect(dialog.getByText(/^Everyone gets the mail in their own language/)).toBeInTheDocument();
+  await app.user.click(language);
+  const options = await listOf(language).findAllByRole('option', { hidden: true });
+  expect(options.map(({ textContent }) => textContent)).toEqual(['Language of each recipient', 'English', 'Türkçe', 'Deutsch', 'Français', 'Español']);
+  await app.user.click(listOf(language).getByRole('option', { name: 'Français', hidden: true }));
+  expect(await dialog.findByText('Everyone gets the mail and the file in this language.')).toBeInTheDocument();
+  await save(app, dialog);
+  await closed();
+  expect(server.sent(CREATE)).toEqual([expect.objectContaining({ language: 'fr' })]);
+});
+
+test('the language of a plan can be given back to each recipient', async () => {
+  const change = `PUT ${SCHEDULES}/${STOPPED_PLAN.id}`;
+  const server = planning({ [change]: () => undefined });
+  const app = await openApp(PLANS, server);
+  await chooseAction(app.user, STOPPED_PLAN.name, 'Change and start again');
+  const dialog = await dialogOf('Change and start again');
+  const language = dialog.getByRole('combobox', { name: /^Language of the mail and the file/ });
+  expect(language).toHaveTextContent('Deutsch');
+  await app.user.click(language);
+  await app.user.click(await listOf(language).findByRole('option', { name: 'Language of each recipient', hidden: true }));
+  await save(app, dialog, 'Save and start again');
+  await closed();
+  expect(server.sent(change)).toEqual([expect.objectContaining({ plan: expect.objectContaining({ language: null }) as unknown })]);
+});
+
+test('a refused language is told beside its field and keeps the entries', async () => {
+  const app = await openApp(PLANS, planning({ [CREATE]: () => problem(400, 'validation.failed', { errors: { language: ['not_supported'] } }) }));
+  const dialog = await plan(app);
+  await save(app, dialog);
+  const language = dialog.getByRole('combobox', { name: /^Language of the mail and the file/, hidden: true });
+  await waitFor(() => expect(language).toBeInvalid());
+  expect(dialog.getAllByText('Choose a value from the list.').length).toBeGreaterThan(0);
+  expect(dialog.getByRole('textbox', { name: /^Name/, hidden: true })).toHaveValue(' Work of the week ');
 });
 
 test('a plan that says nothing is not sent', async () => {
@@ -86,6 +128,8 @@ test('the list tells the next delivery and why a plan does not run', async () =>
   expect(active.getByText('Active')).toBeInTheDocument();
   expect(await active.findByText('Europe/Istanbul')).toBeInTheDocument();
   expect(active.getByText(/^Next: /)).toBeInTheDocument();
+  expect(active.queryByText(/^Language: /)).toBeNull();
+  expect((await rowOf(STOPPED_PLAN.name)).getByText('Language: Deutsch')).toBeInTheDocument();
   const refused = await rowOf(CLOSED_PLAN.name);
   expect(refused.getByText('Stopped: your right is missing')).toBeInTheDocument();
   expect(refused.getByText(/^You could not open this report yourself when it was due/)).toBeInTheDocument();
@@ -120,8 +164,8 @@ test('a stopped plan starts again through its entries, without a person who left
   expect(server.sent(change)).toEqual([{
     version: STOPPED_PLAN.version,
     plan: {
-      name: STOPPED_PLAN.name, reportId: STOPPED_PLAN.reportId, facilityId: SITE.id, filter: { facilityId: SITE.id }, format: 'Xlsx', frequency: 'Monthly',
-      day: 5, minute: 420, recipientIds: [ADA.id], validUntil: '2027-06-30',
+      name: STOPPED_PLAN.name, reportId: STOPPED_PLAN.reportId, facilityId: SITE.id, filter: { facilityId: SITE.id }, format: 'Xlsx', language: 'de',
+      frequency: 'Monthly', day: 5, minute: 420, recipientIds: [ADA.id], validUntil: '2027-06-30',
     },
   }]);
 });
