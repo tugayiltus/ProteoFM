@@ -14,6 +14,7 @@ public enum OperationFilterLine
     Hour,
     ByPerson,
     HidesPersons,
+    RepeatDays,
 }
 
 /// <summary>The words of the files with the operation views.</summary>
@@ -60,6 +61,9 @@ internal sealed class OperationFile(ExportTexts texts)
                 [words.Filters[OperationFilterLine.Hour], question.Filter.Hour is { } hour ? (object)hour : texts.All],
                 [words.Filters[OperationFilterLine.ByPerson], Said(question.Filter.ByPerson)],
                 [words.Filters[OperationFilterLine.HidesPersons], Said(hidesPersons)],
+                .. sheet.RepeatDays is { } days
+                    ? [[words.Filters[OperationFilterLine.RepeatDays], days]]
+                    : Array.Empty<IReadOnlyList<object?>>(),
             ]);
     }
 

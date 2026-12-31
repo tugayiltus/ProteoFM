@@ -141,6 +141,24 @@ public enum OperationColumnId
 
     /// <summary>In points of a hundred. Above zero when more is late than before.</summary>
     RateDifference,
+
+    /// <summary>What broke: the way it failed if somebody recorded it with the stop, else the category of the request.</summary>
+    FaultKind,
+
+    /// <summary>New faults. Neither planned work nor a work that was opened again.</summary>
+    Faults,
+
+    /// <summary>New faults with an earlier one of the same kind at the same asset, not longer ago than the organization set.</summary>
+    RepeatedFaults,
+
+    /// <summary>Works that a rule of repetition or a maintenance plan made.</summary>
+    PlannedRepeats,
+
+    /// <summary>Works that were opened again, each of them once.</summary>
+    Reopened,
+
+    /// <summary>How often works were opened again.</summary>
+    Reopenings,
 }
 
 public enum OperationColumnKind
@@ -200,6 +218,9 @@ public enum OperationGap
 
     /// <summary>There is nothing in the period that the value could be about.</summary>
     NoSamples,
+
+    /// <summary>Without an asset and a kind of fault nothing can be compared.</summary>
+    NoFaultKind,
 }
 
 /// <summary>The words that a cell can hold. A screen and a file have a text for each of them.</summary>
@@ -271,10 +292,11 @@ public sealed record OperationViewItem(
 /// <param name="ToTime">The first moment of the last day that does not count.</param>
 /// <param name="HidesPersons">At one site at least the reader sees neither names nor times of a few people.</param>
 /// <param name="Totals">One cell for each column, for all rows and not only for this page.</param>
+/// <param name="RepeatDays">The days in which a second fault counts as a repeated one. Only the view of the faults has it.</param>
 public sealed record OperationView(
     string Id, DateTimeOffset AsOf, DateOnly From, TimeOnly? FromTime, DateOnly To, TimeOnly? ToTime, bool HidesPersons,
     IReadOnlyList<OperationColumn> Columns, IReadOnlyList<OperationCell> Totals, OperationPivot? Pivot,
-    Page<OperationRow> Rows);
+    Page<OperationRow> Rows, int? RepeatDays = null);
 
 /// <summary>One work behind a count.</summary>
 /// <param name="WorkMinutes">All the time that was entered, or null when the reader may not see persons.</param>

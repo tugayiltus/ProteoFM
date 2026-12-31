@@ -1,3 +1,5 @@
+using System.Net;
+using System.Text.Json;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
 
@@ -11,7 +13,7 @@ public sealed class OperationInterventionTests(DatabaseFixture database) : Opera
     {
         var hall = (await SucceedAsync(
             Admin.PostAsync("locations", new { kind = "Building", code = "HALL", name = "Hall", parentId = Organization.FacilityId }),
-            System.Net.HttpStatusCode.Created)).Id;
+            HttpStatusCode.Created)).Id;
         var groups = new Dictionary<string, string>
         {
             ["preventive"] = "WorkOfMaintenance",
@@ -36,6 +38,75 @@ public sealed class OperationInterventionTests(DatabaseFixture database) : Opera
         Assert.Equal((6m, 6m, 0m), StatesOf(view.Totals));
         Assert.Equal((1m, 1m, 0m), StatesOf((await Admin.OperationAsync(
             "V02", $"&workTypeId={await TypeOfAsync("calibration")}")).Totals));
+    }
+
+    [Fact]
+    public async Task ReopeningPlannedRepeatAndNewFaultStayApart()
+    {
+        var plan = await PlanAsync(Daily());
+        await GoToAsync(At(Today.AddDays(1), Noon));
+        await SweepAsync();
+        var planned = Assert.Single(await WorkOfAsync(plan));
+        var first = await AddFaultAsync();
+        await AssignAsync(first, Member);
+        for (var round = 0; round < 2; round++)
+        {
+            await ActAsync(Technician, first, "start");
+            Api.Clock.Advance(TimeSpan.FromMinutes(1));
+            await ActAsync(Technician, first, "submit", version => new { version, solution = "New seal." });
+            await ActAsync(Admin, first, "close");
+            await ActAsync(Admin, first, "reopen", version => new { version, reason = "It drips again." });
+        }
+
+        var second = await AddFaultAsync();
+
+        var view = await Admin.OperationAsync("V03");
+
+        // The plan greases the same pump in the same category, so everything stands in one row and still does not mix.
+        var row = Assert.Single(view.Rows);
+        Assert.Equal((2m, 1m, 1m, 1m, 2m), (
+            row.Value("Faults"), row.Value("RepeatedFaults"), row.Value("PlannedRepeats"), row.Value("Reopened"),
+            row.Value("Reopenings")));
+        Assert.Equal("Machines", row.Text("FaultKind"));
+        Assert.Equal([planned], await WorksAsync("PlannedRepeats"));
+        Assert.Equal([second], await WorksAsync("RepeatedFaults"));
+        Assert.Equal([first], await WorksAsync("Reopened"));
+
+        async Task<IEnumerable<Guid>> WorksAsync(string figure) =>
+            ItemsOf((await Admin.TryWorksAsync("V03", figure, row.Key)).Body).Select(work => work.GetProperty("id").GetGuid());
+    }
+
+    [Fact]
+    public async Task AnEarlierFaultCountsOnlyInsideTheDaysThatTheOrganizationSet()
+    {
+        var day = $"&from={Text(Today)}&to={Text(Today)}";
+        await AddClosedAsync(Now.AddDays(-30), await FaultAsync());
+        await AddFaultAsync();
+
+        Assert.Equal((1m, 0m), CountsOf(await Admin.OperationAsync("V03", day)));
+        Assert.Equal(["repeatDays"], (await SetDaysAsync(0)).Fields);
+        Assert.Equal(["repeatDays"], (await SetDaysAsync(366)).Fields);
+        Assert.Equal(HttpStatusCode.OK, (await SetDaysAsync(40)).Status);
+        Assert.Equal((1m, 1m), CountsOf(await Admin.OperationAsync("V03", day)));
+        Assert.Equal(40, (await Admin.TryOperationAsync("V03", day)).Body.GetProperty("repeatDays").GetInt32());
+
+        // Somebody with an older client does not take the number back.
+        Assert.Equal(HttpStatusCode.OK, (await SetDaysAsync(null)).Status);
+        Assert.Equal(40, (await Admin.ReadAsync("settings")).GetProperty("repeatDays").GetInt32());
+        Assert.Equal(JsonValueKind.Null, (await Admin.TryOperationAsync("V04")).Body.GetProperty("repeatDays").ValueKind);
+
+        static (decimal? Faults, decimal? Repeated) CountsOf(OperationSheet view) =>
+            (view.Totals.Value("Faults"), view.Totals.Value("RepeatedFaults"));
+    }
+
+    [Fact]
+    public async Task AFaultWithoutAnAssetOrAKindIsNotCalledAFirstOne()
+    {
+        await AddWorkAsync(new { workTypeId = await TypeOfAsync("corrective") });
+
+        var row = Assert.Single((await Admin.OperationAsync("V03")).Rows);
+
+        Assert.Equal((1m, "NoFaultKind"), (row.Value("Faults"), row.Gap("RepeatedFaults")));
     }
 
     [Fact]
@@ -116,6 +187,24 @@ public sealed class OperationInterventionTests(DatabaseFixture database) : Opera
 
         Assert.Equal((0m, 0m), (totals.Value("LateRate"), totals.Value("PreviousWorks")));
         Assert.Equal(("NoSamples", "NoSamples"), (totals.Gap("PreviousLateRate"), totals.Gap("RateDifference")));
+    }
+
+    private async Task<object> FaultAsync() =>
+        new { workTypeId = await TypeOfAsync("corrective"), assetId = Pump, categoryId = Category };
+
+    private async Task<Guid> AddFaultAsync() => await AddWorkAsync(await FaultAsync());
+
+    private async Task<Answer> SetDaysAsync(int? repeatDays)
+    {
+        var settings = await Admin.ReadAsync("settings");
+        return await Admin.PutAsync("settings", new
+        {
+            name = TextOf(settings, "name"),
+            defaultLocale = TextOf(settings, "defaultLocale"),
+            timeZone = TextOf(settings, "timeZone"),
+            version = settings.GetProperty("version").GetInt32(),
+            repeatDays,
+        });
     }
 
     private Task<object?> DueAsync(Guid work, DateTimeOffset due) =>

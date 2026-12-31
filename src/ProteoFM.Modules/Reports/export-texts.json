@@ -226,7 +226,8 @@
         "V02": "Kinds of work by place",
         "V04": "Late and unassigned works",
         "V05": "Condition of assets",
-        "V06": "Late works against before"
+        "V06": "Late works against before",
+        "V03": "Repeated faults"
       },
       "columns": {
         "Site": "Site",
@@ -304,7 +305,13 @@
         "LateRate": "Late (%)",
         "PreviousWorks": "Previous period: with target",
         "PreviousLateRate": "Previous period: late (%)",
-        "RateDifference": "Difference (points)"
+        "RateDifference": "Difference (points)",
+        "FaultKind": "Kind of fault",
+        "Faults": "New faults",
+        "RepeatedFaults": "Repeated faults",
+        "PlannedRepeats": "Planned repeats",
+        "Reopened": "Reopened works",
+        "Reopenings": "Reopenings"
       },
       "timeZone": "Time zone",
       "gaps": {
@@ -317,7 +324,8 @@
         "FewPersons": "Too few people",
         "WithoutLabour": "Without labour",
         "NotComparable": "Not comparable",
-        "NoSamples": "No samples"
+        "NoSamples": "No samples",
+        "NoFaultKind": "Asset or kind of fault not known"
       },
       "maintenanceStatuses": {
         "Coming": "Coming",
@@ -335,7 +343,8 @@
         "ByPerson": "Split by person",
         "HidesPersons": "Data about people left out",
         "Shift": "Shift",
-        "Hour": "Hour"
+        "Hour": "Hour",
+        "RepeatDays": "Days for a repeated fault"
       },
       "yes": "Yes",
       "no": "No",
@@ -579,7 +588,8 @@
         "V02": "Arbeitsarten nach Ort",
         "V04": "Überfällig oder unzugewiesen",
         "V05": "Zustand der Anlagen",
-        "V06": "Überfällig im Vergleich"
+        "V06": "Überfällig im Vergleich",
+        "V03": "Wiederholte Störungen"
       },
       "columns": {
         "Site": "Standort",
@@ -657,7 +667,13 @@
         "LateRate": "Überfällig (%)",
         "PreviousWorks": "Vorperiode: mit Termin",
         "PreviousLateRate": "Vorperiode: überfällig (%)",
-        "RateDifference": "Differenz (Punkte)"
+        "RateDifference": "Differenz (Punkte)",
+        "FaultKind": "Art der Störung",
+        "Faults": "Neue Störungen",
+        "RepeatedFaults": "Wiederholte Störungen",
+        "PlannedRepeats": "Geplante Wiederholungen",
+        "Reopened": "Wieder geöffnete Aufträge",
+        "Reopenings": "Wiederöffnungen"
       },
       "timeZone": "Zeitzone",
       "gaps": {
@@ -670,7 +686,8 @@
         "FewPersons": "Zu wenige Personen",
         "WithoutLabour": "Ohne Arbeitszeit",
         "NotComparable": "Nicht vergleichbar",
-        "NoSamples": "Keine Stichproben"
+        "NoSamples": "Keine Stichproben",
+        "NoFaultKind": "Anlage oder Störungsart unbekannt"
       },
       "maintenanceStatuses": {
         "Coming": "Bevorstehend",
@@ -688,7 +705,8 @@
         "ByPerson": "Nach Person aufgeteilt",
         "HidesPersons": "Angaben zu Personen ausgelassen",
         "Shift": "Schicht",
-        "Hour": "Stunde"
+        "Hour": "Stunde",
+        "RepeatDays": "Tage für eine Wiederholung"
       },
       "yes": "Ja",
       "no": "Nein",
@@ -932,7 +950,8 @@
         "V02": "Tipos de trabajo por lugar",
         "V04": "Atrasadas y sin asignar",
         "V05": "Estado de los equipos",
-        "V06": "Atrasadas frente a antes"
+        "V06": "Atrasadas frente a antes",
+        "V03": "Averías repetidas"
       },
       "columns": {
         "Site": "Sede",
@@ -1010,7 +1029,13 @@
         "LateRate": "Atrasadas (%)",
         "PreviousWorks": "Período anterior: con plazo",
         "PreviousLateRate": "Período anterior: atrasadas (%)",
-        "RateDifference": "Diferencia (puntos)"
+        "RateDifference": "Diferencia (puntos)",
+        "FaultKind": "Tipo de avería",
+        "Faults": "Averías nuevas",
+        "RepeatedFaults": "Averías repetidas",
+        "PlannedRepeats": "Repeticiones planificadas",
+        "Reopened": "Órdenes reabiertas",
+        "Reopenings": "Reaperturas"
       },
       "timeZone": "Zona horaria",
       "gaps": {
@@ -1023,7 +1048,8 @@
         "FewPersons": "Muy pocas personas",
         "WithoutLabour": "Sin mano de obra",
         "NotComparable": "No comparable",
-        "NoSamples": "Sin muestras"
+        "NoSamples": "Sin muestras",
+        "NoFaultKind": "Equipo o tipo de avería desconocido"
       },
       "maintenanceStatuses": {
         "Coming": "Próximo",
@@ -1041,7 +1067,8 @@
         "ByPerson": "Desglose por persona",
         "HidesPersons": "Datos de personas omitidos",
         "Shift": "Turno",
-        "Hour": "Hora"
+        "Hour": "Hora",
+        "RepeatDays": "Días para una repetición"
       },
       "yes": "Sí",
       "no": "No",
@@ -1285,7 +1312,8 @@
         "V02": "Types de travaux par lieu",
         "V04": "En retard ou non attribués",
         "V05": "État des équipements",
-        "V06": "Retards et période passée"
+        "V06": "Retards et période passée",
+        "V03": "Pannes répétées"
       },
       "columns": {
         "Site": "Site",
@@ -1363,7 +1391,13 @@
         "LateRate": "En retard (%)",
         "PreviousWorks": "Période précédente : avec échéance",
         "PreviousLateRate": "Période précédente : en retard (%)",
-        "RateDifference": "Écart (points)"
+        "RateDifference": "Écart (points)",
+        "FaultKind": "Type de panne",
+        "Faults": "Nouvelles pannes",
+        "RepeatedFaults": "Pannes répétées",
+        "PlannedRepeats": "Répétitions planifiées",
+        "Reopened": "Interventions rouvertes",
+        "Reopenings": "Réouvertures"
       },
       "timeZone": "Fuseau horaire",
       "gaps": {
@@ -1376,7 +1410,8 @@
         "FewPersons": "Trop peu de personnes",
         "WithoutLabour": "Hors main-d’œuvre",
         "NotComparable": "Non comparable",
-        "NoSamples": "Aucun échantillon"
+        "NoSamples": "Aucun échantillon",
+        "NoFaultKind": "Équipement ou type de panne inconnu"
       },
       "maintenanceStatuses": {
         "Coming": "À venir",
@@ -1394,7 +1429,8 @@
         "ByPerson": "Répartition par personne",
         "HidesPersons": "Données sur les personnes masquées",
         "Shift": "Poste",
-        "Hour": "Heure"
+        "Hour": "Heure",
+        "RepeatDays": "Jours pour une répétition"
       },
       "yes": "Oui",
       "no": "Non",
@@ -1638,7 +1674,8 @@
         "V02": "Yere göre iş türleri",
         "V04": "Geciken ve atanmamış işler",
         "V05": "Varlıkların durumu",
-        "V06": "Gecikme ve önceki dönem"
+        "V06": "Gecikme ve önceki dönem",
+        "V03": "Tekrar eden arızalar"
       },
       "columns": {
         "Site": "Tesis",
@@ -1716,7 +1753,13 @@
         "LateRate": "Geciken (%)",
         "PreviousWorks": "Önceki dönem: hedefi olan",
         "PreviousLateRate": "Önceki dönem: geciken (%)",
-        "RateDifference": "Fark (puan)"
+        "RateDifference": "Fark (puan)",
+        "FaultKind": "Arıza türü",
+        "Faults": "Yeni arızalar",
+        "RepeatedFaults": "Tekrar eden arızalar",
+        "PlannedRepeats": "Planlı tekrarlar",
+        "Reopened": "Yeniden açılan işler",
+        "Reopenings": "Yeniden açma sayısı"
       },
       "timeZone": "Saat dilimi",
       "gaps": {
@@ -1729,7 +1772,8 @@
         "FewPersons": "Çok az kişi",
         "WithoutLabour": "İşçilik hariç",
         "NotComparable": "Karşılaştırılamaz",
-        "NoSamples": "Örnek yok"
+        "NoSamples": "Örnek yok",
+        "NoFaultKind": "Varlık veya arıza türü bilinmiyor"
       },
       "maintenanceStatuses": {
         "Coming": "Yaklaşan",
@@ -1747,7 +1791,8 @@
         "ByPerson": "Kişiye göre ayrım",
         "HidesPersons": "Kişi verileri gizlendi",
         "Shift": "Vardiya",
-        "Hour": "Saat"
+        "Hour": "Saat",
+        "RepeatDays": "Tekrar sayılan gün"
       },
       "yes": "Evet",
       "no": "Hayır",

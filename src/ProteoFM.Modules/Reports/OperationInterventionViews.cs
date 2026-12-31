@@ -17,6 +17,7 @@ public sealed class OperationInterventionViews(
 {
     private const int HoursInDay = 24;
     private const int Hundred = 100;
+    private const string Reopened = "work_order.reopened";
 
     private static readonly Dictionary<string, OperationTerm> Groups = new(StringComparer.Ordinal)
     {
@@ -142,6 +143,84 @@ public sealed class OperationInterventionViews(
                         })),
             ],
             new OperationLine(string.Empty, OperationWorkViews.StatesOf(lives, question)));
+    }
+
+    /// <summary>
+    /// Three things that look alike and are counted apart: a new fault of the same kind at the same asset, work that comes
+    /// again because a rule says so, and one work that was opened again.
+    /// </summary>
+    internal async Task<OperationSheet> FaultsAsync(OperationQuestion question, CancellationToken cancellationToken)
+    {
+        var days = await context.Tenants.Where(row => row.Id == question.Active.TenantId).Select(row => row.RepeatDays)
+            .SingleAsync(cancellationToken);
+        var there = await works.ReadAsync(question, null, cancellationToken);
+        // An earlier fault counts whatever the filter says, or a filter would turn a repeated fault into a first one.
+        var around = await works.ReadAsync(
+            question with
+            {
+                Filter = new OperationFilter(FacilityId: question.Filter.FacilityId),
+                Period = question.Period with { From = question.Period.From!.Value.AddDays(-days), FromTime = null },
+            },
+            null, cancellationToken);
+        var traits = await ReadTraitsAsync([.. there.Concat(around).DistinctBy(work => work.Id)], cancellationToken);
+        var faults = around.FindAll(work => traits[work.Id].IsFault)
+            .ToLookup(work => (work.AssetId, traits[work.Id].KindId), work => work.CreatedAt);
+        var ids = there.ConvertAll(work => work.Id);
+        var reopenings = (await context.AuditEvents
+            .Where(row => row.SubjectType == WorkOrder.Subject && row.Action == Reopened && ids.Contains(row.SubjectId))
+            .Select(row => new { row.SubjectId, row.OccurredAt }).ToListAsync(cancellationToken))
+            .ToLookup(row => row.SubjectId, row => row.OccurredAt);
+
+        var found = there.ConvertAll(work =>
+        {
+            var (site, trait) = (question.Sites[work.FacilityId], traits[work.Id]);
+            var isEntered = OperationWorks.IsEntered(question, work);
+            return new FaultWork(
+                work, trait, isEntered && trait.IsFault, isEntered && trait.IsPlanned,
+                IsRepeated: faults[(work.AssetId, trait.KindId)].Any(
+                    at => at < work.CreatedAt && at >= work.CreatedAt.AddDays(-days)),
+                reopenings[work.Id].Count(at => at >= site.Start && at < site.End));
+        }).FindAll(one => one.IsNew || one.IsPlanned || one.Reopenings > 0);
+        var assets = await ReadAssetsAsync(found.Select(one => one.Work.AssetId), cancellationToken);
+        return new OperationSheet(
+            [
+                .. found.GroupBy(one => (one.Work.FacilityId, one.Work.AssetId, one.Trait.KindId, one.Trait.Kind))
+                    .OrderBy(group => question.Sites[group.Key.FacilityId].Name, question.Names)
+                    .ThenBy(group => group.Key.FacilityId)
+                    .ThenBy(group => group.Key.AssetId is { } id ? assets[id] : null, question.Names)
+                    .ThenBy(group => group.Key.AssetId).ThenBy(group => group.Key.Kind, question.Names)
+                    .ThenBy(group => group.Key.KindId)
+                    .Select(group => new OperationLine(
+                        $"{group.Key.FacilityId}|{group.Key.AssetId}|{group.Key.KindId}",
+                        new Dictionary<OperationColumnId, OperationFigure>(CountsOf([.. group]))
+                        {
+                            [OperationColumnId.Site] = OperationFigure.Of(question.Sites[group.Key.FacilityId].Name),
+                            [OperationColumnId.Asset] = OperationFigure.Of(
+                                group.Key.AssetId is { } id ? assets[id] : null),
+                            [OperationColumnId.FaultKind] = OperationFigure.Of(group.Key.Kind),
+                        })),
+            ],
+            new OperationLine(string.Empty, CountsOf(found)))
+        {
+            RepeatDays = days,
+        };
+
+        static Dictionary<OperationColumnId, OperationFigure> CountsOf(List<FaultWork> part)
+        {
+            var known = part.FindAll(one => one.IsNew && one.Work.AssetId is not null && one.Trait.KindId is not null);
+            return new Dictionary<OperationColumnId, OperationFigure>
+            {
+                [OperationColumnId.Faults] = OperationFigure.Count(part.Where(one => one.IsNew).Select(one => one.Work.Id)),
+                [OperationColumnId.RepeatedFaults] = known.Count == 0 && part.Exists(one => one.IsNew)
+                    ? OperationFigure.Missing(OperationGap.NoFaultKind)
+                    : OperationFigure.Count(known.Where(one => one.IsRepeated).Select(one => one.Work.Id)),
+                [OperationColumnId.PlannedRepeats] = OperationFigure.Count(
+                    part.Where(one => one.IsPlanned).Select(one => one.Work.Id)),
+                [OperationColumnId.Reopened] = OperationFigure.Count(
+                    part.Where(one => one.Reopenings > 0).Select(one => one.Work.Id)),
+                [OperationColumnId.Reopenings] = OperationFigure.Number(part.Sum(one => one.Reopenings)),
+            };
+        }
     }
 
     /// <summary>
@@ -352,6 +431,51 @@ public sealed class OperationInterventionViews(
     private static decimal MinutesBetween(DateTimeOffset from, DateTimeOffset until) =>
         decimal.Floor((decimal)(until - from).TotalMinutes);
 
+    /// <summary>
+    /// Work of a rule is never a fault, whatever its type. The way of failing that somebody recorded with the stop says more
+    /// than the category of the request, so it comes first.
+    /// </summary>
+    private async Task<Dictionary<Guid, FaultTrait>> ReadTraitsAsync(
+        List<WorkOrder> rows, CancellationToken cancellationToken)
+    {
+        var ids = rows.ConvertAll(row => row.Id);
+        var planned = await context.MaintenanceOccurrences
+            .Where(row => row.WorkOrderId != null && ids.Contains(row.WorkOrderId.Value))
+            .Select(row => row.WorkOrderId!.Value).ToHashSetAsync(cancellationToken);
+        var stops = (await (
+            from stop in context.Downtimes
+            where !stop.IsPlanned && stop.WorkOrderId != null && ids.Contains(stop.WorkOrderId.Value)
+            join mode in context.FailureModes on stop.FailureModeId equals mode.Id into modes
+            from mode in modes.DefaultIfEmpty()
+            orderby stop.StartedAt descending, stop.Id
+            select new { WorkOrderId = stop.WorkOrderId!.Value, stop.FailureModeId, Mode = mode == null ? null : mode.Name })
+            .ToListAsync(cancellationToken)).ToLookup(stop => stop.WorkOrderId);
+        var typeIds = rows.Select(row => row.WorkTypeId).Distinct().ToList();
+        var types = await context.WorkTypes.Where(row => typeIds.Contains(row.Id))
+            .Select(row => new WorkTypeReference(row.Id, row.Key, row.Name)).ToDictionaryAsync(row => row.Id, cancellationToken);
+        var categoryIds = rows.Select(row => row.CategoryId).OfType<Guid>().Distinct().ToList();
+        var categories = await context.RequestCategories.Where(row => categoryIds.Contains(row.Id))
+            .ToDictionaryAsync(row => row.Id, row => row.Name, cancellationToken);
+        return rows.ToDictionary(row => row.Id, row =>
+        {
+            var isPlanned = row.RecursFromId is not null || planned.Contains(row.Id);
+            var mode = stops[row.Id].FirstOrDefault(stop => stop.FailureModeId is not null);
+            return new FaultTrait(
+                IsFault: !isPlanned && row.Status is not WorkOrderStatus.Cancelled
+                    && (stops[row.Id].Any() || GroupOf(types[row.WorkTypeId]) is OperationTerm.WorkOnFault),
+                isPlanned, mode?.FailureModeId ?? row.CategoryId,
+                mode?.Mode ?? (row.CategoryId is { } category ? categories.GetValueOrDefault(category) : null));
+        });
+    }
+
+    private async Task<Dictionary<Guid, string>> ReadAssetsAsync(
+        IEnumerable<Guid?> assetIds, CancellationToken cancellationToken)
+    {
+        var ids = assetIds.OfType<Guid>().Distinct().ToList();
+        return await context.Assets.Where(row => ids.Contains(row.Id))
+            .ToDictionaryAsync(row => row.Id, row => row.Name, cancellationToken);
+    }
+
     private static OperationTerm GroupOf(WorkTypeReference type) =>
         type.Key is { } key && Groups.TryGetValue(key, out var group) ? group : OperationTerm.OtherWork;
 
@@ -428,6 +552,12 @@ public sealed class OperationInterventionViews(
     }
 
     private sealed record WorkPiece(Guid SiteId, int Hour, Guid WorkId, Guid UserId, double Minutes);
+
+    /// <param name="KindId">The way of failing or the category. Null when nobody said what broke.</param>
+    private sealed record FaultTrait(bool IsFault, bool IsPlanned, Guid? KindId, string? Kind);
+
+    private sealed record FaultWork(
+        WorkOrder Work, FaultTrait Trait, bool IsNew, bool IsPlanned, bool IsRepeated, int Reopenings);
 
     private sealed record ShiftPiece(int Hour, string Shift, double Minutes);
 }

@@ -80,6 +80,9 @@ internal static class OperationCatalogue
         {
             Pivot = new OperationPivot([Site, Building], WorkGroup, [Works, Open, Completed]),
         },
+        new("V03", ["R20", "R42"], [Permission.ViewWorkOrders, Permission.ViewAssets],
+            Columns(Site, Asset, FaultKind, Faults, RepeatedFaults, PlannedRepeats, Reopened, Reopenings),
+            (all, question, token) => all.Interventions.FaultsAsync(question, token)),
         new("V04", ["R03", "R05", "R42"], Work,
             Columns(
                 Number, Title, Site, WorkType, Priority, Status, FirstDueAt, DueAt, LeftMinutes, Person, Late, Unassigned, Works),
@@ -112,9 +115,9 @@ internal static class OperationCatalogue
         MaintenanceStatus => OperationColumnKind.MaintenanceStatus,
         Day or Week => OperationColumnKind.Day,
         Works or Opened or Completed or Cancelled or Open or OpenAtEnd or Late or Unassigned or WithoutTime or Samples
-            or EstimateSamples or TargetSamples or DeviationSamples or Requests or Worked or WithTarget
-            or PreviousWorks => OperationColumnKind.Works,
-        Periods or Evidence => OperationColumnKind.Number,
+            or EstimateSamples or TargetSamples or DeviationSamples or Requests or Worked or WithTarget or PreviousWorks
+            or Faults or RepeatedFaults or PlannedRepeats or Reopened => OperationColumnKind.Works,
+        Periods or Evidence or Reopenings => OperationColumnKind.Number,
         NetMinutes or EstimateMinutes or ElapsedMinutes or WaitingMinutes or DeviationMinutes or TargetMinutes
             or MovedMinutes or CapacityMinutes or LeftMinutes or RunningMinutes or PlannedStopMinutes
             or UnplannedStopMinutes or UnknownMinutes => OperationColumnKind.Minutes,

@@ -68,7 +68,8 @@ public sealed class OperationViewService(
                         .. sheet.Lines.Skip(page.Offset).Take(page.Size)
                             .Select(line => new OperationRow(line.Key, line.TimeZone, line.WorkOrderId, line.CellsOf(columns))),
                     ],
-                    sheet.Lines.Count));
+                    sheet.Lines.Count),
+                sheet.RepeatDays);
         }, cancellationToken);
     }
 

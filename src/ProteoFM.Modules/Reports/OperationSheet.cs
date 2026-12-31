@@ -79,7 +79,11 @@ internal sealed record OperationLine(string Key, IReadOnlyDictionary<OperationCo
 }
 
 /// <summary>What was found for one question. The table, the pivot, the lists behind the counts and the file come from it.</summary>
-internal sealed record OperationSheet(IReadOnlyList<OperationLine> Lines, OperationLine Totals);
+internal sealed record OperationSheet(IReadOnlyList<OperationLine> Lines, OperationLine Totals)
+{
+    /// <summary>The days in which a fault counts as a repeated one, when the view tells them apart.</summary>
+    public int? RepeatDays { get; init; }
+}
 
 internal sealed record OperationSources(
     OperationWorkViews Works, OperationTimeViews Times, OperationPlanViews Plans, OperationInterventionViews Interventions,
