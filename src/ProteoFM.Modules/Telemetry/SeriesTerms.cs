@@ -74,3 +74,14 @@ public sealed record EnergyOfAsset(
 public sealed record EnergyReport(
     DateOnly From, DateOnly To, string Unit, IReadOnlyList<EnergyOfFacility> Facilities,
     IReadOnlyList<EnergyOfAsset> Assets);
+
+/// <summary>What a submeter of an asset counted in the last 7 days, until now.</summary>
+/// <param name="Id">The meter.</param>
+/// <param name="Name">Its name.</param>
+/// <param name="Unit">The unit of the use.</param>
+/// <param name="Use">What it went on, without its gaps. Empty when nothing is known, never zero for that.</param>
+/// <param name="UseInGaps">What it went on during gaps.</param>
+/// <param name="GapSeconds">For how long there were no values.</param>
+/// <param name="IsComplete">Something is known, and there is no gap.</param>
+public sealed record SubmeterUse(
+    Guid Id, string Name, string Unit, decimal? Use, decimal UseInGaps, long GapSeconds, bool IsComplete);

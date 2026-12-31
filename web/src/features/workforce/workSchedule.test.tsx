@@ -13,8 +13,8 @@ import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { WORK_TYPES } from '../../../test/workCatalog';
 import { CAN, ECE, JOB } from '../../../test/workOrders';
 import {
-  BOOKINGS, CAN_LOAD, CAPACITY, DISPATCH, ECE_LOAD, FILTER, LAMP, LIFT, NIGHT_BOOKING, PLAN, POLICY, POOL, PREVIEW,
-  PUMP_BOOKING, WEDNESDAY_LOAD, onWorkforce,
+  BOOKINGS, CAN_LOAD, CAPACITY, DISPATCH, ECE_LOAD, FILTER, LAMP, LIFT, NIGHT_BOOKING, OUTSIDE_ABSENCE, PLAN, POLICY, POOL,
+  PREVIEW, PUMP_BOOKING, WEDNESDAY_LOAD, onWorkforce,
 } from '../../../test/workforce';
 import type { Permission } from '../../api/session';
 
@@ -74,6 +74,15 @@ test('the week shows each person with shift, load, absence and work', async () =
   expect(thursday.getByText('60 min too much')).toBeInTheDocument();
   expect(within(await cellOf(/Jan 22/, CAN.name)).getByText(/^Away from/)).toBeInTheDocument();
   expect(queryOf(server.asked(`GET ${CAPACITY}`)[0])).toMatchObject({ facilityId: SITE.id, from: '2027-01-18', days: '7' });
+});
+
+test('an absence that an outside system sent says so on its day', async () => {
+  const people = [{ ...CAN_LOAD, absences: [...CAN_LOAD.absences, OUTSIDE_ABSENCE] }];
+  await openApp(WEEK, schedule({
+    [`GET ${CAPACITY}`]: () => ({ timeZone: 'Europe/Istanbul', from: '2027-01-18', to: '2027-01-24', people, total: 1 }),
+  }));
+  expect(within(await cellOf(THURSDAY, CAN.name)).getByText(/^Away from Jan 21, 2027, 8:00 AM to .*, by an outside system$/)).toBeInTheDocument();
+  expect(within(await cellOf(/Jan 22/, CAN.name)).getByText(/^Away from/)).not.toHaveTextContent('outside system');
 });
 
 test('work after midnight stands in the night shift of the day before', async () => {

@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.IntegrationTests;
 
@@ -65,7 +66,7 @@ public sealed class TranscriptTests(DatabaseFixture database, StorageFixture sto
         var id = await SpokenAsync(requester);
         var version = (await CorrectAsync(requester, id, Spoken)).Version;
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await ConfirmAsync(requester, id, version, " ")).Status);
+        Assert.Equal(HttpStatusCode.BadRequest, (await ConfirmAsync(requester, id, version, " ")).Status);
 
         var draft = await TranscriptAsync(requester, id);
         Assert.Equal((Spoken, version), (TextOf(draft, "text"), draft.GetProperty("version").GetInt32()));
@@ -95,6 +96,30 @@ public sealed class TranscriptTests(DatabaseFixture database, StorageFixture sto
         Assert.Equal(TestImages.Sound, await requester.ReadBytesAsync($"files/{file}/content"));
         Assert.Equal(
             HttpStatusCode.Created, (await ConfirmAsync(requester, id, draft.GetProperty("version").GetInt32())).Status);
+    }
+
+    [Theory]
+    [InlineData(true, "Done", 1)]
+    [InlineData(false, "Failed", 0)]
+    public async Task ASlowVirusScanIsNoFailedCallOfTheServer(bool endsInTime, string state, int calls)
+    {
+        await TurnOnAsync();
+        var requester = (await SignInAsync("requester", Role.Requester)).Client;
+        var made = await SpeakAsync(requester);
+        Assert.Equal(HttpStatusCode.Created, made.Status);
+
+        await DeliverAsync(rounds: OutboxProcessor.MaxAttempts - 1);
+        Assert.Equal("Waiting", TextOf(await TranscriptAsync(requester, made.Id), "state"));
+        Assert.Empty(Transcriber.Calls);
+        if (endsInTime)
+        {
+            await SetScanAsync("Clean");
+        }
+
+        await DeliverAsync();
+
+        Assert.Equal(state, TextOf(await TranscriptAsync(requester, made.Id), "state"));
+        Assert.Equal(calls, Transcriber.Calls.Count);
     }
 
     [Fact]

@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Assistance;
+using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.IntegrationTests;
 
@@ -199,5 +200,29 @@ public sealed class SuggestionDraftTests(DatabaseFixture database, StorageFixtur
         Assert.NotNull(sent);
         Assert.NotEqual(Convert.ToBase64String(TestImages.Photo()), sent.Base64);
         Assert.Equal("Broken pipe", ValueOf(await ReadAsync(id), SuggestionFields.Title));
+    }
+
+    [Theory]
+    [InlineData(true, "Done", 1)]
+    [InlineData(false, "Failed", 0)]
+    public async Task ASlowVirusScanIsNoFailedCallOfTheServer(bool endsInTime, string draft, int calls)
+    {
+        await TurnOnAsync();
+        var picture = await UploadPhotoAsync(Planner.Client);
+        Drafter.Answer = _ => Drafted((SuggestionFields.Title, "Broken pipe"));
+        var id = Made(await SuggestFromAsync("Picture", picture)).Id;
+
+        await DeliverAsync(rounds: OutboxProcessor.MaxAttempts - 1);
+        Assert.Equal("Waiting", TextOf(await ReadAsync(id), "draft"));
+        Assert.Empty(Drafter.Calls);
+        if (endsInTime)
+        {
+            await SetScanAsync("Clean");
+        }
+
+        await DeliverAsync();
+
+        Assert.Equal(draft, TextOf(await ReadAsync(id), "draft"));
+        Assert.Equal(calls, Drafter.Calls.Count);
     }
 }

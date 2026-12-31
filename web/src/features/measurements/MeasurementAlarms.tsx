@@ -1,9 +1,13 @@
 import { Badge } from '@astryxdesign/core/Badge';
+import { Button } from '@astryxdesign/core/Button';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { isAllowedIn } from '../../api/session';
 import { useDates } from '../../shell/useDates';
+import { useSignedIn } from '../../shell/useSignedIn';
+import { useSuggestFrom } from '../assistance/suggestions';
 import { WorkLink } from '../meters/MeterRules';
 import { useAmounts } from '../meters/useAmounts';
 import { HistoryPart } from './HistoryPart';
@@ -13,14 +17,16 @@ import { useMeasurementAlarms, type MeasurementAlarm, type MeasurementItem } fro
 const CELL_WIDTH = 150;
 
 /** Every alarm from its first reading outside the limits to the first one that is in order again. */
-export function MeasurementAlarms({ measurement: { id, unit } }: { measurement: MeasurementItem }) {
+export function MeasurementAlarms({ measurement: { id, unit, facilityId } }: { measurement: MeasurementItem }) {
   const { t } = useTranslation();
   const { dateTime } = useDates();
   const amount = useAmounts();
   const [page, setPage] = useState(1);
   const { data, error } = useMeasurementAlarms(id, page);
+  const canPlan = isAllowedIn(useSignedIn(), 'ManageWorkOrders', facilityId);
+  const suggestion = useSuggestFrom('Measurement');
   return (
-    <HistoryPart title={t('measurements.alarms')} none={t('measurements.noAlarms')} data={data} error={error} page={page} onPage={setPage}>
+    <HistoryPart title={t('measurements.alarms')} none={t('measurements.noAlarms')} data={data} error={error ?? suggestion.error} page={page} onPage={setPage}>
       <Table<MeasurementAlarm & Record<string, unknown>>
         aria-label={t('measurements.alarms')}
         idKey="id"
@@ -42,7 +48,22 @@ export function MeasurementAlarms({ measurement: { id, unit } }: { measurement: 
           },
           {
             key: 'work', header: t('meters.work'), width: proportional(1, { minWidth: CELL_WIDTH }),
-            renderCell: ({ work }) => (work ? <WorkLink work={work} /> : <Text>–</Text>),
+            renderCell: ({ id: alarmId, startedAt, work }) => {
+              if (work) {
+                return <WorkLink work={work} />;
+              }
+
+              return canPlan
+                ? (
+                    <Button
+                      size="sm" label={t('suggestions.startFor', { time: dateTime(startedAt) })}
+                      isLoading={suggestion.isPending && suggestion.variables === alarmId} onClick={() => suggestion.mutate(alarmId)}
+                    >
+                      {t('suggestions.start')}
+                    </Button>
+                  )
+                : <Text>–</Text>;
+            },
           },
         ]}
       />

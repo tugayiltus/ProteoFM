@@ -260,7 +260,9 @@
     "energy": "Energy use",
     "machineCodes": "Codes of machines",
     "machineDevices": "Connected machines",
-    "machineEvents": "Machine messages"
+    "machineEvents": "Machine messages",
+    "assistance": "Machine help",
+    "suggestions": "Suggestions"
   },
   "home": {
     "title": "Overview",
@@ -1119,6 +1121,13 @@
     "suggestion_decided": "Somebody has already decided about this suggestion.",
     "suggestion_source_changed": "The source has changed or is gone. Make a new suggestion.",
     "suggestion_work_exists": "There is already work for this, but you cannot see it. Ask its planner.",
+    "insight_decided": "Somebody has already decided about this explanation.",
+    "insight_no_draft": "There is no text to edit or accept.",
+    "insight_off": "Explanations are switched off in this organization.",
+    "insight_source_changed": "The data has changed. Start a new explanation.",
+    "insight_too_large": "There is too much data. Choose a shorter period.",
+    "insight_too_little_data": "There is too little data for an explanation.",
+    "insight_withheld": "This data is sensitive and is not sent.",
     "transcript_confirmed": "These words have already become a request.",
     "transcript_limit": "You have ten recordings that are not sent yet. Send or delete one first.",
     "translation_changed_terms": "The translation has lost a code, a name, a unit or a number. It is not used.",
@@ -1348,6 +1357,11 @@
     "integration_no_adapter": "No system is set that can be asked for records. Ask the operator of this installation.",
     "integration_source_failed": "The other system stopped answering. What already came is kept. Try again later.",
     "integration_cursor_ended": "This reading is over. Start a new one.",
+    "integration_person_matched": "This number or this person is already matched in this system. Remove the other match first.",
+    "ledger_no_adapter": "No ledger is set for this installation. Ask the operator.",
+    "ledger_no_connection": "No open connection may book costs in the ledger of this work. Open one first.",
+    "ledger_not_failed": "This line does not wait for a repetition. Load the list again.",
+    "ledger_other_ledger": "The costs of this work are already in another ledger. Send the rest there.",
     "integration_supplier_sites": "The supplier also serves sites that this connection does not cover. A connection for all its sites is needed.",
     "channel_unit_mismatch": "This unit does not fit the quantity and the unit of the meter.",
     "channel_exists": "This channel is there already. Each source and each manual reading has one.",
@@ -3085,7 +3099,43 @@
     "beside": "Other states",
     "besideHelp": "This work stands in none of the columns below. Press a counter to show it.",
     "morePeople_one": "Show {{count}} more person",
-    "morePeople_other": "Show {{count}} more people"
+    "morePeople_other": "Show {{count}} more people",
+    "outside": {
+      "title": "Contradictions from outside systems",
+      "help": "An outside system says something else about these people than your plan. An accepted entry counts when work is assigned. A refused one does not. Neither changes your shifts, leave or qualifications.",
+      "noneOpen": "No contradiction waits for a decision.",
+      "none": "No contradiction was found.",
+      "reviews": {
+        "Open": "Open",
+        "Accepted": "Accepted",
+        "Ignored": "Refused"
+      },
+      "reasons": {
+        "Shift": "Away there, but has a shift here",
+        "Leave": "There by the outside system, but away here. The absence here stays, also after you accept.",
+        "LeaveRequest": "A request for leave waits for a decision in this time",
+        "Qualification": "The proof there counts for other days than the one here"
+      },
+      "theirs": "Outside system",
+      "ours": "Your plan",
+      "decision": "Decision",
+      "there": "There from {{from}} to {{to}}",
+      "proof": "{{skill}}: {{from}} to {{to}}",
+      "proofFrom": "{{skill}}: from {{from}}, without an end",
+      "withdrawn": "{{skill}}: the proof was taken back",
+      "received": "Received {{time}}",
+      "shift": "{{shift}}: {{hours}}, {{days}}",
+      "notHere": "Nothing of it stands in this site now. It has changed, or it belongs to another site.",
+      "toLeave": "Show the requests for leave",
+      "accept": "Accept",
+      "refuse": "Refuse",
+      "acceptOne": "Accept for {{name}}: {{entry}}",
+      "refuseOne": "Refuse for {{name}}: {{entry}}",
+      "accepted": "The entry about {{name}} counts from now on.",
+      "refused": "The entry about {{name}} does not count. Your plan stays.",
+      "fromTo": "{{from}} to {{to}}, by an outside system",
+      "absence": "This came from an outside system. It can only be changed there."
+    }
   },
   "schedule": {
     "title": "Work schedule",
@@ -3177,7 +3227,8 @@
     "planned": "Planned",
     "actual": "Worked",
     "since": "Since {{from}}, still at work",
-    "plannedAndActual": "“Planned” is a booked time. “Worked” is the time that somebody really spent on the work. A pause does not count."
+    "plannedAndActual": "“Planned” is a booked time. “Worked” is the time that somebody really spent on the work. A pause does not count.",
+    "awayOutside": "Away from {{from}} to {{to}}, by an outside system"
   },
   "measurements": {
     "new": "New measurement",
@@ -6757,6 +6808,212 @@
       "note": "Note"
     }
   },
+  "assistance": {
+    "title": "Machine help",
+    "help": "A server can write down recordings and draft work. A person always reads the result and decides.",
+    "on": "On",
+    "off": "Off",
+    "addressHelp": "Without a query, for example https://assist.example.org. The operator of this installation must have approved it.",
+    "keyKept": "A key is stored. Leave this empty to keep it. A new address removes the stored key.",
+    "keyHelp": "Only when the server asks for one. It is stored encrypted and never shown again.",
+    "transcription": {
+      "title": "Writing down recordings",
+      "help": "Somebody who makes a request can speak instead of typing.",
+      "isOn": "Recordings go to the server below.",
+      "isOff": "No recording leaves this installation. This is the state at the start.",
+      "turnOn": "Write down recordings",
+      "address": "Address of the server for recordings",
+      "key": "Access key for recordings",
+      "removeKey": "Remove the stored key for recordings"
+    },
+    "drafting": {
+      "title": "Drafting work",
+      "help": "Fills in a suggestion of work for a planner. Without a server the planner fills it in alone.",
+      "isOn": "Sources of suggestions go to the server below.",
+      "isOff": "No text and no picture leaves this installation. This is the state at the start.",
+      "turnOn": "Draft suggestions of work",
+      "address": "Address of the server for drafts",
+      "key": "Access key for drafts",
+      "removeKey": "Remove the stored key for drafts"
+    },
+    "leaves": "What may leave this installation",
+    "leavesHelp": "Only a server that is turned on above gets anything.",
+    "leavesRecording": "For recordings: the sound and its language.",
+    "leavesDraft": "For drafts: the text or the picture of the source, the names of work types, categories and departments, and earlier solutions and procedures of the same asset. Names of people are not added.",
+    "sendsSensitive": "Send sensitive content as well",
+    "sendsSensitiveHelp": "Recordings and sources in a sensitive category, or without a category, then leave this installation too. Without this they stay here and a person writes the text."
+  },
+  "recording": {
+    "title": "Say it instead of typing",
+    "help": "Record it or choose a sound file. A machine can write the words down, and you correct them. The recording is kept with your words.",
+    "file": "Sound file",
+    "fileHelp": "MP3, M4A, OGG or WAV",
+    "wrongType": "This file is not a sound of a known kind. Choose MP3, M4A, OGG or WAV.",
+    "cannotRecord": "This browser cannot record sound. You can choose a sound file.",
+    "language": "Language of the recording",
+    "write": "Write the words down",
+    "categoryFirst": "Choose a category first. Recordings of a sensitive one do not go to a machine.",
+    "waiting": "The machine is writing the words down. You can go on typing.",
+    "machineWrote": "A machine wrote these words from your recording.",
+    "readFirst": "They stand in the text field now. Read them and correct what is wrong before you send them.",
+    "Empty": "The machine found no words in the recording.",
+    "Failed": "The machine could not write the words down.",
+    "Off": "Your organization has not turned on a machine for recordings.",
+    "Withheld": "This recording was not sent to a machine, because its subject is sensitive or not chosen.",
+    "writeYourself": "Your recording is kept. Write the text yourself.",
+    "ofWork": "Recording",
+    "ofWorkHelp": "This work began with a recording. A person has read and confirmed its words.",
+    "confirmedWords": "Confirmed by a person",
+    "machineWords": "Written by a machine"
+  },
+  "suggestions": {
+    "title": "Suggestions for work",
+    "help": "A machine drafts work here from what people bring. A person checks every draft and decides. No work is made before that.",
+    "none": "No suggestion matches.",
+    "new": "New suggestion",
+    "all": "All suggestions",
+    "start": "Suggest work",
+    "startFor": "Suggest work for the alarm of {{time}}",
+    "untitled": "{{kind}} without a title",
+    "draft": "Draft of the machine",
+    "source": "Source",
+    "sourceHelp": "What the machine reads to draft the work.",
+    "whereHelp": "A machine never guesses the site. The asset and the category help it.",
+    "assetUnknown": "Not known",
+    "from": "Suggest from",
+    "text": "What has to be done",
+    "picture": "Picture",
+    "pictureHelp": "One picture as JPEG, PNG or WebP.",
+    "pictureText": "What the picture shows",
+    "recordingMissing": "Make a recording or choose a sound file first, and check the words.",
+    "states": {
+      "Open": "Open",
+      "Approved": "Approved",
+      "Rejected": "Rejected"
+    },
+    "drafts": {
+      "Waiting": "Being written",
+      "Done": "Written",
+      "Failed": "Did not work",
+      "Off": "Turned off",
+      "Withheld": "Not sent, sensitive"
+    },
+    "kinds": {
+      "Text": "Text",
+      "Recording": "Recording",
+      "Picture": "Picture",
+      "Measurement": "Measurement alarm",
+      "Finding": "Finding"
+    },
+    "summary": "Description of the work",
+    "symptom": "Symptom",
+    "steps": "Steps",
+    "by": {
+      "Source": "From the source",
+      "Machine": "From the machine",
+      "Person": "From a person"
+    },
+    "unsure": "Uncertain, check it",
+    "sure": "{{value}} sure",
+    "proposed": "Proposed before: {{value}}",
+    "proposedOther": "Something else was proposed before",
+    "origins": {
+      "text": "the text",
+      "transcript": "the spoken words",
+      "picture": "the picture",
+      "title": "the title",
+      "description": "the description",
+      "severity": "the severity",
+      "category": "the category",
+      "asset": "the asset",
+      "place": "the place",
+      "due": "the due date",
+      "assetDepartment": "the department of the asset",
+      "inspection": "the inspection",
+      "reading": "the measured value",
+      "measurement": "the measurement",
+      "limit": "the limit",
+      "rule": "the rule of the alarm"
+    },
+    "whichAsset": "Which asset is it?",
+    "choiceNeeded": "More than one asset fits, or the match is uncertain. Choose the right one before you approve.",
+    "choiceMade": "These assets fit the words. Choose another one if this one is wrong.",
+    "noneOfThem": "None of these",
+    "keepAsset": "Save this choice",
+    "fault": "The fault",
+    "faultHelp": "What is seen, what it could be and what is certain are different things.",
+    "class": "Suggested class",
+    "confirmedCause": "Confirmed cause",
+    "noConfirmedCause": "Not known yet. The person who does the work confirms the cause there.",
+    "grounds": "What speaks for it",
+    "noGrounds": "No earlier work and no procedure speaks for it.",
+    "groundKinds": {
+      "Work": "Earlier work",
+      "Procedure": "Procedure"
+    },
+    "cited": "Used by the machine",
+    "preview": "What would happen",
+    "previewHelp": "A look ahead. Nobody is assigned and no time is booked.",
+    "notKnown": "Not known",
+    "notChosen": "Not chosen yet",
+    "missing": "Fill in first: {{fields}}",
+    "possiblePerson": "Who could do it first",
+    "startsAt": "Possible start",
+    "endsAt": "Expected end",
+    "noProposal": "There is no proposal for a person and a time. {{reason}}",
+    "notices": {
+      "Waiting": "The machine is still writing",
+      "Done": "A machine drafted this",
+      "Failed": "The machine could not draft this",
+      "Off": "The machine help is off",
+      "Withheld": "Nothing was sent to the machine, because the content is sensitive"
+    },
+    "checkFirst": "It can be wrong. Check every field before you decide.",
+    "fillByHand": "Fill in the fields yourself. The source stays below.",
+    "kind": "Kind",
+    "version": "Version of the source",
+    "openPicture": "Open the picture",
+    "openFinding": "Open the finding",
+    "sourceChanged": "The source has changed since this draft",
+    "sourceChangedHelp": "This suggestion cannot be approved any more. Reject it and start a new one from the source.",
+    "work": "The work",
+    "workHelp": "Each field says where it comes from.",
+    "suggestion": "Suggestion",
+    "correct": "Correct the fields",
+    "correctTitle": "Correct the suggestion",
+    "correctHelp": "What you change counts as written by a person. The first proposal stays visible.",
+    "back": "Back to the suggestion",
+    "alreadyDecided": "This suggestion has been decided and cannot be changed any more.",
+    "time": "Time",
+    "decide": "Your decision",
+    "decideHelp": "Only an approval makes work.",
+    "waitFirst": "Wait until the machine has finished, or reject the suggestion.",
+    "approve": "Approve and make the work",
+    "approveHelp": "Nobody is assigned unless you choose a person here.",
+    "who": "Who gets the work?",
+    "ways": {
+      "later": "Nobody yet",
+      "target": "A person, a team or a department",
+      "time": "A person at a fixed time"
+    },
+    "waysHelp": {
+      "later": "The work waits with the department of the suggestion.",
+      "target": "No time is booked.",
+      "time": "The time is booked in the work schedule."
+    },
+    "proposedPerson": "The person and the time are only proposed. Check them before you approve.",
+    "reject": "Reject the suggestion",
+    "rejectHelp": "No work is made. The reason stays with the suggestion.",
+    "decision": "Decision",
+    "wasMade": "Approved. The work was made from this suggestion.",
+    "wasThere": "Approved. There was work for this already, so no second one was made.",
+    "wasRejected": "Rejected. No work was made.",
+    "decidedBy": "Decided by",
+    "decidedAt": "Decided at",
+    "changes": "Changed by a person",
+    "openWork": "Open work order {{number}}",
+    "otherTime": "Choose another time or person, or approve without a person."
+  },
   "patrolRoutes": {
     "title": "Patrol routes",
     "one": "Patrol route",
@@ -8153,7 +8410,9 @@
       "SendOrders": "Send orders",
       "SendParts": "Send catalogues and stock",
       "SendSamples": "Send values of sensors",
-      "SendMachineEvents": "Send events of machines"
+      "SendMachineEvents": "Send events of machines",
+      "BookCosts": "Book costs in a ledger",
+      "SendPeople": "Send availability and certificates"
     },
     "states": {
       "Active": "Open",
@@ -8179,7 +8438,9 @@
       "SendOrders": "It sends purchase orders and their states.",
       "SendParts": "It sends price lists of vendors and their stock.",
       "SendSamples": "It sends the values of sensors and meters. It cannot steer a machine.",
-      "SendMachineEvents": "It sends faults, warnings and downtimes of machines. It cannot steer a machine."
+      "SendMachineEvents": "It sends faults, warnings and downtimes of machines. It cannot steer a machine.",
+      "BookCosts": "Costs with their cost centre leave for this system. You choose the work each time.",
+      "SendPeople": "It sends only when people are away and which certificates are valid. Reasons and health data are refused."
     },
     "chooseSites": "Choose sites",
     "validity": "The key is valid for",
@@ -8240,7 +8501,9 @@
     "kinds": {
       "Order": "Order",
       "Catalog": "Price list",
-      "Stock": "Stock"
+      "Stock": "Stock",
+      "Availability": "Availability",
+      "Certificate": "Certificate"
     },
     "inboxStates": {
       "Applied": "Applied",
@@ -8285,7 +8548,7 @@
     "contentHelp": "The text stands here as it was sent. Addresses in it cannot be opened.",
     "inbox": {
       "title": "What came in",
-      "help": "Orders, price lists and stock that outside systems sent. When the same version comes again, it counts once and makes no new row.",
+      "help": "What outside systems sent: orders, price lists, stock, and when people are away or which certificates they hold. When the same version comes again, it counts once and makes no new row.",
       "none": "No entry matches these filters.",
       "entry": "Entry from outside",
       "versionOf": "{{kind}}, version {{version}}",
@@ -8367,6 +8630,23 @@
       "dismiss": "Mark as not needed",
       "dismissQuestion": "The number is closed and no part is linked to it. It can still be linked to a part later.",
       "stale": "This number changed after you opened it. Your decision was not carried out. Look at the new state and decide again."
+    },
+    "people": {
+      "title": "People",
+      "help": "Here you say which member a number of an outside system stands for. Only then do absences and certificates from that system count here.",
+      "none": "No person is matched yet.",
+      "anySystem": "Any system",
+      "number": "Number there",
+      "numberHelp": "The number that the outside system uses for this person.",
+      "since": "Matched",
+      "add": "Match a person",
+      "noSystem": "No open connection may send availability and certificates. Make such a connection first.",
+      "noMembers": "You may not see the members, so you cannot choose one. Ask a person who manages the members.",
+      "matched": "The person is matched. What the system sent before still waits and can be repeated.",
+      "toWaiting": "Show what waits",
+      "remove": "Remove the match of {{number}}",
+      "removeQuestion": "{{number}} of {{system}} no longer stands for {{name}}. The absences and certificates that came for this number are removed too. The system can send them again after a new match.",
+      "removed": "The match is removed, with the absences and certificates that came for it."
     }
   },
   "quickParts": {
@@ -8465,9 +8745,67 @@
     "endAlarm": "End the alarm",
     "endAlarmHelp": "This ends only the alarm. It ends neither the downtime nor the work. Do it when the machine does not report the end by itself.",
     "lastValues": "Last values",
+    "submeters": "Submeters: use of the last 7 days",
     "noChannels": "No channels are connected",
     "openedByMachine": "Opened by a machine",
     "openedBy": "The machine {{device}} of {{system}} opened this downtime with the code {{code}}, {{time}}.",
     "endApprovesNothing": "When the machine reports that it runs again, the downtime ends. That does not approve the work. A person still does that."
+  },
+  "ledger": {
+    "title": "Ledger lines",
+    "help": "Costs that were sent to the ledger of an outside system, and what it answered. A line that is sent again is never booked twice.",
+    "none": "No ledger line matches.",
+    "oneWork": "Only the ledger lines of one work order are shown.",
+    "work": "Work order",
+    "quantity": "Quantity",
+    "costCentre": "Cost centre",
+    "noCostCentre": "None",
+    "answer": "Answer of the ledger",
+    "states": {
+      "Waiting": "On its way",
+      "Accepted": "Accepted",
+      "Refused": "Refused",
+      "Failed": "Failed"
+    },
+    "kinds": {
+      "Issue": "Material issued",
+      "Return": "Material returned",
+      "Labour": "Labour",
+      "OutsideService": "Outside service",
+      "Correction": "Correction"
+    },
+    "units": {
+      "Minute": "min",
+      "Service": "service"
+    },
+    "acceptance": "Acceptance number: {{number}}",
+    "corrects": "Takes back the line {{number}}",
+    "correctsWaiting": "Takes back a line that the ledger has not accepted yet. It goes out after that line.",
+    "problems": {
+      "PeriodClosed": "The period of this day is closed in the ledger. Have it opened there, then send the line again.",
+      "CostCentreUnknown": "The ledger does not know this cost centre. Correct the code of the department here or add it in the ledger, then send the line again.",
+      "Rejected": "The ledger refused this line for a reason of its own. Ask the people who keep it, then send the line again.",
+      "NoAnswer": "The ledger did not answer.",
+      "ConnectionEnded": "The connection ended before the line went out. Open a connection that may book costs, then send the line again."
+    },
+    "next": "It is tried again by itself at {{time}}.",
+    "ended": "It is not tried by itself any more. Send the line again when the ledger can be reached.",
+    "again": "Send {{amount}} of {{number}} again",
+    "repeated": "The line is on its way again. The other lines stay as they are.",
+    "ofWork": "Ledger lines of this work",
+    "send": {
+      "title": "Send costs to a ledger",
+      "help": "Material, labour and outside services of this work are sent. What was sent before is not sent again.",
+      "connection": "Connection",
+      "now": "Send costs",
+      "noConnection": "No open connection may book costs at this site. Ask the people who manage the outside systems.",
+      "added_one": "{{count}} new line is on its way to the ledger.",
+      "added_other": "{{count}} new lines are on their way to the ledger.",
+      "nothing": "There was nothing new to send.",
+      "others_one": "{{count}} other cost stays here, because the ledger takes no costs of this kind.",
+      "others_other": "{{count}} other costs stay here, because the ledger takes no costs of this kind.",
+      "withoutLabour": "Labour was not sent, because you may not read its hourly rate. Somebody with that right has to send it.",
+      "replayed": "An earlier try had already arrived. The list shows what became of the lines."
+    }
   }
 }

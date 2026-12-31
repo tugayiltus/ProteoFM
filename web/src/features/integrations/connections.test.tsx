@@ -117,6 +117,23 @@ test('a new connection sends what was chosen and shows its key once', async () =
   expect(JSON.stringify([{ ...localStorage }, { ...sessionStorage }, window.history.state, window.location.href])).not.toContain(SHOWN_ONCE);
 });
 
+test('a connection can book costs in a ledger and send when people are away', async () => {
+  const api = server();
+  const { user, dialog } = await openDialog(api);
+  expect(dialog.getByText(/Costs with their cost centre leave for this system/)).toBeInTheDocument();
+  expect(dialog.getByText(/Reasons and health data are refused/)).toBeInTheDocument();
+  await user.type(dialog.getByRole('textbox', { name: /^Name/ }), 'Accounts and people');
+  await user.type(dialog.getByRole('textbox', { name: /^System/ }), 'accounts-hr');
+  await user.click(dialog.getByRole('checkbox', { name: 'Send availability and certificates' }));
+  await user.click(dialog.getByRole('checkbox', { name: 'Book costs in a ledger' }));
+  await chooseSite(user, dialog, SITE.name);
+  await user.click(dialog.getByRole('button', { name: 'Open the connection' }));
+
+  await screen.findByRole('dialog', { name: 'Key of the connection' });
+  const [sent] = api.sent(`POST ${CONNECTIONS}`) as [{ scopes: string[] }];
+  expect(new Set(sent.scopes)).toEqual(new Set(['SendPeople', 'BookCosts']));
+});
+
 test('costs are opened only together with the data sets', async () => {
   const api = server();
   const { user, dialog } = await openDialog(api);

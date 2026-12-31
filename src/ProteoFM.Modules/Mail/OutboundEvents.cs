@@ -1,11 +1,11 @@
 using ProteoFM.Modules.Assistance;
 using ProteoFM.Modules.Identity;
-using ProteoFM.Modules.Integrations;
 using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Identity.Phones;
+using ProteoFM.Modules.Integrations;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Translations;
@@ -30,7 +30,9 @@ public static class OutboundEvents
         InvitationService.SmsRequestedEvent,
         JoinService.ProofRequestedEvent,
         JoinRequestService.ApprovedEvent,
+        LedgerDelivery.RequestedEvent,
         NotificationDelivery.MailRequestedEvent,
+        InsightDelivery.RequestedEvent,
         PersonalDataRequestService.DecidedEvent,
         PdfMailService.RequestedEvent,
         PhoneCodes.RequestedEvent,

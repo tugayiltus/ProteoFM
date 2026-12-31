@@ -1,6 +1,7 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { ASSETS, BOOSTER, HISTORY, itemOf, MOTOR } from '../test/assets';
+import { onAssistance } from '../test/assistance';
 import { CALENDARS } from '../test/calendars';
 import { CATEGORIES } from '../test/categories';
 import { onChannels } from '../test/channels';
@@ -248,9 +249,9 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onMachines(onChannels(onIntegrations(onOperationViews(onSharing(onReportSchedules(onDashboards(onReportCatalogue(onEnvironment(onPermits(onTranslations(onVendors(onMessages(onQuality(onMeasurements(
+  return onAssistance(onMachines(onChannels(onIntegrations(onOperationViews(onSharing(onReportSchedules(onDashboards(onReportCatalogue(onEnvironment(onPermits(onTranslations(onVendors(onMessages(onQuality(onMeasurements(
     onParts(onControls(onFindings(onFieldService(onSecurity(onCleaning(onWorkforce(onMeters(onRouting(onMaintenance(onCatalogAdministration(api)))))))))),
-  ))))))))))))))));
+  )))))))))))))))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */

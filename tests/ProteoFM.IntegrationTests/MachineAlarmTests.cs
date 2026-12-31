@@ -154,6 +154,79 @@ public sealed class MachineAlarmTests(DatabaseFixture database) : MachineTestBas
     }
 
     [Fact]
+    public async Task ANewStopGetsNewWorkWhenTheWorkBeforeWaitsForItsReview()
+    {
+        var key = await SetUpAsync();
+        await ReviewsAsync(key, Opened("m1", Now.AddMinutes(-60)));
+        var first = FollowUpOf(await OnlyDowntimeAsync());
+        await AssignAndDeliverAsync(first);
+        Assert.StartsWith("PendingReview ", await StateOfWorkAsync(first), StringComparison.Ordinal);
+
+        await ReviewsAsync(key, Ended("m2", Now.AddMinutes(-50)), Opened("m3", Now.AddMinutes(-40)));
+
+        Assert.Equal((2, 2), (await CountDowntimesAsync(), await CountWorkAsync()));
+        Assert.Equal(2, (await DowntimeListAsync()).Select(FollowUpOf).Distinct().Count());
+    }
+
+    [Theory]
+    [InlineData("PendingReview")]
+    [InlineData("Closed")]
+    [InlineData("Cancelled")]
+    public async Task AnotherAlarmInAnOpenDowntimeGetsNewWorkWhenTheFirstOneIsFinished(string state)
+    {
+        var key = await SetUpAsync();
+        await AddCodeAsync(OtherCode, StopTerms("The gate is open"));
+        await AddCodeAsync("E300", StopTerms("The belt is torn"));
+        await ReviewsAsync(key, Opened("a", Now.AddMinutes(-60)));
+        var first = FollowUpOf(await OnlyDowntimeAsync());
+        if (state is "Cancelled")
+        {
+            await ActAsync(Planner, first, "cancel", version => new { version, reason = "Not needed." });
+        }
+        else
+        {
+            await AssignAndDeliverAsync(first);
+        }
+
+        if (state is "Closed")
+        {
+            await ActAsync(Planner, first, "close");
+        }
+
+        Assert.StartsWith($"{state} ", await StateOfWorkAsync(first), StringComparison.Ordinal);
+
+        // The third alarm finds the work that the second one got.
+        await ReviewsAsync(
+            key, Opened("b", Now.AddMinutes(-40), OtherCode), Opened("c", Now.AddMinutes(-30), "E300"));
+
+        Assert.Equal(first, FollowUpOf(await OnlyDowntimeAsync()));
+        Assert.Equal(2, await CountWorkAsync());
+        var alarms = (await Planner.ReadAsync($"assets/{Pump}/signals")).GetProperty("openAlarms").EnumerateArray()
+            .ToDictionary(row => TextOf(row, "code")!, WorkOf);
+        Assert.Equal(first, alarms[StopCode]);
+        Assert.NotEqual(first, alarms[OtherCode]);
+        Assert.Equal(alarms[OtherCode], alarms["E300"]);
+    }
+
+    [Fact]
+    public async Task ACodeThatIsMarkedWhileItsAlarmIsOpenOpensADowntimeAtTheNextStart()
+    {
+        var code = await AddCodeAsync(terms: PlainTerms(Meaning));
+        await AddDeviceAsync();
+        var key = await ConnectMachinesAsync();
+        await ReviewsAsync(key, Opened("m1", Now.AddMinutes(-30)));
+
+        var marked = await Planner.PutAsync($"machine-codes/{code}", new { version = 1, terms = StopTerms() });
+        Assert.True(marked.Status == HttpStatusCode.OK, $"{marked.Status} {marked.Body}");
+
+        Assert.Equal(
+            [null, null], await ReviewsAsync(key, Opened("m2", Now.AddMinutes(-20)), Ended("m3", Now.AddMinutes(-15))));
+        Assert.Equal((0, 0), (await CountDowntimesAsync(), await CountWorkAsync()));
+        Assert.Equal([null], await ReviewsAsync(key, Opened("m4", Now.AddMinutes(-10))));
+        Assert.Equal((1, 1), (await CountDowntimesAsync(), await CountWorkAsync()));
+    }
+
+    [Fact]
     public async Task ADowntimeOfAMachineNamesTheMachineAndNoPerson()
     {
         var key = await SetUpAsync();
@@ -177,9 +250,16 @@ public sealed class MachineAlarmTests(DatabaseFixture database) : MachineTestBas
         var key = await SetUpAsync();
         await UseAssetAsync(Pump, isActive: false);
 
-        Assert.Equal(["AssetOutOfUse"], await ReviewsAsync(key, Opened("m1", Now)));
+        Assert.Equal(
+            ["AssetOutOfUse", "EndWithoutStart", "AssetOutOfUse"],
+            await ReviewsAsync(
+                key, Opened("m1", Now.AddMinutes(-30)), Ended("m2", Now.AddMinutes(-25)), Opened("m3", Now.AddMinutes(-20))));
+        Assert.Equal((0, 0, 0), (await CountDowntimesAsync(), await CountWorkAsync(), await CountAlarmsAsync()));
 
-        Assert.Equal((0, 0), (await CountDowntimesAsync(), await CountWorkAsync()));
+        // The machine says it again when the asset is in use.
+        await UseAssetAsync(Pump, isActive: true);
+        Assert.Equal([null], await ReviewsAsync(key, Opened("m4", Now.AddMinutes(-10))));
+        Assert.Equal((1, 1, 1), (await CountDowntimesAsync(), await CountWorkAsync(), await CountAlarmsAsync()));
     }
 
     [Fact]

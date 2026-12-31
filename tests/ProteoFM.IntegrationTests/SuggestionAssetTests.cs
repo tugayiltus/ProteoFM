@@ -53,6 +53,28 @@ public sealed class SuggestionAssetTests(DatabaseFixture database, StorageFixtur
     }
 
     [Fact]
+    public async Task AnApprovedSuggestionStillShowsTheAssetThatTheWordsNamed()
+    {
+        var asset = await AddAssetAsync("PR-100", Press);
+        await SolvedAsync(asset, "Replaced the seal.");
+        var id = await SuggestAsync(Words);
+        await CompleteAsync(id);
+        var before = FieldOf(await ReadAsync(id), SuggestionFields.Asset).GetRawText();
+
+        var work = WorkOf(await ApproveAsync(id));
+
+        var read = await ReadAsync(id);
+        Assert.Equal("Approved", TextOf(read, "state"));
+        Assert.Equal(asset, await AssetOfAsync(work));
+        Assert.Equal($"{asset}", ValueOf(read, SuggestionFields.Asset));
+        Assert.Equal(before, FieldOf(read, SuggestionFields.Asset).GetRawText());
+        Assert.Equal("Replaced the seal.", TextOf(Assert.Single(read.GetProperty("grounds").EnumerateArray()), "text"));
+        Assert.DoesNotContain(
+            SuggestionFields.Asset,
+            read.GetProperty("decision").GetProperty("changes").EnumerateArray().Select(name => name.GetString()));
+    }
+
+    [Fact]
     public async Task ALowConfidenceNeedsAChoiceAlsoWhenThereIsOnlyOne()
     {
         await AddAssetAsync("PR-100", "Press for bearings");
@@ -77,6 +99,53 @@ public sealed class SuggestionAssetTests(DatabaseFixture database, StorageFixtur
 
         Assert.Equal(here, Assert.Single(read.GetProperty("assets").EnumerateArray()).GetProperty("id").GetGuid());
         Assert.False(read.GetProperty("needsChoice").GetBoolean());
+    }
+
+    /// <summary>The database compares the name itself, and Turkish writes a capital i with a dot.</summary>
+    [Theory]
+    [InlineData("The itfaiye is blocked.")]
+    [InlineData("The \u0130TFA\u0130YE is blocked.")]
+    public async Task ANameWithACapitalDottedIIsFound(string text)
+    {
+        var asset = await AddAssetAsync("IT-100", "\u0130tfaiye");
+
+        var read = await ReadAsync(await SuggestAsync(text));
+
+        Assert.Equal($"{asset}", ValueOf(read, SuggestionFields.Asset));
+        Assert.False(read.GetProperty("needsChoice").GetBoolean());
+    }
+
+    [Fact]
+    public async Task ThePrintedLabelNamesItsAssetInEveryWayOfWritingIt()
+    {
+        var asset = await AddAssetAsync("PR-100", Press);
+        await AddAssetAsync("LX-100", "Lift");
+        var code = await PrintLabelAsync(asset);
+
+        foreach (var typed in new[] { code, code.ToLowerInvariant(), $"{code[..5]} {code[5..]}", $"{code[..5]}-{code[5..]}" })
+        {
+            var read = await ReadAsync(await SuggestAsync($"Label {typed}: oil on the floor."));
+
+            Assert.Equal($"{asset}", ValueOf(read, SuggestionFields.Asset));
+            Assert.Equal(asset, Assert.Single(read.GetProperty("assets").EnumerateArray()).GetProperty("id").GetGuid());
+            Assert.False(read.GetProperty("needsChoice").GetBoolean());
+        }
+
+        Assert.Empty(await FoundAsync($"Label {code}7: oil on the floor."));
+    }
+
+    [Fact]
+    public async Task AWithdrawnLabelAndALabelOfAnotherSiteNameNothing()
+    {
+        var site = await Admin.AddFacilityAsync("SITE-2");
+        var asset = await AddAssetAsync("PR-100", Press);
+        var elsewhere = await PrintLabelAsync(await AddAssetAsync("PR-200", Press, site));
+        var withdrawn = await PrintLabelAsync(asset);
+        var valid = await PrintLabelAsync(asset);
+
+        Assert.Empty(await FoundAsync($"Label {withdrawn}: oil on the floor."));
+        Assert.Empty(await FoundAsync($"Label {elsewhere}: oil on the floor."));
+        Assert.Equal([asset], await FoundAsync($"Label {valid}: oil on the floor."));
     }
 
     [Fact]
@@ -201,6 +270,26 @@ public sealed class SuggestionAssetTests(DatabaseFixture database, StorageFixtur
     }
 
     [Fact]
+    public async Task ThePreviewNamesAnAssetThatTheWordsDoNotName()
+    {
+        var lift = await AddAssetAsync("LX-100", "Lift");
+        var id = await SuggestAsync(Words);
+        await ChangeAsync(id, ("assetId", lift));
+        Assert.Empty((await ReadAsync(id)).GetProperty("assets").EnumerateArray());
+
+        var asset = (await Planner.Client.ReadAsync($"{Suggestions}/{id}/preview")).GetProperty("asset");
+
+        Assert.Equal(lift, asset.GetProperty("id").GetGuid());
+        Assert.Equal(("LX-100", "Lift"), (TextOf(asset, "code"), TextOf(asset, "name")));
+        Assert.NotEmpty(asset.GetProperty("place").EnumerateArray());
+
+        // The source can have chosen it too, before anybody looked at the suggestion.
+        var chosen = await SuggestAsync(Words, asset: lift);
+        var preview = await Planner.Client.ReadAsync($"{Suggestions}/{chosen}/preview");
+        Assert.Equal(lift, preview.GetProperty("asset").GetProperty("id").GetGuid());
+    }
+
+    [Fact]
     public async Task ABookedPersonAndAnotherAssigneeDoNotGoTogether()
     {
         var id = await SuggestAsync();
@@ -210,7 +299,7 @@ public sealed class SuggestionAssetTests(DatabaseFixture database, StorageFixtur
             id, assignment: new { assigneeId = Planner.Member },
             start: new { membershipId = Planner.Member, startsAt = Api.Clock.GetUtcNow() });
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.Status);
+        Assert.Equal(HttpStatusCode.BadRequest, refused.Status);
         Assert.Equal(["assignment.assigneeId"], refused.Fields);
     }
 
@@ -248,6 +337,18 @@ public sealed class SuggestionAssetTests(DatabaseFixture database, StorageFixtur
 
         WorkOf(await ApproveAsync(id, proof: new { declared = new[] { condition } }));
     }
+
+    /// <summary>A new label withdraws the one before it.</summary>
+    private async Task<string> PrintLabelAsync(Guid asset)
+    {
+        var printed = await Admin.PostAsync($"assets/{asset}/labels", new { });
+        Assert.True(printed.Status == HttpStatusCode.Created, $"label: {printed.Status} {printed.Body}");
+        return TextOf(printed.Body, "code")!;
+    }
+
+    private async Task<IEnumerable<Guid>> FoundAsync(string text) =>
+        (await ReadAsync(await SuggestAsync(text))).GetProperty("assets").EnumerateArray()
+            .Select(asset => asset.GetProperty("id").GetGuid());
 
     private async Task RuleAsync(object condition)
     {

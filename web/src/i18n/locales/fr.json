@@ -260,7 +260,9 @@
     "energy": "Consommation d’énergie",
     "machineCodes": "Codes des machines",
     "machineDevices": "Machines reliées",
-    "machineEvents": "Messages des machines"
+    "machineEvents": "Messages des machines",
+    "assistance": "Aide automatique",
+    "suggestions": "Propositions"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -1124,9 +1126,16 @@
     "result_link_sensitive": "Ce travail est sensible, son résultat ne peut donc pas être partagé.",
     "sample_not_allowed": "C’est un exemple. Il n’envoie rien, ne se répète pas et ne reçoit pas de plan de maintenance.",
     "suggestion_choice_needed": "Choisissez d’abord l’équipement. Plusieurs correspondent, ou la correspondance est incertaine.",
-    "suggestion_decided": "Cette suggestion a déjà fait l’objet d’une décision.",
-    "suggestion_source_changed": "La source a changé ou n’existe plus. Créez une nouvelle suggestion.",
+    "suggestion_decided": "Cette proposition a déjà fait l’objet d’une décision.",
+    "suggestion_source_changed": "La source a changé ou n’existe plus. Créez une nouvelle proposition.",
     "suggestion_work_exists": "Un travail existe déjà, mais vous ne pouvez pas le voir. Demandez à son planificateur.",
+    "insight_decided": "Cette explication a déjà fait l’objet d’une décision.",
+    "insight_no_draft": "Il n’y a aucun texte à modifier ou à accepter.",
+    "insight_off": "Les explications sont désactivées dans cette organisation.",
+    "insight_source_changed": "Les données ont changé. Lancez une nouvelle explication.",
+    "insight_too_large": "Il y a trop de données. Choisissez une période plus courte.",
+    "insight_too_little_data": "Il y a trop peu de données pour une explication.",
+    "insight_withheld": "Ces données sont sensibles et ne sont pas envoyées.",
     "transcript_confirmed": "Ce texte est déjà devenu une demande.",
     "transcript_limit": "Vous avez dix enregistrements non envoyés. Envoyez ou supprimez-en d’abord un.",
     "translation_changed_terms": "La traduction a perdu un code, un nom, une unité ou un nombre. Elle n’est pas utilisée.",
@@ -1356,6 +1365,11 @@
     "integration_no_adapter": "Aucun système n’est configuré pour fournir des enregistrements. Adressez-vous à l’exploitant de cette installation.",
     "integration_source_failed": "L’autre système ne répond plus. Ce qui est déjà arrivé est conservé. Réessayez plus tard.",
     "integration_cursor_ended": "Cette lecture est terminée. Commencez-en une nouvelle.",
+    "integration_person_matched": "Ce numéro ou cette personne est déjà associé dans ce système. Retirez d’abord l’autre association.",
+    "ledger_no_adapter": "Aucun grand livre n’est configuré pour cette installation. Adressez-vous à l’exploitant.",
+    "ledger_no_connection": "Aucune connexion ouverte ne peut enregistrer des coûts dans le grand livre de ce travail. Ouvrez-en une d’abord.",
+    "ledger_not_failed": "Cette ligne n’attend pas de nouvel envoi. Rechargez la liste.",
+    "ledger_other_ledger": "Les coûts de ce travail sont déjà dans un autre grand livre. Envoyez-y le reste.",
     "integration_supplier_sites": "Le fournisseur dessert aussi des sites que cette connexion ne couvre pas. Il faut une connexion pour tous ses sites.",
     "channel_unit_mismatch": "Cette unité ne correspond pas à la grandeur ni à l’unité du compteur.",
     "channel_exists": "Ce canal existe déjà. Chaque source et chaque relevé manuel en a un.",
@@ -3118,7 +3132,43 @@
     "besideHelp": "Ce travail ne figure dans aucune des colonnes ci-dessous. Appuyez sur un compteur pour l’afficher.",
     "morePeople_one": "Afficher {{count}} personne de plus",
     "morePeople_other": "Afficher {{count}} personnes de plus",
-    "morePeople_many": "Afficher {{count}} personnes de plus"
+    "morePeople_many": "Afficher {{count}} personnes de plus",
+    "outside": {
+      "title": "Contradictions des systèmes externes",
+      "help": "Un système externe dit autre chose que votre plan au sujet de ces personnes. Une entrée acceptée compte lors de l’attribution du travail, une entrée refusée ne compte pas. Aucune ne modifie les postes, les congés ni les qualifications.",
+      "noneOpen": "Aucune contradiction n’attend de décision.",
+      "none": "Aucune contradiction n’a été trouvée.",
+      "reviews": {
+        "Open": "Ouverte",
+        "Accepted": "Acceptée",
+        "Ignored": "Refusée"
+      },
+      "reasons": {
+        "Shift": "En absence là-bas, mais a un poste ici",
+        "Leave": "En service selon le système externe, mais en absence ici. L’absence ici reste, même après votre accord.",
+        "LeaveRequest": "Une demande de congé attend une décision pour cette période",
+        "Qualification": "Le certificat de là-bas vaut pour d’autres jours que celui d’ici"
+      },
+      "theirs": "Système externe",
+      "ours": "Votre plan",
+      "decision": "Décision",
+      "there": "En service du {{from}} au {{to}}",
+      "proof": "{{skill}} : du {{from}} au {{to}}",
+      "proofFrom": "{{skill}} : à partir du {{from}}, sans fin",
+      "withdrawn": "{{skill}} : le certificat a été retiré",
+      "received": "Reçu : {{time}}",
+      "shift": "{{shift}} : {{hours}}, {{days}}",
+      "notHere": "Rien de cela ne figure plus sur ce site. Cela a changé ou appartient à un autre site.",
+      "toLeave": "Voir les demandes de congé",
+      "accept": "Accepter",
+      "refuse": "Refuser",
+      "acceptOne": "Accepter pour {{name}} : {{entry}}",
+      "refuseOne": "Refuser pour {{name}} : {{entry}}",
+      "accepted": "L’entrée concernant {{name}} compte désormais.",
+      "refused": "L’entrée concernant {{name}} ne compte pas. Votre plan reste.",
+      "fromTo": "Du {{from}} au {{to}}, selon un système externe",
+      "absence": "Cela vient d’un système externe. La modification n’est possible que là-bas."
+    }
   },
   "schedule": {
     "title": "Planning du travail",
@@ -3211,7 +3261,8 @@
     "planned": "Prévu",
     "actual": "Travaillé",
     "since": "Depuis {{from}}, encore en cours",
-    "plannedAndActual": "« Prévu » est un temps réservé. « Travaillé » est le temps vraiment passé sur le travail. Une pause ne compte pas."
+    "plannedAndActual": "« Prévu » est un temps réservé. « Travaillé » est le temps vraiment passé sur le travail. Une pause ne compte pas.",
+    "awayOutside": "En absence du {{from}} au {{to}}, selon un système externe"
   },
   "measurements": {
     "new": "Nouvelle mesure",
@@ -6276,7 +6327,7 @@
       "Draft": "Brouillon",
       "Submitted": "En attente d’approbation",
       "Approved": "Approuvée",
-      "Rejected": "Rejetée",
+      "Rejected": "Refusée",
       "Sent": "Envoyée au fournisseur",
       "Accepted": "Acceptée par le fournisseur",
       "Declined": "Refusée par le fournisseur",
@@ -6316,7 +6367,7 @@
     "decidedBy": "Décision de {{name}}, {{when}}",
     "decisions": {
       "Approved": "Approuvée",
-      "Rejected": "Rejetée"
+      "Rejected": "Refusée"
     },
     "because": "Motif : {{reason}}",
     "somebody": "une personne partie",
@@ -6847,6 +6898,212 @@
       "instructions": "Consignes",
       "note": "Remarque"
     }
+  },
+  "assistance": {
+    "title": "Aide automatique",
+    "help": "Un serveur peut transcrire des enregistrements et préparer des travaux. Une personne lit toujours le résultat et décide.",
+    "on": "Activé",
+    "off": "Désactivé",
+    "addressHelp": "Sans paramètres, par exemple https://assist.example.org. L’exploitant de cette installation doit l’avoir approuvée.",
+    "keyKept": "Une clé est enregistrée. Laissez vide pour la garder. Une nouvelle adresse la supprime.",
+    "keyHelp": "Seulement si le serveur en demande une. Elle est chiffrée et n’est plus jamais affichée.",
+    "transcription": {
+      "title": "Transcription des enregistrements",
+      "help": "La personne qui fait une demande peut parler au lieu d’écrire.",
+      "isOn": "Les enregistrements vont au serveur ci-dessous.",
+      "isOff": "Aucun enregistrement ne quitte cette installation. C’est l’état de départ.",
+      "turnOn": "Transcrire les enregistrements",
+      "address": "Adresse du serveur pour les enregistrements",
+      "key": "Clé d’accès pour les enregistrements",
+      "removeKey": "Supprimer la clé enregistrée pour les enregistrements"
+    },
+    "drafting": {
+      "title": "Préparation des travaux",
+      "help": "Remplit une proposition de travail pour le planificateur. Sans serveur, le planificateur la remplit seul.",
+      "isOn": "Les sources des propositions vont au serveur ci-dessous.",
+      "isOff": "Aucun texte ni aucune image ne quitte cette installation. C’est l’état de départ.",
+      "turnOn": "Préparer des propositions de travail",
+      "address": "Adresse du serveur pour les propositions",
+      "key": "Clé d’accès pour les propositions",
+      "removeKey": "Supprimer la clé enregistrée pour les propositions"
+    },
+    "leaves": "Ce qui peut quitter cette installation",
+    "leavesHelp": "Seul un serveur activé ci-dessus reçoit quelque chose.",
+    "leavesRecording": "Pour les enregistrements : le son et sa langue.",
+    "leavesDraft": "Pour les propositions : le texte ou l’image de la source, les noms des types de travaux, des catégories et des départements, ainsi que les solutions et procédures antérieures du même équipement. Aucun nom de personne n’est ajouté.",
+    "sendsSensitive": "Envoyer aussi les contenus sensibles",
+    "sendsSensitiveHelp": "Les enregistrements et sources d’une catégorie sensible, ou sans catégorie, quittent alors aussi cette installation. Sinon, ils restent ici et une personne écrit le texte."
+  },
+  "recording": {
+    "title": "Parler au lieu de taper",
+    "help": "Enregistrez-le ou choisissez un fichier audio. Une machine peut transcrire les mots, et vous les corrigez. L’enregistrement est conservé avec votre texte.",
+    "file": "Fichier audio",
+    "fileHelp": "MP3, M4A, OGG ou WAV",
+    "wrongType": "Ce fichier n’est pas un son d’un type connu. Choisissez MP3, M4A, OGG ou WAV.",
+    "cannotRecord": "Ce navigateur ne peut pas enregistrer de son. Vous pouvez choisir un fichier audio.",
+    "language": "Langue de l’enregistrement",
+    "write": "Transcrire les mots",
+    "categoryFirst": "Choisissez d’abord une catégorie. Les enregistrements d’une catégorie sensible ne vont à aucune machine.",
+    "waiting": "La machine transcrit les mots. Vous pouvez continuer à taper.",
+    "machineWrote": "Une machine a écrit ces mots à partir de votre enregistrement.",
+    "readFirst": "Ils sont maintenant dans le champ de texte. Lisez-les et corrigez les erreurs avant de les envoyer.",
+    "Empty": "La machine n’a trouvé aucun mot dans l’enregistrement.",
+    "Failed": "La machine n’a pas pu transcrire les mots.",
+    "Off": "Votre organisation n’a activé aucune machine pour les enregistrements.",
+    "Withheld": "Cet enregistrement n’a été envoyé à aucune machine, car son sujet est sensible ou n’est pas choisi.",
+    "writeYourself": "Votre enregistrement est conservé. Écrivez le texte vous-même.",
+    "ofWork": "Enregistrement",
+    "ofWorkHelp": "Ce travail a commencé par un enregistrement. Une personne a lu et confirmé ses mots.",
+    "confirmedWords": "Confirmé par une personne",
+    "machineWords": "Écrit par une machine"
+  },
+  "suggestions": {
+    "title": "Propositions de travail",
+    "help": "Une machine prépare ici des travaux à partir de ce que les personnes apportent. Une personne vérifie chaque brouillon et décide. Aucun travail n’est créé avant.",
+    "none": "Aucune proposition ne correspond.",
+    "new": "Nouvelle proposition",
+    "all": "Toutes les propositions",
+    "start": "Proposer un travail",
+    "startFor": "Proposer un travail pour l’alarme du {{time}}",
+    "untitled": "{{kind}} sans titre",
+    "draft": "Brouillon de la machine",
+    "source": "Source",
+    "sourceHelp": "Ce que la machine lit pour préparer le travail.",
+    "whereHelp": "La machine ne devine jamais le site. L’équipement et la catégorie l’aident.",
+    "assetUnknown": "Non connu",
+    "from": "Proposer à partir de",
+    "text": "Ce qu’il faut faire",
+    "picture": "Image",
+    "pictureHelp": "Une image en JPEG, PNG ou WebP.",
+    "pictureText": "Ce que montre l’image",
+    "recordingMissing": "Faites d’abord un enregistrement ou choisissez un fichier audio, puis vérifiez le texte.",
+    "states": {
+      "Open": "Ouverte",
+      "Approved": "Approuvée",
+      "Rejected": "Refusée"
+    },
+    "drafts": {
+      "Waiting": "En cours de rédaction",
+      "Done": "Rédigé",
+      "Failed": "Échec",
+      "Off": "Désactivé",
+      "Withheld": "Non envoyé, sensible"
+    },
+    "kinds": {
+      "Text": "Texte",
+      "Recording": "Enregistrement",
+      "Picture": "Image",
+      "Measurement": "Alarme de mesure",
+      "Finding": "Constat"
+    },
+    "summary": "Description du travail",
+    "symptom": "Symptôme",
+    "steps": "Étapes",
+    "by": {
+      "Source": "De la source",
+      "Machine": "De la machine",
+      "Person": "D’une personne"
+    },
+    "unsure": "Incertain, à vérifier",
+    "sure": "Certitude : {{value}}",
+    "proposed": "Proposé avant : {{value}}",
+    "proposedOther": "Autre chose était proposé avant",
+    "origins": {
+      "text": "le texte",
+      "transcript": "les paroles enregistrées",
+      "picture": "l’image",
+      "title": "le titre",
+      "description": "la description",
+      "severity": "la gravité",
+      "category": "la catégorie",
+      "asset": "l’équipement",
+      "place": "le lieu",
+      "due": "l’échéance",
+      "assetDepartment": "le service de l’équipement",
+      "inspection": "l’inspection",
+      "reading": "la valeur mesurée",
+      "measurement": "la mesure",
+      "limit": "le seuil",
+      "rule": "la règle de l’alarme"
+    },
+    "whichAsset": "De quel équipement s’agit-il ?",
+    "choiceNeeded": "Plusieurs équipements correspondent, ou la correspondance est incertaine. Choisissez le bon avant d’approuver.",
+    "choiceMade": "Ces équipements correspondent à la description. Choisissez-en un autre si celui-ci est faux.",
+    "noneOfThem": "Aucun de ceux-ci",
+    "keepAsset": "Enregistrer ce choix",
+    "fault": "La panne",
+    "faultHelp": "Ce que l’on voit, ce que cela pourrait être et ce qui est certain sont des choses différentes.",
+    "class": "Classe proposée",
+    "confirmedCause": "Cause confirmée",
+    "noConfirmedCause": "Pas encore connue. La personne qui fait le travail y confirme la cause.",
+    "grounds": "Ce qui l’appuie",
+    "noGrounds": "Aucun travail antérieur ni aucune procédure ne l’appuie.",
+    "groundKinds": {
+      "Work": "Travail antérieur",
+      "Procedure": "Procédure"
+    },
+    "cited": "Utilisé par la machine",
+    "preview": "Ce qui se passerait",
+    "previewHelp": "Un aperçu. Personne n’est affecté et aucun créneau n’est réservé.",
+    "notKnown": "Pas connu",
+    "notChosen": "Pas encore choisi",
+    "missing": "À remplir d’abord : {{fields}}",
+    "possiblePerson": "Qui pourrait le faire en premier",
+    "startsAt": "Début possible",
+    "endsAt": "Fin prévue",
+    "noProposal": "Il n’y a pas de proposition de personne ni d’heure. {{reason}}",
+    "notices": {
+      "Waiting": "La machine rédige encore",
+      "Done": "Une machine a préparé ce brouillon",
+      "Failed": "La machine n’a pas pu le rédiger",
+      "Off": "L’aide automatique est désactivée",
+      "Withheld": "Rien n’a été envoyé à la machine, car le contenu est sensible"
+    },
+    "checkFirst": "Il peut contenir des erreurs. Vérifiez chaque champ avant de décider.",
+    "fillByHand": "Remplissez les champs vous-même. La source reste ci-dessous.",
+    "kind": "Type",
+    "version": "Version de la source",
+    "openPicture": "Ouvrir l’image",
+    "openFinding": "Ouvrir le constat",
+    "sourceChanged": "La source a changé depuis ce brouillon",
+    "sourceChangedHelp": "Cette proposition ne peut plus être approuvée. Refusez-la et recommencez à partir de la source.",
+    "work": "Le travail",
+    "workHelp": "Chaque champ indique d’où il vient.",
+    "suggestion": "Proposition",
+    "correct": "Corriger les champs",
+    "correctTitle": "Corriger la proposition",
+    "correctHelp": "Ce que vous modifiez compte comme écrit par une personne. La première proposition reste visible.",
+    "back": "Retour à la proposition",
+    "alreadyDecided": "Cette proposition a été tranchée et ne peut plus être modifiée.",
+    "time": "Temps",
+    "decide": "Votre décision",
+    "decideHelp": "Seule une approbation crée un travail.",
+    "waitFirst": "Attendez que la machine ait terminé ou refusez la proposition.",
+    "approve": "Approuver et créer le travail",
+    "approveHelp": "Personne n’est affecté si vous ne choisissez pas quelqu’un ici.",
+    "who": "Qui reçoit le travail ?",
+    "ways": {
+      "later": "Personne pour l’instant",
+      "target": "Une personne, une équipe ou un service",
+      "time": "Une personne à une heure fixe"
+    },
+    "waysHelp": {
+      "later": "Le travail attend dans le service de la proposition.",
+      "target": "Aucun créneau n’est réservé.",
+      "time": "Le créneau est réservé dans le planning."
+    },
+    "proposedPerson": "La personne et l’heure sont seulement proposées. Vérifiez-les avant d’approuver.",
+    "reject": "Refuser la proposition",
+    "rejectHelp": "Aucun travail n’est créé. Le motif reste avec la proposition.",
+    "decision": "Décision",
+    "wasMade": "Approuvée. Le travail a été créé à partir de cette proposition.",
+    "wasThere": "Approuvée. Un travail existait déjà, aucun second n’a été créé.",
+    "wasRejected": "Refusée. Aucun travail n’a été créé.",
+    "decidedBy": "Décidé par",
+    "decidedAt": "Décidé le",
+    "changes": "Modifié par une personne",
+    "openWork": "Ouvrir l’ordre de travail {{number}}",
+    "otherTime": "Choisissez une autre heure ou personne, ou approuvez sans personne."
   },
   "patrolRoutes": {
     "title": "Parcours de ronde",
@@ -8264,7 +8521,9 @@
       "SendOrders": "Envoyer des commandes",
       "SendParts": "Envoyer des catalogues et des stocks",
       "SendSamples": "Envoyer des valeurs de capteurs",
-      "SendMachineEvents": "Envoyer des événements de machines"
+      "SendMachineEvents": "Envoyer des événements de machines",
+      "BookCosts": "Enregistrer des coûts dans un grand livre",
+      "SendPeople": "Envoyer la disponibilité et les certificats"
     },
     "states": {
       "Active": "Ouverte",
@@ -8290,7 +8549,9 @@
       "SendOrders": "Elle envoie des bons de commande et leur état.",
       "SendParts": "Elle envoie les listes de prix et les stocks des fournisseurs.",
       "SendSamples": "Elle envoie les valeurs des capteurs et des compteurs. Elle ne peut commander aucune machine.",
-      "SendMachineEvents": "Elle envoie les pannes, les avertissements et les arrêts des machines. Elle ne peut commander aucune machine."
+      "SendMachineEvents": "Elle envoie les pannes, les avertissements et les arrêts des machines. Elle ne peut commander aucune machine.",
+      "BookCosts": "Les coûts partent vers ce système avec leur centre de coûts. Vous choisissez le travail à chaque fois.",
+      "SendPeople": "Elle envoie seulement les absences des personnes et les certificats valides. Les motifs et les données de santé sont refusés."
     },
     "chooseSites": "Choisir des sites",
     "validity": "La clé est valable",
@@ -8351,7 +8612,9 @@
     "kinds": {
       "Order": "Commande",
       "Catalog": "Liste de prix",
-      "Stock": "Stock"
+      "Stock": "Stock",
+      "Availability": "Disponibilité",
+      "Certificate": "Certificat"
     },
     "inboxStates": {
       "Applied": "Appliquée",
@@ -8398,7 +8661,7 @@
     "contentHelp": "Le texte figure ici tel qu’il a été envoyé. Les adresses qu’il contient ne s’ouvrent pas.",
     "inbox": {
       "title": "Ce qui est arrivé",
-      "help": "Les commandes, listes de prix et stocks envoyés par les systèmes externes. Si la même version arrive à nouveau, elle compte une fois et ne crée pas de ligne.",
+      "help": "Ce que les systèmes externes ont envoyé : commandes, listes de prix, stocks, absences et certificats des personnes. Si la même version arrive à nouveau, elle compte une fois et ne crée pas de ligne.",
       "none": "Aucune entrée ne correspond à ces filtres.",
       "entry": "Entrée externe",
       "versionOf": "{{kind}}, version {{version}}",
@@ -8480,6 +8743,23 @@
       "dismiss": "Marquer comme pas nécessaire",
       "dismissQuestion": "La référence est close et aucune pièce n’y est liée. Elle pourra encore être liée à une pièce plus tard.",
       "stale": "Cette référence a changé après son ouverture. Votre décision n’a pas été appliquée. Regardez le nouvel état et décidez à nouveau."
+    },
+    "people": {
+      "title": "Personnes",
+      "help": "Vous indiquez ici à quel membre correspond un numéro d’un système externe. Alors seulement, les absences et les certificats de ce système comptent.",
+      "none": "Aucune personne n’est encore associée.",
+      "anySystem": "Tous les systèmes",
+      "number": "Numéro là-bas",
+      "numberHelp": "Le numéro que le système externe utilise pour cette personne.",
+      "since": "Associé",
+      "add": "Associer une personne",
+      "noSystem": "Aucune connexion ouverte ne peut envoyer les disponibilités et les certificats. Créez d’abord une telle connexion.",
+      "noMembers": "Vous ne pouvez pas voir les membres, donc pas en choisir un. Demandez à une personne qui gère les membres.",
+      "matched": "La personne est associée. Ce que le système a envoyé avant attend encore et peut être répété.",
+      "toWaiting": "Voir ce qui attend",
+      "remove": "Supprimer l’association de {{number}}",
+      "removeQuestion": "{{number}} de {{system}} ne correspond plus à {{name}}. Les absences et les certificats reçus pour ce numéro sont aussi supprimés. Le système peut les renvoyer après une nouvelle association.",
+      "removed": "L’association est supprimée, avec les absences et les certificats reçus pour elle."
     }
   },
   "quickParts": {
@@ -8578,9 +8858,69 @@
     "endAlarm": "Terminer l’alarme",
     "endAlarmHelp": "Cela termine seulement l’alarme. Cela ne termine ni l’arrêt ni le travail. Faites-le quand la machine n’annonce pas la fin elle-même.",
     "lastValues": "Dernières valeurs",
+    "submeters": "Sous-compteurs : consommation des 7 derniers jours",
     "noChannels": "Aucun canal relié",
     "openedByMachine": "Ouvert par une machine",
     "openedBy": "La machine {{device}} de {{system}} a ouvert cet arrêt avec le code {{code}}, {{time}}.",
     "endApprovesNothing": "Quand la machine annonce qu’elle tourne de nouveau, l’arrêt se termine. Cela n’approuve pas le travail. Une personne doit encore le faire."
+  },
+  "ledger": {
+    "title": "Lignes du grand livre",
+    "help": "Les coûts envoyés au grand livre d’un système externe et sa réponse. Une ligne renvoyée n’est jamais comptée deux fois.",
+    "none": "Aucune ligne du grand livre ne correspond.",
+    "oneWork": "Seules les lignes d’un ordre de travail sont affichées.",
+    "work": "Ordre de travail",
+    "quantity": "Quantité",
+    "costCentre": "Centre de coûts",
+    "noCostCentre": "Aucun",
+    "answer": "Réponse du grand livre",
+    "states": {
+      "Waiting": "En route",
+      "Accepted": "Acceptée",
+      "Refused": "Refusée",
+      "Failed": "En échec"
+    },
+    "kinds": {
+      "Issue": "Matériel sorti",
+      "Return": "Matériel rendu",
+      "Labour": "Main-d’œuvre",
+      "OutsideService": "Service externe",
+      "Correction": "Rectification"
+    },
+    "units": {
+      "Minute": "min",
+      "Service": "service"
+    },
+    "acceptance": "Numéro d’acceptation : {{number}}",
+    "corrects": "Annule la ligne {{number}}",
+    "correctsWaiting": "Annule une ligne que le grand livre n’a pas encore acceptée. Elle part après cette ligne.",
+    "problems": {
+      "PeriodClosed": "La période de ce jour est close dans le grand livre. Faites-la rouvrir là-bas, puis renvoyez la ligne.",
+      "CostCentreUnknown": "Le grand livre ne connaît pas ce centre de coûts. Corrigez ici le code du service ou ajoutez-le là-bas, puis renvoyez la ligne.",
+      "Rejected": "Le grand livre a refusé cette ligne pour une raison qui lui est propre. Demandez à ceux qui le tiennent, puis renvoyez la ligne.",
+      "NoAnswer": "Le grand livre n’a pas répondu.",
+      "ConnectionEnded": "La connexion a pris fin avant le départ de la ligne. Ouvrez une connexion qui peut enregistrer des coûts, puis renvoyez la ligne."
+    },
+    "next": "Un nouvel essai part tout seul : {{time}}.",
+    "ended": "Il n’y a plus d’essai automatique. Renvoyez la ligne quand le grand livre sera joignable.",
+    "again": "Renvoyer {{amount}} de {{number}}",
+    "repeated": "La ligne est de nouveau en route. Les autres lignes restent inchangées.",
+    "ofWork": "Lignes comptables de ce travail",
+    "send": {
+      "title": "Envoyer les coûts à un grand livre",
+      "help": "Le matériel, la main-d’œuvre et les services externes de ce travail sont envoyés. Ce qui est déjà parti n’est pas renvoyé.",
+      "connection": "Connexion",
+      "now": "Envoyer les coûts",
+      "noConnection": "Aucune connexion ouverte ne peut enregistrer des coûts sur ce site. Demandez à ceux qui gèrent les systèmes externes.",
+      "added_one": "{{count}} nouvelle ligne est en route vers le grand livre.",
+      "added_many": "{{count}} de nouvelles lignes sont en route vers le grand livre.",
+      "added_other": "{{count}} nouvelles lignes sont en route vers le grand livre.",
+      "nothing": "Il n’y avait rien de nouveau à envoyer.",
+      "others_one": "{{count}} autre coût reste ici, car le grand livre ne prend pas ce type de coût.",
+      "others_many": "{{count}} d’autres coûts restent ici, car le grand livre ne prend pas ce type de coût.",
+      "others_other": "{{count}} autres coûts restent ici, car le grand livre ne prend pas ce type de coût.",
+      "withoutLabour": "La main-d’œuvre n’a pas été envoyée, car vous ne pouvez pas voir son taux horaire. Une personne qui a ce droit doit l’envoyer.",
+      "replayed": "Un essai précédent était déjà arrivé. La liste montre ce que les lignes sont devenues."
+    }
   }
 }

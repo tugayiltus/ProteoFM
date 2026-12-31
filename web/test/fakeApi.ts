@@ -20,6 +20,8 @@ const WITHOUT_RULES: readonly [RegExp, Reply][] = [
   [/^GET \/orgs\/[^/]+\/field-rules\/(conflicts|creation)$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/field-conditions$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/last-controls$/, []],
+  // Hardly any work begins with a recording.
+  [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/transcript$/, problem(404, 'not_found')],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/support-requests$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/vendor-jobs$/, []],
   [

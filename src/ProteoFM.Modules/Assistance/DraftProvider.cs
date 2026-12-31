@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace ProteoFM.Modules.Assistance;
 
@@ -17,7 +18,15 @@ public sealed record DraftPicture(string ContentType, string Base64);
 /// <param name="Text">The words of the source.</param>
 public sealed record DraftQuestion(
     string Language, string Text, DraftPicture? Picture, IReadOnlyList<DraftOption> WorkTypes,
-    IReadOnlyList<DraftOption> Categories, IReadOnlyList<DraftOption> Departments, IReadOnlyList<DraftGround> Grounds);
+    IReadOnlyList<DraftOption> Categories, IReadOnlyList<DraftOption> Departments, IReadOnlyList<DraftGround> Grounds)
+{
+    /// <summary>The purpose of ADR-0085.</summary>
+    internal const string Explanation = "explanation";
+
+    /// <summary>What the answer is for. Null means a draft of work.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Purpose { get; init; }
+}
 
 /// <param name="Address">The base address of the server.</param>
 /// <param name="Key">Its access key, when it asks for one.</param>
@@ -28,7 +37,11 @@ public sealed record DraftCall(Uri Address, string? Key, DraftQuestion Question)
 public sealed record DraftedField(string? Name, string? Value, double Confidence);
 
 /// <param name="Grounds">Which of the grounds of the question the draft leans on.</param>
-public sealed record DraftAnswer(IReadOnlyList<DraftedField?>? Fields, IReadOnlyList<Guid>? Grounds);
+public sealed record DraftAnswer(IReadOnlyList<DraftedField?>? Fields, IReadOnlyList<Guid>? Grounds)
+{
+    /// <summary>What the server calls its model, when it says so.</summary>
+    public string? Model { get; init; }
+}
 
 /// <summary>A server that drafts work. Only the worker calls it, and a person decides about each answer.</summary>
 public interface IDraftProvider

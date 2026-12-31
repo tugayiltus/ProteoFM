@@ -23,14 +23,18 @@ export type LeaveImpact = Schemas['LeaveImpact'];
 export type LeaveConflict = LeaveImpact['conflicts'][number];
 export type LeaveStatus = Schemas['LeaveStatus'];
 export type AffectedWork = Schemas['AffectedWork'];
+export type OutsideConflict = Schemas['OutsideConflictItem'];
+export type ConflictReview = Exclude<Schemas['OutsideReview'], 'None'>;
 
 export const ASSIGNMENT_MODES = ['Off', 'Proposal', 'Automatic'] as const satisfies readonly AssignmentMode[];
 export const LEAVE_STATUSES = ['Waiting', 'Approved', 'Rejected', 'Cancelled'] as const satisfies readonly LeaveStatus[];
+export const CONFLICT_REVIEWS = ['Open', 'Accepted', 'Ignored'] as const satisfies readonly ConflictReview[];
 export const WORKFORCE_ADDRESS = '/workforce';
 /** The emails of the server lead to these two addresses as well. */
 export const LEAVE_ADDRESS = `${WORKFORCE_ADDRESS}?tab=leave`;
 export const OWN_ADDRESS = `${WORKFORCE_ADDRESS}?tab=own`;
 export const SCHEDULE_ADDRESS = '/work-schedule';
+export const CONFLICTS_ADDRESS = '/outside-people/conflicts';
 
 export const workforceRoot = (orgId: string) => ['orgs', orgId, 'workforce'] as const;
 
@@ -176,6 +180,40 @@ export function useLeaveRequests(site: string, status: LeaveStatus | null, page:
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/leave-requests', { params: { path: { orgId }, query }, signal })),
     placeholderData: keepPreviousData,
   });
+}
+
+/** Every request of the site that waits for a decision. */
+export function useWaitingLeave(site: string) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...workforceRoot(orgId), 'leave', 'waiting', site],
+    queryFn: ({ signal }) => readAll((page) => (
+      unwrap(api.GET('/api/v1/orgs/{orgId}/leave-requests', { params: { path: { orgId }, query: { ...page, facilityId: site, status: 'Waiting' } }, signal }))
+    )),
+  });
+}
+
+/** What outside systems sent about the people of a site and what does not fit our plan. */
+export function useOutsideConflicts(site: string, review: ConflictReview, page: number) {
+  const orgId = useOrgId();
+  const query = { facilityId: site, review, page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...workforceRoot(orgId), 'conflicts', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/outside-people/conflicts', { params: { path: { orgId }, query }, signal })),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Says whether an entry from outside counts. It goes with the version that the person saw. */
+export function useDecideConflict() {
+  const orgId = useOrgId();
+  const send = useSendWorkforce();
+  return ({ entry: { id, version }, isAccepted }: { entry: OutsideConflict; isAccepted: boolean }) => {
+    const body = { version, isAccepted };
+    return send(['outside conflict', orgId, id, body], (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/outside-people/conflicts/{id}/decide', { params: { path: { orgId, id } }, headers, body }))
+    ));
+  };
 }
 
 export function useOwnLeave(page: number) {

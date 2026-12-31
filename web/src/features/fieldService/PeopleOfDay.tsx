@@ -45,8 +45,10 @@ export function PeopleOfDay({ people, timeZone }: { people: readonly FieldPerson
                   {`${shiftName}: ${t('workforce.fromTo', { from: at(startsAt), to: at(endsAt) })}`}
                 </Text>
               ))}
-              {absences.map(({ id: absence, startsAt, endsAt }) => (
-                <Text key={absence} color="secondary">{t('schedule.away', { from: at(startsAt), to: at(endsAt) })}</Text>
+              {absences.map(({ id: absence, startsAt, endsAt, isOutside }) => (
+                <Text key={absence} color="secondary">
+                  {t(isOutside ? 'schedule.awayOutside' : 'schedule.away', { from: at(startsAt), to: at(endsAt) })}
+                </Text>
               ))}
               <Text weight={isWorking ? 'semibold' : 'normal'}>
                 {!isWorking && t('fieldService.notWorking')}

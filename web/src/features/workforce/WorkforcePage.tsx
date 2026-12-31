@@ -21,7 +21,7 @@ import { SitePicker } from './SitePicker';
 import { SkillsTab } from './SkillsTab';
 import { WorkTab } from './WorkTab';
 import { ZonesTab } from './ZonesTab';
-import { SCHEDULE_ADDRESS, usePlannedSites } from './workforce';
+import { CONFLICTS_ADDRESS, SCHEDULE_ADDRESS, usePlannedSites } from './workforce';
 
 const PLANNER_TABS = ['work', 'people', 'shifts', 'skills', 'zones', 'leave', 'affected', 'assignment', 'own'] as const;
 const OWN_TABS = ['own'] as const;
@@ -74,7 +74,12 @@ export default function WorkforcePage() {
   return (
     <Page
       title={t('workforce.title')}
-      actions={canPlan && <Link href={inSite(SCHEDULE_ADDRESS, address.id('site'))}>{t('schedule.title')}</Link>}
+      actions={canPlan && (
+        <HStack gap={3} wrap="wrap">
+          <Link href={inSite(SCHEDULE_ADDRESS, address.id('site'))}>{t('schedule.title')}</Link>
+          <Link href={inSite(CONFLICTS_ADDRESS, address.id('site'))}>{t('workforce.outside.title')}</Link>
+        </HStack>
+      )}
     >
       {tabs.length > 1 && (
         <TabList role="tablist" aria-label={t('workforce.sections')} value={tab} onChange={(next) => change({ tab: next })} hasDivider>

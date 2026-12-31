@@ -145,6 +145,19 @@ public sealed class SharingSessionTests(DatabaseFixture database) : LocationShar
     }
 
     [Fact]
+    public async Task AnAbsenceFromAnOutsideSystemEndsIt()
+    {
+        await PublishAsync();
+        var ada = await SharingPersonAsync();
+        var now = Api.Clock.GetUtcNow();
+
+        await OutsideStaff.SayAwayAsync(Api, Organization, Admin, ada.Member, now.AddMinutes(-10), now.AddHours(2));
+
+        Assert.Equal(NotSharing, (await SendAsync(ada.Client)).Refusal);
+        Assert.Empty((await ada.Client.ReadAsync(Own)).GetProperty("shifts").EnumerateArray());
+    }
+
+    [Fact]
     public async Task SigningOutEndsItAndANewSignInStartsAnew()
     {
         await PublishAsync();

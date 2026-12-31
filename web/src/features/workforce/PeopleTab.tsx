@@ -60,9 +60,9 @@ export function PeopleTab({ site, address }: { site: PlannedSite & { timeZone: s
               renderCell: ({ absences }) => (
                 <VStack gap={1}>
                   {absences.length === 0 && <Text color="secondary">{t('workforce.noAbsence')}</Text>}
-                  {absences.map(({ id, startsAt, endsAt }) => (
+                  {absences.map(({ id, startsAt, endsAt, isOutside }) => (
                     <Text key={id}>
-                      {t('workforce.fromTo', { from: dateTimeIn(site.timeZone, startsAt), to: dateTimeIn(site.timeZone, endsAt) })}
+                      {t(isOutside ? 'workforce.outside.fromTo' : 'workforce.fromTo', { from: dateTimeIn(site.timeZone, startsAt), to: dateTimeIn(site.timeZone, endsAt) })}
                     </Text>
                   ))}
                 </VStack>

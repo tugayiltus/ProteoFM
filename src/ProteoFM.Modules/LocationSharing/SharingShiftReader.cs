@@ -16,7 +16,9 @@ public sealed class SharingShiftReader(ProteoDbContext context, AssignmentRules 
         Guid memberId, DateTimeOffset now, CancellationToken cancellationToken)
     {
         if (await context.Absences.AnyAsync(
-            row => row.MembershipId == memberId && row.StartsAt <= now && row.EndsAt > now, cancellationToken))
+            row => row.MembershipId == memberId && row.StartsAt <= now && row.EndsAt > now, cancellationToken)
+            || await context.OutsideAvailabilities.Where(OutsidePlan.IsAway).AnyAsync(
+                row => row.MembershipId == memberId && row.StartsAt <= now && row.EndsAt > now, cancellationToken))
         {
             return [];
         }

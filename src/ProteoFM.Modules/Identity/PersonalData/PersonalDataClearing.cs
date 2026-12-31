@@ -6,6 +6,7 @@ using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Importing;
+using ProteoFM.Modules.Integrations;
 using ProteoFM.Modules.Messaging;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
@@ -140,6 +141,17 @@ public sealed class PersonalDataClearing(
             .ExecuteDeleteAsync(cancellationToken);
         await context.LeaveRequests.Where(row => row.MembershipId == member.Id).ExecuteDeleteAsync(cancellationToken);
         await context.Absences.Where(row => row.MembershipId == member.Id).ExecuteDeleteAsync(cancellationToken);
+        foreach (var person in await context.OutsidePeople.AsNoTracking().Where(row => row.MembershipId == member.Id)
+            .ToListAsync(cancellationToken))
+        {
+            await context.DeleteEntriesAsync(person, cancellationToken);
+        }
+
+        await context.OutsideAvailabilities.Where(row => row.MembershipId == member.Id)
+            .ExecuteDeleteAsync(cancellationToken);
+        await context.OutsideCertificates.Where(row => row.MembershipId == member.Id)
+            .ExecuteDeleteAsync(cancellationToken);
+        await context.OutsidePeople.Where(row => row.MembershipId == member.Id).ExecuteDeleteAsync(cancellationToken);
         await ClearQualificationsAsync(member.Id, cancellationToken);
         await context.WorkforceProfiles.Where(row => row.MembershipId == member.Id)
             .ExecuteDeleteAsync(cancellationToken);
@@ -172,6 +184,9 @@ public sealed class PersonalDataClearing(
             await context.Transcripts.Where(row => row.CreatedBy == member.UserId).Select(row => row.Id)
                 .ToArrayAsync(cancellationToken),
             withSent: true, cancellationToken);
+
+        // An accepted explanation is a note about the source, like a comment. Everything else was only for the person.
+        await context.AnalysisRuns.Where(row => row.CreatedBy == member.UserId).RemoveAsync(cancellationToken);
         await ClearTranslationsAsync(member.UserId, cancellationToken);
     }
 

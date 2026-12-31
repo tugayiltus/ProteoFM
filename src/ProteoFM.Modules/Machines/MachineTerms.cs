@@ -21,8 +21,8 @@ public sealed record NewMachineEvents([property: JsonRequired] IReadOnlyList<New
 }
 
 /// <param name="MessageId">What the system calls the message. The same message can come again and counts once.</param>
-/// <param name="Device">What the system calls the machine.</param>
-/// <param name="Code">The code of the event in this system.</param>
+/// <param name="Device">What the system calls the machine. Spaces around it do not count.</param>
+/// <param name="Code">The code of the event in this system. Spaces around it do not count.</param>
 /// <param name="Kind">What the machine says that it is.</param>
 /// <param name="State">Whether it began or ended.</param>
 /// <param name="OccurredAt">The time of the machine. It is kept to a microsecond.</param>
@@ -32,7 +32,10 @@ public sealed record NewMachineEvent(
     [property: JsonRequired] DateTimeOffset OccurredAt)
 {
     internal bool IsReadable =>
-        IsText(MessageId, Lengths.Key) && IsText(Device, Lengths.Key) && IsText(Code, Lengths.Code);
+        IsText(MessageId, Lengths.Key) && IsText(Device?.Trim(), Lengths.Key) && IsText(Code?.Trim(), Lengths.Code);
+
+    /// <summary>Of a readable message: the key and the code as they are kept when a person types them.</summary>
+    internal NewMachineEvent Trimmed() => this with { Device = Device.Trim(), Code = Code.Trim() };
 
     private static bool IsText(string? text, int longest) =>
         !string.IsNullOrWhiteSpace(text) && text.Length <= longest && FieldChecks.CanBeStored(text);

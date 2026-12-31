@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { onAnnualBudgets, onScenario, YEAR_PLAN } from '../test/annualBudgets';
 import { onAssetLife } from '../test/assetLife';
 import { BOOSTER, MOTOR, SCRAPPED } from '../test/assets';
+import { LEAK_DRAFT, REFUSED_DRAFT } from '../test/assistance';
 import { BY_HAND, COUNTING, SILENT } from '../test/channels';
 import { MAKE_UP, MISSED_CLEANING, MORNING_CLEANING, WAITING_CLEANING } from '../test/cleaning';
 import { LDAP, OIDC } from '../test/connections';
@@ -104,6 +105,8 @@ const PRIVATE = [
   `/environment/obligations/${WASTE_WATER.item.id}?status=Missing&page=2`,
   '/work-permits', `/work-permits?search=pump&status=Suspended&type=${HOT_WORK.id}&site=${SITE.id}&page=2`,
   ...[REVIEWED_PERMIT, DRAFT_PERMIT, OWN_PERMIT, SUSPENDED_PERMIT].map(({ item }) => `/work-permits/${item.id}`),
+  '/suggestions', '/suggestions?state=Rejected', '/suggestions/new',
+  `/suggestions/${LEAK_DRAFT.id}`, `/suggestions/${LEAK_DRAFT.id}/edit`, `/suggestions/${REFUSED_DRAFT.id}`,
   '/findings', '/findings?queue=Overdue&severity=High&mine=true&page=2', `/findings?queue=WaitingSignature&site=${SITE.id}&program=${PROGRAM.id}`,
   '/findings?queue=MissingEvidence', ...FINDING_LIST.map(({ id }) => `/findings/${id}`), '/admin/finding-rule', '/admin/location-sharing',
   '/maintenance/plans', '/maintenance/plans?search=pump&state=Active&page=2', '/maintenance/plans/new', `/maintenance/plans/new?asset=${BOOSTER.id}`,
@@ -113,7 +116,7 @@ const PRIVATE = [
   '/meters', '/meters?search=pump&overdue=yes', '/meters/new', `/meters/new?asset=${BOOSTER.id}`,
   ...[CYCLES, HEAT].map(({ meter }) => `/meters/${meter.id}`), `/meters/${CYCLES.meter.id}/edit`,
   ...['day', 'week', 'month'].map((view) => `/work-schedule?view=${view}&day=2027-01-20`), '/work-schedule?by=status&day=2027-01-20',
-  `/work-schedule?person=${CAN.id}&day=2027-01-20`, '/workforce', '/workforce?by=person&also=Postponed,InReview,WaitingForApproval,Rejected',
+  `/work-schedule?person=${CAN.id}&day=2027-01-20`, '/workforce', '/outside-people/conflicts', '/workforce?by=person&also=Postponed,InReview,WaitingForApproval,Rejected',
   ...['work', 'people', 'shifts', 'skills', 'zones', 'leave', 'affected', 'assignment', 'own'].map((tab) => `/workforce?tab=${tab}`),
   '/cleaning/rounds', `/cleaning/rounds?show=mine&status=Late&site=${SITE.id}&program=${MORNING_CLEANING.id}&page=2`,
   ...[WAITING_CLEANING, MAKE_UP, MISSED_CLEANING].map(({ id }) => `/cleaning/rounds/${id}`),
@@ -155,13 +158,14 @@ const PRIVATE = [
   '/activity', `/activity?person=${BORA.id}&today=true&page=2`,
   '/field/my-jobs', `/field/my-jobs/${JOB.id}`, `/field/my-jobs/${PUMP_CHECK.id}`,
   '/admin/organization', '/admin/imports', '/settings/translations', '/settings/translations?tab=glossary',
-  '/settings/translations?tab=review',
+  '/settings/translations?tab=review', '/settings/assistance',
   '/admin/invitations', '/admin/invitations?status=Pending&page=2',
   '/admin/guest-links', '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',
   '/admin/personal-data', '/admin/personal-data?status=Open&page=2',
   '/vendors', '/vendors?search=pump&state=active&page=2', '/vendors/new', `/vendors/${PUMP_CARE.id}`, `/vendors/${PUMP_CARE.id}/edit`,
   ...['contracts', 'documents', 'access', 'jobs'].map((tab) => `/vendors/${PUMP_CARE.id}?tab=${tab}`),
   '/integrations', '/integrations?page=2', '/integrations/events', '/integrations/events?state=Applied', '/integrations/deliveries', '/integrations/sku-reviews?state=Open',
+  '/integrations/people',
   `/integrations/${PURCHASING_LINK.id}`, `/integrations/${CLOSED_LINK.id}`,
   '/trial', '/trial/evidence', '/trial/form', '/trial/table', '/no-such-page',
 ];
@@ -221,7 +225,8 @@ for (const path of PURCHASES) {
 /** The pages of the costs, for a person who may do everything there. */
 const COST_PAGES = [
   '/costs', `/costs?kind=Part&site=${SITE.id}&from=2026-12-01&to=2026-12-31&page=2`, `/costs?asset=${BOOSTER.id}`, '/costs?currency=EUR',
-  `/assets/${BOOSTER.id}?tab=life`, '/assets/transfers', `/assets/transfers?asset=${BOOSTER.id}&status=Requested`, '/costs/rates', '/budgets', `/budgets?site=${SITE.id}&on=2026-12-01&page=2`,
+  `/assets/${BOOSTER.id}?tab=life`, '/assets/transfers', `/assets/transfers?asset=${BOOSTER.id}&status=Requested`, '/costs/rates', '/ledger-lines', `/ledger-lines?state=Refused&site=${SITE.id}&work=${PUMP_CHECK.id}&page=2`,
+  '/budgets', `/budgets?site=${SITE.id}&on=2026-12-01&page=2`,
   '/budgets?tab=annual', `/budgets?tab=annual&site=${SITE.id}&year=2027&page=2`, '/budgets/annual/new',
   `/budgets/annual/${YEAR_PLAN.id}`, `/budgets/annual/${YEAR_PLAN.id}?by=site&site=${SITE.id}`, `/budgets/annual/${YEAR_PLAN.id}?tab=commitments&month=3`,
   `/budgets/annual/${YEAR_PLAN.id}?tab=versions&version=1`, `/budgets/annual/${YEAR_PLAN.id}/edit`,

@@ -3,7 +3,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoFM.Modules.Assistance;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Findings;
+using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Measurements;
+using ProteoFM.Modules.Meters;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.WorkOrders;
 
@@ -20,7 +22,7 @@ internal sealed class AssistanceSettingsConfiguration : IEntityTypeConfiguration
                 "(transcription_address IS NOT NULL OR (NOT transcribes AND transcription_key IS NULL))");
             table.HasCheckConstraint(
                 "ck_assistance_settings_drafting",
-                "(drafting_address IS NOT NULL OR (NOT drafts AND drafting_key IS NULL))");
+                "(drafting_address IS NOT NULL OR (NOT drafts AND NOT explains AND drafting_key IS NULL))");
         });
         builder.HasKey(row => row.TenantId);
         builder.Property(row => row.TranscriptionAddress).HasMaxLength(AssistanceSettingsService.LongestAddress);
@@ -110,6 +112,52 @@ internal sealed class SuggestionDecisionConfiguration : IEntityTypeConfiguration
             .HasForeignKey<SuggestionDecision>(row => new { row.TenantId, row.SuggestionId })
             .HasPrincipalKey<Suggestion>(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class AnalysisRunConfiguration : IEntityTypeConfiguration<AnalysisRun>
+{
+    public void Configure(EntityTypeBuilder<AnalysisRun> builder)
+    {
+        builder.ToTable("analysis_runs", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint(
+                "ck_analysis_runs_source",
+                "(kind = 'Measurement') = (meter_id IS NOT NULL) AND (kind = 'Inspection') = (inspection_id IS NOT NULL) "
+                    + "AND (kind = 'Report') = (report IS NOT NULL)");
+            table.HasCheckConstraint(
+                "ck_analysis_runs_answer",
+                "(state = 'Done') = (text IS NOT NULL) AND (state = 'Refused') = (refusal IS NOT NULL)");
+            table.HasCheckConstraint(
+                "ck_analysis_runs_decision",
+                "(decision = 'Open') = (decided_at IS NULL) AND (decision = 'Open') = (decided_by IS NULL) "
+                    + "AND (decision = 'Rejected') = (reason IS NOT NULL) AND (decision <> 'Accepted' OR state = 'Done')");
+        });
+        builder.HasKey(row => row.Id);
+        builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Report).IsJson();
+        builder.Property(row => row.Unit).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Language).HasMaxLength(Lengths.Locale);
+        builder.Property(row => row.Digest).HasMaxLength(Lengths.Hash);
+        builder.Property(row => row.Facts).IsJsonList();
+        builder.Property(row => row.Unanswered).IsJsonList();
+        builder.Property(row => row.State).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Refusal).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Model).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Explanations).IsJsonList();
+        builder.Property(row => row.Text).HasMaxLength(Lengths.Description);
+        builder.Property(row => row.Decision).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Reason).HasMaxLength(Lengths.Reason);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.MeterId }).HasFilter("meter_id IS NOT NULL");
+        builder.HasIndex(row => new { row.TenantId, row.InspectionId }).HasFilter("inspection_id IS NOT NULL");
+        builder.HasIndex(row => new { row.TenantId, row.CreatedBy });
+        builder.HasIndex(row => row.CreatedAt).HasFilter("decision <> 'Accepted'");
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Meter>().WithMany().HasForeignKey(row => new { row.TenantId, row.MeterId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Inspection>().WithMany().HasForeignKey(row => new { row.TenantId, row.InspectionId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
     }
 }

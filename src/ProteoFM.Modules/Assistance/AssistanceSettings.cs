@@ -21,6 +21,9 @@ public sealed class AssistanceSettings : ITenantOwned
     /// <summary>Whether texts and pictures go to the server that drafts work.</summary>
     public bool Drafts { get; set; }
 
+    /// <summary>Whether counted facts go to the same server for possible explanations (ADR-0085).</summary>
+    public bool Explains { get; set; }
+
     public string? DraftingAddress { get; set; }
 
     /// <summary>Encrypted with <see cref="AssistanceSecrets"/>.</summary>

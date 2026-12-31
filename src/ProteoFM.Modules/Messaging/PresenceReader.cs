@@ -75,7 +75,11 @@ public sealed class PresenceReader(
             .AsNoTracking().ToListAsync(cancellationToken);
         var absent = await context.Absences
             .Where(row => ids.Contains(row.MembershipId) && row.StartsAt <= now && row.EndsAt > now)
-            .Select(row => row.MembershipId).ToListAsync(cancellationToken);
+            .Select(row => row.MembershipId)
+            .Union(context.OutsideAvailabilities.Where(OutsidePlan.IsAway)
+                .Where(row => ids.Contains(row.MembershipId) && row.StartsAt <= now && row.EndsAt > now)
+                .Select(row => row.MembershipId))
+            .ToListAsync(cancellationToken);
         var duties = plans.GroupBy(row => row.MembershipId).ToDictionary(
             person => person.Key,
             person => person.Any(row => IsRunning(row.Shift, TimeZoneInfo.FindSystemTimeZoneById(row.TimeZone), now))

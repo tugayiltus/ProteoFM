@@ -32,7 +32,7 @@ export const NIGHT_SHIFT: Schemas['ShiftItem'] = {
   id: id('f202'), facilityId: SITE.id, name: 'Night', startMinute: 1320, endMinute: 360, weekdays: [3], members: [ECE], isActive: true, version: 5,
 };
 
-export const ABSENCE: Schemas['AbsenceItem'] = { id: id('f301'), startsAt: '2027-01-22T05:00:00Z', endsAt: '2027-01-22T14:00:00Z' };
+export const ABSENCE: Schemas['AbsenceItem'] = { id: id('f301'), startsAt: '2027-01-22T05:00:00Z', endsAt: '2027-01-22T14:00:00Z', isOutside: false };
 export const CAN_AT_WORK: Schemas['WorkforcePerson'] = {
   id: CAN.id, name: CAN.name, skillIds: [ELECTRICAL.id], workTypeIds: [], absences: [ABSENCE], version: 4,
 };
@@ -156,6 +156,25 @@ export const AFFECTED_WORK: Schemas['AffectedWork'] = {
   bookingId: PUMP_BOOKING.id, bookingVersion: PUMP_BOOKING.version, startsAt: PUMP_BOOKING.startsAt, endsAt: PUMP_BOOKING.endsAt, dueAt: null,
 };
 
+export const CONFLICTS = `${ORG}/outside-people/conflicts`;
+const outsideEntry = (last: string, person: typeof CAN, more: Partial<Schemas['OutsideConflictItem']>): Schemas['OutsideConflictItem'] => ({
+  id: id(last), membershipId: person.id, name: person.name, conflict: 'Shift', review: 'Open', state: null, startsAt: null, endsAt: null, skillName: null,
+  validFrom: null, validUntil: null, isWithdrawn: false, receivedAt: '2027-01-18T07:00:00Z', decidedAt: null, version: 2, ...more,
+});
+/** Outside he is there on the morning of the day on which he is away here. */
+export const THERE_IN_LEAVE = outsideEntry('fa01', CAN, {
+  conflict: 'Leave', state: 'Available', startsAt: '2027-01-22T05:00:00Z', endsAt: '2027-01-22T09:00:00Z', version: 5,
+});
+export const AWAY_IN_SHIFT = outsideEntry('fa02', ECE, { state: 'Away', startsAt: '2027-01-20T18:00:00Z', endsAt: '2027-01-21T04:00:00Z' });
+/** Its last day is earlier than the one of our own proof. */
+export const SHORT_PROOF = outsideEntry('fa03', CAN, { conflict: 'Qualification', skillName: ELECTRICAL.name, validFrom: '2026-01-15', validUntil: '2026-12-31' });
+export const AWAY_IN_REQUEST = outsideEntry('fa04', CAN, {
+  conflict: 'LeaveRequest', state: 'Away', startsAt: '2027-01-21T05:00:00Z', endsAt: '2027-01-21T14:00:00Z',
+});
+export const ALL_CONFLICTS = [THERE_IN_LEAVE, AWAY_IN_SHIFT, SHORT_PROOF, AWAY_IN_REQUEST];
+/** An absence that an outside system sent. */
+export const OUTSIDE_ABSENCE: Schemas['AbsenceItem'] = { id: id('f302'), startsAt: '2027-01-21T05:00:00Z', endsAt: '2027-01-21T14:00:00Z', isOutside: true };
+
 const DAY_MS = 86_400_000;
 
 /** Answers for people, shifts and the schedule like the server: only the days that were asked for. */
@@ -172,6 +191,7 @@ export function onWorkforce(api: FakeApi): FakeApi {
     [`GET ${LEAVES}/${CAN_LEAVE.id}/impact`]: () => CAN_IMPACT,
     [`GET ${OWN_LEAVES}`]: list([CAN_LEAVE]),
     [`GET ${AFFECTED}`]: list([AFFECTED_WORK]),
+    [`GET ${CONFLICTS}`]: list(ALL_CONFLICTS),
     [`GET ${POLICY}`]: () => ({ facilityId: SITE.id, mode: 'Proposal', version: 9 }),
     [`GET ${CAPACITY}`]: () => {
       const query = new URLSearchParams(api.asked(`GET ${CAPACITY}`).at(-1));

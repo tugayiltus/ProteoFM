@@ -20,6 +20,7 @@ import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress, assetEntry, placeName, useOrgId } from '../assets/assets';
+import { useSuggestFrom } from '../assistance/suggestions';
 import { ComplianceDocuments } from '../compliance/ComplianceDocuments';
 import { detailOf, measuredValue, type MeasuredUnit } from '../fieldRules/fieldRules';
 import { inspectionAddress } from '../inspections/inspections';
@@ -167,7 +168,8 @@ export default function FindingPage() {
       unwrap(api.POST('/api/v1/orgs/{orgId}/findings/{id}/create-order', { params: { path: { orgId, id } }, headers }))
     )),
   });
-  useFocusAfter(open !== null || order.isPending);
+  const suggestion = useSuggestFrom('Finding');
+  useFocusAfter(open !== null || order.isPending || suggestion.isPending);
   return (
     <Page
       title={data?.item.title ?? t('findings.finding')}
@@ -177,12 +179,13 @@ export default function FindingPage() {
           {data?.canCorrect && <Button label={t('findings.correct')} onClick={() => setOpen('correct')} />}
           {data?.canAssign && <Button label={t('findings.assign')} onClick={() => setOpen('assign')} />}
           {data?.canCreateOrder && <Button label={t('findings.createOrder')} isLoading={order.isPending} onClick={() => order.mutate()} />}
+          {data?.canCreateOrder && <Button label={t('suggestions.start')} isLoading={suggestion.isPending} onClick={() => suggestion.mutate(id)} />}
           {data?.canReopen && <Button label={t('findings.reopen')} onClick={() => setOpen('reopen')} />}
           <Link href={FINDINGS_ADDRESS}>{t('findings.all')}</Link>
         </>
       )}
     >
-      <ProblemBanner error={error ?? order.error} />
+      <ProblemBanner error={error ?? order.error ?? suggestion.error} />
       <Unconfirmed error={order.error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (

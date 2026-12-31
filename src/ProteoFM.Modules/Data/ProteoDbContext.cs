@@ -522,6 +522,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<SuggestionDecision> SuggestionDecisions => Set<SuggestionDecision>();
 
+    public DbSet<AnalysisRun> AnalysisRuns => Set<AnalysisRun>();
+
     public DbSet<AuthProvider> AuthProviders => Set<AuthProvider>();
 
     public DbSet<AuthProviderDomain> AuthProviderDomains => Set<AuthProviderDomain>();
@@ -543,6 +545,14 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<QuickPart> QuickParts => Set<QuickPart>();
 
     public DbSet<SkuReview> SkuReviews => Set<SkuReview>();
+
+    public DbSet<LedgerLine> LedgerLines => Set<LedgerLine>();
+
+    public DbSet<OutsidePerson> OutsidePeople => Set<OutsidePerson>();
+
+    public DbSet<OutsideAvailability> OutsideAvailabilities => Set<OutsideAvailability>();
+
+    public DbSet<OutsideCertificate> OutsideCertificates => Set<OutsideCertificate>();
 
     public DbSet<DatasetSnapshot> DatasetSnapshots => Set<DatasetSnapshot>();
 
@@ -661,6 +671,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<Transcript>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Suggestion>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<SuggestionDecision>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AnalysisRun>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProvider>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProviderDomain>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ExternalIdentity>().HasQueryFilter(row => row.TenantId == TenantId);
@@ -869,6 +880,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<InboxEvent>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<QuickPart>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<SkuReview>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<LedgerLine>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<OutsidePerson>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<OutsideAvailability>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<OutsideCertificate>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<DatasetSnapshot>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Channel>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ChannelChoice>().HasQueryFilter(row => row.TenantId == TenantId);

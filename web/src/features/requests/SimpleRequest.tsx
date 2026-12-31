@@ -8,13 +8,15 @@ import { TextInput } from '@astryxdesign/core/TextInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { api, ApiError, unwrap } from '../../api/client';
+import { ApiError } from '../../api/client';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useCreateOnce } from '../../shell/useCreateOnce';
 import { useForm } from '../../shell/useForm';
-import { useOrgId, type Entry } from '../assets/assets';
+import { type Entry } from '../assets/assets';
+import { RecordedWordsField } from '../assistance/RecordedWordsField';
+import { withWords, type RecordedWords } from '../assistance/recording';
 import { CreationConditions } from '../fieldRules/CreationConditions';
 import { useCreationConditions } from '../fieldRules/creation';
 import { RequestCategoryPicker } from '../workCatalog/CatalogPickers';
@@ -27,16 +29,16 @@ const NEEDS_SERVICE = 'request_definition.required';
 
 interface Props {
   draft: Draft;
+  words: RecordedWords;
   /** With a catalog this form is only for the categories that have no service. */
   isCatalogOn: boolean;
   onServices: (draft: Draft) => void;
 }
 
 /** A request in the words of the person, without a form. */
-export function SimpleRequest({ draft, isCatalogOn, onServices }: Props) {
+export function SimpleRequest({ draft, words, isCatalogOn, onServices }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const orgId = useOrgId();
   const refresh = useRefreshRequests();
   const [asset, setAsset] = useState(draft.asset);
   const [place, setPlace] = useState(draft.place);
@@ -49,17 +51,14 @@ export function SimpleRequest({ draft, isCatalogOn, onServices }: Props) {
     required: ['place', 'categoryId', 'title', 'description'],
     serverNames: { place: 'locationId' },
     submit: async (values) => {
-      const id = await create((headers) => unwrap(api.POST('/api/v1/orgs/{orgId}/requests', {
-        params: { path: { orgId } },
-        headers,
-        body: {
-          ...whereOf(asset, place),
-          categoryId: values.categoryId,
-          title: values.title.trim(),
-          description: values.description.trim(),
-          ...creation.body,
-        },
-      })));
+      const recordingId = await words.keep(values.categoryId);
+      const id = await create((headers) => words.send({
+        ...whereOf(asset, place),
+        categoryId: values.categoryId,
+        title: values.title.trim(),
+        description: values.description.trim(),
+        ...creation.body,
+      }, recordingId, headers));
       await refresh();
       if (id) {
         await navigate(requestAddress(id), { replace: true });
@@ -81,7 +80,7 @@ export function SimpleRequest({ draft, isCatalogOn, onServices }: Props) {
 
   return (
     <>
-      <UnsavedChanges isUnsaved={form.isUnsaved || isCarried} subjects={SUBJECTS} />
+      <UnsavedChanges isUnsaved={form.isUnsaved || isCarried || (words.sound !== null && !form.isPending)} subjects={SUBJECTS} />
       <ProblemBanner error={form.error} />
       <form {...form.formProps}>
         <VStack gap={6}>
@@ -113,6 +112,12 @@ export function SimpleRequest({ draft, isCatalogOn, onServices }: Props) {
                 {...(isCatalogOn && offered.data && { offered: offered.data })}
               />
               <TextInput {...form.field('title')} label={t('requests.subject')} />
+              <RecordedWordsField
+                words={words}
+                categoryId={category?.id ?? null}
+                needsCategory
+                onWords={(text) => form.set('description', withWords(form.values.description, text))}
+              />
               <TextArea {...form.field('description')} label={t('requests.description')} />
               <Text type="supporting" color="secondary">{t('requests.photosLater')}</Text>
             </SettingsGroup>

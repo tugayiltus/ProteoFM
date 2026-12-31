@@ -3,6 +3,7 @@ using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Sla;
 
 namespace ProteoFM.Modules.Workforce;
 
@@ -56,4 +57,20 @@ public sealed class LeavePlanners(ProteoDbContext context)
     internal IQueryable<Facility> SitesOf(Guid membershipId) =>
         context.Facilities.Where(site => context.RoleAssignments.Any(grant => grant.MembershipId == membershipId
             && grant.Role == Role.Technician && (grant.FacilityId == null || grant.FacilityId == site.Id)));
+
+    /// <summary>
+    /// The days as points in time. The sites of a person can lie in different time zones, so the leave begins with the
+    /// first of them and ends with the last.
+    /// </summary>
+    internal async Task<TimeSlot> PeriodOfAsync(
+        Guid membershipId, DateOnly first, DateOnly last, CancellationToken cancellationToken)
+    {
+        var names = await SitesOf(membershipId).Select(site => site.TimeZone).Distinct().ToListAsync(cancellationToken);
+        List<TimeZoneInfo> zones = names.Count == 0
+            ? [TimeZoneInfo.Utc]
+            : names.ConvertAll(TimeZoneInfo.FindSystemTimeZoneById);
+        return new TimeSlot(
+            zones.Min(zone => WorkingTime.ToUtc(first, 0, zone)),
+            zones.Max(zone => WorkingTime.ToUtc(last.AddDays(1), 0, zone)));
+    }
 }

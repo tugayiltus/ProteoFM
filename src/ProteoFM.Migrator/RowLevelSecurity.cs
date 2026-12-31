@@ -4170,6 +4170,126 @@ internal static class RowLevelSecurity
         """;
 
     /// <summary>
+    /// The worker books the lines of a ledger and finds the ones that are due again. It also reads what an outside system says
+    /// about the days and the certificates of a person, because it assigns work. A line that is sent stays.
+    /// Entries of the inbox about people can go, because nothing of a person may stay behind. All others stay.
+    /// </summary>
+    public const string LedgerAndPeople =
+        """
+        ALTER TABLE org.ledger_lines ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.ledger_lines FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.ledger_lines USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.ledger_lines FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_try_at IS NOT NULL);
+        CREATE POLICY not_for_vendors ON org.ledger_lines AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (connector_id, cost_centre, state, problem, next_try_at, sent_by, version)
+            ON org.ledger_lines TO proteofm_api;
+        GRANT SELECT, UPDATE (state, problem, attempts, next_try_at, acceptance_number, answered_at, version)
+            ON org.ledger_lines TO proteofm_worker;
+
+        ALTER TABLE org.outside_people ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.outside_people FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.outside_people USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.outside_people AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, DELETE ON org.outside_people TO proteofm_api;
+
+        ALTER TABLE org.outside_availabilities ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.outside_availabilities FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.outside_availabilities USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.outside_availabilities AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (starts_at, ends_at, state, review, conflict, decided_by, decided_at, received_at, version),
+            DELETE ON org.outside_availabilities TO proteofm_api;
+        GRANT SELECT ON org.outside_availabilities TO proteofm_worker;
+
+        ALTER TABLE org.outside_certificates ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.outside_certificates FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.outside_certificates USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.outside_certificates AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (skill_id, valid_from, valid_until, is_withdrawn, review, conflict, decided_by, decided_at,
+            received_at, version), DELETE ON org.outside_certificates TO proteofm_api;
+        GRANT SELECT ON org.outside_certificates TO proteofm_worker;
+
+        CREATE POLICY only_people_go ON org.inbox_events AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (kind IN ('Availability', 'Certificate'));
+        GRANT DELETE ON org.inbox_events TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// Without the numbers of the ledger a cost could be booked a second time, and without the people an absence would be
+    /// forgotten. The version before also cannot read the new kinds of entries and scopes. So the way back stops while there is
+    /// one of them.
+    /// </summary>
+    public const string LedgerAndPeopleDown =
+        """
+        ALTER TABLE org.ledger_lines NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.outside_people NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.inbox_events NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.connectors NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.ledger_lines) THEN
+                RAISE EXCEPTION 'There are costs in an outside ledger. The version before cannot keep their numbers.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.outside_people) THEN
+                RAISE EXCEPTION 'There are people from an outside system. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.inbox_events WHERE kind IN ('Availability', 'Certificate')) THEN
+                RAISE EXCEPTION 'There are entries about people in the inbox. The version before cannot read them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.connectors WHERE scopes && ARRAY['BookCosts', 'SendPeople']) THEN
+                RAISE EXCEPTION 'There are connections for costs or people. The version before cannot read them.';
+            END IF;
+        END $$;
+        ALTER TABLE org.inbox_events FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.connectors FORCE ROW LEVEL SECURITY;
+        REVOKE DELETE ON org.inbox_events FROM proteofm_api;
+        DROP POLICY only_people_go ON org.inbox_events;
+        """;
+
+    /// <summary>
+    /// The runs that explain data (ADR-0085). A run begins open and without an answer. The worker writes the answer and removes
+    /// what nobody accepted, and the application changes only the text and the decision.
+    /// </summary>
+    public const string Insights =
+        """
+        ALTER TABLE org.analysis_runs ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.analysis_runs FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.analysis_runs USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.analysis_runs AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY new_ones_are_open ON org.analysis_runs AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (decision = 'Open' AND state = 'Waiting');
+        CREATE POLICY worker_due ON org.analysis_runs FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND decision <> 'Accepted');
+        GRANT SELECT, INSERT, DELETE, UPDATE (text, decision, reason, decided_by, decided_at, version)
+            ON org.analysis_runs TO proteofm_api;
+        GRANT SELECT, DELETE, UPDATE (state, refusal, model, explanations, text, version)
+            ON org.analysis_runs TO proteofm_worker;
+        GRANT UPDATE (explains) ON org.assistance_settings TO proteofm_api;
+        """;
+
+    /// <summary>The way back. An accepted run is a note of a person, so it is never thrown away silently.</summary>
+    public const string InsightsDown =
+        """
+        ALTER TABLE org.analysis_runs NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.analysis_runs) THEN
+                RAISE EXCEPTION 'There are explanations of data. The version before cannot keep them.';
+            END IF;
+        END $$;
+        """;
+
+    /// <summary>
     /// Observations of risks, proposals of intervals, analyses of failures and production records. The worker finds the
     /// observations and reads only the times of the downtimes. A decided proposal and a history are never deleted.
     /// </summary>
