@@ -85,8 +85,11 @@ public sealed class SupplyStoryTests(DatabaseFixture database, MailFixture mail)
         var story = await TellAsync();
         var run = await PassTheNightAsync(story);
 
-        foreach (var person in new[] { Technician, reader.Client })
+        foreach (var (person, member) in new[] { (Technician, Member), (reader.Client, reader.Member) })
         {
+            // Whoever does not plan work sees only their own.
+            await Organization.ExecuteAsync(
+                "UPDATE org.work_orders SET assignee_id = $2 WHERE id = $1", story.Work, member);
             foreach (var path in new[]
             {
                 Costs, $"{Costs}/summary?workOrderId={story.Work}", $"{Costs}/export?format=Csv", Rates, Budgets, AnnualBudgets,
