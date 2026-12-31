@@ -24,7 +24,8 @@ internal static class ApiContract
     /// meets it first, and when that is an optional filter, the empty value would count for all answers. The filter says by
     /// itself that it can be empty.
     /// </summary>
-    private static readonly string[] AlwaysPresent = [nameof(InboxState), nameof(WorkOrderStatus), nameof(WorkPriority)];
+    private static readonly string[] AlwaysPresent =
+        [nameof(DeliveryState), nameof(InboxState), nameof(WorkOrderStatus), nameof(WorkPriority)];
 
     public static void Configure(OpenApiOptions options) =>
         options.AddDocumentTransformer((document, _, _) =>

@@ -16,10 +16,16 @@ internal sealed class ConnectorConfiguration : IEntityTypeConfiguration<Connecto
             table.HasCheckConstraint("ck_connectors_sites", "cardinality(facility_ids) > 0");
             table.HasCheckConstraint("ck_connectors_source", "source_system ~ '^[a-z0-9]+(-[a-z0-9]+)*$'");
             table.HasCheckConstraint("ck_connectors_end", "valid_until > created_at");
+            table.HasCheckConstraint(
+                "ck_connectors_webhook",
+                "(webhook_address IS NULL) = (webhook_secret IS NULL) "
+                + "AND (webhook_address IS NULL) = (cardinality(webhook_events) = 0) "
+                + "AND (webhook_address IS NULL OR revoked_at IS NULL)");
         });
         builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
         builder.Property(row => row.SourceSystem).HasMaxLength(Lengths.Code);
         builder.Property(row => row.KeyHash).HasMaxLength(Lengths.Hash);
+        builder.Property(row => row.WebhookAddress).HasMaxLength(Lengths.Authority);
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasAlternateKey(row => new { row.TenantId, row.Id });
         builder.HasIndex(row => row.KeyHash).IsUnique();
@@ -62,5 +68,26 @@ internal sealed class InboxEventConfiguration : IEntityTypeConfiguration<InboxEv
             .HasForeignKey(row => new { row.TenantId, row.FacilityId, row.PurchaseOrderId })
             .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class DeliveryConfiguration : IEntityTypeConfiguration<Delivery>
+{
+    public void Configure(EntityTypeBuilder<Delivery> builder)
+    {
+        builder.ToTable("deliveries", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint("ck_deliveries_sent", "(state = 'Sent') = (sent_at IS NOT NULL)");
+            table.HasCheckConstraint("ck_deliveries_next", "next_try_at IS NULL OR state = 'Failed'");
+        });
+        builder.Property(row => row.EventType).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.State).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.LastError).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Answer).HasMaxLength(Delivery.MostAnswer);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.CreatedAt });
+        builder.HasIndex(row => row.NextTryAt).HasFilter("next_try_at IS NOT NULL");
+        builder.HasOne<Connector>().WithMany().HasForeignKey(row => new { row.TenantId, row.ConnectorId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
 }

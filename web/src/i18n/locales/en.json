@@ -1316,7 +1316,8 @@
     "integration_scope_missing": "This key is not allowed to do that.",
     "integration_source_taken": "This system already has an open connection. Close it first.",
     "integration_busy": "Too many entries of this system have failed. Work through them first.",
-    "integration_not_failed": "This entry is no longer in the queue of errors."
+    "integration_not_failed": "This entry is no longer in the queue of errors.",
+    "integration_no_address": "This connection has no address for messages yet."
   },
   "assets": {
     "title": "Assets",

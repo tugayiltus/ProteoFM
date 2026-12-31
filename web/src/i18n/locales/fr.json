@@ -1324,7 +1324,8 @@
     "integration_scope_missing": "Cette clé n’a pas ce droit.",
     "integration_source_taken": "Ce système a déjà une connexion ouverte. Fermez-la d’abord.",
     "integration_busy": "Trop d’entrées de ce système ont échoué. Traitez-les d’abord.",
-    "integration_not_failed": "Cette entrée n’est plus dans la file des erreurs."
+    "integration_not_failed": "Cette entrée n’est plus dans la file des erreurs.",
+    "integration_no_address": "Cette connexion n’a pas encore d’adresse pour les messages."
   },
   "assets": {
     "title": "Équipements",

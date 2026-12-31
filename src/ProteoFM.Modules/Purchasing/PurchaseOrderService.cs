@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Integrations;
 using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Vendors;
@@ -33,7 +34,7 @@ public sealed record VendorAnswer(
 /// <summary>Writes orders and takes them through approval and sending (ADR-0067).</summary>
 public sealed class PurchaseOrderService(
     ProteoDbContext context, PurchaseGate gate, PurchaseOrderLines lines, PurchaseOrderReader reader, StockLedger ledger,
-    EventRecorder events, TimeProvider clock)
+    EventRecorder events, WebhookWriter webhooks, TimeProvider clock)
 {
     public Task<PurchaseOrderDetails> CreateAsync(
         ActiveSession active, NewPurchaseOrder content, WriteKey? key, string collection,
@@ -187,6 +188,7 @@ public sealed class PurchaseOrderService(
                 order.SentVersion = order.CurrentVersion;
                 order.SentAt = clock.GetUtcNow();
                 order.State = PurchaseOrderState.Sent;
+                await webhooks.TellAsync(WebhookEvent.OrderSent, order, token);
             }, cancellationToken);
 
     /// <summary>Writes down what the vendor said by telephone or mail.</summary>
@@ -227,6 +229,10 @@ public sealed class PurchaseOrderService(
                     .Where(line => line.OrderId == order.Id && line.VersionNumber == version.Number)
                     .Select(line => line.PartId).Distinct().ToListAsync(token);
                 await ledger.AskForCheckAsync(parts, order.WarehouseId, token);
+                if (order.SentVersion is not null)
+                {
+                    await webhooks.TellAsync(WebhookEvent.OrderCancelled, order, token);
+                }
             }, cancellationToken);
     }
 

@@ -1,4 +1,5 @@
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Integrations;
 using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
@@ -34,5 +35,6 @@ public static class OutboundEvents
         PhoneCodes.RequestedEvent,
         ReportDelivery.RequestedEvent,
         TranslationDelivery.RequestedEvent,
+        WebhookDelivery.RequestedEvent,
     ];
 }

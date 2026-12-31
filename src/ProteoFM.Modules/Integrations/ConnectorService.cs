@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Integrations;
@@ -22,10 +23,13 @@ public enum ConnectorStatus
 /// <param name="CreatedAt">When it was made.</param>
 /// <param name="ValidUntil">The end of the key.</param>
 /// <param name="RevokedAt">When it was closed, or empty.</param>
+/// <param name="WebhookAddress">Where messages go, or empty.</param>
+/// <param name="WebhookEvents">What the system is told about.</param>
 /// <param name="Version">Has to come back with every change.</param>
 public sealed record ConnectorItem(
     Guid Id, string Name, string SourceSystem, IReadOnlyList<IntegrationScope> Scopes, IReadOnlyList<Guid> FacilityIds,
-    ConnectorStatus Status, DateTimeOffset CreatedAt, DateTimeOffset ValidUntil, DateTimeOffset? RevokedAt, int Version);
+    ConnectorStatus Status, DateTimeOffset CreatedAt, DateTimeOffset ValidUntil, DateTimeOffset? RevokedAt,
+    string? WebhookAddress, IReadOnlyList<WebhookEvent> WebhookEvents, int Version);
 
 /// <param name="Name">What people call it.</param>
 /// <param name="SourceSystem">Small letters, digits and single hyphens. It never changes.</param>
@@ -43,10 +47,20 @@ public sealed record KeyReplacement(int Version, int ValidDays);
 /// <param name="Key">The key. It cannot be read again later.</param>
 public sealed record IssuedKey(ConnectorItem Connector, string Key);
 
+/// <param name="Version">The version that was seen.</param>
+/// <param name="Address">An address at a host that the operator approved. Empty stops the messages.</param>
+/// <param name="Events">At least one with an address. The test cannot be chosen.</param>
+/// <param name="NewSecret">Whether the secret is replaced although the address stays.</param>
+public sealed record WebhookChange(int Version, string? Address, IReadOnlyList<WebhookEvent> Events, bool NewSecret);
+
+/// <param name="Connector">The connection.</param>
+/// <param name="Secret">The secret that signs the messages, or empty when it stays. It cannot be read again later.</param>
+public sealed record WebhookSettings(ConnectorItem Connector, string? Secret);
+
 /// <summary>Makes connections for outside systems, gives them a new key and closes them.</summary>
 public sealed partial class ConnectorService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
-    TimeProvider clock)
+    ApprovedDestinations destinations, WebhookSecrets secrets, TimeProvider clock)
 {
     private const int MostValidDays = 366;
     private const int MostSites = 200;
@@ -141,9 +155,44 @@ public sealed partial class ConnectorService(
         ChangeAsync(active, id, version, key, collection, connector =>
         {
             connector.RevokedAt = clock.GetUtcNow();
+            (connector.WebhookAddress, connector.WebhookSecret, connector.WebhookEvents) = (null, null, []);
             events.Audit("connector.revoked", Connector.Subject, id, active.UserId);
             return Describe(connector);
         }, cancellationToken);
+
+    /// <summary>A new address always gets a new secret, so the one before learns nothing that opens the next.</summary>
+    public Task<WebhookSettings> SetWebhookAsync(
+        ActiveSession active, Guid id, WebhookChange input, WriteKey? key, string collection,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        Check(input);
+        return ChangeAsync(active, id, input.Version, key, collection, connector =>
+        {
+            string? secret = null;
+            if (input.Address is null)
+            {
+                connector.WebhookSecret = null;
+            }
+            else if (input.NewSecret || input.Address != connector.WebhookAddress)
+            {
+                var issued = LinkCode.Create();
+                (secret, connector.WebhookSecret) = (issued, secrets.Protect(connector.TenantId, id, input.Address, issued));
+            }
+
+            connector.WebhookAddress = input.Address;
+            connector.WebhookEvents = [.. input.Events.Distinct().Order().Select(name => name.ToString())];
+            events.Audit("connector.webhook_changed", Connector.Subject, id, active.UserId,
+                new
+                {
+                    // The rest of an address can be a secret of the receiver.
+                    Host = input.Address is null ? null : new Uri(input.Address).Host,
+                    connector.WebhookEvents,
+                    HasNewSecret = secret is not null,
+                });
+            return new WebhookSettings(Describe(connector), secret);
+        }, cancellationToken);
+    }
 
     /// <summary>A request with the old key holds the row while it runs, so nothing follows after the answer to this.</summary>
     private Task<T> ChangeAsync<T>(
@@ -191,6 +240,31 @@ public sealed partial class ConnectorService(
         RejectedException.ThrowIfAny(errors);
     }
 
+    private void Check(WebhookChange input)
+    {
+        var errors = new Dictionary<string, string[]>();
+        if (input.Events is null || input.Events.Contains(WebhookEvent.Test)
+            || input.Events.Count == 0 != input.Address is null)
+        {
+            errors["events"] = ["not_supported"];
+        }
+
+        if (input.Address is { } address)
+        {
+            if (address.Length > Lengths.Authority || !Uri.TryCreate(address, UriKind.Absolute, out var uri)
+                || !ApprovedDestinations.IsWebAddress(uri) || uri.Query.Length > 0 || uri.Fragment.Length > 0)
+            {
+                errors["address"] = ["invalid"];
+            }
+            else if (!destinations.Allows(uri))
+            {
+                errors["address"] = ["destination_not_approved"];
+            }
+        }
+
+        RejectedException.ThrowIfAny(errors);
+    }
+
     [GeneratedRegex("^[a-z0-9]+(-[a-z0-9]+)*\\z", RegexOptions.CultureInvariant)]
     private static partial Regex SourceName();
 
@@ -198,7 +272,8 @@ public sealed partial class ConnectorService(
         row.Id, row.Name, row.SourceSystem, [.. row.Scopes.Select(Enum.Parse<IntegrationScope>)], row.FacilityIds,
         row.RevokedAt is not null ? ConnectorStatus.Revoked
             : row.IsOpenAt(clock.GetUtcNow()) ? ConnectorStatus.Active : ConnectorStatus.Expired,
-        row.CreatedAt, row.ValidUntil, row.RevokedAt, row.Version);
+        row.CreatedAt, row.ValidUntil, row.RevokedAt, row.WebhookAddress,
+        [.. row.WebhookEvents.Select(Enum.Parse<WebhookEvent>)], row.Version);
 }
 
 internal static class ConnectorQueries

@@ -1316,7 +1316,8 @@
     "integration_scope_missing": "Bu anahtarın buna izni yok.",
     "integration_source_taken": "Bu sistemin zaten açık bir bağlantısı var. Önce onu kapatın.",
     "integration_busy": "Bu sistemin çok fazla kaydı hatalı bekliyor. Önce onları ele alın.",
-    "integration_not_failed": "Bu kayıt artık hata kuyruğunda değil."
+    "integration_not_failed": "Bu kayıt artık hata kuyruğunda değil.",
+    "integration_no_address": "Bu bağlantının henüz ileti adresi yok."
   },
   "assets": {
     "title": "Varlıklar",

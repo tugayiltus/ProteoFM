@@ -399,6 +399,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `integration.busy` | 503 | Too many entries of this system have failed. Work through them first. | Too many entries of this outside system wait in the queue of errors. New ones are not taken until somebody repeats or dismisses some. `Retry-After` says when to try again. |
 | `integration.key_invalid` | 401 | This key opens nothing. | An outside system sent no key, a wrong one, one that ended or one that was withdrawn. The answer is always the same. |
 | `integration.limit` | 429 | This key has sent too many requests. Try again in a minute. | One key sent more requests in this minute than allowed. `Retry-After` says when the next one can come. |
+| `integration.no_address` | 409 | This connection has no address for messages yet. | The connection has no address for messages, so there is nothing to test. |
 | `integration.not_failed` | 409 | This entry is no longer in the queue of errors. | Only an entry or a delivery in the queue of errors is repeated or dismissed. |
 | `integration.revoked` | 409 | This connection was closed. Make a new one. | A closed connection does not change and gets no new key. |
 | `integration.scope_missing` | 403 | This key is not allowed to do that. | The key of an outside system does not have the scope for this address. |

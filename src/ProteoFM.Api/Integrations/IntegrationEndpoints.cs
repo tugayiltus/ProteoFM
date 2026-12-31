@@ -17,6 +17,7 @@ internal static class IntegrationEndpoints
         connectors.MapPost("", CreateAsync).WithName("CreateConnector");
         connectors.MapGet("/{id:guid}", ReadAsync).WithName("GetConnector");
         connectors.MapPost("/{id:guid}/key", ReplaceKeyAsync).WithName("ReplaceConnectorKey");
+        connectors.MapPut("/{id:guid}/webhook", SetWebhookAsync).WithName("SetConnectorWebhook");
         connectors.MapPost("/{id:guid}/revoke", RevokeAsync).WithName("RevokeConnector").AllowAfterTrial();
 
         var events = organization.MapGroup("/integrations/events");
@@ -24,10 +25,19 @@ internal static class IntegrationEndpoints
         events.MapGet("/{id:guid}", ReadEventAsync).WithName("GetInboxEvent");
         events.MapPost("/{id:guid}/replay", ReplayEventAsync).WithName("ReplayInboxEvent");
         events.MapPost("/{id:guid}/dismiss", DismissEventAsync).WithName("DismissInboxEvent");
+
+        organization.MapPost("/integrations/test", TestAsync).WithName("TestConnector");
+        var deliveries = organization.MapGroup("/integrations/deliveries");
+        deliveries.MapGet("", ListDeliveriesAsync).WithName("ListDeliveries");
+        deliveries.MapGet("/{id:guid}", ReadDeliveryAsync).WithName("GetDelivery");
+        deliveries.MapPost("/{id:guid}/replay", ReplayDeliveryAsync).WithName("ReplayDelivery");
     }
 
     private static string Connectors(HttpContext http) =>
         $"/api/v1/orgs/{http.GetSession().TenantId}/integrations/connectors";
+
+    private static string Deliveries(HttpContext http) =>
+        $"/api/v1/orgs/{http.GetSession().TenantId}/integrations/deliveries";
 
     private static string EventAt(HttpContext http, Guid id) =>
         $"/api/v1/orgs/{http.GetSession().TenantId}/integrations/events/{id}";
@@ -61,6 +71,16 @@ internal static class IntegrationEndpoints
         return TypedResults.Ok(issued);
     }
 
+    private static async Task<Ok<WebhookSettings>> SetWebhookAsync(
+        Guid id, WebhookChange input, HttpContext http, ConnectorService service, CancellationToken cancellationToken)
+    {
+        var settings = await service.SetWebhookAsync(
+            http.GetSession(), id, input, WriteKeys.Read(http.Request, $"SetConnectorWebhook:{id}", input),
+            Connectors(http), cancellationToken);
+        http.Response.Headers.CacheControl = "no-store";
+        return TypedResults.Ok(settings);
+    }
+
     private static async Task<Ok<ConnectorItem>> RevokeAsync(
         Guid id, RecordVersion seen, HttpContext http, ConnectorService service, CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.RevokeAsync(
@@ -88,4 +108,29 @@ internal static class IntegrationEndpoints
         TypedResults.Ok(await inbox.DismissAsync(
             http.GetSession(), id, seen.Version, WriteKeys.Read(http.Request, $"DismissInboxEvent:{id}", seen),
             EventAt(http, id), cancellationToken));
+
+    private static async Task<Created<DeliveryItem>> TestAsync(
+        IntegrationTest input, HttpContext http, DeliveryService service, CancellationToken cancellationToken)
+    {
+        var created = await service.TestAsync(
+            http.GetSession(), input, WriteKeys.Read(http.Request, "TestConnector", input), Deliveries(http),
+            cancellationToken);
+        return TypedResults.Created($"{Deliveries(http)}/{created.Id}", created);
+    }
+
+    private static async Task<Ok<Page<DeliveryItem>>> ListDeliveriesAsync(
+        HttpContext http, DeliveryService service, CancellationToken cancellationToken, DeliveryState? state = null,
+        Guid? connectorId = null, int? page = null, int? pageSize = null) =>
+        TypedResults.Ok(await service.ListAsync(
+            http.GetSession(), state, connectorId, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Ok<DeliveryDetails>> ReadDeliveryAsync(
+        Guid id, HttpContext http, DeliveryService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.ReadAsync(http.GetSession(), id, cancellationToken));
+
+    private static async Task<Ok<DeliveryItem>> ReplayDeliveryAsync(
+        Guid id, RecordVersion seen, HttpContext http, DeliveryService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.ReplayAsync(
+            http.GetSession(), id, seen.Version, WriteKeys.Read(http.Request, $"ReplayDelivery:{id}", seen),
+            $"{Deliveries(http)}/{id}", cancellationToken));
 }

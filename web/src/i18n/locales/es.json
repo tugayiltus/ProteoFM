@@ -1324,7 +1324,8 @@
     "integration_scope_missing": "Esta clave no tiene permiso para eso.",
     "integration_source_taken": "Este sistema ya tiene una conexión abierta. Ciérrela primero.",
     "integration_busy": "Demasiadas entradas de este sistema han fallado. Resuélvalas primero.",
-    "integration_not_failed": "Esta entrada ya no está en la cola de errores."
+    "integration_not_failed": "Esta entrada ya no está en la cola de errores.",
+    "integration_no_address": "Esta conexión todavía no tiene una dirección para los mensajes."
   },
   "assets": {
     "title": "Activos",

@@ -54,6 +54,15 @@ public sealed class Connector : ITenantOwned
 
     public DateTimeOffset? RevokedAt { get; set; }
 
+    /// <summary>Where messages go. Empty while the system is told nothing.</summary>
+    public string? WebhookAddress { get; set; }
+
+    /// <summary>Signs the messages. Encrypted, because the signature needs the secret itself.</summary>
+    public byte[]? WebhookSecret { get; set; }
+
+    /// <summary>The names of the events that the system is told about.</summary>
+    public List<string> WebhookEvents { get; set; } = [];
+
     public int Version { get; set; } = 1;
 
     internal bool IsOpenAt(DateTimeOffset now) => RevokedAt is null && ValidUntil > now;
