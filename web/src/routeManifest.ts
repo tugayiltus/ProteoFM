@@ -177,6 +177,7 @@ export const routePaths = [
   '/admin/finding-rule',
   '/admin/location-sharing',
   '/settings/translations',
+  '/settings/assistance',
   '/admin/organization',
   '/admin/personal-data',
   '/admin/authentication',

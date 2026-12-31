@@ -155,7 +155,7 @@ const PRIVATE = [
   '/activity', `/activity?person=${BORA.id}&today=true&page=2`,
   '/field/my-jobs', `/field/my-jobs/${JOB.id}`, `/field/my-jobs/${PUMP_CHECK.id}`,
   '/admin/organization', '/admin/imports', '/settings/translations', '/settings/translations?tab=glossary',
-  '/settings/translations?tab=review',
+  '/settings/translations?tab=review', '/settings/assistance',
   '/admin/invitations', '/admin/invitations?status=Pending&page=2',
   '/admin/guest-links', '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',
   '/admin/personal-data', '/admin/personal-data?status=Open&page=2',

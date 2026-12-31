@@ -301,6 +301,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     administration.push({ href: '/admin/finding-rule', text: 'findingRule', icon: ExclamationTriangleIcon });
     administration.push({ href: '/admin/location-sharing', text: 'sharingPolicy', icon: MapPinIcon });
     administration.push({ href: '/settings/translations', text: 'translations', icon: LanguageIcon });
+    administration.push({ href: '/settings/assistance', text: 'assistance', icon: SparklesIcon });
     administration.push({ href: '/admin/organization', text: 'organization', icon: Cog6ToothIcon });
     administration.push({ href: '/admin/authentication', text: 'authentication', icon: KeyIcon });
   }

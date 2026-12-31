@@ -259,7 +259,8 @@
     "energy": "Energy use",
     "machineCodes": "Codes of machines",
     "machineDevices": "Connected machines",
-    "machineEvents": "Machine messages"
+    "machineEvents": "Machine messages",
+    "assistance": "Machine help"
   },
   "home": {
     "title": "Overview",
@@ -6749,6 +6750,41 @@
       "instructions": "Instructions",
       "note": "Note"
     }
+  },
+  "assistance": {
+    "title": "Machine help",
+    "help": "A server can write down recordings and draft work. A person always reads the result and decides.",
+    "on": "On",
+    "off": "Off",
+    "addressHelp": "Without a query, for example https://assist.example.org. The operator of this installation must have approved it.",
+    "keyKept": "A key is stored. Leave this empty to keep it. A new address removes the stored key.",
+    "keyHelp": "Only when the server asks for one. It is stored encrypted and never shown again.",
+    "transcription": {
+      "title": "Writing down recordings",
+      "help": "Somebody who makes a request can speak instead of typing.",
+      "isOn": "Recordings go to the server below.",
+      "isOff": "No recording leaves this installation. This is the state at the start.",
+      "turnOn": "Write down recordings",
+      "address": "Address of the server for recordings",
+      "key": "Access key for recordings",
+      "removeKey": "Remove the stored key for recordings"
+    },
+    "drafting": {
+      "title": "Drafting work",
+      "help": "Fills in a suggestion of work for a planner. Without a server the planner fills it in alone.",
+      "isOn": "Sources of suggestions go to the server below.",
+      "isOff": "No text and no picture leaves this installation. This is the state at the start.",
+      "turnOn": "Draft suggestions of work",
+      "address": "Address of the server for drafts",
+      "key": "Access key for drafts",
+      "removeKey": "Remove the stored key for drafts"
+    },
+    "leaves": "What may leave this installation",
+    "leavesHelp": "Only a server that is turned on above gets anything.",
+    "leavesRecording": "For recordings: the sound and its language.",
+    "leavesDraft": "For drafts: the text or the picture of the source, the names of work types, categories and departments, and earlier solutions and procedures of the same asset. Names of people are not added.",
+    "sendsSensitive": "Send sensitive content as well",
+    "sendsSensitiveHelp": "Recordings and sources in a sensitive category, or without a category, then leave this installation too. Without this they stay here and a person writes the text."
   },
   "patrolRoutes": {
     "title": "Patrol routes",

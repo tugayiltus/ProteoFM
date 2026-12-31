@@ -259,7 +259,8 @@
     "energy": "Consumo de energía",
     "machineCodes": "Códigos de máquinas",
     "machineDevices": "Máquinas conectadas",
-    "machineEvents": "Mensajes de máquinas"
+    "machineEvents": "Mensajes de máquinas",
+    "assistance": "Ayuda automática"
   },
   "home": {
     "title": "Resumen",
@@ -6840,6 +6841,41 @@
       "instructions": "Instrucciones",
       "note": "Nota"
     }
+  },
+  "assistance": {
+    "title": "Ayuda automática",
+    "help": "Un servidor puede transcribir grabaciones y redactar borradores de trabajos. Siempre lee el resultado y decide una persona.",
+    "on": "Activado",
+    "off": "Desactivado",
+    "addressHelp": "Sin parámetros, por ejemplo https://assist.example.org. El operador de esta instalación debe haberla aprobado.",
+    "keyKept": "Hay una clave guardada. Déjelo vacío para conservarla. Una dirección nueva la elimina.",
+    "keyHelp": "Solo si el servidor la pide. Se guarda cifrada y no se vuelve a mostrar.",
+    "transcription": {
+      "title": "Transcripción de grabaciones",
+      "help": "Quien hace una solicitud puede hablar en lugar de escribir.",
+      "isOn": "Las grabaciones van al servidor indicado abajo.",
+      "isOff": "Ninguna grabación sale de esta instalación. Este es el estado inicial.",
+      "turnOn": "Transcribir las grabaciones",
+      "address": "Dirección del servidor para grabaciones",
+      "key": "Clave de acceso para grabaciones",
+      "removeKey": "Eliminar la clave guardada para grabaciones"
+    },
+    "drafting": {
+      "title": "Borradores de trabajos",
+      "help": "Rellena una propuesta de trabajo para el planificador. Sin servidor, el planificador la rellena solo.",
+      "isOn": "Las fuentes de las propuestas van al servidor indicado abajo.",
+      "isOff": "Ningún texto ni imagen sale de esta instalación. Este es el estado inicial.",
+      "turnOn": "Redactar propuestas de trabajo",
+      "address": "Dirección del servidor para borradores",
+      "key": "Clave de acceso para borradores",
+      "removeKey": "Eliminar la clave guardada para borradores"
+    },
+    "leaves": "Qué puede salir de esta instalación",
+    "leavesHelp": "Solo recibe algo un servidor activado arriba.",
+    "leavesRecording": "Para las grabaciones: el sonido y su idioma.",
+    "leavesDraft": "Para los borradores: el texto o la imagen de la fuente, los nombres de tipos de trabajo, categorías y departamentos, y soluciones y procedimientos anteriores del mismo activo. No se añaden nombres de personas.",
+    "sendsSensitive": "Enviar también contenido sensible",
+    "sendsSensitiveHelp": "Entonces también salen de esta instalación las grabaciones y fuentes de una categoría sensible o sin categoría. Si no, se quedan aquí y una persona escribe el texto."
   },
   "patrolRoutes": {
     "title": "Rutas de ronda",

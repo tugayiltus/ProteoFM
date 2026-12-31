@@ -756,6 +756,17 @@ connection shows.
   with `POST /orgs/{orgId}/translations/{id}/retry`. After an error or a change of the original only the original stands there.
 - **Tests:** `translations.test.tsx`, `reviewTranslations.test.tsx`, `translatedText.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `TranslationSettingsTests`.
 
+## `/settings/assistance` Machine help
+
+- **Who:** `ManageOrgSettings` for the whole organization.
+- **Settings:** writing down recordings and drafting work are turned on apart. Each has its own server and key, and both are off at
+  first, which the page says. A stored key is never shown, only that there is one. An address that the operator has not approved is
+  refused beside its field (ADR-0080).
+- **What may leave the installation:** the page names what each server gets. Content in a sensitive category, or without a category,
+  stays here until the organization allows it.
+- **API:** `GET` and `PUT /orgs/{orgId}/settings/assistance`.
+- **Tests:** `settings.test.tsx`, `screens.spec.ts`, `problems.test.tsx`.
+
 ## `/admin/organization` Organization
 
 - **Who:** `ManageOrgSettings`. Every member sees the name and the logo in the navigation.

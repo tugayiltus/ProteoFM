@@ -259,7 +259,8 @@
     "energy": "Enerji kullanımı",
     "machineCodes": "Makine kodları",
     "machineDevices": "Bağlı makineler",
-    "machineEvents": "Makine mesajları"
+    "machineEvents": "Makine mesajları",
+    "assistance": "Makine yardımı"
   },
   "home": {
     "title": "Genel bakış",
@@ -6749,6 +6750,41 @@
       "instructions": "Talimat",
       "note": "Not"
     }
+  },
+  "assistance": {
+    "title": "Makine yardımı",
+    "help": "Bir sunucu ses kayıtlarını yazıya dökebilir ve iş taslağı hazırlayabilir. Sonucu her zaman bir insan okur ve karar verir.",
+    "on": "Açık",
+    "off": "Kapalı",
+    "addressHelp": "Sorgu bölümü olmadan, örneğin https://assist.example.org. Bu kurulumun işletmecisi adresi onaylamış olmalıdır.",
+    "keyKept": "Bir anahtar kayıtlı. Kalması için boş bırakın. Yeni bir adres kayıtlı anahtarı siler.",
+    "keyHelp": "Yalnızca sunucu isterse. Şifreli saklanır ve bir daha gösterilmez.",
+    "transcription": {
+      "title": "Ses kayıtlarını yazıya dökme",
+      "help": "Talep oluşturan kişi yazmak yerine konuşabilir.",
+      "isOn": "Ses kayıtları aşağıdaki sunucuya gider.",
+      "isOff": "Hiçbir ses kaydı bu kurulumun dışına çıkmaz. Başlangıçtaki durum budur.",
+      "turnOn": "Ses kayıtlarını yazıya dök",
+      "address": "Ses kayıtları için sunucu adresi",
+      "key": "Ses kayıtları için erişim anahtarı",
+      "removeKey": "Ses kayıtları için kayıtlı anahtarı sil"
+    },
+    "drafting": {
+      "title": "İş taslağı hazırlama",
+      "help": "Planlamacı için bir iş önerisini doldurur. Sunucu yoksa öneriyi planlamacı kendisi doldurur.",
+      "isOn": "Önerilerin kaynakları aşağıdaki sunucuya gider.",
+      "isOff": "Hiçbir metin ve resim bu kurulumun dışına çıkmaz. Başlangıçtaki durum budur.",
+      "turnOn": "İş önerisi taslağı hazırla",
+      "address": "Taslaklar için sunucu adresi",
+      "key": "Taslaklar için erişim anahtarı",
+      "removeKey": "Taslaklar için kayıtlı anahtarı sil"
+    },
+    "leaves": "Bu kurulumun dışına çıkabilecekler",
+    "leavesHelp": "Yalnızca yukarıda açılmış bir sunucuya bilgi gider.",
+    "leavesRecording": "Ses kayıtları için: ses ve dili.",
+    "leavesDraft": "Taslaklar için: kaynağın metni veya resmi, iş türlerinin, kategorilerin ve departmanların adları ile aynı varlığa ait önceki çözümler ve prosedürler. Kişi adları eklenmez.",
+    "sendsSensitive": "Hassas içerikleri de gönder",
+    "sendsSensitiveHelp": "O zaman hassas kategorideki veya kategorisi olmayan ses kayıtları ve kaynaklar da bu kurulumun dışına çıkar. Seçilmezse burada kalırlar ve metni bir insan yazar."
   },
   "patrolRoutes": {
     "title": "Devriye rotaları",

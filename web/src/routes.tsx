@@ -207,6 +207,7 @@ export const routes: RouteObject[] = [
           { path: '/admin/finding-rule', lazy: page(() => import('./features/findings/FindingRulePage')) },
           { path: '/admin/location-sharing', lazy: page(() => import('./features/locationSharing/SharingPolicyPage')) },
           { path: '/settings/translations', lazy: page(() => import('./features/translations/TranslationsPage')) },
+          { path: '/settings/assistance', lazy: page(() => import('./features/assistance/SettingsPage')) },
           { path: '/admin/organization', lazy: page(() => import('./features/organization/OrganizationPage')) },
           { path: '/admin/authentication', lazy: page(() => import('./features/admin/AuthenticationPage')) },
           { path: '/admin/members', lazy: page(() => import('./features/members/MembersPage')) },
