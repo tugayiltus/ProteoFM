@@ -14,7 +14,7 @@ namespace ProteoFM.Modules.Assistance;
 /// <summary>Asks the server for a draft. This is the only place from which the words of a suggestion leave.</summary>
 public sealed partial class SuggestionDelivery(
     ProteoDbContext context, AssistanceGate gate, IDraftProvider provider, SuggestionGrounds grounds,
-    TranslationSources sensitivity, IObjectStorage storage, TimeProvider clock, ILogger<SuggestionDelivery> logger)
+    SuggestionOrigins origins, TranslationSources sensitivity, IObjectStorage storage, TimeProvider clock, ILogger<SuggestionDelivery> logger)
     : IOutboxConsumer
 {
     public const string RequestedEvent = "suggestion.requested";
@@ -93,8 +93,7 @@ public sealed partial class SuggestionDelivery(
     private async Task<AssistanceState> CheckAsync(Suggestion row, CancellationToken cancellationToken) =>
         await gate.CheckAsync(
             AssistanceService.Drafting,
-            await gate.IsOpenAsync(row.CategoryId, cancellationToken)
-                && await sensitivity.IsOpenTypeAsync(row.WorkTypeId, cancellationToken),
+            await origins.IsOpenAsync(row.CategoryId, row.WorkTypeId, row.FindingId, row.AlarmId, cancellationToken),
             cancellationToken);
 
     /// <returns>Null when the picture can never be sent.</returns>
@@ -118,11 +117,10 @@ public sealed partial class SuggestionDelivery(
             .Select(category => new DraftOption(category.Id, category.Name)).ToListAsync(cancellationToken);
         var departments = await context.Departments.Where(department => department.IsActive)
             .Select(department => new DraftOption(department.Id, department.Name)).ToListAsync(cancellationToken);
-        var known = await grounds.LoadAsync(row.OfferedGrounds, row.FacilityId, cancellationToken);
-        if (await gate.CheckAsync(AssistanceService.Drafting, isOpen: false, cancellationToken) != AssistanceState.Waiting)
-        {
-            known = await grounds.OnlyOpenAsync(known, cancellationToken);
-        }
+
+        // The work can have become sensitive after the offer.
+        var known = await grounds.OnlyOpenAsync(
+            await grounds.LoadAsync(row.OfferedGrounds, row.FacilityId, cancellationToken), cancellationToken);
 
         var server = await gate.OpenAsync(AssistanceService.Drafting, cancellationToken);
         var answer = await provider.DraftAsync(

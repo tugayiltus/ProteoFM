@@ -53,7 +53,10 @@ public sealed partial class AssetMatcher(ProteoDbContext context, LocationReader
             .Where(asset => asset.FacilityId == facilityId && asset.IsActive && asset.SampleSetId == null)
             .Select(asset => new
             {
-                asset.Id, asset.Code, asset.Name, asset.LocationId,
+                asset.Id,
+                asset.Code,
+                asset.Name,
+                asset.LocationId,
                 IsNamed =
                     EF.Functions.ILike(
                         folded,

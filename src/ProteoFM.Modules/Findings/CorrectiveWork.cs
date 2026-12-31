@@ -186,7 +186,7 @@ public sealed class CorrectiveWork(
 
         await RequireReadyAsync(finding, cancellationToken);
         var (type, place) = await RequirePlaceAsync(finding, userId, cancellationToken);
-        finding.OriginWorkOrderId = await FindOriginIdAsync(finding, cancellationToken);
+        finding.OriginWorkOrderId = await context.FindFirstWorkAsync(finding, cancellationToken);
         await MakeAsync(finding, type, place, userId, userId, cancellationToken);
     }
 
@@ -210,7 +210,7 @@ public sealed class CorrectiveWork(
     {
         await RequireReadyAsync(finding, cancellationToken);
         var (type, place) = await RequirePlaceAsync(finding, userId, cancellationToken);
-        var firstId = await FindOriginIdAsync(finding, cancellationToken);
+        var firstId = await context.FindFirstWorkAsync(finding, cancellationToken);
         var originId = finding.WorkOrderId ?? firstId;
         return new CorrectivePlan(
             type, place, await FindAssetAsync(finding, cancellationToken), firstId,
@@ -225,15 +225,6 @@ public sealed class CorrectiveWork(
         await context.RequireWorkTypeAsync(userId, type, cancellationToken);
         return (type, await FindPlaceAsync(finding, cancellationToken) ?? throw FindingRefusals.WrongTarget("facilityId"));
     }
-
-    /// <summary>
-    /// The first work of the matter. The finding can have been closed while that was made, and be open again now.
-    /// </summary>
-    internal async Task<Guid?> FindOriginIdAsync(Finding finding, CancellationToken cancellationToken) =>
-        finding.OriginWorkOrderId is null && finding.LocationId is { } locationId
-            && await context.CleaningProgramOfAsync(finding.InspectionId, cancellationToken) is { } programId
-            ? await context.FindOriginAsync(programId, locationId, cancellationToken)
-            : finding.OriginWorkOrderId;
 
     /// <summary>Makes this work the only one of the finding. The caller holds the finding and saves.</summary>
     internal async Task TieAsync(

@@ -128,6 +128,35 @@ public sealed class SuggestionSourceTests(DatabaseFixture database, StorageFixtu
         Assert.Equal(works + 1, await CountAsync(Works));
     }
 
+    /// <summary>An alarm knows its work only through the reading.</summary>
+    [Fact]
+    public async Task AValueStaysInsideWhenTheWorkOfItsReadingBecameSensitive()
+    {
+        await TurnOnAsync();
+        var alarm = await AlarmAsync(await AddAssetAsync("GEN-100", "Generator"));
+        var work = await SaveWorkAsync();
+        await Organization.ExecuteAsync(
+            """
+            UPDATE org.meter_readings SET work_order_id = $2
+            WHERE id = (SELECT reading_id FROM org.measurement_alarms WHERE id = $1)
+            """,
+            alarm, work);
+        var open = Made(await SuggestFromAsync("Measurement", alarm)).Id;
+        await DeliverAsync();
+        Assert.Single(Drafter.Calls);
+
+        var id = Made(await SuggestFromAsync("Measurement", alarm)).Id;
+        Assert.Equal("Waiting", TextOf(await ReadAsync(id), "draft"));
+        var secret = await AddCategoryAsync();
+        Assert.Equal(HttpStatusCode.OK, (await MakeSensitiveAsync(secret, await CreateTeamAsync(Planner.Member))).Status);
+        await Organization.ExecuteAsync("UPDATE org.work_orders SET category_id = $2 WHERE id = $1", work, secret);
+        await DeliverAsync();
+
+        Assert.Single(Drafter.Calls);
+        Assert.Equal("Withheld", TextOf(await ReadAsync(id), "draft"));
+        Assert.NotEqual("Withheld", TextOf(await ReadAsync(open), "draft"));
+    }
+
     private static string? SourceOf(JsonElement suggestion, string name) =>
         TextOf(FieldOf(suggestion, name), "sourceField");
 

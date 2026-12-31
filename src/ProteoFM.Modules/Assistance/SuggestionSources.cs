@@ -8,7 +8,6 @@ using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Measurements;
 using ProteoFM.Modules.Meters;
 using ProteoFM.Modules.Platform;
-using ProteoFM.Modules.Translations;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Assistance;
@@ -16,10 +15,9 @@ namespace ProteoFM.Modules.Assistance;
 /// <summary>What a source says by itself, before a server or a person adds anything.</summary>
 /// <param name="MainField">The part of the source that holds its words.</param>
 /// <param name="IsAssetDecided">True when the source names the asset, or the person did.</param>
-/// <param name="IsOriginOpen">False when the source comes from sensitive work.</param>
 internal sealed record SourceDraft(
     Guid FacilityId, string Text, int Version, string Language, string MainField, List<SuggestedField> Fields,
-    bool IsAssetDecided, bool IsOriginOpen)
+    bool IsAssetDecided)
 {
     public Guid? TranscriptId { get; init; }
 
@@ -33,7 +31,7 @@ internal sealed record SourceDraft(
 /// <summary>Reads the sources of suggestions, and ties them to the work that a person approved.</summary>
 public sealed class SuggestionSources(
     ProteoDbContext context, TranscriptService transcripts, FindingReader findings, CorrectiveWork corrective,
-    MeasurementReader measurements, MeterSettlement settlement, TranslationSources sensitivity, PlaceRules places)
+    MeasurementReader measurements, MeterSettlement settlement, PlaceRules places)
 {
     /// <summary>A first line is a title that somebody should look at.</summary>
     private const double Guess = 0.5;
@@ -153,7 +151,7 @@ public sealed class SuggestionSources(
         if (row.FindingId is { } findingId)
         {
             var finding = await context.Findings.SingleAsync(source => source.Id == findingId, cancellationToken);
-            finding.OriginWorkOrderId = await corrective.FindOriginIdAsync(finding, cancellationToken);
+            finding.OriginWorkOrderId = await context.FindFirstWorkAsync(finding, cancellationToken);
             await corrective.TieAsync(finding, workOrderId, userId, cancellationToken);
             finding.Version++;
         }
@@ -237,7 +235,7 @@ public sealed class SuggestionSources(
                     SuggestedField.Of(SuggestionFields.Category, request.CategoryId, "categoryId", 1),
                     SuggestedField.Of(SuggestionFields.Asset, request.AssetId, "assetId", 1),
                 ]),
-            request.AssetId is not null, IsOriginOpen: true);
+            request.AssetId is not null);
     }
 
     private async Task<SourceDraft> ReadFindingAsync(
@@ -249,7 +247,7 @@ public sealed class SuggestionSources(
         if (finding.CorrectiveWorkOrderId is not null)
         {
             // The caller leads to that work and needs no draft.
-            return new SourceDraft(finding.FacilityId, "", finding.Version, "", "", [], false, false) { FindingId = finding.Id };
+            return new SourceDraft(finding.FacilityId, "", finding.Version, "", "", [], IsAssetDecided: false) { FindingId = finding.Id };
         }
 
         var plan = await corrective.PlanAsync(finding, active.UserId, cancellationToken);
@@ -272,7 +270,7 @@ public sealed class SuggestionSources(
             cancellationToken);
         return new SourceDraft(
             finding.FacilityId, FieldChecks.Cut(text, Lengths.Description), finding.Version, LanguageOf(request), words, fields,
-            fields.ValueOf(SuggestionFields.Asset) is not null, await IsOpenAsync(plan.Origin?.Id, cancellationToken))
+            fields.ValueOf(SuggestionFields.Asset) is not null)
         {
             FindingId = finding.Id,
         };
@@ -314,14 +312,11 @@ public sealed class SuggestionSources(
             cancellationToken);
         return new SourceDraft(
             place.FacilityId, text, alarm.EndedAt is null ? RunningAlarm : EndedAlarm, LanguageOf(request), "reading", fields,
-            fields.ValueOf(SuggestionFields.Asset) is not null, await IsOpenAsync(reading.WorkOrderId, cancellationToken))
+            fields.ValueOf(SuggestionFields.Asset) is not null)
         {
             AlarmId = alarm.Id,
         };
     }
-
-    private async Task<bool> IsOpenAsync(Guid? originId, CancellationToken cancellationToken) =>
-        !await sensitivity.IsAnySensitiveAsync(context.WorkOrders.Where(work => work.Id == originId), cancellationToken);
 
     /// <summary>The department of the asset is a good guess. A sensitive category never goes to a department.</summary>
     private async Task<List<SuggestedField>> WithDepartmentAsync(

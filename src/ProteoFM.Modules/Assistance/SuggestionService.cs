@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
-using ProteoFM.Modules.Translations;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Assistance;
@@ -31,7 +30,7 @@ public sealed record SuggestionStart(SuggestionItem? Suggestion, SuggestionWork?
 /// <summary>Makes and corrects suggestions. None of them is work, see <see cref="SuggestionApproval"/> (ADR-0080).</summary>
 public sealed class SuggestionService(
     ProteoDbContext context, OrganizationAccess access, SuggestionAccess visibility, SuggestionSources sources,
-    SuggestionReader reader, SuggestionGrounds grounds, TranslationSources sensitivity, PlaceRules places,
+    SuggestionReader reader, SuggestionGrounds grounds, SuggestionOrigins origins, PlaceRules places,
     AssistanceGate gate, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
 {
     public Task<SuggestionStart> CreateAsync(
@@ -59,8 +58,8 @@ public sealed class SuggestionService(
                 await places.FindAsync(source.FacilityId, locationId: null, assetId, token);
             }
 
-            var isOpen = source.IsOriginOpen
-                && await IsOpenAsync(categoryId, source.Fields.IdOf(SuggestionFields.WorkType), token);
+            var typeId = source.Fields.IdOf(SuggestionFields.WorkType);
+            var isOpen = await origins.IsOpenAsync(categoryId, typeId, source.FindingId, source.AlarmId, token);
             var row = new Suggestion
             {
                 Id = Guid.CreateVersion7(),
@@ -74,7 +73,7 @@ public sealed class SuggestionService(
                 SourceText = source.Text,
                 SourceVersion = source.Version,
                 CategoryId = categoryId,
-                WorkTypeId = source.Fields.IdOf(SuggestionFields.WorkType),
+                WorkTypeId = typeId,
                 Language = source.Language,
                 State = SuggestionState.Open,
                 Draft = await gate.CheckAsync(AssistanceService.Drafting, isOpen, token),
@@ -241,10 +240,10 @@ public sealed class SuggestionService(
         }
     }
 
-    private async Task<bool> IsOpenAsync(Guid? categoryId, Guid? typeId, CancellationToken cancellationToken) =>
-        await gate.IsOpenAsync(categoryId, cancellationToken) && await sensitivity.IsOpenTypeAsync(typeId, cancellationToken);
-
-    /// <summary>What the server may lean on: only what this person sees, and only what may leave the installation.</summary>
+    /// <summary>
+    /// What the server may lean on: only what this person sees, and never sensitive work. Everybody who sees the suggestion
+    /// reads the draft, so the decision of the organization about sensitive text does not count here.
+    /// </summary>
     private async Task<Guid[]> OfferAsync(
         Suggestion row, IReadOnlyCollection<AccessGrant> grants, Guid userId, CancellationToken cancellationToken)
     {
@@ -255,12 +254,7 @@ public sealed class SuggestionService(
         }
 
         var found = await grounds.FindAsync(visibility.WorksOf(grants, userId), row.FacilityId, assetId, cancellationToken);
-        if (await gate.CheckAsync(AssistanceService.Drafting, isOpen: false, cancellationToken) != AssistanceState.Waiting)
-        {
-            found = await grounds.OnlyOpenAsync(found, cancellationToken);
-        }
-
-        return [.. found.Select(ground => ground.Id)];
+        return [.. (await grounds.OnlyOpenAsync(found, cancellationToken)).Select(ground => ground.Id)];
     }
 }
 

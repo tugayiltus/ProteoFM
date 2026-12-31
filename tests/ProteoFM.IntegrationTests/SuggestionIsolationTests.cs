@@ -38,7 +38,11 @@ public sealed class SuggestionIsolationTests(DatabaseFixture database, StorageFi
         var category = await foreign.PostAsync("asset-categories", new { code = "MACHINE", name = "Machines" });
         var asset = await foreign.PostAsync("assets", new
         {
-            code = "PR-100", name = "Hydraulic press", categoryId = category.Id, facilityId = stranger.FacilityId, criticality = "Low",
+            code = "PR-100",
+            name = "Hydraulic press",
+            categoryId = category.Id,
+            facilityId = stranger.FacilityId,
+            criticality = "Low",
         });
         Assert.Equal(HttpStatusCode.Created, asset.Status);
 

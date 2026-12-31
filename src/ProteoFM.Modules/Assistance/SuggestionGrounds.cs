@@ -53,7 +53,7 @@ public sealed class SuggestionGrounds(ProteoDbContext context, TranslationSource
         context.PublishedProcedures.Where(version => ids.Contains(version.Id)), cancellationToken);
 
     /// <summary>
-    /// Leaves out what does not leave the installation without a decision: sensitive categories, incidents, limited types.
+    /// Leaves out what no draft may lean on: work of sensitive categories, incidents and limited types.
     /// </summary>
     internal async Task<IReadOnlyList<Ground>> OnlyOpenAsync(
         IReadOnlyList<Ground> grounds, CancellationToken cancellationToken)
@@ -85,7 +85,12 @@ public sealed class SuggestionGrounds(ProteoDbContext context, TranslationSource
             .OrderByDescending(version => version.PublishedAt).ThenBy(version => version.Id).Take(MostOfAKind)
             .Select(version => new
             {
-                version.Id, version.ProcedureId, version.Number, version.Title, version.Description, version.Definition,
+                version.Id,
+                version.ProcedureId,
+                version.Number,
+                version.Title,
+                version.Description,
+                version.Definition,
             })
             .ToListAsync(cancellationToken);
         return

@@ -1,6 +1,11 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules;
+using ProteoFM.Modules.Assistance;
+using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 
 namespace ProteoFM.IntegrationTests;
@@ -265,6 +270,27 @@ public sealed class CleaningFollowUpTests(DatabaseFixture database, StorageFixtu
         Assert.Equal(work, await OriginOfAsync(again));
     }
 
+    /// <summary>The finding names no work itself. The worker finds the first work of the matter with its own rights.</summary>
+    [Fact]
+    public async Task TheWorkerSeesThatTheMatterOfAFindingBecameSensitive()
+    {
+        var program = (await AddCleaningAsync(places: Places[0])).Id;
+        await UseWorkTypesAsync(false);
+        var again = await FindingOfAsync(await CleanAsync(await StartCleaningAsync(program), 0, isClean: false));
+        var first = await FindingOfAsync(await CleanAsync(await StartCleaningAsync(program), 0, isClean: false));
+        await CloseByHandAsync(again);
+        await UseWorkTypesAsync(true);
+        var work = await OrderAsync(first);
+        await StepAsync(Planner, again, "reopen", version => new { version, reason = "It is dirty again." });
+        Assert.Equal(DBNull.Value, await OriginOfAsync(again));
+        var open = (await Admin.PostAsync("request-categories", new { name = "Cleaning", priority = "High" })).Id;
+        Assert.True(await MayLeaveAsync(open, again));
+
+        await HideAsync(work);
+
+        Assert.False(await MayLeaveAsync(open, again));
+    }
+
     [Fact]
     public async Task WorkForAnOldFindingTakesTheCategoryOfItsOwnMatter()
     {
@@ -329,6 +355,24 @@ public sealed class CleaningFollowUpTests(DatabaseFixture database, StorageFixtu
 
         Assert.Equal((HttpStatusCode.Conflict, "cleaning.work_exists"), refused.Refusal);
         Assert.Equal(1L, await CountAsync("work_orders"));
+    }
+
+    private async Task<bool> MayLeaveAsync(Guid category, Guid finding)
+    {
+        await using var worker = new ServiceCollection()
+            .AddSingleton<IConfiguration>(new ConfigurationBuilder()
+                .AddInMemoryCollection(Database.WorkerSettings).AddInMemoryCollection(Settings).Build())
+            .AddLogging()
+            .AddSingleton<TimeProvider>(Api.Clock)
+            .AddProteoModules()
+            .AddFileStorage()
+            .AddOutboxProcessing()
+            .BuildServiceProvider(validateScopes: true);
+        await using var scope = worker.CreateAsyncScope();
+        var origins = scope.ServiceProvider.GetRequiredService<SuggestionOrigins>();
+        return await scope.ServiceProvider.GetRequiredService<ITenantSession>().ExecuteAsync(
+            new TenantScope(Organization.Id, null),
+            token => origins.IsOpenAsync(category, workTypeId: null, finding, alarmId: null, token), Token);
     }
 
     private async Task<Guid> FindingOfAsync(Guid inspection) =>
