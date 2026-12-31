@@ -11,7 +11,8 @@ import { usePartErrors } from '../../shell/usePartErrors';
 import { DayInput } from '../assets/DayInput';
 import { FormTexts } from './FormTexts';
 import { isAnswer, type Answer, type FieldState } from './answers';
-import { isOfType, labelOf, type Field, type FieldOf } from './definition';
+import { isOfType, type Field, type FieldOf } from './definition';
+import { readInstructions, readLabel, readOptions, type ReadPart } from './readPart';
 import { limited, LONGEST } from './textLimits';
 
 /** What stands in the inputs of a place or a file. The form keeps it, because it is more than the answer and a hidden field comes back with it. */
@@ -24,8 +25,8 @@ interface Props<F extends Field = Field> {
   /** Whether a missing answer is already named. */
   isChecked: boolean;
   entry: Entry;
-  /** The language of the texts of the form when it is not the one of the interface. */
-  language?: string | undefined;
+  /** The texts of the question as the person reads them. An answer never holds one of them. */
+  read: ReadPart;
   onAnswer: (answer: Answer | null) => void;
   onEntry: (entry: Entry) => void;
   /** Tells whether a date, a number or a place holds a text that cannot be read. The answer before it stays then. */
@@ -84,13 +85,14 @@ function FileField({ field, entry, onAnswer, onEntry, common }: Props<FieldOf<'p
 
 /** One question of the form. Whether it is shown, required or wrong comes from the server alone. */
 export function AnswerField(props: Props) {
-  const { field, language } = props;
-  const question = <Question {...props} />;
-  return language ? <FormTexts language={language} texts={[labelOf(field), ...(field.instructions ? [field.instructions] : [])]}>{question}</FormTexts> : question;
+  const { field, read } = props;
+  const instructions = readInstructions(field, read);
+  // The frame is always there: one that came with a translation would draw the inputs anew and lose what is half typed.
+  return <FormTexts texts={[readLabel(field, read), ...(instructions ? [instructions] : [])]}><Question {...props} /></FormTexts>;
 }
 
 function Question(props: Props) {
-  const { field, state, answer, isChecked, language, onAnswer, onEntryErrorChange } = props;
+  const { field, state, answer, isChecked, read, onAnswer, onEntryErrorChange } = props;
   const { t } = useTranslation();
   const statusOf = (): Common['status'] => {
     if (state.fault && (state.fault !== 'Missing' || isChecked)) {
@@ -100,9 +102,9 @@ function Question(props: Props) {
     return state.isOutsideExpected ? { type: 'warning', message: t('procedures.outsideExpected') } : undefined;
   };
   const status = statusOf();
-  const description = field.instructions ?? '';
+  const description = readInstructions(field, read)?.text ?? '';
   const common: Common = {
-    label: labelOf(field),
+    label: readLabel(field, read).text,
     isRequired: state.isRequired,
     ...(description && { description }),
     ...(status && { status }),
@@ -144,7 +146,7 @@ function Question(props: Props) {
   if (isOfType(field, 'singleChoice')) {
     return (
       <RadioList {...common} value={isAnswer(answer, 'choice') ? answer.optionIds[0] ?? '' : ''} onChange={(id) => onAnswer({ type: 'choice', fieldId, optionIds: [id] })}>
-        {field.options.map(({ id, label }) => <RadioListItem key={id} label={<span lang={language}>{label}</span>} value={id} />)}
+        {readOptions(field, read).map(({ id, text, lang }) => <RadioListItem key={id} label={<span lang={lang}>{text}</span>} value={id} />)}
       </RadioList>
     );
   }
@@ -156,7 +158,7 @@ function Question(props: Props) {
         value={isAnswer(answer, 'choice') ? answer.optionIds : []}
         onChange={(optionIds) => onAnswer(optionIds.length > 0 ? { type: 'choice', fieldId, optionIds } : null)}
       >
-        {field.options.map(({ id, label }) => <CheckboxListItem key={id} label={<span lang={language}>{label}</span>} value={id} />)}
+        {readOptions(field, read).map(({ id, text, lang }) => <CheckboxListItem key={id} label={<span lang={lang}>{text}</span>} value={id} />)}
       </CheckboxList>
     );
   }

@@ -4,7 +4,7 @@ import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList'
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { SettingsGroup } from '../../shell/SettingsGroup';
-import { labelOf } from '../procedures/definition';
+import { readLabel, readOriginal, type ReadPart } from '../procedures/readPart';
 import { goToQuestion } from './questionId';
 import type { InspectionSummary } from './results';
 import { useScore } from './useScore';
@@ -43,8 +43,12 @@ export function ResultValues({ summary: { completion }, conformityScore, hasCrit
 }
 
 /** Every question without an answer and why, also those that may stay empty. Each entry leads to its question. */
-export function ResultGaps({ summary: { unanswered, notApplicable } }: Pick<Props, 'summary'>) {
+export function ResultGaps({ summary: { unanswered, notApplicable }, read = readOriginal }: Pick<Props, 'summary'> & { read?: ReadPart }) {
   const { t } = useTranslation();
+  const nameOf = ({ fieldId, itemCode, label }: Pick<InspectionSummary['unanswered'][number], 'fieldId' | 'itemCode' | 'label'>) => {
+    const { text, lang } = readLabel({ id: fieldId, itemCode, label }, read);
+    return <span lang={lang}>{text}</span>;
+  };
   return (
     <>
       <SettingsGroup title={t('inspectionResult.unanswered')} help={t('inspectionResult.unansweredHelp')}>
@@ -54,7 +58,7 @@ export function ResultGaps({ summary: { unanswered, notApplicable } }: Pick<Prop
             {unanswered.map((question) => (
               <ListItem
                 key={question.fieldId}
-                label={labelOf(question)}
+                label={nameOf(question)}
                 description={`${t(question.isRequired ? 'inspectionResult.required' : 'inspectionResult.optional')} · ${t(`inspectionResult.gap.${question.reason}`)}`}
                 onClick={() => goToQuestion(question.fieldId)}
               />
@@ -68,7 +72,7 @@ export function ResultGaps({ summary: { unanswered, notApplicable } }: Pick<Prop
             {notApplicable.map((question) => (
               <ListItem
                 key={question.fieldId}
-                label={labelOf(question)}
+                label={nameOf(question)}
                 description={question.reason}
                 onClick={() => goToQuestion(question.fieldId)}
               />

@@ -61,9 +61,10 @@ public sealed record ProcedureDraft(
 /// <param name="Description">The description at the moment of publishing.</param>
 public sealed record PublishedProcedureItem(int Number, string Title, string Description, DateTimeOffset PublishedAt);
 
+/// <param name="VersionId">Names this version when somebody asks for its translation.</param>
 /// <param name="Title">The title at the moment of publishing.</param>
 /// <param name="Description">The description at the moment of publishing.</param>
 /// <param name="Files">The files that the fields refer to. Whoever reads the version can open them.</param>
 public sealed record PublishedProcedureDetail(
-    int Number, string Title, string Description, DateTimeOffset PublishedAt, ProcedureDefinition Definition,
+    Guid VersionId, int Number, string Title, string Description, DateTimeOffset PublishedAt, ProcedureDefinition Definition,
     IReadOnlyList<FileItem> Files);

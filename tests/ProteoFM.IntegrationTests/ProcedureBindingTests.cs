@@ -393,13 +393,6 @@ public sealed class ProcedureBindingTests(DatabaseFixture database) : ProcedureB
         isConfirmed,
     };
 
-    private async Task<Answer> BindAsync(OrganizationClient person, Guid work, object? procedure) => await person.PutAsync(
-        $"work-orders/{work}/procedure", new
-        {
-            version = await Organization.ExecuteAsync("SELECT version FROM org.work_orders WHERE id = $1", work),
-            procedure,
-        });
-
     private Task<object?> RowAsync(Guid work) =>
         Organization.ExecuteAsync("SELECT w::text FROM org.work_orders w WHERE id = $1", work);
 }

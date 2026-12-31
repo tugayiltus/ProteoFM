@@ -615,6 +615,37 @@ has no record yet (ADR-0051).
 | Rules, trial, versions, history, own roles and names of states in the web app | `workflows.test.tsx`, `ownRoles.test.tsx`, `workflows.spec.ts`, `screens.spec.ts` | Written |
 | Isolation, and a trial that is over is read-only | `IsolationCatalogTests`, `TrialReadOnlyTests` | Written |
 
+## G10, translation of content
+
+`Written` means that the tests are written and wait for their first green run. Messages (S5) and work permits (G7)
+are not translated yet.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| G10-T: work written in Turkish appears in English to an English reader, and the original stays | `TranslationTests.WorkWrittenInTurkishIsReadInEnglish` | Written |
+| G10-T: a changed source or glossary makes the old translation invalid | `TranslationTests.AChangedSourceMakesTheOldTranslationInvalid`, `TranslationTests.ANewGlossaryVersionTranslatesAgain` | Written |
+| G10-T: part codes, names, units and numbers stay as they are | `ProtectedTextTests`, `TranslationTests.CodesNamesUnitsAndNumbersStayAndDoNotLeave`, `TranslationTests.ATranslationThatLostANumberIsRefused`, `TranslationTests.ASignThatTheServerPutsBeforeANumberIsRefused` | Written |
+| No person of a vendor reaches a translation, a glossary or the settings, also not past the API | `VendorIsolationTests.TheDatabaseKeepsTranslationsFromEveryVendor`, `VendorEndpointTests.EveryOtherEndpointRefusesAPersonOfAVendor` | Written |
+| G10-T: who loses the right to the source loses the translation | `TranslationTests.ALostRightClosesTheStoredTranslationToo` | Written |
+| G10-T: a safety instruction in translation counts only after a person approved exactly that version | `TranslationSafetyTests.ASafetyInstructionCountsOnlyAfterAPersonApprovedIt`, `TranslationSafetyTests.AnApprovalIsForExactlyOneSourceVersion` | Written |
+| Sensitive categories, incidents and hidden work are not sent without a permission | `TranslationSafetyTests.ASensitiveCategoryIsSentOnlyWithThePermission`, `TranslationSafetyTests.AnIncidentIsSentOnlyWithThePermission`, `TranslationSafetyTests.WorkThatALimitHidesIsSentOnlyWithThePermission` | Written |
+| A failure keeps the original, ends after three calls and can be tried again | `TranslationTests.AFailureKeepsTheOriginalAndCanBeTriedAgain` | Written |
+| The address passes the guard for outbound calls, and the key never comes back | `TranslationSettingsTests.TheAddressPassesTheGuardForOutboundCalls`, `TranslationSettingsTests.TheKeyIsEncryptedAndNeverComesBack`, `LibreTranslateProviderTests` | Written |
+| Clearing a person and removing samples also remove the translations | `PersonalDataTests.ClearingRemovesTheTranslationsOfWhatThePersonWrote`, `PersonalDataTests.ClearingRemovesTheTranslationsOfAnEarlierRound`, `TranslationSafetyTests.RemovedSamplesLeaveNoTranslation` | Written |
+| After a trial that leaves people reading only, stored translations are read and no text is sent | `TranslationTrialTests` | Written |
+| A person approves or corrects a translation beside its original, and a changed number is refused at its field | `reviewTranslations.test.tsx` | Written |
+| Requests, work, reports and comments show the translation with its label and the original, and hide it after an error, a lost connection or a change | `translatedText.test.tsx` | Written |
+| A refused retry says why, and a review keeps the typed text through a lost connection | `translatedText.test.tsx`, `reviewTranslations.test.tsx` | Written |
+| The list of templates shows their names in the language of the reader | `templates.test.tsx` | Written |
+| The questions of a published procedure are shown in translation only after an approval, and the page says so | `translatedProcedure.test.tsx` | Written |
+| Who fills in an inspection reads questions, help texts, choices and follow-up questions in the approved translation, and answers are sent by key | `translatedInspection.test.tsx` | Written, not run yet |
+| Who reads an inspection before its start or after its hand-in, or its result, sees the approved translation, and what a person recorded stays original | `translatedInspection.test.tsx` | Written, not run yet |
+| The form of an inspection never waits for a translation, and one that arrives keeps what is typed | `translatedInspection.test.tsx` | Written, not run yet |
+| The phone preview shows a published version in its approved translation, and a draft as it is written | `procedurePreview.test.tsx` | Written, not run yet |
+| Open: procedures in an inspection that is only read, translations of messages (S5) and of work permits (G7) | None yet | Planned |
+| What is deleted or changed during the call is not stored | `TranslationTests.WhatChangesDuringTheCallIsNotStored`, `TranslationTests.ADeletedTranslationIsNotSent` | Written |
+| One sensitive use keeps an instruction or a template inside | `TranslationSafetyTests.AnInstructionOfASensitiveCategoryIsSentOnlyWithThePermission`, `TranslationSafetyTests.AnInstructionThatBecomesSensitiveWhileItWaitsIsNotSent`, `TranslationSafetyTests.EachUseForAnIncidentKeepsTheInstruction`, `TranslationSafetyTests.ALastControlIsAsSensitiveAsTheWorkThatAsksForIt`, `TranslationSafetyTests.ATemplateOfSensitiveWorkIsSentOnlyWithThePermission` | Written |
+
 ## M8, workforce and work schedule
 
 The state changes to Passed with the first green run.
@@ -909,7 +940,7 @@ The state changes to Passed with the first green run.
 | WB6 (F3) | Operation reports | WB6-T, A23-T | Planned |
 | D6 (F3) | Management view and meaning of reports | D6-T, A13-T, A21-T | Planned |
 | S7 (F3) | Own roles, states and rules | S7-T | Written |
-| G10 (F3) | Automatic translation of content | G10-T | Planned |
+| G10 (F3) | Automatic translation of content | G10-T | Written |
 | N3 (F3) | Free trial | N3-T | Passed |
 | I1 (F4) | Integration center | I1-T, I1-E, A09-T, A14-T, U20, U36 | Planned |
 | I2 (F4) | Sensors and energy | I2-T, A25-T, U09, U16 | Planned |

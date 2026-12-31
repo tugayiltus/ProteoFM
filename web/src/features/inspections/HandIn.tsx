@@ -12,7 +12,8 @@ import { isPassing } from '../../api/queries';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
-import { allFields, labelOf } from '../procedures/definition';
+import { allFields } from '../procedures/definition';
+import { readLabel, type ReadPart } from '../procedures/readPart';
 import { useInspectionChanges, type InspectionDetails, type QuestionForm } from './inspections';
 import { goToQuestion } from './questionId';
 
@@ -22,13 +23,14 @@ interface Props {
   isSaved: boolean;
   isChecked: boolean;
   onCheck: () => void;
+  read: ReadPart;
 }
 
 /** What is still missing, each entry with the way to its question, and the button that hands the inspection in. */
-export function HandIn({ inspection, form, isSaved, isChecked, onCheck }: Props) {
+export function HandIn({ inspection, form, isSaved, isChecked, onCheck, read }: Props) {
   const { t } = useTranslation();
   const [isAsking, setIsAsking] = useState(false);
-  const { orgId, read, send } = useInspectionChanges(inspection.id);
+  const { orgId, read: readAgain, send } = useInspectionChanges(inspection.id);
   const { id, version } = inspection;
   const handIn = useMutation({
     mutationFn: async () => {
@@ -39,7 +41,7 @@ export function HandIn({ inspection, form, isSaved, isChecked, onCheck }: Props)
       } catch (error) {
         if (error instanceof ApiError && !isPassing(error)) {
           // The reasons stand at the questions once the present state is here.
-          await read();
+          await readAgain();
         }
 
         throw error;
@@ -63,10 +65,11 @@ export function HandIn({ inspection, form, isSaved, isChecked, onCheck }: Props)
         <List>
           {open.map((field) => {
             const fault = faults.get(field.id);
+            const { text, lang } = readLabel(field, read);
             return (
               <ListItem
                 key={field.id}
-                label={labelOf(field)}
+                label={<span lang={lang}>{text}</span>}
                 {...(fault && { description: t(`procedures.answerFaults.${fault}`) })}
                 onClick={() => goToQuestion(field.id)}
               />

@@ -44,6 +44,7 @@ using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Sms;
+using ProteoFM.Modules.Translations;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.Vendors;
 using ProteoFM.Modules.WorkOrders;
@@ -172,12 +173,13 @@ public static class ModuleServices
         return services;
     }
 
-    /// <summary>Registers sign-in through the identity providers of organizations. Only the API calls this.</summary>
-    public static IServiceCollection AddFederation(this IServiceCollection services)
+    /// <summary>Registers a client that reaches only the hosts that the operator approved, and follows no redirect.</summary>
+    private static IHttpClientBuilder AddApprovedClient(this IServiceCollection services, string name)
     {
         services.AddOptions<FederationOptions>().BindConfiguration(FederationOptions.Section);
-        services.AddTransient<ApprovedDestinationHandler>();
-        services.AddHttpClient(ApprovedDestinations.HttpClientName, client =>
+        services.TryAddSingleton<ApprovedDestinations>();
+        services.TryAddTransient<ApprovedDestinationHandler>();
+        return services.AddHttpClient(name, client =>
             {
                 client.Timeout = ProviderTimeout;
                 client.MaxResponseContentBufferSize = ProviderResponseLimit;
@@ -188,14 +190,20 @@ public static class ModuleServices
                 AllowAutoRedirect = false,
                 UseCookies = false,
                 PooledConnectionLifetime = ConnectionLifetime,
-            })
-            // Cached provider settings keep their client, so connections are renewed above instead.
+            });
+    }
+
+    /// <summary>Registers sign-in through the identity providers of organizations. Only the API calls this.</summary>
+    public static IServiceCollection AddFederation(this IServiceCollection services)
+    {
+        services.AddApprovedClient(ApprovedDestinations.HttpClientName)
+            // Cached provider settings keep their client, so connections are renewed in the handler instead.
             .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
         return services
-            .AddSingleton<ApprovedDestinations>()
             .AddSingleton<ProviderSecrets>()
             .AddSingleton<OidcMetadata>()
             .AddSingleton<LdapDirectory>()
+            .AddScoped<TranslationSettingsService>()
             .AddSingleton<DirectoryLoginLimit>()
             .AddScoped<OrganizationAccess>()
             .AddScoped<OrganizationReader>()
@@ -255,6 +263,11 @@ public static class ModuleServices
             .AddScoped<WorkTypeService>()
             .AddScoped<WorkTypeGrantService>()
             .AddScoped<RoleProfileService>().AddScoped<StatusNameService>()
+            .AddSingleton<TranslationSecrets>()
+            .AddScoped<TranslationSources>()
+            .AddScoped<TranslationProtection>()
+            .AddScoped<TranslationAccess>()
+            .AddScoped<TranslationService>()
             .AddScoped<RuleEngine>().AddScoped<AutomationService>()
             .AddScoped<UserPreferenceService>()
             .AddScoped<SavedFilterService>()
@@ -468,6 +481,7 @@ public static class ModuleServices
     /// <summary>Registers event delivery. Only the worker process calls this.</summary>
     public static IServiceCollection AddOutboxProcessing(this IServiceCollection services)
     {
+        services.AddApprovedClient(LibreTranslateProvider.HttpClientName);
         return services
             .AddSingleton<OutboxProcessor>()
             .AddSingleton<SmtpMailSender>()
@@ -507,6 +521,11 @@ public static class ModuleServices
             .AddScoped<IOutboxConsumer, LastControlOpening>()
             .AddScoped<IOutboxConsumer, RuleRunner>()
             .AddScoped<RuleEngine>()
+            .AddSingleton<ITranslationProvider, LibreTranslateProvider>()
+            .AddSingleton<TranslationSecrets>()
+            .AddScoped<TranslationSources>()
+            .AddScoped<TranslationProtection>()
+            .AddScoped<IOutboxConsumer, TranslationDelivery>()
             .AddScoped<SlaClock>()
             .AddScoped<CostRecorder>()
             .AddScoped<WorkTimer>()

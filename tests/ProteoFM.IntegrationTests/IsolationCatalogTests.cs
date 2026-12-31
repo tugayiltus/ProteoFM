@@ -6,7 +6,11 @@ using ProteoFM.Modules.Data;
 
 namespace ProteoFM.IntegrationTests;
 
-/// <summary>Takes the tables from the catalog of the database, so that a new table is covered by itself.</summary>
+/// <summary>
+/// Takes the tables from the catalog of the database, so that a new table is covered by itself. Runs alone, because a worker of
+/// another class would take the due rows that these tests look for.
+/// </summary>
+[Collection(nameof(RunsAlone))]
 public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLifetime
 {
     private const string Api = "proteofm_api";
@@ -160,6 +164,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.supplier_catalog_versions.created_by", // History.
         "org.supplier_offers.created_by", // History.
         "org.time_entries.user_id", // History.
+        "org.translation_glossaries.published_by", // History. It outlives the person.
+        "org.translations.part_id", // The source, or a section or field in a definition. Nobody looks for a record with it.
+        "org.translations.reviewed_by", // History. It outlives the person.
+        "org.translations.source_id", // Its kind says which table. Each reading asks for the right to the source.
         "org.user_preferences.user_id", // The person. The rows open only for that person.
         "org.vendor_ratings.rated_by", // History.
         "org.vendor_updates.recorded_by", // History. A person of the vendor or of the organization.
@@ -492,6 +500,12 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY new_ones_have_a_finding ON org.threshold_follow_ups AS RESTRICTIVE FOR INSERT TO proteofm_api
             WITH CHECK (finding_id IS NOT NULL);
+        CREATE POLICY not_for_vendors ON org.translation_glossaries AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.translation_settings AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.translations AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY vendor_reads_own ON org.vendor_access_jobs AS RESTRICTIVE TO proteofm_api USING ((SELECT
             platform.current_vendor_id()) IS NULL OR vendor_id = (SELECT platform.current_vendor_id())) WITH
             CHECK ((SELECT platform.current_vendor_id()) IS NULL);

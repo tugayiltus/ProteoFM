@@ -647,6 +647,24 @@ connection shows.
   inspections that are handed in and measurements outside of their limits from now on. A change by somebody else in the meantime is not overwritten.
 - **Tests:** `findings.test.tsx`, `screens.spec.ts`, `CorrectiveWorkTests`.
 
+## `/settings/translations` Translations
+
+- **Who:** `ManageOrgSettings` for the whole organization.
+- **Settings:** translation is off at first, and the page says so. It asks for the language of the originals, the languages
+  to translate into, the server and its key, and whether a person approves every translation. A stored key is never shown.
+  The page names what never goes to the server (ADR-0070).
+- **`?tab=glossary`:** terms with their words. Changes are kept on the page until they are published together as the next
+  version. A version that somebody else has published in the meantime is not overwritten.
+- **`?tab=review`:** the 100 oldest translations that wait for a person, also those that the server could not make. The
+  original stands beside the translation, and the person approves it as it is or with a corrected text. A changed number, unit,
+  code or name is refused beside the corrected field. When a translation does not wait any more, only what the person wrote stays.
+- **API:** `GET` and `PUT /orgs/{orgId}/settings/translations`, `GET` and `POST /orgs/{orgId}/settings/translations/glossary`,
+  `GET /orgs/{orgId}/translations/review`, `POST /orgs/{orgId}/translations/{id}/approve`.
+- **In other pages:** a request, a work order, its report and its comments show the text in the language of the reader, with a
+  label and a button for the original. A page asks `POST /orgs/{orgId}/translations/read`, and a failed translation is tried again
+  with `POST /orgs/{orgId}/translations/{id}/retry`. After an error or a change of the original only the original stands there.
+- **Tests:** `translations.test.tsx`, `reviewTranslations.test.tsx`, `translatedText.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `TranslationSettingsTests`.
+
 ## `/admin/organization` Organization
 
 - **Who:** `ManageOrgSettings`. Every member sees the name and the logo in the navigation.

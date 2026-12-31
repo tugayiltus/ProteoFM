@@ -32,6 +32,7 @@ using ProteoFM.Modules.Purchasing;
 using ProteoFM.Modules.Quality;
 using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Sla;
+using ProteoFM.Modules.Translations;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.Vendors;
 using ProteoFM.Modules.WorkOrders;
@@ -426,6 +427,12 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<RuleRun> RuleRuns => Set<RuleRun>();
 
+    public DbSet<TranslationSettings> TranslationSettings => Set<TranslationSettings>();
+
+    public DbSet<TranslationGlossary> TranslationGlossaries => Set<TranslationGlossary>();
+
+    public DbSet<Translation> Translations => Set<Translation>();
+
     public DbSet<AuthProvider> AuthProviders => Set<AuthProvider>();
 
     public DbSet<AuthProviderDomain> AuthProviderDomains => Set<AuthProviderDomain>();
@@ -518,6 +525,9 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<AutomationRule>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AutomationVersion>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RuleRun>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<TranslationSettings>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<TranslationGlossary>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Translation>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProvider>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProviderDomain>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ExternalIdentity>().HasQueryFilter(row => row.TenantId == TenantId);

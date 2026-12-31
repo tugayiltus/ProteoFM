@@ -13,6 +13,8 @@ import { SettingsGroup } from '../../shell/SettingsGroup';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetEntry, placeName } from '../assets/assets';
+import { InstructionNotices } from '../translations/InstructionNotices';
+import { useInstruction } from '../translations/useInstruction';
 import { workOrderAddress } from '../workOrders/workOrders';
 import { InspectionPrint } from './InspectionPrint';
 import { InspectionReading } from './InspectionReading';
@@ -63,6 +65,8 @@ function Result({ id }: { id: string }) {
   const account = useSignedIn();
   const { data, error } = useInspectionResult(id);
   const form = useInspectionForm(id);
+  const instruction = useInstruction(form.data);
+  const { read } = instruction;
   const problem = error ?? form.error;
   const item = data?.inspection.item;
   return (
@@ -75,11 +79,12 @@ function Result({ id }: { id: string }) {
       {data && (
         <VStack gap={6}>
           <SafetyNotice />
+          <InstructionNotices instruction={instruction} />
           <ResultValues summary={data.summary} conformityScore={data.conformityScore} hasCriticalFailure={data.hasCriticalFailure} />
-          <ResultGaps summary={data.summary} />
+          <ResultGaps summary={data.summary} read={read} />
           <Circumstances result={data} />
           <ResultFindings findings={data.findings} />
-          {form.data && <InspectionReading inspection={data.inspection} form={form.data} />}
+          {form.data && <InspectionReading inspection={data.inspection} form={form.data} read={read} />}
           <InspectionPrint id={id} />
           {item?.status === 'HandedIn' && isAllowedIn(account, 'ManageWorkOrders', item.facilityId) && <ResultLinks inspectionId={id} />}
         </VStack>

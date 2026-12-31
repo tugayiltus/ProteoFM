@@ -2,6 +2,7 @@ import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList'
 import { useTranslation } from 'react-i18next';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { useDates } from '../../shell/useDates';
+import { TranslatedText } from '../translations/TranslatedText';
 import { Escalations } from './Escalations';
 import { Times } from './Times';
 import { WorkFiles } from './WorkFiles';
@@ -44,7 +45,11 @@ function Outcome({ workOrder }: { workOrder: WorkOrderDetails }) {
         {holdNote && <MetadataListItem label={t('fieldWork.note')}>{holdNote}</MetadataListItem>}
         {postponedUntil && <MetadataListItem label={t('fieldWork.postponedUntil')}>{dateTimeIn(timeZone, postponedUntil)}</MetadataListItem>}
         {reviewNote && <MetadataListItem label={t('fieldWork.reviewNote')}>{reviewNote}</MetadataListItem>}
-        {solution && <MetadataListItem label={t('fieldWork.solution')}>{solution}</MetadataListItem>}
+        {solution && (
+          <MetadataListItem label={t('fieldWork.solution')}>
+            <TranslatedText kind="Report" shown="solution" source={{ id: workOrder.id, texts: { solution } }} />
+          </MetadataListItem>
+        )}
         {closureCode && <MetadataListItem label={t('closureCodes.code')}>{closureCode.name}</MetadataListItem>}
         {submittedAt && <MetadataListItem label={t('fieldWork.submittedAt')}>{dateTimeIn(timeZone, submittedAt)}</MetadataListItem>}
         {closedAt && <MetadataListItem label={t('fieldWork.closedAt')}>{dateTimeIn(timeZone, closedAt)}</MetadataListItem>}

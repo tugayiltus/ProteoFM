@@ -16,6 +16,7 @@ import { assetEntry, placeName, useOrgId } from '../assets/assets';
 import { Upload } from '../files/Upload';
 import { fileBody, IMAGE_TYPES, MAX_FILE_SIZE, useFileSize } from '../files/files';
 import { FormAnswers } from '../requestCatalog/FormAnswers';
+import { TranslatedText } from '../translations/TranslatedText';
 import { Photos } from './Photos';
 import { REQUESTS_ADDRESS, STATUS_COLORS, useMyRequest, useRefreshRequests, type PortalRequest } from './requests';
 
@@ -44,7 +45,9 @@ function Details({ request }: { request: PortalRequest }) {
         </MetadataList>
       </SettingsGroup>
       <SettingsGroup title={t('requests.what')}>
-        <Text>{request.description}</Text>
+        <TranslatedText
+          kind="Work" shown="description" source={{ id: request.id, texts: { title: request.title, description: request.description } }}
+        />
         <MetadataList>
           <MetadataListItem label={t('requests.category')}>{request.categoryName}</MetadataListItem>
           <MetadataListItem label={t('requests.place')}>{placeName(request.place)}</MetadataListItem>

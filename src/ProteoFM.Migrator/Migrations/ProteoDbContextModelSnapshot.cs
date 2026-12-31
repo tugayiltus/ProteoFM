@@ -10243,6 +10243,188 @@ namespace ProteoFM.Migrator.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Translations.Translation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("GlossaryNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("glossary_number");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("language");
+
+                    b.Property<Guid>("PartId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("part_id");
+
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<Guid?>("ReviewedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reviewed_by");
+
+                    b.Property<byte[]>("SourceHash")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("source_hash");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_id");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("state");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Texts")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("texts");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_translations");
+
+                    b.HasIndex("TenantId", "State", "CreatedAt")
+                        .HasDatabaseName("ix_translations_tenant_id_state_created_at");
+
+                    b.HasIndex("TenantId", "Kind", "SourceId", "PartId", "SourceHash", "Language", "GlossaryNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_translations_cache_key");
+
+                    b.ToTable("translations", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_translations_hash", "octet_length(source_hash) = 32");
+
+                            t.HasCheckConstraint("ck_translations_kind", "kind <> 'Notice'");
+
+                            t.HasCheckConstraint("ck_translations_state", "state <> 'Original' AND (state IN ('Machine', 'Reviewed')) = (texts IS NOT NULL) AND (state = 'Failed') = (code IS NOT NULL) AND (state = 'Reviewed') = (reviewed_by IS NOT NULL) AND (reviewed_by IS NULL) = (reviewed_at IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Translations.TranslationGlossary", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<DateTimeOffset>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<Guid>("PublishedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("published_by");
+
+                    b.Property<string>("Terms")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("terms");
+
+                    b.HasKey("TenantId", "Number")
+                        .HasName("pk_translation_glossaries");
+
+                    b.ToTable("translation_glossaries", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_translation_glossaries_number", "number > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Translations.TranslationSettings", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("address");
+
+                    b.Property<bool>("IsOn")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_on");
+
+                    b.Property<bool>("NeedsReview")
+                        .HasColumnType("boolean")
+                        .HasColumnName("needs_review");
+
+                    b.Property<byte[]>("ProtectedKey")
+                        .HasColumnType("bytea")
+                        .HasColumnName("protected_key");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("provider");
+
+                    b.Property<bool>("SendsSensitive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("sends_sensitive");
+
+                    b.Property<string>("SourceLanguage")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("source_language");
+
+                    b.PrimitiveCollection<List<string>>("TargetLanguages")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("target_languages");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("TenantId")
+                        .HasName("pk_translation_settings");
+
+                    b.ToTable("translation_settings", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_translation_settings_address", "(address IS NOT NULL OR (NOT is_on AND protected_key IS NULL))");
+                        });
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Trials.SampleSet", b =>
                 {
                     b.Property<Guid>("Id")
@@ -16782,6 +16964,36 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_work_calendars_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Translations.Translation", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_translations_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Translations.TranslationGlossary", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_translation_glossaries_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Translations.TranslationSettings", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_translation_settings_tenants_tenant_id");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Trials.SampleSet", b =>

@@ -759,5 +759,21 @@
   "org.rule_runs": "What a version did about an event. Unique for both, so the same event counts once.",
   "org.rule_runs.event_id": "The event of the outbox. It has no foreign key, because the outbox is cleared earlier.",
   "org.rule_runs.code": "Why nothing happened. Set exactly when the action was refused.",
-  "org.rule_runs.made_work_order_id": "The follow-up work, when the rule made one."
+  "org.rule_runs.made_work_order_id": "The follow-up work, when the rule made one.",
+  "org.translation_settings": "How an organization translates. Without a row nothing is translated.",
+  "org.translation_settings.source_language": "The language that people of the organization write in.",
+  "org.translation_settings.address": "The base address of a server that the organization runs. The operator has to approve the host.",
+  "org.translation_settings.protected_key": "The access key, encrypted for this organization and this address.",
+  "org.translation_settings.needs_review": "Whether a person approves every translation. Instructions always need it.",
+  "org.translation_settings.sends_sensitive": "Whether the server may see sensitive categories, incidents and hidden kinds of work.",
+  "org.translation_glossaries": "The published versions of the glossary. The app has no right to change or delete a row.",
+  "org.translation_glossaries.terms": "Each term with the word that stands for it in each language.",
+  "org.translations": "The cache of the translations. The key is the source, its version, the language and the version of the glossary. Every reading asks for the right to the source first.",
+  "org.translations.source_id": "The record that the text belongs to. The kind says in which table. It has no foreign key for that reason.",
+  "org.translations.part_id": "The section or field of a procedure, and the source itself for everything else.",
+  "org.translations.source_hash": "The SHA-256 of the texts. A changed text has another one.",
+  "org.translations.glossary_number": "The version of the glossary, or 0 before the first.",
+  "org.translations.texts": "The translated fields by their name. Set exactly for a machine or reviewed translation.",
+  "org.translations.code": "Why it failed. Set exactly then.",
+  "org.translations.reviewed_by": "The user who approved this translation of this source version."
 }

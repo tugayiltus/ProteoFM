@@ -71,3 +71,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0065](0065-own-roles-names-of-states-and-rules-with-versions.md) | Own roles, names of states, and rules with versions | accepted | 2026-12-27 |
 | [0067](0067-versions-of-an-order-and-one-booking.md) | Versions of an order and one booking for each receipt | accepted | 2026-12-27 |
 | [0068](0068-cost-is-counted-once-and-an-asset-moves-by-two-yes.md) | Cost is counted once and an asset moves when both sites accept | accepted | 2026-12-27 |
+| [0070](0070-translations-are-a-cache-beside-the-source.md) | Translations are a cache beside the source, and critical texts need a person | accepted | 2026-12-27 |

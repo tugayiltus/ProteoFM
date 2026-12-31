@@ -8,8 +8,9 @@ import { DOCUMENT_TYPES } from '../files/files';
 import { AnswerField } from '../procedures/AnswerField';
 import { StepContents } from '../procedures/StepContents';
 import { isAnswer, type Answer, type FieldState } from '../procedures/answers';
-import { hasContents, isOfType, labelOf, type Field } from '../procedures/definition';
+import { hasContents, isOfType, type Field } from '../procedures/definition';
 import type { FileItem } from '../procedures/procedureFiles';
+import { readInstructions, readLabel, type ReadPart } from '../procedures/readPart';
 import { AddFile } from './AddFile';
 import { EvidencePiece } from './EvidencePiece';
 import { NotApplicable } from './NotApplicable';
@@ -36,17 +37,20 @@ interface Props {
   isSaved: boolean;
   changes: ReturnType<typeof useEvidenceChanges>;
   onPending: MarkPending;
+  /** The texts of the question as the person reads them. */
+  read: ReadPart;
 }
 
 const NO_ENTRY = {};
 
 /** One question while the inspection is filled in: its answer, its files, and whether they have reached the server. */
-export function InspectionQuestion({ field, state, files, inspection, draft, queue, isChecked, isSaved, changes, onPending }: Props) {
+export function InspectionQuestion({ field, state, files, inspection, draft, queue, isChecked, isSaved, changes, onPending, read }: Props) {
   const { t } = useTranslation();
   const [isWithout, setIsWithout] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [isUnread, setIsUnread] = useState(false);
-  const label = labelOf(field);
+  const { text: label, lang } = readLabel(field, read);
+  const instructions = readInstructions(field, read);
   const saved = inspection.answers.find(({ fieldId }) => fieldId === field.id);
   const answer = (draft ? draft.answer : saved?.answer) ?? undefined;
   const without = isAnswer(answer, 'notApplicable') ? answer : null;
@@ -76,8 +80,8 @@ export function InspectionQuestion({ field, state, files, inspection, draft, que
     <VStack id={questionId(field.id)} tabIndex={-1} gap={2} role="group" aria-label={label}>
       {(isOwnKind || isNotApplicable) && (
         <>
-          <Text type="label">{state.isRequired ? t('inspections.required', { label }) : label}</Text>
-          {field.instructions && <Text type="supporting" color="secondary">{field.instructions}</Text>}
+          <Text type="label"><span lang={lang}>{state.isRequired ? t('inspections.required', { label }) : label}</span></Text>
+          {instructions && <Text type="supporting" color="secondary"><span lang={instructions.lang}>{instructions.text}</span></Text>}
           {fault && <Banner status="error" container="card" title={t(`procedures.answerFaults.${fault}`)} />}
         </>
       )}
@@ -88,12 +92,13 @@ export function InspectionQuestion({ field, state, files, inspection, draft, que
           answer={answer}
           isChecked={isChecked}
           entry={NO_ENTRY}
+          read={read}
           onEntry={() => undefined}
           onEntryErrorChange={(error) => setIsUnread(error !== null)}
           onAnswer={(next) => give(next, isTyped ? TYPING_PAUSE_MS : 0)}
         />
       )}
-      {hasContents(field) && <StepContents field={field} files={files} />}
+      {hasContents(field) && <StepContents field={field} files={files} read={read} />}
       {!isNotApplicable && isPlace && <PositionInput field={field} answer={answer} onAnswer={give} />}
       {!isNotApplicable && isSignature && (
         <SignatureAnswer fieldId={field.id} inspection={inspection} isSaved={isSaved} changes={changes} onPending={onPending} />
@@ -111,7 +116,7 @@ export function InspectionQuestion({ field, state, files, inspection, draft, que
           }}
         />
       )}
-      {(draft || !(isReasonMissing || isUnread)) && <SaveState field={field} draft={draft} saved={saved} queue={queue} />}
+      {(draft || !(isReasonMissing || isUnread)) && <SaveState field={field} draft={draft} saved={saved} queue={queue} read={read} />}
       {showsFiles && pieces.map((piece) => (
         <EvidencePiece key={piece.id} piece={piece} zone={inspection.item.timeZone} changes={changes} onPending={onPending} />
       ))}
