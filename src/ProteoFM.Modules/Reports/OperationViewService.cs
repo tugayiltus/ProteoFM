@@ -15,7 +15,8 @@ namespace ProteoFM.Modules.Reports;
 public sealed class OperationViewService(
     ProteoDbContext context, OrganizationAccess access, OperationWorkViews works, OperationTimeViews times,
     OperationPlanViews plans, OperationInterventionViews interventions, OperationAssetViews assets,
-    OperationSupplyViews supply, OperationInspectionViews inspections, OperationPauseViews pauses, WorkOrderReportService reports, ReportExportService exports, TimeProvider clock)
+    OperationSupplyViews supply, OperationInspectionViews inspections, OperationPauseViews pauses, OperationActionReader steps,
+    WorkOrderReportService reports, ReportExportService exports, TimeProvider clock)
 {
     /// <summary>The most days of one question.</summary>
     public const int LongestRange = 366;
@@ -61,13 +62,16 @@ public sealed class OperationViewService(
         {
             var (view, question, sheet) = await AskAsync(active, grants, viewId, filter, token);
             var columns = view.ColumnsOf(filter);
+            var shown = sheet.Lines.Skip(page.Offset).Take(page.Size).ToList();
+            var actions = await steps.ReadAsync(question, [.. shown.Select(line => line.WorkOrderId).OfType<Guid>()], token);
             return new OperationView(
                 view.Id, question.Now, question.Period.From!.Value, question.Period.FromTime, question.Period.To!.Value,
                 question.Period.ToTime, HidesPersons(question), columns, sheet.Totals.CellsOf(columns), view.Pivot,
                 new Page<OperationRow>(
                     [
-                        .. sheet.Lines.Skip(page.Offset).Take(page.Size)
-                            .Select(line => new OperationRow(line.Key, line.TimeZone, line.WorkOrderId, line.InspectionId, line.CellsOf(columns))),
+                        .. shown.Select(line => new OperationRow(
+                            line.Key, line.TimeZone, line.WorkOrderId, line.InspectionId, line.CellsOf(columns),
+                            line.WorkOrderId is { } id ? actions.GetValueOrDefault(id) : null)),
                     ],
                     sheet.Lines.Count),
                 sheet.RepeatDays);
@@ -100,6 +104,7 @@ public sealed class OperationViewService(
             var ids = (line.Figures.GetValueOrDefault(figure)?.Works ?? throw NotFound()).ToList();
             var known = context.WorkOrders.Where(work => ids.Contains(work.Id));
             var rows = await reports.ReadRowsAsync(known, null, page.Offset, page.Size, token);
+            var actions = await steps.ReadAsync(question, [.. rows.Select(work => work.Id)], token);
             var sites = await known.ToDictionaryAsync(work => work.Id, work => work.FacilityId, token);
             return new Page<OperationWork>(
                 [
@@ -109,7 +114,8 @@ public sealed class OperationViewService(
                         return new OperationWork(
                             work.Id, work.Number, work.Status, work.Priority, work.WorkType, work.Title, work.FacilityName,
                             work.QueueName, hides ? null : work.AssigneeName, work.TimeZone, work.CreatedAt, work.DueAt,
-                            work.SubmittedAt, work.ClosedAt, work.CancelledAt, hides ? null : work.WorkMinutes, hides);
+                            work.SubmittedAt, work.ClosedAt, work.CancelledAt, hides ? null : work.WorkMinutes, hides,
+                            actions.GetValueOrDefault(work.Id));
                     }),
                 ],
                 ids.Count);

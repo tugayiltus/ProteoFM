@@ -368,7 +368,24 @@ public sealed record OperationCell(
 /// <param name="WorkOrderId">The work that the row opens, when it is about one and the reader sees it.</param>
 /// <param name="InspectionId">The inspection that the row opens. Its answers and signatures are read there.</param>
 /// <param name="Cells">In the order of the columns.</param>
-public sealed record OperationRow(string Key, string? TimeZone, Guid? WorkOrderId, Guid? InspectionId, IReadOnlyList<OperationCell> Cells);
+/// <param name="Actions">What the reader may do in the work that the row opens. Null without such a work.</param>
+public sealed record OperationRow(
+    string Key, string? TimeZone, Guid? WorkOrderId, Guid? InspectionId, IReadOnlyList<OperationCell> Cells,
+    OperationActions? Actions);
+
+/// <summary>
+/// What one person may do in one work now. It only says which steps to offer. Each step keeps its own address, and there the
+/// right, the state, the reason and the version are checked again.
+/// </summary>
+/// <param name="Version">The version that a step has to name.</param>
+/// <param name="IsCall">The work came in as a request or a call, so it can be given away with a reason and continued there.</param>
+/// <param name="CanAssign">Whether this person can give the work to somebody else.</param>
+/// <param name="CanResume">Whether this person can go on with it as the one who does the work.</param>
+/// <param name="CanContinue">Whether this person can let the technician go on, as whoever takes the calls does.</param>
+/// <param name="CanPostpone">Whether this person can put it aside until a later time.</param>
+/// <param name="CanCancel">Whether this person can cancel it.</param>
+public sealed record OperationActions(
+    int Version, bool IsCall, bool CanAssign, bool CanResume, bool CanContinue, bool CanPostpone, bool CanCancel);
 
 /// <summary>Which columns of the same rows make the pivot and its chart. There is no second answer for them.</summary>
 public sealed record OperationPivot(
@@ -401,11 +418,12 @@ public sealed record OperationView(
 /// <summary>One work behind a count.</summary>
 /// <param name="WorkMinutes">All the time that was entered, or null when the reader may not see persons.</param>
 /// <param name="HidesPerson">Whether the name and the time are left out for that reason.</param>
+/// <param name="Actions">What the reader may do in it now.</param>
 public sealed record OperationWork(
     Guid Id, string Number, WorkOrderStatus Status, WorkPriority Priority, WorkTypeReference WorkType, string Title,
     string FacilityName, string? QueueName, string? AssigneeName, string TimeZone, DateTimeOffset CreatedAt,
     DateTimeOffset? DueAt, DateTimeOffset? SubmittedAt, DateTimeOffset? ClosedAt, DateTimeOffset? CancelledAt,
-    int? WorkMinutes, bool HidesPerson);
+    int? WorkMinutes, bool HidesPerson, OperationActions? Actions);
 
 /// <summary>The filters that not every view has. A view about assets or parts is not about the state of a work.</summary>
 public enum OperationFilterField
