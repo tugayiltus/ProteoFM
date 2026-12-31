@@ -7,9 +7,11 @@ import { useTranslation } from 'react-i18next';
 import { isFieldError } from '../../shell/useForm';
 import { DayInput } from '../assets/DayInput';
 import { SiteFilter } from '../reports/SiteFilter';
+import { PRIORITIES } from '../workCatalog/workCatalog';
 import { minuteOf } from '../workOrders/repetition';
 import { useStatusName } from '../workOrders/useStatusName';
 import { QueueFilters } from '../workforce/QueueFilters';
+import { MoreOperationFilters } from './MoreOperationFilters';
 import { dayChange, OPERATION_STATUSES, questionOf, refusalsOf, type Address } from './filter';
 import type { OperationViewItem } from './operationViews';
 
@@ -50,6 +52,9 @@ export function OperationFilters({ view, address, error }: { view: OperationView
     };
   };
   const status = refused('status');
+  const priorityStatus = refused('priority');
+  // A shift belongs to its site, so another site takes it away.
+  const siteAddress = { ...address, change: (name: string, value: string | null) => address.changeAll({ [name]: value, shift: null }) };
   return (
     <VStack gap={2}>
       <HStack gap={3} wrap="wrap" vAlign="end">
@@ -57,8 +62,8 @@ export function OperationFilters({ view, address, error }: { view: OperationView
         <TimeInput label={t('operationViews.fromTime')} {...time('fromTime', question.from)} />
         <DayInput label={t('period.to')} input={day('to')} />
         <TimeInput label={t('operationViews.toTime')} {...time('toTime', question.to)} />
-        <SiteFilter address={address} rights={REPORT_RIGHTS} />
-        {view.hasStatus && (
+        <SiteFilter address={siteAddress} rights={REPORT_RIGHTS} />
+        {view.filters.includes('Status') && (
           <Selector
             label={t('requests.status')}
             value={question.status}
@@ -69,9 +74,21 @@ export function OperationFilters({ view, address, error }: { view: OperationView
             {...(status && { status })}
           />
         )}
-        <QueueFilters address={address} />
+        {view.filters.includes('Priority') && (
+          <Selector
+            label={t('requestCategories.priority')}
+            value={question.priority}
+            placeholder={t('operationViews.anyPriority')}
+            options={PRIORITIES.map((value) => ({ value, label: t(`priority.${value}`) }))}
+            onChange={(value) => address.change('priority', value)}
+            hasClear
+            {...(priorityStatus && { status: priorityStatus })}
+          />
+        )}
+        <QueueFilters address={address} fields={view.filters} />
       </HStack>
       <Text type="supporting" color="secondary">{t('operationViews.hours', { count: LONGEST_PERIOD })}</Text>
+      <MoreOperationFilters view={view} address={address} question={question} refused={refused} />
       {view.canSplitByPerson && (
         <Switch
           label={t('operationViews.byPerson')}

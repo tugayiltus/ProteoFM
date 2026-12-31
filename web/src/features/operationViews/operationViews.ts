@@ -15,13 +15,17 @@ export type OperationColumn = components['schemas']['OperationColumn'];
 export type OperationRow = components['schemas']['OperationRow'];
 export type OperationPivot = components['schemas']['OperationPivot'];
 export type OperationCell = components['schemas']['OperationCell'];
+export type OperationFilterField = components['schemas']['OperationFilterField'];
 
 export const OPERATIONS_ADDRESS = '/reports/operations';
 export const viewAddress = (id: string) => `${OPERATIONS_ADDRESS}/${id}`;
 export const worksAddress = (id: string) => `${viewAddress(id)}/works`;
 
 /** The views that have a name in every language. */
-const VIEW_IDS = ['OP01', 'OP02', 'OP03', 'OP04', 'OP05', 'OP06', 'OP07', 'OP08', 'OP09', 'OP10', 'OP11'] as const;
+const VIEW_IDS = [
+  'OP01', 'OP02', 'OP03', 'OP04', 'OP05', 'OP06', 'OP07', 'OP08', 'OP09', 'OP10', 'OP11',
+  'V01', 'V02', 'V03', 'V04', 'V05', 'V06', 'V07', 'V08', 'A13', 'A21',
+] as const;
 export const knownView = (id: string) => oneOf(VIEW_IDS, id);
 
 /** The figures count work orders, so they are read again together with them. */
