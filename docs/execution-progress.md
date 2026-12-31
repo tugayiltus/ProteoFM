@@ -797,9 +797,11 @@ person. It could be short for 300 text answers of the full length.
 
 - S1 to S7, D4, D5, G6 to G10, WB4, WB5 and WB6 are merged. D6 is in check.
 - First run of D6 (`53028192445`): eight tests were wrong, not the product. Corrected in `4a0b2519`.
-- Second run (`53040890251`): one browser test in WebKit is red. The recording shows the cause: WebKit scrolls to the focused
+- Second run (`53040890251`): one browser test in WebKit was red. The recording shows the cause: WebKit scrolls to the focused
   button a moment after the focus, so a menu that was opened in between lay outside the screen. The test now waits until the
-  button is in sight (`ccd435b6`). Its next run is open.
+  button is in sight (`ccd435b6`). Two sign-in tests mixed the real time with the test clock, which stands still, and failed on
+  a slow machine; they use one clock now. One part was cut off at 60 minutes, so the limit is 90 (`9164165b`).
+- Third run: `53050501616`.
 - The gate of F3 is written in `web/live` and `tests`, and has not run yet.
 
 ## Phase F4, outside systems, machines and assistance
@@ -818,7 +820,7 @@ person. It could be short for 300 text answers of the full length.
 
 ## Where to resume
 
-1. D6: push `ccd435b6` after the running check has ended, and merge pull request 74 when it is green.
+1. D6: merge pull request 74 when its run is green.
 2. Then the branches that wait, in the order of the table. A red one is corrected by its cause and never merged red.
 3. After the last merge: a tour of all web screens that corrects interface and use, then the tests by Tugay.
 4. The mobile phase F5 begins only when Tugay asks for it.
