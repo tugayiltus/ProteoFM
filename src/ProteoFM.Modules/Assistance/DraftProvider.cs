@@ -26,10 +26,13 @@ public sealed record DraftQuestion(
     string Language, string Text, DraftPicture? Picture, IReadOnlyList<DraftOption> WorkTypes,
     IReadOnlyList<DraftOption> Categories, IReadOnlyList<DraftOption> Departments, IReadOnlyList<DraftGround> Grounds)
 {
+    /// <summary>The purpose of ADR-0085.</summary>
+    internal const string Explanation = "explanation";
+
     /// <summary>The server is asked for the steps of <see cref="Document"/>, each with its page and its quote.</summary>
     internal const string ManualSteps = "manual_steps";
 
-    /// <summary>Is left out for a draft of work.</summary>
+    /// <summary>What the answer is for. Null means a draft of work.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Purpose { get; init; }
 
@@ -54,7 +57,11 @@ public sealed record DraftedStep(string? Label, string? Instructions, int? Page,
 /// <param name="Grounds">Which of the grounds of the question the draft leans on.</param>
 /// <param name="Steps">What the server found in the document, when it was asked for that.</param>
 public sealed record DraftAnswer(
-    IReadOnlyList<DraftedField?>? Fields, IReadOnlyList<Guid>? Grounds, IReadOnlyList<DraftedStep?>? Steps = null);
+    IReadOnlyList<DraftedField?>? Fields, IReadOnlyList<Guid>? Grounds, IReadOnlyList<DraftedStep?>? Steps = null)
+{
+    /// <summary>What the server calls its model, when it says so.</summary>
+    public string? Model { get; init; }
+}
 
 /// <summary>A server that drafts work. Only the worker calls it, and a person decides about each answer.</summary>
 public interface IDraftProvider

@@ -184,6 +184,9 @@ public sealed class PersonalDataClearing(
             await context.Transcripts.Where(row => row.CreatedBy == member.UserId).Select(row => row.Id)
                 .ToArrayAsync(cancellationToken),
             withSent: true, cancellationToken);
+
+        // An accepted explanation is a note about the source, like a comment. Everything else was only for the person.
+        await context.AnalysisRuns.Where(row => row.CreatedBy == member.UserId).RemoveAsync(cancellationToken);
         await ClearTranslationsAsync(member.UserId, cancellationToken);
     }
 

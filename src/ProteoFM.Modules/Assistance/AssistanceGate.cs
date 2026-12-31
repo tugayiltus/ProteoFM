@@ -61,6 +61,8 @@ public sealed class AssistanceGate(ProteoDbContext context, AssistanceSecrets se
         var settings = await context.AssistanceSettings.AsNoTracking().SingleAsync(cancellationToken);
         var address = AddressOf(settings, service)
             ?? throw new InvalidOperationException("The organization turned this server off.");
+
+        // One server drafts, explains and reads manuals, so there is one key for all three.
         var (owner, stored) = service == AssistanceService.Transcription
             ? (service, settings.TranscriptionKey)
             : (AssistanceService.Drafting, settings.DraftingKey);
@@ -87,6 +89,7 @@ public sealed class AssistanceGate(ProteoDbContext context, AssistanceSecrets se
     private static string? AddressOf(AssistanceSettings settings, AssistanceService service) => service switch
     {
         AssistanceService.Transcription => settings.Transcribes ? settings.TranscriptionAddress : null,
+        AssistanceService.Explanation => settings.Explains ? settings.DraftingAddress : null,
         AssistanceService.ManualSteps => settings.SuggestsSteps ? settings.DraftingAddress : null,
         _ => settings.Drafts ? settings.DraftingAddress : null,
     };

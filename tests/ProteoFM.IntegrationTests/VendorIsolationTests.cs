@@ -133,6 +133,12 @@ public sealed class VendorIsolationTests(DatabaseFixture database, StorageFixtur
             transcript AS (
                 INSERT INTO org.transcripts (tenant_id, id, language, state, text, created_by, created_at, work_order_id, version)
                 VALUES ($1, gen_random_uuid(), 'en', 'Off', 'T', gen_random_uuid(), now(), $2, 1)),
+            run AS (
+                INSERT INTO org.analysis_runs (tenant_id, id, kind, report, language, read_at, source_ids, work_ids, procedure_ids,
+                    is_origin_known, digest, facts, unanswered, state, prompt_version, explanations, decision, created_by, created_at, version)
+                VALUES ($1, gen_random_uuid(), 'Report', '{"id":"R01"}', 'en', now(), ARRAY[]::uuid[], ARRAY[$2]::uuid[],
+                    ARRAY[]::uuid[], true, '\x00',
+                    '[]', '[]', 'Off', 1, '[]', 'Open', gen_random_uuid(), now(), 1)),
             suggestion AS (
                 INSERT INTO org.suggestions (tenant_id, id, facility_id, kind, source_text, source_version, language, state,
                     draft, fields, is_asset_decided, offered_grounds, cited_grounds, created_by, created_at, version)
@@ -146,7 +152,10 @@ public sealed class VendorIsolationTests(DatabaseFixture database, StorageFixtur
             Organization.Id, own.Work);
         await using var connection = await DatabaseFixture.OpenAsync(Database.ApiConnection);
         await using var transaction = await connection.BeginTransactionAsync(Token);
-        string[] tables = ["org.assistance_settings", "org.transcripts", "org.suggestions", "org.suggestion_decisions"];
+        string[] tables =
+        [
+            "org.analysis_runs", "org.assistance_settings", "org.transcripts", "org.suggestions", "org.suggestion_decisions",
+        ];
 
         // Nobody of a vendor: the rows are there, so that the empty answers below come from the policy.
         await EnterAsync(connection, null);

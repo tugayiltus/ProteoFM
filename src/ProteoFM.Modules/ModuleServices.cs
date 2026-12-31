@@ -225,6 +225,7 @@ public static class ModuleServices
             .AddScoped<SuggestionOrigins>()
             .AddScoped<AssetMatcher>().AddScoped<SuggestionReader>().AddScoped<SuggestionService>()
             .AddScoped<SuggestionApproval>()
+            .AddScoped<InsightSources>().AddScoped<InsightOrigins>().AddScoped<InsightService>()
             .AddSingleton<DirectoryLoginLimit>()
             .AddScoped<OrganizationAccess>()
             .AddScoped<OrganizationReader>()
@@ -272,6 +273,12 @@ public static class ModuleServices
             .AddScoped<DowntimeReader>()
             .AddScoped<DowntimeService>()
             .AddScoped<ReliabilityService>()
+            .AddScoped<RiskHistory>()
+            .AddScoped<RiskReader>()
+            .AddScoped<RiskReviewService>()
+            .AddScoped<IntervalProposalService>()
+            .AddScoped<FailureAnalysisService>()
+            .AddScoped<ProductionService>()
             .AddScoped<EvidenceCheck>()
             .AddScoped<ClosureService>()
             .AddScoped<PostponeService>()
@@ -574,7 +581,8 @@ public static class ModuleServices
             .AddScoped<DependencyLinks>().AddScoped<CorrectiveWork>().AddScoped<EnvironmentCases>().AddSingleton<EnvironmentSweep>()
             .AddScoped<SharingFactReader>().AddSingleton<SharingSweep>()
             .AddSingleton<ReportSweep>()
-            .AddSingleton<IntegrationSweep>().AddSingleton<SampleSweep>();
+            .AddSingleton<IntegrationSweep>().AddSingleton<SampleSweep>()
+            .AddScoped<RiskHistory>().AddSingleton<RiskSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
     public static IServiceCollection AddFileUpkeep(this IServiceCollection services)
@@ -583,6 +591,7 @@ public static class ModuleServices
             .ValidateDataAnnotations().ValidateOnStart();
         return services.AddSingleton<IFileScanner, ClamAvScanner>().AddSingleton<ScannerProof>().AddSingleton<FileScanSweep>()
             .AddSingleton<FileCleanup>().AddSingleton<AnswerFileSweep>().AddSingleton<TranscriptSweep>()
+            .AddSingleton<AnalysisSweep>()
             .AddSingleton<FileStatusReader>();
     }
 
@@ -653,6 +662,7 @@ public static class ModuleServices
             .AddScoped<IOutboxConsumer, ManualStepDelivery>()
             .AddScoped<IOutboxConsumer, SuggestionDelivery>().AddScoped<SuggestionGrounds>()
             .AddScoped<SuggestionOrigins>()
+            .AddScoped<IOutboxConsumer, InsightDelivery>().AddScoped<InsightOrigins>()
             .AddSingleton<ITranscriptionProvider, HttpTranscriptionProvider>()
             .AddSingleton<IDraftProvider, HttpDraftProvider>()
             .AddSingleton<AssistanceSecrets>()

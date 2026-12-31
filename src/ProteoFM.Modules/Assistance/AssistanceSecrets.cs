@@ -9,6 +9,9 @@ public enum AssistanceService
     Transcription,
     Drafting,
 
+    /// <summary>Possible explanations of counted facts. The drafting server gives them (ADR-0085).</summary>
+    Explanation,
+
     /// <summary>Finds the steps in a manual (ADR-0086). It is the server for drafts with its address and its key.</summary>
     ManualSteps,
 }

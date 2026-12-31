@@ -240,6 +240,13 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `suggestion.decided` | 409 | Somebody has already decided about this suggestion. | A suggestion is approved or rejected once. The answer of `GET /suggestions/{id}` holds the decision. |
 | `suggestion.source_changed` | 409 | The source has changed or is gone. Make a new suggestion. | An approval is for exactly the version of the source that the suggestion was made from. |
 | `suggestion.work_exists` | 409 | There is already work for this, but you cannot see it. Ask its planner. | The finding or the alarm already has its work. Somebody who sees the work is led to it instead. |
+| `insight.decided` | 409 | Somebody has already decided about this explanation. | A run is accepted or rejected once. |
+| `insight.no_draft` | 409 | There is no text to edit or accept. | The answer is not there yet, it failed, or it was refused. |
+| `insight.off` | 409 | Explanations are switched off in this organization. | The switch is off or no server for drafts is set (ADR-0085). Nothing was sent. |
+| `insight.source_changed` | 409 | The data has changed. Start a new explanation. | A run and its acceptance are for exactly the data that was shown. |
+| `insight.too_large` | 409 | There is too much data. Choose a shorter period. | More than 2000 readings or entries. |
+| `insight.too_little_data` | 409 | There is too little data for an explanation. | Fewer than 5 readings, fewer than 3 entries of a report, or an inspection without any answer. Nothing was sent. |
+| `insight.withheld` | 409 | This data is sensitive and is not sent. | Some of the data comes from sensitive work, and the organization has not allowed sending it. |
 | `manual.asset_without_model` | 409 | This asset has no manufacturer or no model. Add both first. | Only a manual of exactly the manufacturer and the model is used, so nothing can fit. |
 | `manual.edition_taken` | 409 | This manual already has this edition. | Two editions of one manual never have the same name. A withdrawn edition can be entered again. |
 | `manual.file_not_ready` | 409 | The file of this manual is missing or not checked yet. | Only a file that passed the virus scan is sent to a server. |
@@ -463,3 +470,9 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_permit_type.not_published` | 409 | This type has no published version or is not in use. | Nobody could ask for the permit, so work is not made to need it. |
 | `work_permit_type.required` | 409 | Work still needs this type. Take it out of the requirements first. | A kind of work, a category or a work order still needs the type. |
 | `work_permit_type.system` | 409 | The name of this type is given and cannot change. | The name of a type of the system is translated by the client. |
+| `failure_analysis.one_target` | 400 | Choose an asset or a category, not both. | An analysis belongs to one asset or to one class of assets. |
+| `interval_proposal.already_open` | 409 | This plan has an open proposal. Decide about it first. | A plan has one open proposal at most. Reject one that is out of date. |
+| `interval_proposal.decided` | 409 | This proposal is already decided. | A proposal is accepted or rejected once. Both stay in the list. |
+| `interval_proposal.insufficient_data` | 409 | There is too little data for a proposal. | The present interval has to be in force for 180 days, and the asset needs three unplanned downtimes in that time. |
+| `interval_proposal.no_change` | 409 | The present interval fits the failures. There is nothing to propose. | A step below a tenth of the interval is not proposed. |
+| `production.overlaps` | 409 | Another record of this asset covers a part of this time. | Withdraw the other record first. Its amounts would count twice. |

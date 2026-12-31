@@ -17,19 +17,22 @@ public sealed record AssistanceServerItem(bool IsOn, string? Address, bool HasKe
 /// <param name="Drafting">Drafts work from a source.</param>
 /// <param name="SendsSensitive">Whether they may see what is sensitive or has no category yet.</param>
 /// <param name="Version">Has to come back with a change. 0 before the first.</param>
+/// <param name="Explains">Whether the drafting server also gets counted facts and names possible explanations.</param>
 /// <param name="SuggestsSteps">Whether the server for drafts may read manuals and suggest steps from them.</param>
 public sealed record AssistanceSettingsItem(
     AssistanceServerItem Transcription, AssistanceServerItem Drafting, bool SendsSensitive, int Version,
-    bool SuggestsSteps);
+    bool Explains, bool SuggestsSteps);
 
 /// <param name="Key">Null keeps the stored key while the address stays the same. An empty text removes it.</param>
 public sealed record AssistanceServerChange([property: JsonRequired] bool IsOn, string? Address, string? Key);
 
 /// <summary>Replaces the settings.</summary>
+/// <param name="Explains">Left out: it stays as it is. It uses the address and the key of the drafting server.</param>
 /// <param name="SuggestsSteps">Needs the address of the server for drafts. Left out, it stays as it is.</param>
 public sealed record AssistanceSettingsChange(
     [property: JsonRequired] AssistanceServerChange Transcription, [property: JsonRequired] AssistanceServerChange Drafting,
-    [property: JsonRequired] bool SendsSensitive, [property: JsonRequired] int Version, bool? SuggestsSteps = null);
+    [property: JsonRequired] bool SendsSensitive, [property: JsonRequired] int Version, bool? Explains = null,
+    bool? SuggestsSteps = null);
 
 /// <summary>Keeps the decision of the organization about its assistants (ADR-0080).</summary>
 public sealed class AssistanceSettingsService(
@@ -67,13 +70,6 @@ public sealed class AssistanceSettingsService(
                 throw new RejectedException(RejectionKind.Conflict, VersionConflict);
             }
 
-            var suggestsSteps = change.SuggestsSteps ?? row?.SuggestsSteps ?? false;
-            if (suggestsSteps && drafting is null)
-            {
-                RejectedException.ThrowIfAny(
-                    new Dictionary<string, string[]> { ["drafting.address"] = ["required"] });
-            }
-
             if (row is null)
             {
                 row = new AssistanceSettings { TenantId = active.TenantId };
@@ -84,6 +80,13 @@ public sealed class AssistanceSettingsService(
                 row.Version++;
             }
 
+            var explains = change.Explains ?? row.Explains;
+            var suggestsSteps = change.SuggestsSteps ?? row.SuggestsSteps;
+            if ((explains || suggestsSteps) && drafting is null)
+            {
+                RejectedException.ThrowIfAny(new Dictionary<string, string[]> { ["drafting.address"] = ["required"] });
+            }
+
             row.TranscriptionKey = KeyOf(
                 AssistanceService.Transcription, change.Transcription, transcription, row.TranscriptionAddress,
                 row.TranscriptionKey);
@@ -92,12 +95,13 @@ public sealed class AssistanceSettingsService(
             row.Transcribes = change.Transcription.IsOn;
             row.TranscriptionAddress = transcription;
             row.Drafts = change.Drafting.IsOn;
+            row.Explains = explains;
             row.DraftingAddress = drafting;
             row.SuggestsSteps = suggestsSteps;
             row.SendsSensitive = change.SendsSensitive;
             events.Audit(
                 "assistance.settings_changed", Subject, active.TenantId, active.UserId,
-                new { row.Transcribes, row.Drafts, row.SuggestsSteps, row.SendsSensitive });
+                new { row.Transcribes, row.Drafts, row.Explains, row.SuggestsSteps, row.SendsSensitive });
             idempotency.Complete(key, location);
             await context.SaveOrRejectAsync(VersionConflict, token);
             return Describe(row);
@@ -115,11 +119,12 @@ public sealed class AssistanceSettingsService(
 
     private static AssistanceSettingsItem Describe(AssistanceSettings? row) => row is null
         ? new AssistanceSettingsItem(
-            new AssistanceServerItem(false, null, false), new AssistanceServerItem(false, null, false), false, 0, false)
+            new AssistanceServerItem(false, null, false), new AssistanceServerItem(false, null, false), false, 0, false,
+            false)
         : new AssistanceSettingsItem(
             new AssistanceServerItem(row.Transcribes, row.TranscriptionAddress, row.TranscriptionKey is not null),
             new AssistanceServerItem(row.Drafts, row.DraftingAddress, row.DraftingKey is not null),
-            row.SendsSensitive, row.Version, row.SuggestsSteps);
+            row.SendsSensitive, row.Version, row.Explains, row.SuggestsSteps);
 
     /// <returns>The address as it is stored.</returns>
     private string? Check(Dictionary<string, string[]> errors, string server, AssistanceServerChange? change)

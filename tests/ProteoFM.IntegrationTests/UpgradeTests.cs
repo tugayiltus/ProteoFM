@@ -1515,6 +1515,9 @@ public sealed class UpgradeTests(DatabaseFixture database)
     [Fact]
     public Task TheSuggestionMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("MachineEvents", "Suggestions");
 
+    [Fact]
+    public Task TheInsightMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("LedgerAndPeople", "Insights");
+
     [Theory]
     [InlineData(
         "org.transcripts",
@@ -1612,7 +1615,75 @@ public sealed class UpgradeTests(DatabaseFixture database)
     }
 
     [Fact]
-    public Task TheManualMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("LedgerAndPeople", "Manuals");
+    public async Task TheWayBackStopsWhileThereAreExplanations()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Insights", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(
+            connection,
+            "INSERT INTO org.analysis_runs (tenant_id, id, kind, report, language, read_at, source_ids, work_ids, procedure_ids, "
+            + "is_origin_known, digest, facts, unanswered, state, prompt_version, explanations, decision, "
+            + "created_by, created_at, version) VALUES (gen_random_uuid(), gen_random_uuid(), 'Report', '{}', 'en', now(), ARRAY[]::uuid[], ARRAY[]::uuid[], "
+            + "ARRAY[]::uuid[], true, '\\x00', '[]', '[]', 'Off', 1, '[]', 'Open', gen_random_uuid(), now(), 1)");
+        var before = await DescribeAsync(connection);
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("LedgerAndPeople", Token));
+
+        Assert.StartsWith("There are explanations", refusal.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.analysis_runs"));
+        await ExecuteAsync(connection, "DELETE FROM org.analysis_runs");
+        await context.Database.MigrateAsync("LedgerAndPeople", Token);
+    }
+
+    [Fact]
+    public Task TheReliabilityMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("Insights", "Reliability");
+
+    [Theory]
+    [InlineData(
+        "org.interval_proposals",
+        "INSERT INTO org.interval_proposals (tenant_id, id, plan_id, plan_version, method, method_version, confidence, reason, "
+        + "present_unit, present_every, proposed_unit, proposed_every, from_at, until_at, failures, present_work_minutes, "
+        + "proposed_work_minutes, present_downtime_minutes, proposed_downtime_minutes, planned_work_ids, repair_ids, "
+        + "created_by, created_at, state, version) VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, 'm', 1, 'Low', 'SmallSample', 'Day', "
+        + "60, 'Day', 30, now(), now(), 3, 1, 2, 2, 1, '{}', '{}', gen_random_uuid(), now(), 'Open', 1)")]
+    [InlineData(
+        "org.failure_analyses",
+        "INSERT INTO org.failure_analyses (tenant_id, id, asset_id, failure_mode_id, effect, cause, severity, occurrence, "
+        + "detection, is_active, created_by, created_at, version) VALUES (gen_random_uuid(), gen_random_uuid(), "
+        + "gen_random_uuid(), gen_random_uuid(), 'E', 'C', 1, 1, 1, true, gen_random_uuid(), now(), 1)")]
+    [InlineData(
+        "org.production_records",
+        "INSERT INTO org.production_records (tenant_id, id, asset_id, started_at, ended_at, unit, recorded_by, recorded_at, "
+        + "version) VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), now() - interval '1 hour', now(), "
+        + "'piece', gen_random_uuid(), now(), 1)")]
+    public async Task TheWayBackStopsWhileThereAreDecisionsOrEnteredValues(string table, string insert)
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Reliability", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(connection, insert);
+        var before = await DescribeAsync(connection);
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("Insights", Token));
+
+        Assert.StartsWith("There are proposals, analyses", refusal.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM {table}"));
+        await ExecuteAsync(connection, $"DELETE FROM {table}");
+        await context.Database.MigrateAsync("Insights", Token);
+    }
+
+    [Fact]
+    public Task TheManualMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Reliability", "Manuals");
 
     [Fact]
     public async Task TheWayBackStopsWhileThereAreManuals()
@@ -1633,13 +1704,13 @@ public sealed class UpgradeTests(DatabaseFixture database)
         var before = await DescribeAsync(connection);
 
         var refusal = await Assert.ThrowsAsync<PostgresException>(
-            () => context.Database.MigrateAsync("LedgerAndPeople", Token));
+            () => context.Database.MigrateAsync("Reliability", Token));
 
         Assert.StartsWith("There are manuals", refusal.MessageText, StringComparison.Ordinal);
         Assert.Equal(before, await DescribeAsync(connection));
         Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.manuals"));
         await ExecuteAsync(connection, "DELETE FROM org.manuals");
-        await context.Database.MigrateAsync("LedgerAndPeople", Token);
+        await context.Database.MigrateAsync("Reliability", Token);
     }
 
     [Fact]

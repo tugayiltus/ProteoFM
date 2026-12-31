@@ -523,6 +523,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<SuggestionDecision> SuggestionDecisions => Set<SuggestionDecision>();
 
+    public DbSet<AnalysisRun> AnalysisRuns => Set<AnalysisRun>();
+
     public DbSet<Manual> Manuals => Set<Manual>();
 
     public DbSet<ManualSuggestion> ManualSuggestions => Set<ManualSuggestion>();
@@ -576,6 +578,18 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<MachineAlarm> MachineAlarms => Set<MachineAlarm>();
 
     public DbSet<MachineEvent> MachineEvents => Set<MachineEvent>();
+
+    public DbSet<AssetRisk> AssetRisks => Set<AssetRisk>();
+
+    public DbSet<AssetRiskCheck> AssetRiskChecks => Set<AssetRiskCheck>();
+
+    public DbSet<IntervalProposal> IntervalProposals => Set<IntervalProposal>();
+
+    public DbSet<FailureAnalysis> FailureAnalyses => Set<FailureAnalysis>();
+
+    public DbSet<FailureAnalysisChange> FailureAnalysisChanges => Set<FailureAnalysisChange>();
+
+    public DbSet<ProductionRecord> ProductionRecords => Set<ProductionRecord>();
 
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
 
@@ -664,6 +678,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<Transcript>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Suggestion>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<SuggestionDecision>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AnalysisRun>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Manual>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ManualSuggestion>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ProcedureSource>().HasQueryFilter(row => row.TenantId == TenantId);
@@ -888,5 +903,11 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<MachineDevice>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<MachineAlarm>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<MachineEvent>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AssetRisk>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AssetRiskCheck>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<IntervalProposal>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FailureAnalysis>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FailureAnalysisChange>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ProductionRecord>().HasQueryFilter(row => row.TenantId == TenantId);
     }
 }

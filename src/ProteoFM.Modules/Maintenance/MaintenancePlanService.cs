@@ -28,6 +28,8 @@ public sealed record MaintenancePlanStep([property: JsonRequired] int Version);
 /// <param name="Reason">Why there is no new work.</param>
 public sealed record MaintenancePlanSuspension([property: JsonRequired] int Version, string Reason);
 
+internal sealed record IntervalChange(RecurrenceUnit Unit, int Every, string Reason);
+
 /// <summary>Keeps the maintenance plans. The worker makes their work.</summary>
 public sealed class MaintenancePlanService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, AssignmentRules assignments,
@@ -183,40 +185,7 @@ public sealed class MaintenancePlanService(
         {
             var draft = await context.MaintenancePlanRevisions
                 .SingleOrDefaultAsync(row => row.PlanId == id && row.PublishedAt == null, token) ?? throw WrongState();
-            await RequireTargetsAsync(
-                MaintenanceTerms.Of(draft), await RequireAssetAsync(scope, plan.AssetId, token), token, id);
-            var now = clock.GetUtcNow();
-            var periods = await context.ReadPeriodsAsync(plan, token);
-            if (await settlement.FindCurrentAsync(id, token) is { } current)
-            {
-                await FinishAsync(plan, current, periods, now, token);
-            }
-
-            var schedule = draft.ToSchedule();
-            periods.PassOver(now, schedule);
-            periods.Follow(draft, schedule);
-            if (periods.NextTarget(schedule) is null)
-            {
-                RejectedException.ThrowIfAny(new Dictionary<string, string[]> { ["endsOn"] = ["maintenance.no_period"] });
-            }
-
-            if (periods.Moved.Any(row => schedule.DayOf(row.DueAt) > schedule.EndsOn))
-            {
-                RejectedException.ThrowIfAny(
-                    new Dictionary<string, string[]> { ["endsOn"] = ["maintenance.moved_after_end"] });
-            }
-
-            (draft.PublishedAt, draft.PublishedBy) = (now, active.UserId);
-            if (plan.SuspendedAt is null)
-            {
-                MaintenanceConflicts.Refuse(
-                    await conflicts.FindAsync(plan, draft, periods, active.UserId, isShown: false, token));
-                MaintenanceSettlement.Await(plan, draft, periods);
-            }
-
-            events.Audit(
-                "maintenance_plan.published", MaintenanceSettlement.Subject, id, active.UserId,
-                new { number = draft.Number });
+            await PublishAsync(plan, draft, scope, active.UserId, token);
         }, cancellationToken);
     }
 
@@ -274,6 +243,36 @@ public sealed class MaintenancePlanService(
 
     internal static RejectedException WrongState() => new(RejectionKind.Conflict, "maintenance.wrong_state");
 
+    /// <summary>
+    /// Changes only the interval of a plan, as a new published revision. A person decided it, and the reason stays in the
+    /// history of the plan.
+    /// </summary>
+    /// <param name="decide">Records the decision. It runs after the version of the plan was checked.</param>
+    internal Task<MaintenancePlanDetails> ChangeIntervalAsync(
+        ActiveSession active, Guid id, int version, WriteKey? key, string location,
+        Func<CancellationToken, Task<IntervalChange>> decide, CancellationToken cancellationToken) =>
+        WriteAsync(active, id, version, key, location, async (plan, scope, token) =>
+        {
+            var change = await decide(token);
+            var latest = await context.MaintenancePlanRevisions.Where(row => row.PlanId == id)
+                .OrderByDescending(row => row.Number).FirstAsync(token);
+            if (latest.PublishedAt is null)
+            {
+                // Somebody prepares other terms. They must not be published by the way.
+                throw WrongState();
+            }
+
+            var now = clock.GetUtcNow();
+            var terms = MaintenanceTerms.Of(latest) with { Unit = change.Unit, Every = change.Every };
+            terms.Validate(now);
+            var draft = Draft(plan, latest.Number + 1, terms, active.UserId, now);
+            draft.Reason = change.Reason;
+            context.Add(draft);
+            await context.SaveChangesAsync(token);
+            events.Audit("maintenance_plan.changed", MaintenanceSettlement.Subject, id, active.UserId);
+            await PublishAsync(plan, draft, scope, active.UserId, token);
+        }, cancellationToken);
+
     /// <summary>Runs a change of one plan. Holds the organization, because a plan can meet every other one.</summary>
     internal Task<MaintenancePlanDetails> WriteAsync(
         ActiveSession active, Guid id, int version, WriteKey? key, string location,
@@ -297,6 +296,47 @@ public sealed class MaintenancePlanService(
             await context.SaveOrRejectAsync("version.conflict", token);
             return await reader.DescribeAsync(plan, token);
         }, cancellationToken);
+
+    private async Task PublishAsync(
+        MaintenancePlan plan, MaintenancePlanRevision draft, AccessScope scope, Guid userId,
+        CancellationToken cancellationToken)
+    {
+        await RequireTargetsAsync(
+            MaintenanceTerms.Of(draft), await RequireAssetAsync(scope, plan.AssetId, cancellationToken),
+            cancellationToken, plan.Id);
+        var now = clock.GetUtcNow();
+        var periods = await context.ReadPeriodsAsync(plan, cancellationToken);
+        if (await settlement.FindCurrentAsync(plan.Id, cancellationToken) is { } current)
+        {
+            await FinishAsync(plan, current, periods, now, cancellationToken);
+        }
+
+        var schedule = draft.ToSchedule();
+        periods.PassOver(now, schedule);
+        periods.Follow(draft, schedule);
+        if (periods.NextTarget(schedule) is null)
+        {
+            RejectedException.ThrowIfAny(new Dictionary<string, string[]> { ["endsOn"] = ["maintenance.no_period"] });
+        }
+
+        if (periods.Moved.Any(row => schedule.DayOf(row.DueAt) > schedule.EndsOn))
+        {
+            RejectedException.ThrowIfAny(
+                new Dictionary<string, string[]> { ["endsOn"] = ["maintenance.moved_after_end"] });
+        }
+
+        (draft.PublishedAt, draft.PublishedBy) = (now, userId);
+        if (plan.SuspendedAt is null)
+        {
+            MaintenanceConflicts.Refuse(
+                await conflicts.FindAsync(plan, draft, periods, userId, isShown: false, cancellationToken));
+            MaintenanceSettlement.Await(plan, draft, periods);
+        }
+
+        events.Audit(
+            "maintenance_plan.published", MaintenanceSettlement.Subject, plan.Id, userId,
+            new { number = draft.Number });
+    }
 
     private static MaintenancePlanRevision Draft(
         MaintenancePlan plan, int number, MaintenanceTerms terms, Guid userId, DateTimeOffset now)

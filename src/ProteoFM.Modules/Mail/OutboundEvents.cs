@@ -34,6 +34,7 @@ public static class OutboundEvents
         LedgerDelivery.RequestedEvent,
         ManualStepDelivery.RequestedEvent,
         NotificationDelivery.MailRequestedEvent,
+        InsightDelivery.RequestedEvent,
         PersonalDataRequestService.DecidedEvent,
         PdfMailService.RequestedEvent,
         PhoneCodes.RequestedEvent,
