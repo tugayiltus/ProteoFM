@@ -262,7 +262,8 @@
     "machineDevices": "Bağlı makineler",
     "machineEvents": "Makine mesajları",
     "assistance": "Makine yardımı",
-    "suggestions": "Öneriler"
+    "suggestions": "Öneriler",
+    "manuals": "Kılavuzlar"
   },
   "home": {
     "title": "Genel bakış",
@@ -8818,5 +8819,54 @@
       "withoutLabour": "İşçilik gönderilmedi, çünkü saat ücretini görme yetkiniz yok. Bu yetkiye sahip biri göndermeli.",
       "replayed": "Önceki bir deneme zaten ulaşmıştı. Satırların durumu listede görünür."
     }
+  },
+  "manuals": {
+    "title": "Kılavuzlar",
+    "one": "Kılavuz",
+    "all": "Tüm kılavuzlar",
+    "new": "Yeni kılavuz",
+    "help": "Makinelerinizin kılavuzları. Bir prosedürün adımları yürürlükteki bir baskıdan gelebilir.",
+    "search": "Başlık, marka veya modele göre ara",
+    "anyState": "Herhangi bir durum",
+    "none": "Uyan kılavuz yok.",
+    "notInForce": "Yürürlükte değil",
+    "state": {
+      "inForce": "Yürürlükte",
+      "ending": "Yeni baskıya kadar yürürlükte",
+      "upcoming": "Henüz yürürlükte değil",
+      "ended": "Süresi bitti",
+      "replaced": "Yerini yeni bir baskı aldı",
+      "withdrawn": "Geri çekildi"
+    },
+    "name": "Başlık",
+    "edition": "Baskı",
+    "editionHelp": "Kılavuzda yazdığı gibi, örneğin 3 veya 2026-05.",
+    "startsOn": "Yürürlük başlangıcı",
+    "endsOn": "Yürürlükten çıkış",
+    "endsOnHelp": "Artık geçerli olmadığı ilk gün. Bir bitiş bilinmiyorsa boş bırakın.",
+    "pageCount": "Sayfa sayısı",
+    "exactHelp": "Varlıkta yazdığı gibi yazın. Kılavuz yalnızca burada aynı adı taşıyan varlıklara uyar.",
+    "newHelp": "Dosya daha sonra, kılavuzun sayfasında eklenir.",
+    "next": "Sonraki baskı",
+    "nextHelp": "Önceki baskı okunabilir kalır. Bu baskının başladığı gün sona erer.",
+    "withdraw": "Geri çek",
+    "withdrawHelp": "Baskı hemen yürürlükten çıkar ve bu geri alınamaz. Ondan gelen adımların gözden geçirilmesi gerekir.",
+    "withdrawnAt": "Geri çekildi: {{time}}",
+    "replacedBy": "Yerini alan",
+    "openNext": "Sonraki baskı",
+    "file": "Kılavuzun dosyası",
+    "fileHelp": "Adımlar ancak dosya denetlendikten sonra önerilebilir.",
+    "choosePdf": "Kılavuzun PDF dosyası",
+    "pdfHelp": "PDF, en fazla {{size}}. Bir baskı tek dosya alır ve dosya değiştirilemez.",
+    "onlyPdf": "Kılavuz bir PDF olmalıdır.",
+    "editions": "Baskılar",
+    "editionsHelp": "Bu kılavuzun bütün baskıları, artık yürürlükte olmayanlar da.",
+    "procedures": "Bu kılavuzdan adım alan prosedürler",
+    "proceduresHelp": "Kılavuz sona erdiğinde, taslak yeniden yayımlanmadan önce birinin bu adımları gözden geçirmesi gerekir.",
+    "noProcedures": "Hiçbir prosedürde bu kılavuzdan bir adım yok.",
+    "inDraft": "Taslakta",
+    "inVersion": "Yayımlanan sürümde",
+    "review": "Gözden geçirme",
+    "reviewOpen": "Gözden geçirilmeli"
   }
 }

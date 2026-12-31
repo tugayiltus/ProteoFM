@@ -262,7 +262,8 @@
     "machineDevices": "Connected machines",
     "machineEvents": "Machine messages",
     "assistance": "Machine help",
-    "suggestions": "Suggestions"
+    "suggestions": "Suggestions",
+    "manuals": "Manuals"
   },
   "home": {
     "title": "Overview",
@@ -8818,5 +8819,54 @@
       "withoutLabour": "Labour was not sent, because you may not read its hourly rate. Somebody with that right has to send it.",
       "replayed": "An earlier try had already arrived. The list shows what became of the lines."
     }
+  },
+  "manuals": {
+    "title": "Manuals",
+    "one": "Manual",
+    "all": "All manuals",
+    "new": "New manual",
+    "help": "The manuals of your machines. Steps for a procedure can come from an edition that is in force.",
+    "search": "Search by title, brand or model",
+    "anyState": "Any state",
+    "none": "No manual matches.",
+    "notInForce": "Not in force",
+    "state": {
+      "inForce": "In force",
+      "ending": "In force until the next edition",
+      "upcoming": "Not in force yet",
+      "ended": "Ended",
+      "replaced": "Replaced by a newer edition",
+      "withdrawn": "Withdrawn"
+    },
+    "name": "Title",
+    "edition": "Edition",
+    "editionHelp": "As the manual names it, for example 3 or 2026-05.",
+    "startsOn": "In force from",
+    "endsOn": "Not in force from",
+    "endsOnHelp": "The first day on which it no longer counts. Leave it empty while no end is known.",
+    "pageCount": "Pages",
+    "exactHelp": "Write it as it stands on the asset. The manual fits only assets with the same name here.",
+    "newHelp": "The file comes afterwards, on the page of the manual.",
+    "next": "Next edition",
+    "nextHelp": "The edition before it stays readable. It ends on the day on which this one starts.",
+    "withdraw": "Withdraw",
+    "withdrawHelp": "The edition is out of force at once, and this cannot be undone. Steps that came from it need a review.",
+    "withdrawnAt": "Withdrawn: {{time}}",
+    "replacedBy": "Replaced by",
+    "openNext": "The next edition",
+    "file": "File of the manual",
+    "fileHelp": "Steps can be suggested only after the file has been checked.",
+    "choosePdf": "PDF of the manual",
+    "pdfHelp": "PDF, at most {{size}}. An edition takes one file, and it cannot be exchanged.",
+    "onlyPdf": "A manual has to be a PDF.",
+    "editions": "Editions",
+    "editionsHelp": "Every edition of this manual, also those that are not in force any more.",
+    "procedures": "Procedures with steps from this manual",
+    "proceduresHelp": "When the manual ends, somebody has to review these steps before the draft is published again.",
+    "noProcedures": "No procedure has a step from this manual.",
+    "inDraft": "In the draft",
+    "inVersion": "In published version",
+    "review": "Review",
+    "reviewOpen": "Review open"
   }
 }

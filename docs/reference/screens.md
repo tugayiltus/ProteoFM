@@ -787,6 +787,27 @@ connection shows.
 - **Tests:** `suggestion.test.tsx`, `suggestionDecision.test.tsx`, `assistance.spec.ts`, `screens.spec.ts`, `problems.test.tsx`,
   `SuggestionDraftTests`, `SuggestionAssetTests`, `SuggestionSourceTests`.
 
+## `/manuals` Manuals
+
+- **Who:** `ViewAssets` reads. `ManageCategories` for the whole organization adds a manual.
+- **List:** every edition with its brand and model, whether it is in force, the days and the file with the state of its check. An
+  edition is in force, in force until the next one starts, not in force yet, ended, replaced or withdrawn, and the page says so in words.
+- **Search and filter:** by title, brand or model, and by whether an edition is in force. Both stand in the address.
+- **New manual:** title, brand, model, edition, the first day in force, and if known the first day out of force and the number of pages.
+- **API:** `GET` and `POST /orgs/{orgId}/manuals`.
+- **Tests:** `manuals.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `ManualTests`.
+
+## `/manuals/:id` One edition of a manual
+
+- **Who:** `ViewAssets` reads. `ManageCategories` for the whole organization changes, and sees the procedures.
+- **File:** one PDF for each edition. It opens only after the check, and before that the page says what holds it back.
+- **Next edition:** only from the newest one. The edition before it ends when the next one starts.
+- **Withdraw:** needs a reason, takes the edition out of force at once and cannot be undone. The page shows when and why.
+- **Editions:** all of the same manual. **Procedures:** the drafts and published versions with steps from this edition, and which of
+  them wait for a review (ADR-0086).
+- **API:** `GET /orgs/{orgId}/manuals/{id}`, `POST .../editions`, `POST .../withdraw`, `POST .../files`, `GET .../procedures`.
+- **Tests:** `manuals.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `ManualTests`.
+
 ## `/settings/assistance` Machine help
 
 - **Who:** `ManageOrgSettings` for the whole organization.

@@ -262,7 +262,8 @@
     "machineDevices": "Máquinas conectadas",
     "machineEvents": "Mensajes de máquinas",
     "assistance": "Ayuda automática",
-    "suggestions": "Propuestas"
+    "suggestions": "Propuestas",
+    "manuals": "Manuales"
   },
   "home": {
     "title": "Resumen",
@@ -8933,5 +8934,54 @@
       "withoutLabour": "La mano de obra no se envió, porque usted no puede ver su tarifa por hora. Debe enviarla alguien con ese permiso.",
       "replayed": "Un intento anterior ya había llegado. La lista muestra qué pasó con las líneas."
     }
+  },
+  "manuals": {
+    "title": "Manuales",
+    "one": "Manual",
+    "all": "Todos los manuales",
+    "new": "Manual nuevo",
+    "help": "Los manuales de sus máquinas. Los pasos de un procedimiento pueden venir de una edición vigente.",
+    "search": "Buscar por título, marca o modelo",
+    "anyState": "Cualquier estado",
+    "none": "No hay ningún manual que coincida.",
+    "notInForce": "No vigente",
+    "state": {
+      "inForce": "Vigente",
+      "ending": "Vigente hasta la próxima edición",
+      "upcoming": "Todavía no vigente",
+      "ended": "Terminado",
+      "replaced": "Sustituido por una edición más nueva",
+      "withdrawn": "Retirado"
+    },
+    "name": "Título",
+    "edition": "Edición",
+    "editionHelp": "Como la nombra el manual, por ejemplo 3 o 2026-05.",
+    "startsOn": "Vigente desde",
+    "endsOn": "Deja de estar vigente el",
+    "endsOnHelp": "El primer día en que ya no cuenta. Deje el campo vacío mientras no se conozca el final.",
+    "pageCount": "Páginas",
+    "exactHelp": "Escríbalo como en el activo. El manual sirve solo para los activos con el mismo nombre aquí.",
+    "newHelp": "El archivo se añade después, en la página del manual.",
+    "next": "Edición siguiente",
+    "nextHelp": "La edición anterior se puede seguir leyendo. Termina el día en que empieza esta.",
+    "withdraw": "Retirar",
+    "withdrawHelp": "La edición deja de estar vigente de inmediato y no se puede deshacer. Hay que revisar los pasos que vienen de ella.",
+    "withdrawnAt": "Retirado: {{time}}",
+    "replacedBy": "Sustituido por",
+    "openNext": "La edición siguiente",
+    "file": "Archivo del manual",
+    "fileHelp": "Los pasos se proponen solo después de comprobar el archivo.",
+    "choosePdf": "PDF del manual",
+    "pdfHelp": "PDF, como máximo {{size}}. Una edición admite un solo archivo y no se puede cambiar.",
+    "onlyPdf": "Un manual tiene que ser un PDF.",
+    "editions": "Ediciones",
+    "editionsHelp": "Todas las ediciones de este manual, también las que ya no están vigentes.",
+    "procedures": "Procedimientos con pasos de este manual",
+    "proceduresHelp": "Cuando termina el manual, alguien tiene que revisar estos pasos antes de publicar otra vez el borrador.",
+    "noProcedures": "Ningún procedimiento tiene un paso de este manual.",
+    "inDraft": "En el borrador",
+    "inVersion": "En la versión publicada",
+    "review": "Revisión",
+    "reviewOpen": "Revisión pendiente"
   }
 }

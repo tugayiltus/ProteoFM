@@ -262,7 +262,8 @@
     "machineDevices": "Verbundene Maschinen",
     "machineEvents": "Maschinenmeldungen",
     "assistance": "Maschinelle Hilfe",
-    "suggestions": "Vorschläge"
+    "suggestions": "Vorschläge",
+    "manuals": "Handbücher"
   },
   "home": {
     "title": "Übersicht",
@@ -8818,5 +8819,54 @@
       "withoutLabour": "Die Arbeit wurde nicht gesendet, weil Sie den Stundensatz nicht sehen dürfen. Das muss jemand mit diesem Recht tun.",
       "replayed": "Ein früherer Versuch war schon angekommen. Die Liste zeigt, was aus den Zeilen geworden ist."
     }
+  },
+  "manuals": {
+    "title": "Handbücher",
+    "one": "Handbuch",
+    "all": "Alle Handbücher",
+    "new": "Neues Handbuch",
+    "help": "Die Handbücher Ihrer Maschinen. Schritte für ein Verfahren können aus einer Ausgabe kommen, die gültig ist.",
+    "search": "Nach Titel, Marke oder Modell suchen",
+    "anyState": "Jeder Zustand",
+    "none": "Kein Handbuch passt.",
+    "notInForce": "Nicht gültig",
+    "state": {
+      "inForce": "Gültig",
+      "ending": "Gültig bis zur nächsten Ausgabe",
+      "upcoming": "Noch nicht gültig",
+      "ended": "Abgelaufen",
+      "replaced": "Durch eine neuere Ausgabe ersetzt",
+      "withdrawn": "Zurückgezogen"
+    },
+    "name": "Titel",
+    "edition": "Ausgabe",
+    "editionHelp": "Wie im Handbuch angegeben, zum Beispiel 3 oder 2026-05.",
+    "startsOn": "Gültig ab",
+    "endsOn": "Nicht mehr gültig ab",
+    "endsOnHelp": "Der erste Tag, an dem sie nicht mehr gilt. Lassen Sie das Feld leer, solange kein Ende bekannt ist.",
+    "pageCount": "Seiten",
+    "exactHelp": "Schreiben Sie es wie bei der Anlage. Das Handbuch passt nur zu Anlagen, bei denen hier dasselbe steht.",
+    "newHelp": "Die Datei kommt danach, auf der Seite des Handbuchs.",
+    "next": "Nächste Ausgabe",
+    "nextHelp": "Die Ausgabe davor bleibt lesbar. Sie endet an dem Tag, an dem diese beginnt.",
+    "withdraw": "Zurückziehen",
+    "withdrawHelp": "Die Ausgabe ist sofort nicht mehr gültig, und das lässt sich nicht rückgängig machen. Schritte daraus müssen geprüft werden.",
+    "withdrawnAt": "Zurückgezogen: {{time}}",
+    "replacedBy": "Ersetzt durch",
+    "openNext": "Die nächste Ausgabe",
+    "file": "Datei des Handbuchs",
+    "fileHelp": "Schritte können erst vorgeschlagen werden, wenn die Datei geprüft ist.",
+    "choosePdf": "PDF des Handbuchs",
+    "pdfHelp": "PDF, höchstens {{size}}. Eine Ausgabe nimmt eine Datei auf, und diese ist nicht austauschbar.",
+    "onlyPdf": "Ein Handbuch muss ein PDF sein.",
+    "editions": "Ausgaben",
+    "editionsHelp": "Alle Ausgaben dieses Handbuchs, auch die nicht mehr gültigen.",
+    "procedures": "Verfahren mit Schritten aus diesem Handbuch",
+    "proceduresHelp": "Wenn das Handbuch endet, muss jemand diese Schritte prüfen, bevor der Entwurf wieder veröffentlicht wird.",
+    "noProcedures": "Kein Verfahren hat einen Schritt aus diesem Handbuch.",
+    "inDraft": "Im Entwurf",
+    "inVersion": "In veröffentlichter Fassung",
+    "review": "Prüfung",
+    "reviewOpen": "Prüfung offen"
   }
 }

@@ -262,7 +262,8 @@
     "machineDevices": "Machines reliées",
     "machineEvents": "Messages des machines",
     "assistance": "Aide automatique",
-    "suggestions": "Propositions"
+    "suggestions": "Propositions",
+    "manuals": "Manuels"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -8933,5 +8934,54 @@
       "withoutLabour": "La main-d’œuvre n’a pas été envoyée, car vous ne pouvez pas voir son taux horaire. Une personne qui a ce droit doit l’envoyer.",
       "replayed": "Un essai précédent était déjà arrivé. La liste montre ce que les lignes sont devenues."
     }
+  },
+  "manuals": {
+    "title": "Manuels",
+    "one": "Manuel",
+    "all": "Tous les manuels",
+    "new": "Nouveau manuel",
+    "help": "Les manuels de vos machines. Les étapes d’une procédure peuvent venir d’une édition en vigueur.",
+    "search": "Rechercher par titre, marque ou modèle",
+    "anyState": "Tous les états",
+    "none": "Aucun manuel ne correspond.",
+    "notInForce": "Pas en vigueur",
+    "state": {
+      "inForce": "En vigueur",
+      "ending": "En vigueur jusqu’à la prochaine édition",
+      "upcoming": "Pas encore en vigueur",
+      "ended": "Terminé",
+      "replaced": "Remplacé par une édition plus récente",
+      "withdrawn": "Retiré"
+    },
+    "name": "Titre",
+    "edition": "Édition",
+    "editionHelp": "Comme dans le manuel, par exemple 3 ou 2026-05.",
+    "startsOn": "En vigueur à partir du",
+    "endsOn": "Plus en vigueur à partir du",
+    "endsOnHelp": "Le premier jour où elle ne compte plus. Laissez ce champ vide tant que la fin est inconnue.",
+    "pageCount": "Pages",
+    "exactHelp": "Écrivez comme pour l’équipement. Le manuel convient seulement aux équipements avec le même nom dans ce champ.",
+    "newHelp": "Le fichier s’ajoute ensuite, sur la page du manuel.",
+    "next": "Édition suivante",
+    "nextHelp": "L’édition précédente reste lisible. Elle se termine le jour où celle-ci commence.",
+    "withdraw": "Retirer",
+    "withdrawHelp": "L’édition n’est plus en vigueur immédiatement, et ce retrait est définitif. Les étapes qui en viennent sont à revoir.",
+    "withdrawnAt": "Retiré : {{time}}",
+    "replacedBy": "Remplacé par",
+    "openNext": "L’édition suivante",
+    "file": "Fichier du manuel",
+    "fileHelp": "Les étapes ne sont proposées qu’après le contrôle du fichier.",
+    "choosePdf": "PDF du manuel",
+    "pdfHelp": "PDF, {{size}} au plus. Une édition accepte un seul fichier, et il ne peut pas être échangé.",
+    "onlyPdf": "Un manuel doit être un PDF.",
+    "editions": "Éditions",
+    "editionsHelp": "Toutes les éditions de ce manuel, aussi celles qui ne sont plus en vigueur.",
+    "procedures": "Procédures avec des étapes de ce manuel",
+    "proceduresHelp": "Quand le manuel prend fin, quelqu’un doit revoir ces étapes avant une nouvelle publication du brouillon.",
+    "noProcedures": "Aucune procédure ne contient une étape de ce manuel.",
+    "inDraft": "Dans le brouillon",
+    "inVersion": "Dans la version publiée",
+    "review": "Révision",
+    "reviewOpen": "Révision à faire"
   }
 }
