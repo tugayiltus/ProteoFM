@@ -5092,6 +5092,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/insights/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PreviewInsight"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StartInsight"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/insights/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListInsightNotes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/insights/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetInsight"];
+        put: operations["UpdateInsight"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/insights/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AcceptInsight"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/insights/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RejectInsight"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/requests": {
         parameters: {
             query?: never;
@@ -11885,6 +11981,8 @@ export interface components {
             /** Format: date-time */
             dueAt: null | string;
         };
+        /** @enum {unknown} */
+        AnalysisState: "Waiting" | "Done" | "Failed" | "Refused" | "Off" | "Withheld";
         AnnualBudgetAmount: {
             /** Format: uuid */
             facilityId: string;
@@ -12390,6 +12488,7 @@ export interface components {
             sendsSensitive: boolean;
             /** Format: int32 */
             version: number;
+            explains?: null | boolean;
         };
         AssistanceSettingsItem: {
             transcription: components["schemas"]["AssistanceServerItem"];
@@ -12397,6 +12496,7 @@ export interface components {
             sendsSensitive: boolean;
             /** Format: int32 */
             version: number;
+            explains: boolean;
         };
         /** @enum {unknown} */
         AssistanceState: "Waiting" | "Done" | "Failed" | "Off" | "Withheld";
@@ -14978,6 +15078,133 @@ export interface components {
         IncidentSeverity: "Low" | "Medium" | "High" | "Critical";
         /** @enum {unknown} */
         IncidentState: "Open" | "Resolved" | "Closed";
+        InsightChange: {
+            /** Format: int32 */
+            version: number;
+            text: string;
+        };
+        InsightConsent: {
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        InsightDecision: "Open" | "Accepted" | "Rejected";
+        InsightFact: {
+            key: string;
+            text: string;
+            /** Format: double */
+            number?: null | number;
+            unit?: null | string;
+            subject?: null | string;
+        };
+        InsightItem: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["InsightKind"];
+            /** Format: uuid */
+            meterId: null | string;
+            /** Format: uuid */
+            inspectionId: null | string;
+            report: null | components["schemas"]["InsightReport"];
+            /** Format: date */
+            from: null | string;
+            /** Format: date */
+            to: null | string;
+            unit: null | string;
+            language: string;
+            /** Format: date-time */
+            readAt: string;
+            facts: components["schemas"]["InsightFact"][];
+            unanswered: string[];
+            state: components["schemas"]["AnalysisState"];
+            refusal: null | components["schemas"]["InsightRefusal"];
+            model: null | string;
+            /** Format: int32 */
+            promptVersion: number;
+            explanations: string[];
+            text: null | string;
+            decision: components["schemas"]["InsightDecision"];
+            reason: null | string;
+            /** Format: date-time */
+            decidedAt: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        InsightKind: "Measurement" | "Report" | "Inspection";
+        InsightNote: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["InsightKind"];
+            /** Format: date */
+            from: null | string;
+            /** Format: date */
+            to: null | string;
+            /** Format: date-time */
+            readAt: string;
+            facts: components["schemas"]["InsightFact"][];
+            unanswered: string[];
+            text: string;
+            writtenBy: null | string;
+            /** Format: date-time */
+            writtenAt: string;
+        };
+        InsightOrder: {
+            kind: components["schemas"]["InsightKind"];
+            /** Format: uuid */
+            meterId?: null | string;
+            /** Format: uuid */
+            inspectionId?: null | string;
+            reportId?: null | string;
+            /** Format: date */
+            from?: null | string;
+            /** Format: date */
+            to?: null | string;
+            /** Format: uuid */
+            facilityId?: null | string;
+            /** Format: uuid */
+            teamId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
+            language?: null | string;
+        };
+        InsightPreview: {
+            kind: components["schemas"]["InsightKind"];
+            /** Format: uuid */
+            facilityId: null | string;
+            /** Format: date */
+            from: null | string;
+            /** Format: date */
+            to: null | string;
+            unit: null | string;
+            language: string;
+            /** Format: date-time */
+            readAt: string;
+            facts: components["schemas"]["InsightFact"][];
+            unanswered: string[];
+            isEnough: boolean;
+            state: components["schemas"]["AssistanceState"];
+            prompt: string;
+            digest: string;
+        };
+        /** @enum {unknown} */
+        InsightRefusal: "UnknownNumber" | null;
+        InsightRefusalReason: {
+            /** Format: int32 */
+            version: number;
+            reason: string;
+        };
+        InsightReport: {
+            id: string;
+            /** Format: uuid */
+            facilityId?: null | string;
+            /** Format: uuid */
+            teamId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
+        };
         InspectedWork: {
             /** Format: uuid */
             id: string;
@@ -16961,6 +17188,10 @@ export interface components {
             description: string;
             /** Format: date-time */
             occurredAt: null | string;
+        };
+        NewInsight: {
+            order: components["schemas"]["InsightOrder"];
+            digest: string;
         };
         NewInspection: {
             /** Format: uuid */
@@ -33647,6 +33878,188 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SuggestionItem"];
+                };
+            };
+        };
+    };
+    PreviewInsight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InsightOrder"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightPreview"];
+                };
+            };
+        };
+    };
+    StartInsight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewInsight"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightItem"];
+                };
+            };
+        };
+    };
+    ListInsightNotes: {
+        parameters: {
+            query?: {
+                meterId?: string;
+                inspectionId?: string;
+                reportId?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightNote"][];
+                };
+            };
+        };
+    };
+    GetInsight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightItem"];
+                };
+            };
+        };
+    };
+    UpdateInsight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InsightChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightItem"];
+                };
+            };
+        };
+    };
+    AcceptInsight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InsightConsent"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightItem"];
+                };
+            };
+        };
+    };
+    RejectInsight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InsightRefusalReason"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightItem"];
                 };
             };
         };

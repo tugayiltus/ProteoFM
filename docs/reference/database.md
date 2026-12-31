@@ -47,6 +47,9 @@ erDiagram
   identity_users ||--o{ identity_user_logins : ""
   identity_users ||--o{ identity_user_tokens : ""
   identity_memberships ||--o{ org_absences : ""
+  org_inspections ||--o{ org_analysis_runs : ""
+  org_meters ||--o{ org_analysis_runs : ""
+  platform_tenants ||--o{ org_analysis_runs : ""
   org_annual_budget_versions ||--o{ org_annual_budget_lines : ""
   org_facilities ||--o{ org_annual_budget_lines : ""
   platform_tenants ||--o{ org_annual_budget_lines : ""
@@ -1229,6 +1232,52 @@ API: read, add, delete. Worker: read.
 
 `tenant_id, membership_id` refers to `identity.memberships`.
 
+## org.analysis_runs
+
+One explanation of data (ADR-0085). An accepted one is the note itself. The others go after 180 days.
+
+API: read, add, change, delete. Worker: read, change, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `kind` | character varying(50) | no |  |
+| `meter_id` | uuid | yes |  |
+| `inspection_id` | uuid | yes |  |
+| `report` | jsonb | yes |  |
+| `from` | date | yes |  |
+| `to` | date | yes |  |
+| `unit` | character varying(50) | yes |  |
+| `language` | character varying(10) | no |  |
+| `read_at` | timestamp with time zone | no |  |
+| `source_ids` | uuid[] | no | What was read for it: readings, the inspection or the entries of the report. They have no foreign key, because a source may go earlier. |
+| `work_ids` | uuid[] | no | The work behind the sources. When one of them is sensitive or gone, nothing is sent. |
+| `procedure_ids` | uuid[] | no | The procedures of the inspections behind the sources. A sensitive one keeps the data here. |
+| `is_origin_known` | boolean | no | False when the work behind the numbers cannot be found. Then the data counts as sensitive. |
+| `digest` | bytea | no | Compared again with the start and the acceptance. Data that changed needs a new run. |
+| `facts` | jsonb | no | Filled by the server from real values. Nothing in it comes from a model. |
+| `unanswered` | jsonb | no | The questions without an answer. The note keeps them, whatever the model says. |
+| `state` | character varying(50) | no |  |
+| `refusal` | character varying(50) | yes |  |
+| `model` | character varying(200) | yes |  |
+| `prompt_version` | integer | no |  |
+| `explanations` | jsonb | no | The guesses of the model, exactly as they came. A person edits only the text. |
+| `text` | character varying(4000) | yes |  |
+| `decision` | character varying(50) | no |  |
+| `reason` | character varying(1000) | yes |  |
+| `decided_by` | uuid | yes |  |
+| `decided_at` | timestamp with time zone | yes |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, inspection_id` refers to `org.inspections`.
+
+`tenant_id, meter_id` refers to `org.meters`.
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.annual_budget_lines
 
 The amounts of a version for a site, a kind of cost and a month. A trigger refuses every change once the version is approved.
@@ -1545,6 +1594,7 @@ API: read, add, change. Worker: read.
 | `drafting_key` | bytea | yes | The same for the server that drafts work. |
 | `sends_sensitive` | boolean | no | Whether the servers may see sensitive categories, incidents and hidden kinds of work. |
 | `version` | integer | no |  |
+| `explains` | boolean | no | Turns on the explanations of data. It needs the server for drafts. |
 
 `tenant_id` refers to `platform.tenants`.
 
