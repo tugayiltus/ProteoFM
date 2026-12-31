@@ -70,9 +70,14 @@ public sealed class BudgetFigureService(
                 .Where(row => sites.Contains(row.FacilityId) && row.CostOn >= first && row.CostOn <= last)
                 .GroupBy(row => new { row.FacilityId, row.Kind, row.CostOn.Month, row.Currency })
                 .Select(group => new { group.Key, Sum = group.Sum(row => row.Amount) }).ToListAsync(token);
-            var withoutLabour = await lines.LeftOut
+            var leftOut = await lines.LeftOut
                 .Where(row => sites.Contains(row.FacilityId) && row.CostOn >= first && row.CostOn <= last)
                 .Select(row => row.FacilityId).Distinct().ToListAsync(token);
+
+            // Whoever does not manage the costs of a site never reads its labour. They may not even see the work behind it, so
+            // no line says that something is missing.
+            var managed = AccessRules.ScopeOf(grants, Permission.ManageCosts);
+            var withoutLabour = sites.Where(site => managed?.Includes(site) != true || leftOut.Contains(site)).ToHashSet();
             var bound = await commitments.ReadAsync(grants, active.UserId, sites, token);
             var open = bound.Lines.Where(line => line.ExpectedOn.Year == budget.Year).ToList();
 
