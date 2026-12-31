@@ -236,12 +236,35 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `stock.source_is_elsewhere` | 409 | Another system keeps these quantities. Change them there. | A store or a part has one authoritative source. ProteoFM changes such quantities only by a list of that source, and a list of another one is refused too. |
 | `stock.wrong_code` | 409 | This code belongs to another part. Scan the part that is reserved. | The scanned code is neither the barcode nor the SKU of the reserved part. |
 | `storage.unavailable` | 503 | Files are not available at the moment. Try again later. | The object store does not answer. Nothing was saved. |
+| `suggestion.choice_needed` | 409 | Choose the asset first. More than one fits, or the match is uncertain. | Also the answer when the source names an asset that nobody has confirmed. Also the answer when a picture shows something else than the asset of the report. A person can also decide that the work has none. |
+| `suggestion.decided` | 409 | Somebody has already decided about this suggestion. | A suggestion is approved or rejected once. The answer of `GET /suggestions/{id}` holds the decision. |
+| `suggestion.source_changed` | 409 | The source has changed or is gone. Make a new suggestion. | An approval is for exactly the version of the source that the suggestion was made from. |
+| `suggestion.work_exists` | 409 | There is already work for this, but you cannot see it. Ask its planner. | The finding or the alarm already has its work. Somebody who sees the work is led to it instead. |
+| `insight.decided` | 409 | Somebody has already decided about this explanation. | A run is accepted or rejected once. |
+| `insight.no_draft` | 409 | There is no text to edit or accept. | The answer is not there yet, it failed, or it was refused. |
+| `insight.off` | 409 | Explanations are switched off in this organization. | The switch is off or no server for drafts is set (ADR-0085). Nothing was sent. |
+| `insight.source_changed` | 409 | The data has changed. Start a new explanation. | A run and its acceptance are for exactly the data that was shown. |
+| `insight.too_large` | 409 | There is too much data. Choose a shorter period. | More than 2000 readings or entries. |
+| `insight.too_little_data` | 409 | There is too little data for an explanation. | Fewer than 5 readings, fewer than 3 entries of a report, or an inspection without any answer. Nothing was sent. |
+| `insight.withheld` | 409 | This data is sensitive and is not sent. | Some of the data comes from sensitive work, and the organization has not allowed sending it. |
+| `manual.asset_without_model` | 409 | This asset has no manufacturer or no model. Add both first. | Only a manual of exactly the manufacturer and the model is used, so nothing can fit. |
+| `manual.edition_taken` | 409 | This manual already has this edition. | Two editions of one manual never have the same name. A withdrawn edition can be entered again. |
+| `manual.file_not_ready` | 409 | The file of this manual is missing or not checked yet. | Only a file that passed the virus scan is sent to a server. |
+| `manual.has_file` | 409 | This edition already has a file. Withdraw it and enter it again to use another one. | An edition takes one file, because steps name its pages. |
+| `manual.none_fits` | 409 | There is no manual of exactly this manufacturer and model. | A manual of another model of the same manufacturer never counts. |
+| `manual.not_in_force` | 409 | This manual is not in force. | It was withdrawn, has ended or has not started yet. Also the answer when it ended between the suggestion and the copy, or when the asset has another model now. |
+| `manual.replaced` | 409 | There is already a newer edition of this manual. | A new edition follows the newest one only. |
+| `manual.withdrawn` | 409 | This manual was withdrawn. | A withdrawn manual can be read, and nothing of it changes any more. |
+| `manual_suggestion.copied` | 409 | Steps of this suggestion were already copied. Ask for a new one. | A suggestion is copied once. `GET /manual-suggestions/{id}` names the procedure. |
+| `manual_suggestion.not_ready` | 409 | This suggestion has no steps to copy. | The server has not answered yet, or it failed. |
 | `support_request.decided` | 409 | This request was already decided, or the work is with somebody else now. | Somebody decided first, or the work went to somebody else on another way. |
 | `support_request.waiting` | 409 | A request for this work already waits for a decision. | One request of each piece of work waits at a time. |
 | `team.inactive` | 409 | This team is inactive. Activate it first. | An inactive team takes no new members and no new leader. |
 | `team.leader_not_member` | 409 | The leader has to be a member of the team. |  |
 | `team.name_taken` | 409 | A team of this site already has this name. | A name is unique in its site. |
 | `team.site_inactive` | 409 | The site is inactive. Activate it first. | An inactive site takes no new or activated team. |
+| `transcript.confirmed` | 409 | These words have already become a request. | A recording makes exactly one request. The answer of `GET /transcripts/{id}` names it. |
+| `transcript.limit` | 409 | You have ten recordings that are not sent yet. Send or delete one first. | Nothing is deleted by itself for a new recording. A draft that nobody sends goes after seven days. |
 | `translation.changed_terms` | 409 | The translation has lost a code, a name, a unit or a number. It is not used. | A translation keeps all of them. As the `code` of a translation it means that the answer of the server was refused. |
 | `translation.not_approved` | 409 | A person has to approve this translation first. | Safety instructions always need it, everything else when the organization wants it. As the `code` of a translation it means that the reader sees the original until then. |
 | `translation.sensitive` | 409 | This text is sensitive and is not sent to the translation server. | Only the `code` of a translation in an answer with status 200, never a refusal. The organization can allow it in the settings. |
@@ -276,6 +299,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `procedure.code_taken` | 409 | This code is already in use. | A code is unique among the procedures, also the archived ones. |
 | `procedure.file_in_use` | 409 | This file is in use in the draft or in a published version. | Only a file that neither the draft nor a version names can be deleted from a procedure. |
 | `procedure.has_faults` | 409 | This draft cannot be used yet. Correct the marked faults first. | A draft with faults is published or previewed. The draft names each fault in `faults`. |
+| `procedure.review_needed` | 409 | A manual behind this draft is not in force any more. Review its steps first. | `GET /procedures/{id}/manual-sources` names the steps. Somebody with the right to publish confirms them, or takes them out of the draft. |
 | `procedure.too_many_files` | 409 | This procedure already has 100 files. | A procedure has at most 100 files, those of its earlier versions included. |
 | `work_order.photo_required` | 422 | Add a photo of the finished work first. | The category asks for a photo that the assigned person added in the present round. |
 | `work_order.closure_code_required` | 422 | Choose a closure code first. | The category asks for a closure code. |
@@ -409,11 +433,27 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `integration.no_adapter` | 409 | No system is set that can be asked for records. Ask the operator of this installation. | The operator has set no system that can be asked for records. |
 | `integration.no_address` | 409 | This connection has no address for messages yet. | The connection has no address for messages, so there is nothing to test. |
 | `integration.not_failed` | 409 | This entry is no longer in the queue of errors. | Only an entry or a delivery in the queue of errors is repeated or dismissed. |
+| `integration.person_matched` | 409 | This number or this person is already matched in this system. Remove the other match first. | In one outside system a number means one person, and a person has one number. |
 | `integration.revoked` | 409 | This connection was closed. Make a new one. | A closed connection does not change and gets no new key. |
 | `integration.scope_missing` | 403 | This key is not allowed to do that. | The key of an outside system does not have the scope for this address. |
 | `integration.source_failed` | 503 | The other system stopped answering. What already came is kept. Try again later. | The outside system stopped in the middle of its records. What came before stays, and a new run repeats nothing. |
 | `integration.source_taken` | 409 | This system already has an open connection. Close it first. | An outside system has one open connection. |
 | `integration.supplier_sites` | 409 | The supplier also serves sites that this connection does not cover. A connection for all its sites is needed. | A catalogue came for a supplier that also serves a site outside the connection. Its prices would count there too. Give the outside system a connection for all sites of the supplier. |
+| `channel.counts_already` | 409 | This channel already counts for its meter. | Nothing has to change. |
+| `channel.exists` | 409 | This channel is there already. Each source and each manual reading has one. | A sensor, named by its system and its key, is at one machine at a time, and a meter has one channel for readings by hand. Remove the sensor from the other machine first, and name the time from which it is at the new one. |
+| `channel.no_sensor` | 409 | People read this meter by hand, so there is no sensor to remove. | Only a channel of a machine or a gateway has a sensor. |
+| `channel.out_of_use` | 409 | This channel is out of use. Put it into use first. | Only a channel in use can be the one that counts for a meter. |
+| `channel.range` | 422 | Choose at most 366 days, and at most 31 days for hours or for the energy use. | A longer range would read too many samples at once. |
+| `channel.removed` | 409 | The sensor of this channel has left the machine. Add it again as a new channel. | Its samples stay with the machine of their time, so the channel is never used again. |
+| `channel.unit_mismatch` | 422 | This unit does not fit the quantity and the unit of the meter. | Units are converted only inside one quantity. A counter takes no temperature, because degrees cannot be added up. |
+| `ledger.no_adapter` | 409 | No ledger is set for this installation. Ask the operator. | The operator has set no ledger, so no cost leaves the product. |
+| `ledger.no_connection` | 409 | No open connection may book costs in the ledger of this work. Open one first. | The connection of the line was closed, and its system has no other one with the scope for costs at the site. |
+| `ledger.not_failed` | 409 | This line does not wait for a repetition. Load the list again. | Only a line that the ledger refused, or that got no answer, is sent again. |
+| `ledger.other_ledger` | 409 | The costs of this work are already in another ledger. Send the rest there. | The lines of one work order go to one outside system. Otherwise its cost would stand in two ledgers. |
+| `machine_alarm.ended` | 409 | This alarm is over already. | The end came from the machine or from another planner. |
+| `machine_code.exists` | 409 | This code is in the table already. | A code that the machine sent before is there without a meaning. Change this one. |
+| `machine_device.exists` | 409 | This machine is connected already. A key of an outside system names one machine. | Take the other one out of use first when the key belongs to another asset now. |
+| `machine_event.nothing_to_review` | 409 | Nobody has to look at this message, or somebody did already. | Load the list again. |
 | `security.handover_changed` | 409 | The open incidents changed meanwhile. Load the list again and look at it once more. | The receiver has to name exactly the incidents that are open now. One was recorded or closed meanwhile. |
 | `security.handover_open` | 409 | A handover of this site already waits to be accepted. | One handover of a site waits at a time. |
 | `security.handover_over` | 409 | This handover was already accepted or withdrawn. | An accepted or withdrawn handover never changes. |
@@ -432,3 +472,11 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_permit_type.not_published` | 409 | This type has no published version or is not in use. | Nobody could ask for the permit, so work is not made to need it. |
 | `work_permit_type.required` | 409 | Work still needs this type. Take it out of the requirements first. | A kind of work, a category or a work order still needs the type. |
 | `work_permit_type.system` | 409 | The name of this type is given and cannot change. | The name of a type of the system is translated by the client. |
+| `condition_pilot.exists` | 409 | This comparison is there already, with the same data. | The same channel, period, method and data give the same result. Read the run that is there. |
+| `condition_pilot.no_signal` | 409 | A comparison needs the values of a sensor. A counter and readings by hand have none. | Choose a channel of a machine or a gateway whose meter shows a measurement. |
+| `failure_analysis.one_target` | 400 | Choose an asset or a category, not both. | An analysis belongs to one asset or to one class of assets. |
+| `interval_proposal.already_open` | 409 | This plan has an open proposal. Decide about it first. | A plan has one open proposal at most. Reject one that is out of date. |
+| `interval_proposal.decided` | 409 | This proposal is already decided. | A proposal is accepted or rejected once. Both stay in the list. |
+| `interval_proposal.insufficient_data` | 409 | There is too little data for a proposal. | The present interval has to be in force for 180 days, and the asset needs three unplanned downtimes in that time. |
+| `interval_proposal.no_change` | 409 | The present interval fits the failures. There is nothing to propose. | A step below a tenth of the interval is not proposed. |
+| `production.overlaps` | 409 | Another record of this asset covers a part of this time. | Withdraw the other record first. Its amounts would count twice. |

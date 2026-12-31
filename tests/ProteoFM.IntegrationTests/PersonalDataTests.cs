@@ -435,6 +435,38 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
             + "created_at, version) SELECT $1, gen_random_uuid(), $2, current_date, current_date, 'Approved', id, now(), 1 "
             + "FROM absence",
             left.Id, member);
+        await left.ExecuteAsync(
+            "WITH person AS (INSERT INTO org.outside_people (tenant_id, id, source_system, outside_id, membership_id, "
+            + "created_by, created_at) VALUES ($1, gen_random_uuid(), 'staff', 'P-1', $2, gen_random_uuid(), now()) "
+            + "RETURNING id), "
+            + "period AS (INSERT INTO org.outside_availabilities (tenant_id, id, outside_person_id, membership_id, "
+            + "source_system, record_key, review, received_at, version, starts_at, ends_at, state) "
+            + "SELECT $1, gen_random_uuid(), id, $2, 'staff', 'A-1', 'None', now(), 1, now(), now() + interval '1 day', "
+            + "'Away' FROM person) "
+            + "INSERT INTO org.outside_certificates (tenant_id, id, outside_person_id, membership_id, source_system, "
+            + "record_key, review, received_at, version, skill_id, valid_from, is_withdrawn) "
+            + "SELECT $1, gen_random_uuid(), person.id, $2, 'staff', 'C-1', 'None', now(), 1, skill.id, current_date, false "
+            + "FROM person, org.skills skill WHERE skill.tenant_id = $1",
+            left.Id, member);
+        await left.ExecuteAsync(
+            "WITH connector AS (INSERT INTO org.connectors (tenant_id, id, name, source_system, key_hash, scopes, "
+            + "facility_ids, created_by, created_at, valid_until, webhook_events, version) VALUES ($1, gen_random_uuid(), "
+            + "'C', 'staff', decode(md5($1::text), 'hex'), ARRAY['SendPeople'], ARRAY[$2::uuid], gen_random_uuid(), now(), "
+            + "now() + interval '1 day', ARRAY[]::text[], 1) RETURNING id), "
+            + "entry AS (SELECT * FROM (VALUES "
+            + "('Availability', 'A-1', 'Applied', '{\"availability\": {\"person\": \"P-1\", \"state\": \"Away\", "
+            + "\"startsAt\": \"2026-01-01T00:00:00Z\", \"endsAt\": \"2026-01-02T00:00:00Z\"}}'), "
+            + "('Certificate', 'C-1', 'Failed', '{\"certificate\": {\"person\": \" P-1 \", \"skill\": \"K\", "
+            + "\"validFrom\": \"2026-01-01\"}}'), "
+            + "('Certificate', 'C-2', 'Failed', '{\"certificate\": {\"person\": \"P-12\", \"skill\": \"K\", "
+            + "\"validFrom\": \"2026-01-01\"}}')) one (kind, key, state, content)) "
+            + "INSERT INTO org.inbox_events (tenant_id, id, connector_id, source_system, kind, external_key, "
+            + "external_version, facility_id, payload, content_hash, state, attempts, error_fields, received_at, "
+            + "applied_at, version) SELECT $1, gen_random_uuid(), connector.id, 'staff', kind, key, 1, $2, "
+            + "jsonb_build_object('kind', kind, 'key', key, 'version', 1, 'facilityId', $2::uuid) || content::jsonb, "
+            + "decode('00', 'hex'), state, 1, ARRAY[]::text[], now(), CASE state WHEN 'Applied' THEN now() END, 1 "
+            + "FROM connector, entry",
+            left.Id, left.FacilityId);
         // A notification of somebody else about the leave does not stand in the way.
         await left.ExecuteAsync(
             "INSERT INTO org.notifications (tenant_id, id, user_id, leave_request_id, kind, event_key, created_at) "
@@ -447,11 +479,20 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
 
         Assert.Equal(HttpStatusCode.OK, (await DecideAsync(leftAdmin, request.Id, "approve", 1)).Status);
 
-        foreach (var table in new[] { "service_zone_members", "leave_requests", "absences", "qualifications" })
+        string[] tables =
+        [
+            "service_zone_members", "leave_requests", "absences", "qualifications", "outside_availabilities",
+            "outside_certificates", "outside_people",
+        ];
+        foreach (var table in tables)
         {
             Assert.Equal(0L, await left.ExecuteAsync(
                 $"SELECT count(*) FROM org.{table} WHERE tenant_id = $1", left.Id));
         }
+
+        // Of the entries that an outside system sent, only the one about somebody else is left.
+        Assert.Equal("C-2", await left.ExecuteAsync(
+            "SELECT string_agg(external_key, ',') FROM org.inbox_events WHERE tenant_id = $1", left.Id));
 
         // The document goes too, first the record and then the content.
         Assert.Equal(0L, await left.ExecuteAsync(
@@ -550,6 +591,30 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
         Assert.Equal(1L, await left.ExecuteAsync(
             "SELECT count(*) FROM org.sharing_looks l JOIN org.sharing_sessions s ON s.id = l.session_id "
             + "WHERE s.membership_id = $1 AND l.viewer_id = $2", other, member));
+    }
+
+    /// <summary>What a person let be explained goes with the person. An accepted note stays, like a comment.</summary>
+    [Fact]
+    public async Task ClearingDeletesTheExplanationsThatNobodyAccepted()
+    {
+        await left.ExecuteAsync(
+            "INSERT INTO org.analysis_runs (tenant_id, id, kind, report, language, read_at, source_ids, work_ids, procedure_ids, "
+            + "is_origin_known, digest, facts, unanswered, state, prompt_version, explanations, text, decision, "
+            + "decided_by, decided_at, created_by, created_at, version) SELECT $1, gen_random_uuid(), 'Report', '{\"id\":\"R01\"}', 'en', now(), ARRAY[]::uuid[], "
+            + "ARRAY[]::uuid[], ARRAY[]::uuid[], true, '\\x00', '[]', '[]', 'Done', 1, '[]', 'The filter is old.', decision, "
+            + "CASE WHEN decision = 'Accepted' THEN users.id END, CASE WHEN decision = 'Accepted' THEN now() END, users.id, now(), 1 "
+            + "FROM identity.users, unnest(ARRAY['Open', 'Accepted']) decision WHERE users.email IN ($2, $3)",
+            left.Id, email, left.AdminEmail);
+        var person = await OpenAsync(left, email);
+        var request = await AskAsync(person);
+        await SendAsync(person, Leave, Proof);
+
+        Assert.Equal(HttpStatusCode.OK, (await DecideAsync(leftAdmin, request.Id, "approve", 1)).Status);
+
+        Assert.Equal(1L, await left.ExecuteAsync(
+            "SELECT count(*) FROM org.analysis_runs WHERE tenant_id = $1 AND decision = 'Open'", left.Id));
+        Assert.Equal(2L, await left.ExecuteAsync(
+            "SELECT count(*) FROM org.analysis_runs WHERE tenant_id = $1 AND decision = 'Accepted'", left.Id));
     }
 
     /// <summary>The ledger of stock is never rewritten. A movement stays, and says a neutral name instead of the person.</summary>

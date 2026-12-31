@@ -72,14 +72,16 @@ public sealed class MeasurementLimit : ITenantOwned
 
     public required DateTimeOffset CreatedAt { get; init; }
 
-    public bool IsBrokenBy(decimal value) => Operator switch
+    public bool IsBrokenBy(decimal value) => IsBroken(Operator, Lower, Upper, value);
+
+    internal static bool IsBroken(LimitOperator limit, decimal? lower, decimal? upper, decimal value) => limit switch
     {
-        LimitOperator.Above => value > Upper,
-        LimitOperator.AtOrAbove => value >= Upper,
-        LimitOperator.Below => value < Lower,
-        LimitOperator.AtOrBelow => value <= Lower,
-        LimitOperator.Outside => value < Lower || value > Upper,
-        _ => throw new InvalidOperationException($"The operator {Operator} is not known."),
+        LimitOperator.Above => value > upper,
+        LimitOperator.AtOrAbove => value >= upper,
+        LimitOperator.Below => value < lower,
+        LimitOperator.AtOrBelow => value <= lower,
+        LimitOperator.Outside => value < lower || value > upper,
+        _ => throw new InvalidOperationException($"The operator {limit} is not known."),
     };
 }
 

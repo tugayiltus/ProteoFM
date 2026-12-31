@@ -18,6 +18,13 @@ namespace ProteoFM.Modules.Findings;
 internal sealed record AlarmOrder(
     Meter Meter, string Title, WorkPriority Priority, string Description, Guid AuthorId, Guid? OriginId);
 
+/// <summary>What the corrective work of a finding would be, before anybody makes it.</summary>
+/// <param name="OriginWorkOrderId">The first work of the matter, for a finding of a cleaning round.</param>
+/// <param name="Origin">The work that gives the category.</param>
+internal sealed record CorrectivePlan(
+    Guid TypeId, WorkPlace Place, Guid? AssetId, Guid? OriginWorkOrderId, WorkOrder? Origin, WorkPriority Priority,
+    string Title);
+
 /// <summary>
 /// Makes the one corrective work of a finding, for the button and for the rule. The caller holds the finding, or has just
 /// made it. For a finding of a cleaning round it holds the program too, and takes that first.
@@ -177,6 +184,15 @@ public sealed class CorrectiveWork(
             return;
         }
 
+        await RequireReadyAsync(finding, cancellationToken);
+        var (type, place) = await RequirePlaceAsync(finding, userId, cancellationToken);
+        finding.OriginWorkOrderId = await context.FindFirstWorkAsync(finding, cancellationToken);
+        await MakeAsync(finding, type, place, userId, userId, cancellationToken);
+    }
+
+    /// <summary>Refuses a finding that needs no work, and one whose matter has open work.</summary>
+    internal async Task RequireReadyAsync(Finding finding, CancellationToken cancellationToken)
+    {
         FindingService.RequireOwed(finding);
         if (await context.HasFollowUpAsync(finding, cancellationToken))
         {
@@ -187,18 +203,41 @@ public sealed class CorrectiveWork(
         {
             throw WorkOrderRefusals.SampleNotAllowed();
         }
+    }
 
+    /// <summary>Reads what the button would make, with the same refusals, and makes nothing.</summary>
+    internal async Task<CorrectivePlan> PlanAsync(Finding finding, Guid userId, CancellationToken cancellationToken)
+    {
+        await RequireReadyAsync(finding, cancellationToken);
+        var (type, place) = await RequirePlaceAsync(finding, userId, cancellationToken);
+        var firstId = await context.FindFirstWorkAsync(finding, cancellationToken);
+        var originId = finding.WorkOrderId ?? firstId;
+        return new CorrectivePlan(
+            type, place, await FindAssetAsync(finding, cancellationToken), firstId,
+            await context.WorkOrders.AsNoTracking().SingleOrDefaultAsync(work => work.Id == originId, cancellationToken),
+            PriorityOf(finding.Severity), FieldChecks.Cut(finding.Title, Lengths.Name));
+    }
+
+    private async Task<(Guid TypeId, WorkPlace Place)> RequirePlaceAsync(
+        Finding finding, Guid userId, CancellationToken cancellationToken)
+    {
         var type = await FindTypeAsync(cancellationToken) ?? throw FindingRefusals.NoWorkType();
         await context.RequireWorkTypeAsync(userId, type, cancellationToken);
-        var place = await FindPlaceAsync(finding, cancellationToken) ?? throw FindingRefusals.WrongTarget("facilityId");
-        if (finding.OriginWorkOrderId is null && finding.LocationId is { } locationId
-            && await context.CleaningProgramOfAsync(finding.InspectionId, cancellationToken) is { } programId)
+        return (type, await FindPlaceAsync(finding, cancellationToken) ?? throw FindingRefusals.WrongTarget("facilityId"));
+    }
+
+    /// <summary>Makes this work the only one of the finding. The caller holds the finding and saves.</summary>
+    internal async Task TieAsync(
+        Finding finding, Guid workOrderId, Guid? actorUserId, CancellationToken cancellationToken)
+    {
+        finding.CorrectiveWorkOrderId = workOrderId;
+        if (finding.OriginWorkOrderId is null)
         {
-            // The finding can have been closed while the first work of its matter was made, and be open again now.
-            finding.OriginWorkOrderId = await context.FindOriginAsync(programId, locationId, cancellationToken);
+            await context.ShareFirstWorkAsync(finding, workOrderId, cancellationToken);
         }
 
-        await MakeAsync(finding, type, place, userId, userId, cancellationToken);
+        events.Audit(
+            "finding.order_created", Finding.Subject, finding.Id, actorUserId, new { WorkOrderId = workOrderId });
     }
 
     /// <summary>
@@ -259,18 +298,6 @@ public sealed class CorrectiveWork(
         _ => throw new ArgumentOutOfRangeException(nameof(severity)),
     };
 
-    /// <summary>A question can be longer than the title of work. The description then has all of it.</summary>
-    private static string TitleOf(string text)
-    {
-        if (text.Length <= Lengths.Name)
-        {
-            return text;
-        }
-
-        var end = char.IsHighSurrogate(text[Lengths.Name - 1]) ? Lengths.Name - 1 : Lengths.Name;
-        return text[..end].TrimEnd();
-    }
-
     private async Task MakeAsync(
         Finding finding, Guid typeId, WorkPlace place, Guid authorId, Guid? actorUserId,
         CancellationToken cancellationToken)
@@ -285,23 +312,19 @@ public sealed class CorrectiveWork(
         var isSensitive = await context.IsSensitiveAsync(origin?.CategoryId, cancellationToken);
 
         // A responsible person outside the teams of a sensitive category does not get the work. Its team has it then.
+        // A question can be longer than the title of work. The description then has all of it.
         var made = await works.MakeAsync(
             new WorkTemplate(
-                finding.TenantId, assetId, origin?.CategoryId, typeId, PriorityOf(finding.Severity), TitleOf(finding.Title),
+                finding.TenantId, assetId, origin?.CategoryId, typeId, PriorityOf(finding.Severity),
+                FieldChecks.Cut(finding.Title, Lengths.Name),
                 finding.Description ?? finding.Title, EstimateMinutes: null, finding.DueAt, finding.ResponsibleId,
                 isSensitive ? origin!.TeamId : null, DepartmentId: null, RecursFromId: null, authorId, KeepsCategory: true),
             place, cancellationToken);
-        finding.CorrectiveWorkOrderId = made.Id;
-        if (finding.OriginWorkOrderId is null)
-        {
-            await context.ShareFirstWorkAsync(finding, made.Id, cancellationToken);
-        }
-
         events.Audit("work_order.created", WorkOrder.Subject, made.Id, actorUserId);
-        events.Audit("finding.order_created", Finding.Subject, finding.Id, actorUserId, new { WorkOrderId = made.Id });
+        await TieAsync(finding, made.Id, actorUserId, cancellationToken);
     }
 
-    private Task<Guid?> FindTypeAsync(CancellationToken cancellationToken) => context.WorkTypes
+    internal Task<Guid?> FindTypeAsync(CancellationToken cancellationToken) => context.WorkTypes
         .Where(type => type.IsActive).OrderBy(type => type.Key != PreferredType).ThenBy(type => type.CreatedAt)
         .ThenBy(type => type.Id).Select(type => (Guid?)type.Id).FirstOrDefaultAsync(cancellationToken);
 

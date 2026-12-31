@@ -98,10 +98,13 @@ public sealed partial class WebhookDelivery(
     {
         delivery.State = DeliveryState.Failed;
         delivery.LastError = cause;
-        delivery.NextTryAt = delivery.Attempts < MostAttempts
-            ? clock.GetUtcNow() + (WaitAfter(delivery.Attempts) * (1 + (RandomNumberGenerator.GetInt32(MostExtraPercent) / 100d)))
-            : null;
+        delivery.NextTryAt = NextTry(delivery.Attempts, clock.GetUtcNow());
     }
+
+    /// <summary>Empty after the last attempt. From then on a person decides.</summary>
+    internal static DateTimeOffset? NextTry(int attempts, DateTimeOffset now) => attempts < MostAttempts
+        ? now + (WaitAfter(attempts) * (1 + (RandomNumberGenerator.GetInt32(MostExtraPercent) / 100d)))
+        : null;
 
     /// <summary>A little is added by chance, so that not every message comes back in the same second.</summary>
     internal static TimeSpan WaitAfter(int attempts) => FirstWait * Math.Pow(GrowingWait, attempts - 1);

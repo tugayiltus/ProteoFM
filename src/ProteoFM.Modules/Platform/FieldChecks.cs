@@ -36,6 +36,18 @@ internal static class FieldChecks
     /// <summary>PostgreSQL takes no text with a zero character, neither to store it nor to compare with it.</summary>
     public static bool CanBeStored(string? text) => text?.Contains('\0', StringComparison.Ordinal) != true;
 
+    /// <summary>The start of a text. A sign that takes two places is never cut in the middle.</summary>
+    public static string Cut(string text, int longest)
+    {
+        if (text.Length <= longest)
+        {
+            return text;
+        }
+
+        var end = char.IsHighSurrogate(text[longest - 1]) ? longest - 1 : longest;
+        return text[..end].TrimEnd();
+    }
+
     /// <summary>Notes an error when a language that may be left out is not one of the app.</summary>
     public static void CheckOptionalLanguage(this Dictionary<string, string[]> errors, string field, string? language)
     {

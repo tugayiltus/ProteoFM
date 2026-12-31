@@ -24,9 +24,15 @@ internal static class IntegrationEndpoints
 
         var reviews = organization.MapGroup("/integrations/sku-reviews");
         reviews.MapGet("", ListReviewsAsync).WithName("ListSkuReviews");
+        reviews.MapGet("/{id:guid}", ReadReviewAsync).WithName("GetSkuReview");
         reviews.MapPost("/{id:guid}/map", MapReviewAsync).WithName("MapSkuReview");
         reviews.MapPost("/{id:guid}/dismiss", DismissReviewAsync).WithName("DismissSkuReview");
         organization.MapGet("/quick-parts", ListQuickPartsAsync).WithName("ListQuickParts");
+
+        var people = organization.MapGroup("/integrations/people");
+        people.MapGet("", ListPeopleAsync).WithName("ListOutsidePeople");
+        people.MapPost("", MatchPersonAsync).WithName("MatchOutsidePerson");
+        people.MapDelete("/{id:guid}", RemovePersonAsync).WithName("RemoveOutsidePerson");
 
         var events = organization.MapGroup("/integrations/events");
         events.MapGet("", ListEventsAsync).WithName("ListInboxEvents");
@@ -49,6 +55,31 @@ internal static class IntegrationEndpoints
 
     private static string EventAt(HttpContext http, Guid id) =>
         $"/api/v1/orgs/{http.GetSession().TenantId}/integrations/events/{id}";
+
+    private static string People(HttpContext http) =>
+        $"/api/v1/orgs/{http.GetSession().TenantId}/integrations/people";
+
+    private static async Task<Ok<Page<OutsidePersonItem>>> ListPeopleAsync(
+        HttpContext http, OutsidePersonService service, CancellationToken cancellationToken, string? sourceSystem = null,
+        int? page = null, int? pageSize = null) =>
+        TypedResults.Ok(await service.ListAsync(
+            http.GetSession(), sourceSystem, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Created<OutsidePersonItem>> MatchPersonAsync(
+        NewOutsidePerson input, HttpContext http, OutsidePersonService service, CancellationToken cancellationToken)
+    {
+        var item = await service.MatchAsync(
+            http.GetSession(), input, WriteKeys.Read(http.Request, "MatchOutsidePerson", input), People(http),
+            cancellationToken);
+        return TypedResults.Created($"{People(http)}/{item.Id}", item);
+    }
+
+    private static async Task<NoContent> RemovePersonAsync(
+        Guid id, HttpContext http, OutsidePersonService service, CancellationToken cancellationToken)
+    {
+        await service.RemoveAsync(http.GetSession(), id, cancellationToken);
+        return TypedResults.NoContent();
+    }
 
     private static async Task<Ok<Page<ConnectorItem>>> ListAsync(
         HttpContext http, ConnectorService service, CancellationToken cancellationToken, int? page = null,
@@ -135,6 +166,10 @@ internal static class IntegrationEndpoints
         int? page = null, int? pageSize = null) =>
         TypedResults.Ok(await service.ListAsync(
             http.GetSession(), state, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Ok<SkuReviewItem>> ReadReviewAsync(
+        Guid id, HttpContext http, SkuReviewService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.ReadAsync(http.GetSession(), id, cancellationToken));
 
     private static async Task<Ok<SkuReviewItem>> MapReviewAsync(
         Guid id, SkuMapping input, HttpContext http, SkuReviewService service, CancellationToken cancellationToken) =>

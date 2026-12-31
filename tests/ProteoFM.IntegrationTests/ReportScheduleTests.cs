@@ -268,8 +268,46 @@ public sealed class ReportScheduleTests(DatabaseFixture database, MailFixture ma
         await AssertRefusedAsync("recipientIds", PlanOf([]));
         await AssertRefusedAsync("recipientIds", PlanOf([member, member]));
         await AssertRefusedAsync("filter", PlanOf([member], filter: new { from = "2027-01-01" }));
+        await AssertRefusedAsync("language", PlanOf([member], language: "it"));
+        await AssertRefusedAsync("language", PlanOf([member], language: string.Empty));
         await AssertRefusedAsync("validUntil", PlanOf([member], lastDay: 0));
         await AssertRefusedAsync("validUntil", PlanOf([member], lastDay: 400));
+    }
+
+    /// <summary>The language of the plan holds for the message and the file, whatever is open in the app of the recipient.</summary>
+    [Fact]
+    public async Task APlanKeepsTheLanguageOfItsMessageAndFile()
+    {
+        var schedule = await CreateAsync(PlanOf([member], language: "de"));
+        Assert.Equal("de", TextOf(schedule.Body, "language"));
+
+        await RunAsync(schedule);
+
+        var run = await RunOfAsync(reader, member);
+        Assert.Equal(["Bericht Eröffnete Arbeit"], await SubjectsAsync(run));
+        Assert.Contains("Standort", await DownloadAsync(reader, run), StringComparison.Ordinal);
+
+        // A change counts for the next run. The one before keeps its language.
+        var version = VersionOf(await Admin.ReadAsync($"{Schedules}/{schedule.Id}"));
+        var changed = await Admin.PutAsync($"{Schedules}/{schedule.Id}", new { version, plan = PlanOf([member], language: "es") });
+        Assert.Equal("es", TextOf(changed.Body, "language"));
+        Assert.Contains("Standort", await DownloadAsync(reader, run), StringComparison.Ordinal);
+    }
+
+    /// <summary>Without a language the message has the one of the recipient, and the file the one that is open in the app.</summary>
+    [Fact]
+    public async Task APlanWithoutALanguageFollowsTheRecipient()
+    {
+        await Organization.ExecuteAsync(
+            "UPDATE identity.users SET locale = 'es' WHERE id = (SELECT user_id FROM identity.memberships WHERE id = $1)", member);
+        var schedule = await CreateAsync(PlanOf([member]));
+        Assert.Null(TextOf(schedule.Body, "language"));
+
+        await RunAsync(schedule);
+
+        var run = await RunOfAsync(reader, member);
+        Assert.StartsWith("Informe ", Assert.Single(await SubjectsAsync(run)), StringComparison.Ordinal);
+        Assert.Contains("Site", await DownloadAsync(reader, run), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -354,7 +392,7 @@ public sealed class ReportScheduleTests(DatabaseFixture database, MailFixture ma
     /// <param name="lastDay">How many days from today it is valid.</param>
     private object PlanOf(
         Guid[] recipients, string name = "Work", string report = "R01", string frequency = "Daily", int? day = null,
-        int minute = 0, int lastDay = 30, object? filter = null) => new
+        int minute = 0, int lastDay = 30, object? filter = null, string? language = null) => new
         {
             name,
             reportId = report,
@@ -366,6 +404,7 @@ public sealed class ReportScheduleTests(DatabaseFixture database, MailFixture ma
             minute,
             recipientIds = recipients,
             validUntil = Text(DateOnly.FromDateTime(Now.UtcDateTime).AddDays(lastDay)),
+            language,
         };
 
     private async Task<Answer> CreateAsync(object plan)
@@ -400,17 +439,23 @@ public sealed class ReportScheduleTests(DatabaseFixture database, MailFixture ma
 
     private string EmailOf(string name) => $"{name}@{Organization.Slug}.test";
 
-    /// <summary>The messages with the link to this run.</summary>
-    private async Task<IReadOnlyList<string>> LinksAsync(JsonElement run)
+    /// <summary>The texts of the messages with the link to this run.</summary>
+    private async Task<IReadOnlyList<string>> LinksAsync(JsonElement run) =>
+        [.. (await MessagesAsync(run)).Select(message => message.Text)];
+
+    private async Task<IReadOnlyList<string>> SubjectsAsync(JsonElement run) =>
+        [.. (await MessagesAsync(run)).Select(message => message.Subject)];
+
+    private async Task<List<Mail>> MessagesAsync(JsonElement run)
     {
-        var received = new List<string>();
+        var received = new List<Mail>();
         foreach (var email in new[] { Organization.AdminEmail, EmailOf(Reader) })
         {
-            received.AddRange((await mail.ReadAsync(email)).Select(message => message.Text));
+            received.AddRange(await mail.ReadAsync(email));
         }
 
         return received.FindAll(
-            text => text.Contains($"https://fm.example.test/reports/runs/{IdOf(run)}", StringComparison.Ordinal));
+            message => message.Text.Contains($"https://fm.example.test/reports/runs/{IdOf(run)}", StringComparison.Ordinal));
     }
 
     /// <summary>Sessions do not last that long, so the people sign in again.</summary>

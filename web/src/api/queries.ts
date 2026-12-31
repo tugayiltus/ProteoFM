@@ -42,7 +42,7 @@ export function createQueryClient(): QueryClient {
 
 const CONFLICTS = ['version.conflict', 'work_order.wrong_status', 'maintenance.wrong_state', 'finding.wrong_state', 'vendor_job.wrong_status', 'work_permit.wrong_state',
   'environment.already_decided', 'environment.already_recorded', 'environment.already_renewed', 'environment.draft_waits', 'environment.form_changed',
-  'environment.has_file'];
+  'environment.has_file', 'machine_event.nothing_to_review', 'machine_alarm.ended', 'insight.decided'];
 
 /** Somebody else has changed the same thing since it was read. */
 export const isConflict = (error: unknown) => error instanceof ApiError && CONFLICTS.includes(error.code);

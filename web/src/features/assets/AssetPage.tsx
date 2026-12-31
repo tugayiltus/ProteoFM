@@ -25,9 +25,13 @@ import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { AssetCompliance } from '../controls/AssetCompliance';
 import { PlaceCenter } from '../fieldRules/PlaceCenter';
+import { signalsAddress } from '../machines/machines';
 import { AssetMaintenance } from '../maintenance/AssetMaintenance';
+import { AssetManuals } from '../manuals/AssetManuals';
 import { MeasurementsHere } from '../measurements/MeasurementsHere';
 import { partsOfAssetAddress } from '../parts/parts';
+import { healthAddress } from '../reliability/health';
+import { productionAddress } from '../reliability/production';
 import { downtimeAddress } from '../reliability/reliability';
 import { newRequestAddress } from '../requests/requests';
 import { newWorkOrderAddress } from '../workOrders/workOrders';
@@ -165,6 +169,9 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
           {canManage && <Button label={t('assets.copy')} href={copyAddress(id)} />}
           <Button label={t('labels.label')} href={labelAddress(id)} />
           <Button label={t('reliability.downtimes')} href={downtimeAddress(id)} />
+          <Button label={t('health.title')} href={healthAddress(id)} />
+          <Button label={t('production.title')} href={productionAddress(id)} />
+          <Button label={t('machines.signals')} href={signalsAddress(id)} />
           {isActive && isAllowedIn(account, 'CreateRequests', asset.facilityId) && (
             <Button label={t('requests.report')} href={newRequestAddress(id)} />
           )}
@@ -205,7 +212,12 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
           <MeasurementsHere place={{ asset: id }} canAdd={isActive && isAllowedIn(account, 'ManageWorkOrders', asset.facilityId)} />
         )}
         {tab === 'compliance' && <AssetCompliance asset={asset} />}
-        {tab === 'files' && <AssetFiles id={id} canManage={canManage} />}
+        {tab === 'files' && (
+          <VStack gap={6}>
+            <AssetFiles id={id} canManage={canManage} />
+            <AssetManuals assetId={id} canAsk={isActive && isAllowedIn(account, 'ManageWorkOrders', asset.facilityId)} />
+          </VStack>
+        )}
         {tab === 'history' && <History id={id} />}
       </VStack>
     </Page>

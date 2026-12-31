@@ -16,10 +16,14 @@ namespace ProteoFM.Modules.Integrations;
 /// <param name="Order">For the kind <c>Order</c>.</param>
 /// <param name="Catalog">For the kind <c>Catalog</c>.</param>
 /// <param name="Stock">For the kind <c>Stock</c>.</param>
+/// <param name="Availability">For the kind <c>Availability</c>.</param>
+/// <param name="Certificate">For the kind <c>Certificate</c>.</param>
+/// <remarks>A field without a name here is refused before anything is stored, so nothing private slips in beside the rest.</remarks>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record NewInboxEvent(
     [property: JsonRequired] InboxKind Kind, [property: JsonRequired] string Key, [property: JsonRequired] long Version,
     [property: JsonRequired] Guid FacilityId, OutsideOrder? Order = null, OutsideCatalog? Catalog = null,
-    OutsideStock? Stock = null)
+    OutsideStock? Stock = null, OutsidePeriod? Availability = null, OutsideProof? Certificate = null)
 {
     internal static readonly JsonSerializerOptions Format =
         new(JsonSerializerOptions.Web) { Converters = { new JsonStringEnumConverter() } };
@@ -30,6 +34,7 @@ public sealed record NewInboxEvent(
     {
         InboxKind.Order => IntegrationScope.SendOrders,
         InboxKind.Catalog or InboxKind.Stock => IntegrationScope.SendParts,
+        InboxKind.Availability or InboxKind.Certificate => IntegrationScope.SendPeople,
         _ => throw FieldChecks.NotSupported("kind"),
     };
 
@@ -54,9 +59,14 @@ public sealed record NewInboxEvent(
             InboxKind.Order => Order,
             InboxKind.Catalog => Catalog,
             InboxKind.Stock => Stock,
+            InboxKind.Availability => Availability,
+            InboxKind.Certificate => Certificate,
             _ => null,
         };
-        if (content is null)
+        // A connection for something else brings nothing about people beside its own content.
+        var hasOther = (Kind is not InboxKind.Availability && Availability is not null)
+            || (Kind is not InboxKind.Certificate && Certificate is not null);
+        if (content is null || hasOther)
         {
             errors["kind"] = ["not_supported"];
         }

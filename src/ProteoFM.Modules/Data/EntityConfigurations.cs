@@ -1660,7 +1660,7 @@ internal static class JsonColumns
                 rows => rows.ToList()));
 
     /// <summary>For a record that is replaced and never changed.</summary>
-    public static PropertyBuilder<T> IsJson<T>(this PropertyBuilder<T> property) where T : class =>
+    public static PropertyBuilder<T> IsJson<T>(this PropertyBuilder<T> property) where T : class? =>
         property.HasColumnType("jsonb").HasConversion(
             row => JsonSerializer.Serialize(row, Names), text => JsonSerializer.Deserialize<T>(text, Names)!);
 }

@@ -12,7 +12,7 @@ import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
 import { useOrgId, type Entry } from '../assets/assets';
 import { FailureModeField } from './FailureModeField';
 import { SiteTimeInput } from './SiteTimeInput';
-import { useSendDowntime, type DowntimeItem } from './reliability';
+import { useSendReliability, type DowntimeItem } from './reliability';
 import { useSiteTimes, type KnownTime } from './siteTimes';
 
 const PLANNED = 'planned';
@@ -55,7 +55,7 @@ export function DowntimeDialog({ asset, timeZone, downtime, onClose }: Props) {
   const orgId = useOrgId();
   const formId = useId();
   const zone = t('workOrders.dueHelp', { zone: timeZone });
-  const { send, refresh } = useSendDowntime();
+  const { send, refresh } = useSendReliability();
   // What the person saw stays the base, also when the list behind it is read again.
   const [start] = useState(downtime);
   const [now] = useState(() => clockTime(latestClearTime(Date.now(), timeZone), timeZone));

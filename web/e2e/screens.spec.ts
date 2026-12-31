@@ -2,6 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { onAnnualBudgets, onScenario, YEAR_PLAN } from '../test/annualBudgets';
 import { onAssetLife } from '../test/assetLife';
 import { BOOSTER, MOTOR, SCRAPPED } from '../test/assets';
+import { LEAK_DRAFT, REFUSED_DRAFT } from '../test/assistance';
+import { BY_HAND, COUNTING, SILENT, TAKEN_OFF } from '../test/channels';
 import { MAKE_UP, MISSED_CLEANING, MORNING_CLEANING, WAITING_CLEANING } from '../test/cleaning';
 import { LDAP, OIDC } from '../test/connections';
 import { OUTSIDE, RESTING, VESSEL, YEARLY } from '../test/controls';
@@ -13,6 +15,7 @@ import { CAN_ON_SITE, HIDDEN_VISIT, MY_VISIT } from '../test/fieldService';
 import { FINDING_LIST, PROGRAM } from '../test/findings';
 import { HEATING_PUMP } from '../test/gallery';
 import { GUEST_CODE, TRACKING_KEY } from '../test/guests';
+import { ACCEPTED_RUN, COLD_RUN, REJECTED_RUN, REPORT_RUN, ROUND_RUN, WAITING_RUN } from '../test/insights';
 import { FAILED, OPEN } from '../test/inspections';
 import { CLOSED_LINK, PURCHASING_LINK } from '../test/integrations';
 import { CODE } from '../test/invitations';
@@ -20,6 +23,7 @@ import { LINK_CODE, PROOF_CODE } from '../test/joining';
 import { REVOKED_CODE } from '../test/labels';
 import { BUILDING, FLOOR, ROOM, SITE } from '../test/locations';
 import { ACTIVE_PLAN, DRAFT_PLAN, MOVED_PERIOD, onMaintenance, SUSPENDED_PLAN } from '../test/maintenance';
+import { MANUAL_ANSWERS, MANUAL_ROWS } from '../test/manuals';
 import { COLD_STORE, PRESSURE } from '../test/measurements';
 import { BORA } from '../test/members';
 import { DIRECT } from '../test/messages';
@@ -28,6 +32,7 @@ import { ATTEMPT, REGISTRATION_CODE } from '../test/onboarding';
 import { CATALOG, DISMISSED, MAIN_STORE, PROPOSAL, SMALL_SEAL } from '../test/parts';
 import { administrator, NORTH } from '../test/people';
 import { DRAFT_PERMIT, HOT_WORK, OWN_PERMIT, REVIEWED_PERMIT, SUSPENDED_PERMIT } from '../test/permits';
+import { ALL_PILOTS } from '../test/pilots';
 import { PUMP_ROUND } from '../test/procedures';
 import { APPROVING, DRAFT, onPurchases } from '../test/purchasing';
 import { HOLD_LIST } from '../test/quality';
@@ -36,6 +41,7 @@ import { MY_RUN } from '../test/reportSchedules';
 import { POS_ITEM, POS_REQUEST } from '../test/requestCatalog';
 import { LEAK, REFUSED } from '../test/requests';
 import { RESULT_CODE } from '../test/results';
+import { ALL_PROPOSALS, ALL_RISKS } from '../test/risks';
 import { FINISHED_ROUND, MISSED_ROUND, MORNING, WAITING_ROUND } from '../test/rounds';
 import {
   ACCEPTED_HANDOVER, MISSED_PATROL, NIGHT_ROUTE, OPEN_INCIDENT, RESOLVED_INCIDENT, WAITING_HANDOVER, WAITING_PATROL,
@@ -69,7 +75,9 @@ const PRIVATE = [
   '/assets', '/assets?search=pump&status=Running&criticality=High&state=active&page=2', '/assets/critical', '/assets/new',
   `/assets/new?copyOf=${BOOSTER.id}`, `/assets/${BOOSTER.id}`, `/assets/${BOOSTER.id}?tab=service`, `/assets/${BOOSTER.id}?tab=parts`,
   `/assets/${BOOSTER.id}?tab=files`, `/assets/${BOOSTER.id}?tab=history`, `/assets/${SCRAPPED.id}`, `/assets/${BOOSTER.id}/edit`,
-  `/assets/${BOOSTER.id}/label`, `/assets/${SCRAPPED.id}/label`, `/assets/${BOOSTER.id}/downtime`, `/assets/${MOTOR.id}/downtime`, '/reports/critical-assets', '/scan', `/q/${REVOKED_CODE}`,
+  `/assets/${BOOSTER.id}/label`, `/assets/${SCRAPPED.id}/label`, `/assets/${BOOSTER.id}/downtime`, `/assets/${MOTOR.id}/downtime`, `/assets/${BOOSTER.id}/health`, `/assets/${BOOSTER.id}/production`, `/assets/${MOTOR.id}/health`,
+  ...['', '?page=2', '/new', ...ALL_PILOTS.map(({ id }) => `/${id}`)].map((part) => `/assets/${MOTOR.id}/condition-pilots${part}`), `/assets/${BOOSTER.id}/condition-pilots`,
+  `/assets/${BOOSTER.id}/signals`, '/reports/critical-assets', '/scan', `/q/${REVOKED_CODE}`,
   '/admin/categories', '/admin/categories?state=inactive&page=2',
   '/admin/request-catalog', '/admin/request-catalog?search=pos&state=active&page=2', '/admin/request-catalog?tab=categories',
   ...['', '/draft', '/preview'].map((part) => `/admin/request-catalog/${POS_ITEM.id}${part}`), `/portal/requests/${POS_REQUEST.id}`,
@@ -103,16 +111,22 @@ const PRIVATE = [
   `/environment/obligations/${WASTE_WATER.item.id}?status=Missing&page=2`,
   '/work-permits', `/work-permits?search=pump&status=Suspended&type=${HOT_WORK.id}&site=${SITE.id}&page=2`,
   ...[REVIEWED_PERMIT, DRAFT_PERMIT, OWN_PERMIT, SUSPENDED_PERMIT].map(({ item }) => `/work-permits/${item.id}`),
+  '/suggestions', '/suggestions?state=Rejected', '/suggestions/new',
+  `/suggestions/${LEAK_DRAFT.id}`, `/suggestions/${LEAK_DRAFT.id}/edit`, `/suggestions/${REFUSED_DRAFT.id}`,
+  `/insights/new?measurement=${COLD_STORE.measurement.id}`, `/insights/new?inspection=${FAILED.id}`, `/insights/new?report=${COMPLETED_WORK.id}&site=${SITE.id}`,
+  ...[COLD_RUN, WAITING_RUN, ROUND_RUN, REPORT_RUN, ACCEPTED_RUN, REJECTED_RUN].map(({ id }) => `/insights/${id}`),
   '/findings', '/findings?queue=Overdue&severity=High&mine=true&page=2', `/findings?queue=WaitingSignature&site=${SITE.id}&program=${PROGRAM.id}`,
   '/findings?queue=MissingEvidence', ...FINDING_LIST.map(({ id }) => `/findings/${id}`), '/admin/finding-rule', '/admin/location-sharing',
   '/maintenance/plans', '/maintenance/plans?search=pump&state=Active&page=2', '/maintenance/plans/new', `/maintenance/plans/new?asset=${BOOSTER.id}`,
   ...[ACTIVE_PLAN, SUSPENDED_PLAN, DRAFT_PLAN].map(({ id }) => `/maintenance/plans/${id}`), `/maintenance/plans/${ACTIVE_PLAN.id}/edit`,
   `/maintenance/plans/${ACTIVE_PLAN.id}/periods/${MOVED_PERIOD.periodOn}`,
   ...['week', 'month', 'list'].map((view) => `/maintenance/calendar?view=${view}&day=2027-01-20`), `/assets/${BOOSTER.id}?tab=maintenance`,
+  '/manuals', '/manuals?search=pump&state=active&page=2', ...MANUAL_ROWS.map(({ id }) => `/manuals/${id}`),
+  ...MANUAL_ANSWERS.map(({ id }) => `/manual-suggestions/${id}`),
   '/meters', '/meters?search=pump&overdue=yes', '/meters/new', `/meters/new?asset=${BOOSTER.id}`,
   ...[CYCLES, HEAT].map(({ meter }) => `/meters/${meter.id}`), `/meters/${CYCLES.meter.id}/edit`,
   ...['day', 'week', 'month'].map((view) => `/work-schedule?view=${view}&day=2027-01-20`), '/work-schedule?by=status&day=2027-01-20',
-  `/work-schedule?person=${CAN.id}&day=2027-01-20`, '/workforce', '/workforce?by=person&also=Postponed,InReview,WaitingForApproval,Rejected',
+  `/work-schedule?person=${CAN.id}&day=2027-01-20`, '/workforce', '/outside-people/conflicts', '/workforce?by=person&also=Postponed,InReview,WaitingForApproval,Rejected',
   ...['work', 'people', 'shifts', 'skills', 'zones', 'leave', 'affected', 'assignment', 'own'].map((tab) => `/workforce?tab=${tab}`),
   '/cleaning/rounds', `/cleaning/rounds?show=mine&status=Late&site=${SITE.id}&program=${MORNING_CLEANING.id}&page=2`,
   ...[WAITING_CLEANING, MAKE_UP, MISSED_CLEANING].map(({ id }) => `/cleaning/rounds/${id}`),
@@ -124,6 +138,13 @@ const PRIVATE = [
   '/checks', '/checks?type=SafetyTest&state=Overdue&mine=true&page=2', `/checks?view=certificates&site=${SITE.id}`, '/checks?view=certificates&ending=true',
   '/checks?view=measurements&outside=true', '/checks?view=lastControls', ...[YEARLY, OUTSIDE, RESTING].map(({ id }) => `/checks/controls/${id}`),
   `/checks/certificates/${VESSEL.id}`, `/assets/${BOOSTER.id}?tab=compliance`,
+  '/machine-codes', '/machine-codes?named=no', '/machine-devices', `/machine-devices?site=${SITE.id}`,
+  '/machine-events', '/machine-events?review=open',
+  '/reliability', '/reliability?kind=FailureTrend&confidence=Low&state=ended&page=2', ...ALL_RISKS.map(({ id }) => `/reliability/risks/${id}`),
+  '/reliability/intervals', '/reliability/intervals?state=Rejected&page=2', ...ALL_PROPOSALS.map(({ id }) => `/reliability/intervals/${id}`),
+  '/reliability/analyses', '/reliability/analyses?state=inactive&page=2',
+  '/energy', '/channels', '/channels/new', ...[COUNTING, BY_HAND, SILENT, TAKEN_OFF].map(({ channel }) => `/channels/${channel.id}`),
+  `/channels/${COUNTING.channel.id}/edit`, `/channels/new?from=${TAKEN_OFF.channel.id}`,
   '/measurements', '/measurements?search=cold&alarm=yes&from=2026-12-01', '/measurements/new', `/measurements/new?location=${BUILDING.id}`,
   ...[COLD_STORE, PRESSURE].map(({ measurement }) => `/measurements/${measurement.id}`), `/measurements/${COLD_STORE.measurement.id}/edit`,
   `/assets/${BOOSTER.id}?tab=measurements`, `/locations/${BUILDING.id}?tab=measurements`,
@@ -150,13 +171,14 @@ const PRIVATE = [
   '/activity', `/activity?person=${BORA.id}&today=true&page=2`,
   '/field/my-jobs', `/field/my-jobs/${JOB.id}`, `/field/my-jobs/${PUMP_CHECK.id}`,
   '/admin/organization', '/admin/imports', '/settings/translations', '/settings/translations?tab=glossary',
-  '/settings/translations?tab=review',
+  '/settings/translations?tab=review', '/settings/assistance',
   '/admin/invitations', '/admin/invitations?status=Pending&page=2',
   '/admin/guest-links', '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',
   '/admin/personal-data', '/admin/personal-data?status=Open&page=2',
   '/vendors', '/vendors?search=pump&state=active&page=2', '/vendors/new', `/vendors/${PUMP_CARE.id}`, `/vendors/${PUMP_CARE.id}/edit`,
   ...['contracts', 'documents', 'access', 'jobs'].map((tab) => `/vendors/${PUMP_CARE.id}?tab=${tab}`),
   '/integrations', '/integrations?page=2', '/integrations/events', '/integrations/events?state=Applied', '/integrations/deliveries', '/integrations/sku-reviews?state=Open',
+  '/integrations/people',
   `/integrations/${PURCHASING_LINK.id}`, `/integrations/${CLOSED_LINK.id}`,
   '/trial', '/trial/evidence', '/trial/form', '/trial/table', '/no-such-page',
 ];
@@ -216,7 +238,8 @@ for (const path of PURCHASES) {
 /** The pages of the costs, for a person who may do everything there. */
 const COST_PAGES = [
   '/costs', `/costs?kind=Part&site=${SITE.id}&from=2026-12-01&to=2026-12-31&page=2`, `/costs?asset=${BOOSTER.id}`, '/costs?currency=EUR',
-  `/assets/${BOOSTER.id}?tab=life`, '/assets/transfers', `/assets/transfers?asset=${BOOSTER.id}&status=Requested`, '/costs/rates', '/budgets', `/budgets?site=${SITE.id}&on=2026-12-01&page=2`,
+  `/assets/${BOOSTER.id}?tab=life`, '/assets/transfers', `/assets/transfers?asset=${BOOSTER.id}&status=Requested`, '/costs/rates', '/ledger-lines', `/ledger-lines?state=Refused&site=${SITE.id}&work=${PUMP_CHECK.id}&page=2`,
+  '/budgets', `/budgets?site=${SITE.id}&on=2026-12-01&page=2`,
   '/budgets?tab=annual', `/budgets?tab=annual&site=${SITE.id}&year=2027&page=2`, '/budgets/annual/new',
   `/budgets/annual/${YEAR_PLAN.id}`, `/budgets/annual/${YEAR_PLAN.id}?by=site&site=${SITE.id}`, `/budgets/annual/${YEAR_PLAN.id}?tab=commitments&month=3`,
   `/budgets/annual/${YEAR_PLAN.id}?tab=versions&version=1`, `/budgets/annual/${YEAR_PLAN.id}/edit`,

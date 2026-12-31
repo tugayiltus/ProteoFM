@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { ASSETS, BOOSTER, itemOf } from '../../../test/assets';
+import { HEARD } from '../../../test/assistance';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { CREATE_NEAR, CREATE_READ, DEVICE_PLACE } from '../../../test/fieldRules';
 import { BUILDING, OTHER_SITE, ROOM, SITE, TREE } from '../../../test/locations';
@@ -715,4 +716,15 @@ test('a work order shows the answers of the form that the request was sent with'
   expect(await screen.findByText('POS-17')).toBeInTheDocument();
   expect(screen.getByText('Device number')).toBeInTheDocument();
   expect(screen.getByText('No power')).toBeInTheDocument();
+});
+
+test('work that began with a recording shows the confirmed words apart from those of the machine', async () => {
+  const text = 'The pump in the boiler room leaks.';
+  await openApp(`/work-orders/${PUMP_CHECK.id}`, work({ [`GET ${ONE}/transcript`]: () => ({ ...HEARD, text }) }));
+  expect(await screen.findByRole('heading', { name: 'Recording' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Listen to leak.ogg' })).toBeInTheDocument();
+  expect(screen.getByText('Confirmed by a person')).toBeInTheDocument();
+  expect(screen.getByText(text)).toBeInTheDocument();
+  expect(screen.getByText('Written by a machine')).toBeInTheDocument();
+  expect(screen.getByText('The lamp in the boiler room leaks.')).toBeInTheDocument();
 });

@@ -9,7 +9,7 @@ import { chooseAction, rowOf } from '../../../test/queries';
 import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { INSPECTION, WORK_TYPES } from '../../../test/workCatalog';
 import { CAN, ECE } from '../../../test/workOrders';
-import { ABSENCE, CAN_AT_WORK, ELECTRICAL, NIGHT_SHIFT, onWorkforce, PEOPLE, POLICY, SHIFTS, SKILLS } from '../../../test/workforce';
+import { ABSENCE, CAN_AT_WORK, ELECTRICAL, NIGHT_SHIFT, onWorkforce, OUTSIDE_ABSENCE, PEOPLE, POLICY, SHIFTS, SKILLS } from '../../../test/workforce';
 import type { Permission } from '../../api/session';
 
 const may = (...permissions: Permission[]) => account({ permissions: permissions.map((permission) => ({ permission, facilityIds: null })) });
@@ -53,6 +53,19 @@ test('an absence can be removed after a question', async () => {
   expect(server.asked(route)).toEqual([]);
   await app.user.click(within(await screen.findByRole('alertdialog', { name })).getByRole('button', { name }));
   await waitFor(() => expect(server.asked(route)).toHaveLength(1));
+});
+
+test('an absence from an outside system says so and cannot be removed here', async () => {
+  const person = { ...CAN_AT_WORK, absences: [OUTSIDE_ABSENCE, ABSENCE] };
+  const app = await openApp('/workforce?tab=people', workforce({ [`GET ${PEOPLE}`]: () => ({ items: [person], total: 1 }) }));
+  const row = await rowOf(CAN.name);
+  expect(row.getByText('Jan 21, 2027, 8:00 AM to Jan 21, 2027, 5:00 PM, by an outside system')).toBeInTheDocument();
+  expect(row.getByText('Jan 22, 2027, 8:00 AM to Jan 22, 2027, 5:00 PM')).toBeInTheDocument();
+  await chooseAction(app.user, CAN.name, 'Absences');
+  const dialog = within(await screen.findByRole('dialog', { name: 'Absences' }));
+  expect(dialog.getByText('This came from an outside system. It can only be changed there.')).toBeInTheDocument();
+  expect(dialog.getByRole('button', { name: /^Remove the absence from Jan 22, 2027/ })).toBeInTheDocument();
+  expect(dialog.queryByRole('button', { name: /^Remove the absence from Jan 21, 2027/ })).toBeNull();
 });
 
 test('after an absence is removed, the focus goes to the absences that are left', async () => {

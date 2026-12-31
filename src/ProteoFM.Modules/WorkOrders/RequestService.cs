@@ -140,7 +140,13 @@ public sealed class RequestService(
         }, cancellationToken);
 
     public Task<PortalRequest> CreateAsync(
-        ActiveSession active, NewRequest request, WriteKey? key, string collection, CancellationToken cancellationToken)
+        ActiveSession active, NewRequest request, WriteKey? key, string collection, CancellationToken cancellationToken) =>
+        CreateAsync(active, request, key, collection, _ => Task.FromResult<Action<WorkOrder>>(_ => { }), cancellationToken);
+
+    /// <param name="prepare">Holds what the request comes from. What it returns is stored in the same moment.</param>
+    internal Task<PortalRequest> CreateAsync(
+        ActiveSession active, NewRequest request, WriteKey? key, string collection,
+        Func<CancellationToken, Task<Action<WorkOrder>>> prepare, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(request);
@@ -153,9 +159,14 @@ public sealed class RequestService(
                 throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
             }
 
+            var store = await prepare(token);
             var created = await intake.CreateAsync(
                 new RequestIntake.Sender(active.TenantId, active.UserId, active.UserId), request,
-                work => idempotency.Complete(key, $"{collection}/{work.Id}"), token);
+                work =>
+                {
+                    store(work);
+                    idempotency.Complete(key, $"{collection}/{work.Id}");
+                }, token);
             return await DescribeAsync(created, token);
         }, cancellationToken);
     }

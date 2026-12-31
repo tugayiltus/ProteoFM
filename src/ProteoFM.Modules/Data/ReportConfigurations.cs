@@ -39,6 +39,7 @@ internal sealed class ReportScheduleConfiguration :
         builder.Property(row => row.ReportId).HasMaxLength(Lengths.Code);
         builder.Property(row => row.Filter).IsJson();
         builder.Property(row => row.Format).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Language).HasMaxLength(Lengths.Locale);
         builder.Property(row => row.Frequency).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.State).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Version).IsConcurrencyToken();
@@ -61,6 +62,7 @@ internal sealed class ReportScheduleConfiguration :
         builder.Property(row => row.ReportId).HasMaxLength(Lengths.Code);
         builder.Property(row => row.Filter).IsJson();
         builder.Property(row => row.Format).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Language).HasMaxLength(Lengths.Locale);
         builder.Property(row => row.State).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.LastError).HasMaxLength(Lengths.Name);
         builder.Property(row => row.Version).IsConcurrencyToken();

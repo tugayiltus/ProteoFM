@@ -1386,6 +1386,33 @@ public sealed class UpgradeTests(DatabaseFixture database)
     public Task TheIntegrationMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Interventions", "Integrations");
 
     [Fact]
+    public Task TheReportLanguageMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("Integrations", "ReportLanguage");
+
+    /// <summary>A plan that was there before has no language, so its recipients keep their own.</summary>
+    [Fact]
+    public async Task APlannedReportFromBeforeKeepsTheLanguageOfItsRecipients()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Integrations", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(
+            connection,
+            """
+            INSERT INTO org.report_schedules (tenant_id, id, user_id, facility_id, name, report_id, filter, format, frequency,
+                minute, recipient_ids, valid_until, state, next_run_at, created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'R', 'R01', '{}', 'Csv', 'Daily',
+                480, ARRAY[gen_random_uuid()], '2099-01-01', 'Active', now(), now(), 1)
+            """);
+
+        await context.Database.MigrateAsync("ReportLanguage", Token);
+
+        Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.report_schedules WHERE language IS NULL"));
+    }
+
+    [Fact]
     public async Task TheWayBackStopsWhileThereAreConnections()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();
@@ -1411,6 +1438,316 @@ public sealed class UpgradeTests(DatabaseFixture database)
         Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.connectors"));
         await ExecuteAsync(connection, "DELETE FROM org.connectors");
         await context.Database.MigrateAsync("Interventions", Token);
+    }
+
+    [Fact]
+    public Task TheSensorMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("ReportLanguage", "Sensors");
+
+    [Fact]
+    public async Task TheWayBackStopsWhileThereAreChannels()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Sensors", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(
+            connection,
+            """
+            INSERT INTO org.channels (tenant_id, id, meter_id, name, quantity, unit, source, is_submeter, is_active, version,
+                created_by, created_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'C', 'Energy', 'kWh', 'Manual', false, true, 1,
+                gen_random_uuid(), now())
+            """);
+        var before = await DescribeAsync(connection);
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("ReportLanguage", Token));
+
+        Assert.StartsWith("There are channels of sensors", refusal.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.channels"));
+        await ExecuteAsync(connection, "DELETE FROM org.channels");
+        await context.Database.MigrateAsync("ReportLanguage", Token);
+    }
+
+    [Fact]
+    public Task TheMachineMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Sensors", "MachineEvents");
+
+    [Fact]
+    public async Task TheWayBackStopsWhileThereAreCodesOrMachines()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("MachineEvents", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        var before = await DescribeAsync(connection);
+        (string Table, string Add)[] cases =
+        [
+            ("org.machine_codes",
+                """
+                INSERT INTO org.machine_codes (tenant_id, id, source_system, code, is_downtime, created_at, version)
+                VALUES (gen_random_uuid(), gen_random_uuid(), 'plc', 'E', false, now(), 1)
+                """),
+            ("org.machine_devices",
+                """
+                INSERT INTO org.machine_devices (tenant_id, id, source_system, key, asset_id, is_active, created_by,
+                    created_at, version)
+                VALUES (gen_random_uuid(), gen_random_uuid(), 'plc', 'K', gen_random_uuid(), true, gen_random_uuid(), now(), 1)
+                """),
+        ];
+        foreach (var (table, add) in cases)
+        {
+            await ExecuteAsync(connection, add);
+
+            var refusal = await Assert.ThrowsAsync<PostgresException>(
+                () => context.Database.MigrateAsync("Sensors", Token));
+
+            Assert.StartsWith("There are codes or machines", refusal.MessageText, StringComparison.Ordinal);
+            Assert.Equal(before, await DescribeAsync(connection));
+            await ExecuteAsync(connection, $"DELETE FROM {table}");
+        }
+
+        await context.Database.MigrateAsync("Sensors", Token);
+    }
+
+    [Fact]
+    public Task TheSuggestionMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("MachineEvents", "Suggestions");
+
+    [Fact]
+    public Task TheInsightMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("LedgerAndPeople", "Insights");
+
+    [Theory]
+    [InlineData(
+        "org.transcripts",
+        "INSERT INTO org.transcripts (tenant_id, id, language, state, created_by, created_at, version) "
+        + "VALUES (gen_random_uuid(), gen_random_uuid(), 'en', 'Off', gen_random_uuid(), now(), 1)")]
+    [InlineData(
+        "org.suggestions",
+        "INSERT INTO org.suggestions (tenant_id, id, facility_id, kind, source_text, source_version, language, state, draft, "
+        + "fields, is_asset_decided, offered_grounds, cited_grounds, created_by, created_at, version) VALUES "
+        + "(gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Text', 'T', 1, 'en', 'Open', 'Off', '[]', false, "
+        + "ARRAY[]::uuid[], ARRAY[]::uuid[], gen_random_uuid(), now(), 1)")]
+    public async Task TheWayBackStopsWhileThereAreRecordingsOrSuggestions(string table, string insert)
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Suggestions", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(connection, insert);
+        var before = await DescribeAsync(connection);
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("MachineEvents", Token));
+
+        Assert.StartsWith("There are recordings or suggestions", refusal.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM {table}"));
+        await ExecuteAsync(connection, $"DELETE FROM {table}");
+        await context.Database.MigrateAsync("MachineEvents", Token);
+    }
+
+    [Fact]
+    public Task TheLedgerMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Suggestions", "LedgerAndPeople");
+
+    [Theory]
+    [InlineData(
+        "ledger_lines",
+        """
+        INSERT INTO org.ledger_lines (tenant_id, id, facility_id, cost_entry_id, connector_id, quantity, unit, state, attempts,
+            sent_by, created_at, version)
+        VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, 'Service',
+            'Waiting', 0, gen_random_uuid(), now(), 1)
+        """,
+        "There are costs in an outside ledger")]
+    [InlineData(
+        "outside_people",
+        """
+        INSERT INTO org.outside_people (tenant_id, id, source_system, outside_id, membership_id, created_by, created_at)
+        VALUES (gen_random_uuid(), gen_random_uuid(), 'people', 'P', gen_random_uuid(), gen_random_uuid(), now())
+        """,
+        "There are people from an outside system")]
+    [InlineData(
+        "inbox_events",
+        """
+        INSERT INTO org.inbox_events (tenant_id, id, connector_id, source_system, kind, external_key, external_version,
+            facility_id, payload, content_hash, state, attempts, error_fields, received_at, version)
+        VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'people', 'Certificate', 'C', 1, gen_random_uuid(),
+            '{}', decode('00', 'hex'), 'Failed', 1, ARRAY[]::text[], now(), 1)
+        """,
+        "There are entries about people in the inbox")]
+    [InlineData(
+        "connectors",
+        """
+        INSERT INTO org.connectors (tenant_id, id, name, source_system, key_hash, scopes, facility_ids, created_by, created_at,
+            valid_until, webhook_events, version)
+        VALUES (gen_random_uuid(), gen_random_uuid(), 'C', 'people', decode('00', 'hex'), ARRAY['ReadDatasets', 'SendPeople'],
+            ARRAY[gen_random_uuid()], gen_random_uuid(), now(), now() + interval '1 day', ARRAY[]::text[], 1)
+        """,
+        "There are connections for costs or people")]
+    public async Task TheWayBackStopsWhileThereAreCostsInALedgerOrPeopleFromOutside(string table, string row, string reason)
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("LedgerAndPeople", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(connection, row);
+        var before = await DescribeAsync(connection);
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("Suggestions", Token));
+
+        Assert.StartsWith(reason, refusal.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM org.{table}"));
+        await ExecuteAsync(connection, $"DELETE FROM org.{table}");
+        await context.Database.MigrateAsync("Suggestions", Token);
+        // The version before keeps every entry, and its tables are still bound to the organization for everybody.
+        Assert.Equal(false, await ReadAsync(
+            connection, "SELECT has_table_privilege('proteofm_api', 'org.inbox_events', 'DELETE')"));
+        Assert.Equal(2L, await ReadAsync(
+            connection,
+            "SELECT count(*) FROM pg_class WHERE relforcerowsecurity "
+            + "AND oid IN ('org.inbox_events'::regclass, 'org.connectors'::regclass)"));
+    }
+
+    [Fact]
+    public async Task TheWayBackStopsWhileThereAreExplanations()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Insights", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(
+            connection,
+            "INSERT INTO org.analysis_runs (tenant_id, id, kind, report, language, read_at, source_ids, work_ids, procedure_ids, "
+            + "is_origin_known, digest, facts, unanswered, state, prompt_version, explanations, decision, "
+            + "created_by, created_at, version) VALUES (gen_random_uuid(), gen_random_uuid(), 'Report', '{}', 'en', now(), ARRAY[]::uuid[], ARRAY[]::uuid[], "
+            + "ARRAY[]::uuid[], true, '\\x00', '[]', '[]', 'Off', 1, '[]', 'Open', gen_random_uuid(), now(), 1)");
+        var before = await DescribeAsync(connection);
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("LedgerAndPeople", Token));
+
+        Assert.StartsWith("There are explanations", refusal.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.analysis_runs"));
+        await ExecuteAsync(connection, "DELETE FROM org.analysis_runs");
+        await context.Database.MigrateAsync("LedgerAndPeople", Token);
+    }
+
+    [Fact]
+    public Task TheReliabilityMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("Insights", "Reliability");
+
+    [Theory]
+    [InlineData(
+        "org.interval_proposals",
+        "INSERT INTO org.interval_proposals (tenant_id, id, plan_id, plan_version, method, method_version, confidence, reason, "
+        + "present_unit, present_every, proposed_unit, proposed_every, from_at, until_at, failures, present_work_minutes, "
+        + "proposed_work_minutes, present_downtime_minutes, proposed_downtime_minutes, planned_work_ids, repair_ids, "
+        + "created_by, created_at, state, version) VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, 'm', 1, 'Low', 'SmallSample', 'Day', "
+        + "60, 'Day', 30, now(), now(), 3, 1, 2, 2, 1, '{}', '{}', gen_random_uuid(), now(), 'Open', 1)")]
+    [InlineData(
+        "org.failure_analyses",
+        "INSERT INTO org.failure_analyses (tenant_id, id, asset_id, failure_mode_id, effect, cause, severity, occurrence, "
+        + "detection, is_active, created_by, created_at, version) VALUES (gen_random_uuid(), gen_random_uuid(), "
+        + "gen_random_uuid(), gen_random_uuid(), 'E', 'C', 1, 1, 1, true, gen_random_uuid(), now(), 1)")]
+    [InlineData(
+        "org.production_records",
+        "INSERT INTO org.production_records (tenant_id, id, asset_id, started_at, ended_at, unit, recorded_by, recorded_at, "
+        + "version) VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), now() - interval '1 hour', now(), "
+        + "'piece', gen_random_uuid(), now(), 1)")]
+    public async Task TheWayBackStopsWhileThereAreDecisionsOrEnteredValues(string table, string insert)
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Reliability", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(connection, insert);
+        var before = await DescribeAsync(connection);
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("Insights", Token));
+
+        Assert.StartsWith("There are proposals, analyses", refusal.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM {table}"));
+        await ExecuteAsync(connection, $"DELETE FROM {table}");
+        await context.Database.MigrateAsync("Insights", Token);
+    }
+
+    [Fact]
+    public Task TheManualMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Reliability", "Manuals");
+
+    [Fact]
+    public async Task TheWayBackStopsWhileThereAreManuals()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Manuals", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(
+            connection,
+            """
+            INSERT INTO org.manuals (tenant_id, id, series_id, title, manufacturer, model, edition, starts_on, created_by,
+                created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'T', 'M', 'X', '1', '2026-01-01',
+                gen_random_uuid(), now(), 1)
+            """);
+        var before = await DescribeAsync(connection);
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("Reliability", Token));
+
+        Assert.StartsWith("There are manuals", refusal.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.manuals"));
+        await ExecuteAsync(connection, "DELETE FROM org.manuals");
+        await context.Database.MigrateAsync("Reliability", Token);
+    }
+
+    [Fact]
+    public Task TheMigrationOfThePilotLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("Manuals", "ConditionPilot");
+
+    [Theory]
+    [InlineData(
+        "org.condition_pilots",
+        "INSERT INTO org.condition_pilots (tenant_id, id, channel_id, from_day, to_day, method, method_version, unit, inputs, "
+        + "input_hash, result, work_ids, is_without_repairs, created_by, created_at) VALUES (gen_random_uuid(), "
+        + "gen_random_uuid(), gen_random_uuid(), '2026-01-01', '2026-03-31', 'm', 1, 'h', '{}', sha256('x'), '{}', '{}', "
+        + "false, gen_random_uuid(), now())")]
+    [InlineData(
+        "org.channels",
+        "INSERT INTO org.channels (tenant_id, id, meter_id, name, quantity, unit, source, source_system, key, "
+        + "expected_seconds, is_submeter, is_active, version, created_by, created_at, removed_at, removed_by, removal_reason) "
+        + "VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'C', 'Duration', 'h', 'Gateway', 'gateway', 'K', "
+        + "900, false, false, 1, gen_random_uuid(), now(), now(), gen_random_uuid(), 'R')")]
+    public async Task TheWayBackStopsWhileThereAreRunsOrSensorsThatLeft(string table, string insert)
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("ConditionPilot", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(connection, insert);
+        var before = await DescribeAsync(connection);
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("Reliability", Token));
+
+        Assert.StartsWith("There are runs of the comparison", refusal.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM {table}"));
+        await ExecuteAsync(connection, $"DELETE FROM {table}");
+        await context.Database.MigrateAsync("Reliability", Token);
     }
 
     [Fact]

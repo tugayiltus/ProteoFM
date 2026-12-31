@@ -118,6 +118,19 @@ public sealed class MessageLiveTests(DatabaseFixture database) : MessagingTestBa
         Assert.Equal((false, "OffDuty"), await StateAsync(id, Ada));
     }
 
+    [Fact]
+    public async Task SomebodyAwayByAnOutsideSystemIsNotOnDuty()
+    {
+        var id = await OpenAsync(Ada, Ben);
+        await AddRunningShiftAsync(Ada.Member);
+        Assert.Equal((false, "OnDuty"), await StateAsync(id, Ada));
+
+        var now = Api.Clock.GetUtcNow();
+        await OutsideStaff.SayAwayAsync(Api, Organization, Admin, Ada.Member, now.AddHours(-1), now.AddHours(1));
+
+        Assert.Equal((false, "OffDuty"), await StateAsync(id, Ada));
+    }
+
     private static (Guid Conversation, long Last) PositionOf(JsonElement signal) =>
         (signal.GetProperty("conversationId").GetGuid(), signal.GetProperty("lastSequence").GetInt64());
 

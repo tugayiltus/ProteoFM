@@ -65,6 +65,7 @@ export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/bakim/takvim', to: '/maintenance/calendar' },
   { from: '/deneme', to: '/trial' },
   { from: '/saha-servis', to: '/field-service' },
+  { from: '/guvenilirlik', to: '/reliability' },
   { from: '/satinalma/karsilastir', to: '/purchasing/comparison' },
   { from: '/satinalma', to: '/purchasing' },
   { from: '/tedarikci/isler', to: '/vendor/jobs' },
@@ -87,9 +88,7 @@ export const movedTrialPages: readonly OldAddress<TrialPath>[] = [
  * Old addresses of pages that do not exist yet. They show the page for an unknown address. As soon as one of the new
  * addresses gets a page, `routes.test.tsx` demands that its line moves up into `movedPages`.
  */
-export const plannedPages: readonly OldAddress[] = [
-  { from: '/guvenilirlik', to: '/reliability' },
-];
+export const plannedPages: readonly OldAddress[] = [];
 
 /** The address that took the place of an old one. Every other address comes back unchanged. */
 export const currentPath = (path: string): string => movedPages.find(({ from }) => from === path)?.to ?? path;

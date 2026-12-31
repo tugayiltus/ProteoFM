@@ -7,6 +7,7 @@ import { useSearchParams } from 'react-router';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useOrgId } from '../assets/assets';
+import { useRecordedWords } from '../assistance/recording';
 import { CatalogRequest } from './CatalogRequest';
 import { SimpleRequest } from './SimpleRequest';
 import { useIsCatalogOn } from './catalog';
@@ -22,6 +23,7 @@ function Request({ scanned, startPlace }: { scanned: RequestAsset | null; startP
     asset: scanned, place: scanned ? placeOf(scanned) : startPlace && placeEntry(startPlace), title: '', description: '',
   });
   const [chosen, setChosen] = useState<'simple' | 'services' | null>(null);
+  const words = useRecordedWords();
   if (!catalog.isSuccess) {
     return catalog.error ? <ProblemBanner error={catalog.error} /> : <Spinner label={t('common.loading')} />;
   }
@@ -31,8 +33,8 @@ function Request({ scanned, startPlace }: { scanned: RequestAsset | null; startP
     setChosen(to);
   };
   return chosen === 'services' || (chosen === null && catalog.data)
-    ? <CatalogRequest draft={draft} isReturn={chosen !== null} onWithoutService={(said) => go('simple', said)} />
-    : <SimpleRequest draft={draft} isCatalogOn={catalog.data || chosen !== null} onServices={(said) => go('services', said)} />;
+    ? <CatalogRequest draft={draft} words={words} isReturn={chosen !== null} onWithoutService={(said) => go('simple', said)} />
+    : <SimpleRequest draft={draft} words={words} isCatalogOn={catalog.data || chosen !== null} onServices={(said) => go('services', said)} />;
 }
 
 /**

@@ -65,9 +65,7 @@ public sealed class PersonRulesReader(ProteoDbContext context)
             .Where(row => people.Contains(row.MembershipId))
             .ToDictionaryAsync(row => row.MembershipId, cancellationToken);
         var skills = await context.Skills.AsNoTracking().Where(row => row.IsActive).ToListAsync(cancellationToken);
-        var qualifications = (await context.Qualifications.AsNoTracking()
-            .Where(row => people.Contains(row.MembershipId)).ToListAsync(cancellationToken))
-            .ToLookup(row => (row.MembershipId, row.SkillId), row => ValidityOf(row, zone));
+        var qualifications = await ReadValidAsync(people, zone, cancellationToken);
         var zones = await ReadZonesAsync(facilityId, cancellationToken);
         // Without a zone nobody asks where a place lies.
         var above = await ReadAboveAsync(
@@ -75,9 +73,27 @@ public sealed class PersonRulesReader(ProteoDbContext context)
         return new PersonRules(profiles, skills, qualifications, zones, above);
     }
 
-    private static TimeSlot ValidityOf(Qualification row, TimeZoneInfo zone) => new(
-        WorkingTime.ToUtc(row.ValidFrom, 0, zone),
-        row.ValidUntil is { } last ? WorkingTime.ToUtc(last.AddDays(1), 0, zone) : DateTimeOffset.MaxValue);
+    /// <param name="last">The last day. Empty: the time does not end.</param>
+    internal static TimeSlot SlotOf(DateOnly first, DateOnly? last, TimeZoneInfo zone) => new(
+        WorkingTime.ToUtc(first, 0, zone),
+        last is { } day ? WorkingTime.ToUtc(day.AddDays(1), 0, zone) : DateTimeOffset.MaxValue);
+
+    /// <summary>When the proofs of the people count, with what outside systems say about them.</summary>
+    private async Task<ILookup<(Guid Person, Guid Skill), TimeSlot>> ReadValidAsync(
+        IReadOnlyCollection<Guid> people, TimeZoneInfo zone, CancellationToken cancellationToken)
+    {
+        var own = (await context.Qualifications.AsNoTracking()
+            .Where(row => people.Contains(row.MembershipId)).ToListAsync(cancellationToken))
+            .ToLookup(row => (row.MembershipId, row.SkillId), row => SlotOf(row.ValidFrom, row.ValidUntil, zone));
+        var outside = (await context.OutsideCertificates.AsNoTracking()
+            .Where(row => people.Contains(row.MembershipId)).ToListAsync(cancellationToken))
+            .ToLookup(row => (row.MembershipId, row.SkillId));
+        return own.Select(group => group.Key).Union(outside.Select(group => group.Key))
+            .SelectMany(key => OutsidePlan
+                .Merge([.. own[key]], outside[key], row => SlotOf(row.ValidFrom, row.ValidUntil, zone))
+                .Select(slot => (Key: key, Slot: slot)))
+            .ToLookup(row => (Person: row.Key.MembershipId, Skill: row.Key.SkillId), row => row.Slot);
+    }
 
     private async Task<List<ZoneArea>> ReadZonesAsync(Guid facilityId, CancellationToken cancellationToken)
     {

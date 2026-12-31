@@ -10,6 +10,7 @@ import {
   BellAlertIcon,
   BellIcon,
   BoltIcon,
+  BookmarkSquareIcon,
   BookOpenIcon,
   BriefcaseIcon,
   BuildingOffice2Icon,
@@ -25,6 +26,7 @@ import {
   ClipboardDocumentListIcon,
   ClockIcon,
   Cog6ToothIcon,
+  CpuChipIcon,
   CubeIcon,
   DocumentChartBarIcon,
   DocumentDuplicateIcon,
@@ -41,6 +43,7 @@ import {
   InboxStackIcon,
   KeyIcon,
   LanguageIcon,
+  LightBulbIcon,
   LinkIcon,
   ListBulletIcon,
   LockClosedIcon,
@@ -48,6 +51,7 @@ import {
   MapPinIcon,
   PaperAirplaneIcon,
   PauseCircleIcon,
+  PencilSquareIcon,
   PresentationChartBarIcon,
   PresentationChartLineIcon,
   QrCodeIcon,
@@ -80,12 +84,16 @@ import { HISTORY_ADDRESS } from '../features/inspections/history';
 import { PROGRAMS_ADDRESS } from '../features/inspections/programs';
 import { ROUNDS_ADDRESS } from '../features/inspections/rounds';
 import { INTEGRATIONS_ADDRESS } from '../features/integrations/integrations';
+import { MANUALS_ADDRESS } from '../features/manuals/manuals';
 import { canUseMessages, MESSAGES_ADDRESS } from '../features/messages/messages';
 import { OPERATIONS_ADDRESS } from '../features/operationViews/operationViews';
 import { PARTS_ADDRESS, QUICK_PARTS_ADDRESS, WAREHOUSES_ADDRESS } from '../features/parts/parts';
 import { canReadProcedures, FORMS_ADDRESS, PROCEDURES_ADDRESS } from '../features/procedures/procedures';
 import { canSeeRequests, ORDERS_ADDRESS, PURCHASING_ADDRESS } from '../features/purchasing/purchasing';
 import { HOLDS_ADDRESS } from '../features/quality/holds';
+import { ANALYSES_ADDRESS } from '../features/reliability/analyses';
+import { PROPOSALS_ADDRESS } from '../features/reliability/proposals';
+import { RISKS_ADDRESS } from '../features/reliability/risks';
 import { CATALOGUE_ADDRESS } from '../features/reportCatalogue/catalogue';
 import { SCHEDULES_ADDRESS } from '../features/reportSchedules/schedules';
 import { HANDOVERS_ADDRESS } from '../features/security/handovers';
@@ -216,15 +224,25 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
 
   if (isAllowedSomewhere(account, 'ManageWorkOrders')) {
     groups[0]?.items.push({ href: '/operations/approvals', text: 'approvals', icon: ClipboardDocumentCheckIcon });
+    groups[0]?.items.push({ href: '/suggestions', text: 'suggestions', icon: PencilSquareIcon });
     groups[0]?.items.push({ href: '/maintenance/plans', text: 'maintenancePlans', icon: ArrowPathIcon });
     groups[0]?.items.push({ href: '/maintenance/calendar', text: 'maintenanceCalendar', icon: CalendarDaysIcon });
+    groups[0]?.items.push({ href: PROPOSALS_ADDRESS, text: 'intervals', icon: ClockIcon });
     groups[0]?.items.push({ href: '/work-schedule', text: 'workSchedule', icon: CalendarIcon });
     groups[0]?.items.push({ href: PROGRAMS_ADDRESS, text: 'inspectionPrograms', icon: QueueListIcon });
+    groups[0]?.items.push({ href: '/machine-codes', text: 'machineCodes', icon: TagIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewAssets')) {
+    groups[0]?.items.push({ href: MANUALS_ADDRESS, text: 'manuals', icon: BookmarkSquareIcon });
     groups[0]?.items.push({ href: '/meters', text: 'meters', icon: PresentationChartLineIcon });
     groups[0]?.items.push({ href: '/measurements', text: 'measurements', icon: AdjustmentsHorizontalIcon });
+    groups[0]?.items.push({ href: '/channels', text: 'channels', icon: CpuChipIcon });
+    groups[0]?.items.push({ href: '/machine-devices', text: 'machineDevices', icon: LinkIcon });
+    groups[0]?.items.push({ href: '/machine-events', text: 'machineEvents', icon: SignalIcon });
+    groups[0]?.items.push({ href: '/energy', text: 'energy', icon: LightBulbIcon });
+    groups[0]?.items.push({ href: RISKS_ADDRESS, text: 'risks', icon: ExclamationTriangleIcon });
+    groups[0]?.items.push({ href: ANALYSES_ADDRESS, text: 'analyses', icon: ExclamationTriangleIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ViewAssets')) {
@@ -294,6 +312,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     administration.push({ href: '/admin/finding-rule', text: 'findingRule', icon: ExclamationTriangleIcon });
     administration.push({ href: '/admin/location-sharing', text: 'sharingPolicy', icon: MapPinIcon });
     administration.push({ href: '/settings/translations', text: 'translations', icon: LanguageIcon });
+    administration.push({ href: '/settings/assistance', text: 'assistance', icon: SparklesIcon });
     administration.push({ href: '/admin/organization', text: 'organization', icon: Cog6ToothIcon });
     administration.push({ href: '/admin/authentication', text: 'authentication', icon: KeyIcon });
   }

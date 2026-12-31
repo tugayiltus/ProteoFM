@@ -20,6 +20,8 @@ import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { focusFirstWrong, isFieldError } from '../../shell/useForm';
 import { useOrgId } from '../assets/assets';
+import { RecordedWordsField } from '../assistance/RecordedWordsField';
+import { withWords, type RecordedWords } from '../assistance/recording';
 import { CreationConditions } from '../fieldRules/CreationConditions';
 import { useCreationConditions } from '../fieldRules/creation';
 import { fileBody } from '../files/files';
@@ -54,11 +56,12 @@ interface Props {
   draft: Draft;
   /** Whether the person comes back from the simple form. The focus then goes to the choice of the service. */
   isReturn: boolean;
+  words: RecordedWords;
   onWithoutService: (draft: Pick<Draft, 'asset' | 'place' | 'description'>) => void;
 }
 
 /** A request with the form of a service: the place, the service, its form, a summary, and one request in the end. */
-export function CatalogRequest({ draft, isReturn, onWithoutService }: Props) {
+export function CatalogRequest({ draft, words, isReturn, onWithoutService }: Props) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const navigate = useNavigate();
@@ -100,7 +103,7 @@ export function CatalogRequest({ draft, isReturn, onWithoutService }: Props) {
 
   const states = chosen ? evaluate(chosen.definition, answers) : [];
   const given = visibleAnswers(states, answers);
-  const hasEntries = Object.keys(answers).length > 0 || description.trim() !== ''
+  const hasEntries = Object.keys(answers).length > 0 || words.sound !== null || description.trim() !== ''
     || (chosen !== null && title.trim() !== chosen.service.title);
 
   const show = (next: Chosen) => {
@@ -110,7 +113,8 @@ export function CatalogRequest({ draft, isReturn, onWithoutService }: Props) {
   };
   const forget = () => {
     setChosen(null);
-    setDescription('');
+    // The recording stays, so its words stay too.
+    setDescription(words.transcript.data?.text ?? '');
     setAnswers({});
     setRefusals(NO_REFUSALS);
     setIsChecked(false);
@@ -184,15 +188,14 @@ export function CatalogRequest({ draft, isReturn, onWithoutService }: Props) {
         }
       }
 
+      const recordingId = await words.keep(what.service.categoryId);
       const body = bodyOf(what);
       const text = JSON.stringify(body);
       // After a repeated try the server only says that the request is there. The list shows it then.
       let address = REQUESTS_ADDRESS;
       try {
-        await sendOnce([orgId, body], async (headers) => {
-          const { id } = await unwrap(api.POST('/api/v1/orgs/{orgId}/requests', {
-            params: { path: { orgId } }, body: { ...body, ...creation.body }, headers,
-          }));
+        await sendOnce([orgId, body, recordingId], async (headers) => {
+          const { id } = await words.send({ ...body, ...creation.body }, recordingId, headers);
           address = requestAddress(id);
         });
       } catch (error) {
@@ -374,6 +377,13 @@ export function CatalogRequest({ draft, isReturn, onWithoutService }: Props) {
               onChange={(next) => {
                 setTitle(next);
                 drop('title');
+              }}
+            />
+            <RecordedWordsField
+              words={words} categoryId={chosen.service.categoryId} needsCategory
+              onWords={(text) => {
+                setDescription(withWords(description, text));
+                drop('description');
               }}
             />
             <TextArea

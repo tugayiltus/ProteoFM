@@ -35,6 +35,8 @@ export function useAmounts() {
       const [value, unit] = lengthOf(minutes);
       return write(value, { style: 'unit', unit, unitDisplay: 'long' });
     },
+    /** A share that the server has worked out. Its decimal stays, so that 49.7 % does not read like the 50 % that it misses. */
+    share: (percent: number) => write(percent / HUNDRED, { style: 'percent', maximumFractionDigits: 1 }),
     percent: (part: number, whole: number) => write(percentOf(part, whole) / HUNDRED, { style: 'percent', maximumFractionDigits: 0 }),
   };
 }

@@ -1,8 +1,10 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { ASSETS, BOOSTER, HISTORY, itemOf, MOTOR } from '../test/assets';
+import { onAssistance } from '../test/assistance';
 import { CALENDARS } from '../test/calendars';
 import { CATEGORIES } from '../test/categories';
+import { onChannels } from '../test/channels';
 import { onCleaning } from '../test/cleaning';
 import { LDAP, OIDC } from '../test/connections';
 import { onControls } from '../test/controls';
@@ -17,13 +19,16 @@ import { onFindings } from '../test/findings';
 import { galleryServer } from '../test/gallery';
 import { GUEST_LINKS, GUEST_PLACE, GUEST_STATUS } from '../test/guests';
 import { importAnswers } from '../test/imports';
+import { onInsights } from '../test/insights';
 import { answered, evidence, EVIDENCE_IDS, FAILED, INSPECTIONS, inspectionServer, LATE, LEAKING, OPEN, signature, SIGNED } from '../test/inspections';
 import { onIntegrations } from '../test/integrations';
 import { INVITATIONS, PHONE } from '../test/invitations';
 import { LINKS, REQUESTS } from '../test/joining';
 import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
 import { BUILDING, details, LOCATION_HISTORY, ROOM, SITE, TREE } from '../test/locations';
+import { onMachines } from '../test/machines';
 import { onMaintenance } from '../test/maintenance';
+import { onManuals } from '../test/manuals';
 import { onMeasurements } from '../test/measurements';
 import { LIMITED_MEMBERS, MEMBERS } from '../test/members';
 import { onMessages } from '../test/messages';
@@ -35,6 +40,7 @@ import { onParts, STOCK_RIGHTS } from '../test/parts';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
 import { onPermits } from '../test/permits';
 import { DATA_REQUESTS, OWN_REQUESTS } from '../test/personalData';
+import { pilotAnswers } from '../test/pilots';
 import { POLICIES } from '../test/policies';
 import { LEAKS, procedureServer } from '../test/procedures';
 import { onQuality } from '../test/quality';
@@ -46,6 +52,7 @@ import { onCatalogAdministration, POS_REQUEST } from '../test/requestCatalog';
 import { onRouting } from '../test/requestRouting';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { onResults } from '../test/results';
+import { riskAnswers } from '../test/risks';
 import { inspectionRounds } from '../test/rounds';
 import { onSecurity } from '../test/security';
 import { onSharing } from '../test/sharing';
@@ -126,6 +133,8 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/field-rules/conflicts`]: () => [conflictOf(CLEANING)],
     ...importAnswers(),
     ...reliabilityAnswers(),
+    ...riskAnswers(),
+    ...pilotAnswers(),
     [`GET /orgs/${NORTH.id}/invitations/options`]: () => ({ byPhone: true }),
     [`GET /orgs/${NORTH.id}/invitations`]: () => ({ items: INVITATIONS, total: 60 }),
     'GET /profile/data-requests': { items: OWN_REQUESTS, total: 60 },
@@ -246,9 +255,9 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onIntegrations(onOperationViews(onSharing(onReportSchedules(onDashboards(onReportCatalogue(onEnvironment(onPermits(onTranslations(onVendors(onMessages(onQuality(onMeasurements(
+  return onManuals(onInsights(onAssistance(onMachines(onChannels(onIntegrations(onOperationViews(onSharing(onReportSchedules(onDashboards(onReportCatalogue(onEnvironment(onPermits(onTranslations(onVendors(onMessages(onQuality(onMeasurements(
     onParts(onControls(onFindings(onFieldService(onSecurity(onCleaning(onWorkforce(onMeters(onRouting(onMaintenance(onCatalogAdministration(api)))))))))),
-  ))))))))))))));
+  )))))))))))))))))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */

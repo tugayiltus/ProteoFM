@@ -18,10 +18,12 @@ public sealed partial class OutboundTests
 
     // The code that opens a connection to another machine, without the one to the database. The parts of the installation
     // (scanner, image service, file storage) and the systems that the operator approves: identity providers, the mail
-    // server, the translation service and the receivers of events.
+    // server, the translation service and the receivers of events. The servers for recordings and drafts are the ones that
+    // an administrator turned on for the organization (ADR-0080).
     private static readonly string[] Connections =
     [
-        "ProteoFM.Api/Auth/OidcSchemes.cs", "ProteoFM.Modules/Files/ClamAvScanner.cs",
+        "ProteoFM.Api/Auth/OidcSchemes.cs", "ProteoFM.Modules/Assistance/DraftProvider.cs",
+        "ProteoFM.Modules/Assistance/TranscriptionProvider.cs", "ProteoFM.Modules/Files/ClamAvScanner.cs",
         "ProteoFM.Modules/Files/ImageServiceClient.cs", "ProteoFM.Modules/Files/ObjectStorage.cs",
         "ProteoFM.Modules/Identity/Federation/ApprovedDestinations.cs", "ProteoFM.Modules/Identity/Federation/LdapDirectory.cs",
         "ProteoFM.Modules/Identity/Federation/OidcMetadata.cs", "ProteoFM.Modules/Integrations/PublicAddresses.cs",

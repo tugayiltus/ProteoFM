@@ -4,10 +4,13 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { isAllowedIn } from '../../api/session';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useDates } from '../../shell/useDates';
+import { useSignedIn } from '../../shell/useSignedIn';
 import { startOfDay } from '../../shell/zonedTime';
 import { DayInput } from '../assets/DayInput';
+import { ExplainLink } from '../insights/ExplainLink';
 import { ReadingChart, type ChartLimit } from '../meters/ReadingChart';
 import { withDay, type Period } from '../reports/period';
 import { gapDays, withLines } from './gaps';
@@ -60,10 +63,12 @@ function Course({ details: { measurement: { name, unit }, intervalDays }, series
 export function MeasurementCourse({ details }: { details: MeasurementDetails }) {
   const { t } = useTranslation();
   const { timeZone } = useDates();
+  const account = useSignedIn();
+  const { id, facilityId } = details.measurement;
   const [period, setPeriod] = useState<Period>({ today: false, from: null, to: null });
   const { from, to } = period;
   const { data, error } = useMeasurementSeries(
-    details.measurement.id,
+    id,
     from && startOfDay(from, timeZone),
     // The last day belongs to the choice, and the server leaves out the end.
     to && startOfDay(to, timeZone, 1),
@@ -84,6 +89,7 @@ export function MeasurementCourse({ details }: { details: MeasurementDetails }) 
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && <Course details={details} series={data} />}
+      <HStack><ExplainLink subject={{ meterId: id, from, to }} isAllowed={isAllowedIn(account, 'ManageWorkOrders', facilityId)} /></HStack>
     </VStack>
   );
 }

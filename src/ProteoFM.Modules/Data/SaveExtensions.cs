@@ -28,9 +28,17 @@ internal static class SaveExtensions
             throw new RejectedException(RejectionKind.Conflict, duplicateCode);
         }
         catch (DbUpdateException exception)
+            when (exception.InnerException is PostgresException
+            {
+                SqlState: PostgresErrorCodes.ExclusionViolation, ConstraintName: ChannelConfiguration.OneMachineAtATime,
+            })
+        {
+            throw new RejectedException(RejectionKind.Conflict, duplicateCode);
+        }
+        catch (DbUpdateException exception)
             when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.ExclusionViolation })
         {
-            // Only the bookings have such a rule: two of one person overlap.
+            // Otherwise only the bookings have such a rule: two of one person overlap.
             throw new RejectedException(RejectionKind.Conflict, ScheduleRefusals.Overlap);
         }
     }

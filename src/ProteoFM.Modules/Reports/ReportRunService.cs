@@ -78,6 +78,7 @@ public sealed class ReportRunService(
             },
             cancellationToken);
 
+    /// <param name="language">The language that is open in the app. It counts only when the schedule names none.</param>
     public Task<ExportedFile> DownloadAsync(
         ActiveSession active, Guid id, string? language, CancellationToken cancellationToken)
     {
@@ -94,7 +95,8 @@ public sealed class ReportRunService(
             }
 
             // Refuses a recipient whose right was removed after the message.
-            var file = await files.WriteAsync(active, grants, run.ReportId, run.Filter, run.Format, language, token);
+            var file = await files.WriteAsync(
+                active, grants, run.ReportId, run.Filter, run.Format, run.Language ?? language, token);
             if (run.DownloadedAt is null)
             {
                 run.DownloadedAt = now;

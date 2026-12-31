@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProteoFM.Images;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Assistance;
 using ProteoFM.Modules.Automation;
 using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Controls;
@@ -30,8 +31,10 @@ using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.LocationSharing;
 using ProteoFM.Modules.Locations;
+using ProteoFM.Modules.Machines;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Maintenance;
+using ProteoFM.Modules.Manuals;
 using ProteoFM.Modules.Measurements;
 using ProteoFM.Modules.Messaging;
 using ProteoFM.Modules.Meters;
@@ -48,6 +51,7 @@ using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Security;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Sms;
+using ProteoFM.Modules.Telemetry;
 using ProteoFM.Modules.Translations;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.Vendors;
@@ -122,6 +126,8 @@ public static class ModuleServices
         services.AddOptions<SecurityOptions>().BindConfiguration(SecurityOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<IntegrationOptions>().BindConfiguration(IntegrationOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<TelemetryOptions>().BindConfiguration(TelemetryOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddLogging(QuietLibraries);
         services.AddDataProtection().SetApplicationName(ApplicationName);
@@ -213,6 +219,13 @@ public static class ModuleServices
             .AddSingleton<OidcMetadata>()
             .AddSingleton<LdapDirectory>()
             .AddScoped<TranslationSettingsService>()
+            .AddSingleton<AssistanceSecrets>().AddScoped<AssistanceSettingsService>()
+            .AddScoped<AssistanceGate>().AddScoped<TranscriptService>()
+            .AddScoped<SuggestionAccess>().AddScoped<SuggestionSources>().AddScoped<SuggestionGrounds>()
+            .AddScoped<SuggestionOrigins>()
+            .AddScoped<AssetMatcher>().AddScoped<SuggestionReader>().AddScoped<SuggestionService>()
+            .AddScoped<SuggestionApproval>()
+            .AddScoped<InsightSources>().AddScoped<InsightOrigins>().AddScoped<InsightService>()
             .AddSingleton<DirectoryLoginLimit>()
             .AddScoped<OrganizationAccess>()
             .AddScoped<OrganizationReader>()
@@ -260,6 +273,13 @@ public static class ModuleServices
             .AddScoped<DowntimeReader>()
             .AddScoped<DowntimeService>()
             .AddScoped<ReliabilityService>()
+            .AddScoped<RiskHistory>()
+            .AddScoped<RiskReader>()
+            .AddScoped<RiskReviewService>()
+            .AddScoped<IntervalProposalService>()
+            .AddScoped<ConditionPilotService>()
+            .AddScoped<FailureAnalysisService>()
+            .AddScoped<ProductionService>()
             .AddScoped<EvidenceCheck>()
             .AddScoped<ClosureService>()
             .AddScoped<PostponeService>()
@@ -350,6 +370,7 @@ public static class ModuleServices
             .AddScoped<ServiceZoneService>()
             .AddScoped<QualificationService>()
             .AddScoped<DeputyFinder>().AddScoped<LeaveImpactReader>().AddScoped<LeavePlanners>().AddScoped<LeaveService>()
+            .AddScoped<OutsideComparison>().AddScoped<OutsideConflictService>()
             .AddScoped<AffectedWorkReader>()
             .AddScoped<ScheduleReader>()
             .AddScoped<BookingService>()
@@ -478,6 +499,10 @@ public static class ModuleServices
             .AddScoped<WindowNeedService>()
             .AddScoped<ProposalService>()
             .AddScoped<ProcedureService>()
+            .AddScoped<ManualService>()
+            .AddScoped<ManualSuggestionService>()
+            .AddScoped<ManualCopyService>()
+            .AddScoped<ProcedureSourceService>()
             .AddSingleton(_ => ProcedureGallery.Load())
             .AddScoped<GalleryService>()
             .AddScoped<AssetReader>()
@@ -512,15 +537,26 @@ public static class ModuleServices
             .AddScoped<ConnectorService>()
             .AddScoped<OrderInbox>()
             .AddScoped<PartInbox>()
+            .AddScoped<PeopleInbox>()
+            .AddScoped<OutsidePersonService>()
             .AddScoped<QuickPartService>()
             .AddScoped<SkuReviewService>()
             .AddScoped<IErpAdapter, FakeErpAdapter>()
             .AddScoped<ErpSyncService>()
+            .AddScoped<ILedgerAdapter, FakeLedgerAdapter>()
+            .AddScoped<LedgerService>()
             .AddScoped<DatasetService>()
             .AddScoped<InboxProcessor>()
             .AddScoped<InboxComparer>()
             .AddScoped<InboxService>()
             .AddScoped<InboxAdministration>()
+            .AddScoped<ChannelReader>()
+            .AddScoped<ChannelService>().AddScoped<SampleIntake>().AddScoped<SampleService>()
+            .AddScoped<SampleReader>().AddScoped<ChannelCheckService>().AddScoped<MeterFeed>()
+            .AddScoped<SeriesCalculator>().AddScoped<SeriesReader>()
+            .AddScoped<MachineSettlement>().AddScoped<MachineEventService>().AddScoped<MachineCodeService>()
+            .AddScoped<MachineDeviceService>().AddScoped<MachineEventReader>().AddScoped<MachineReviewService>()
+            .AddScoped<AssetSignalReader>()
             .AddSingleton<WebhookSecrets>()
             .AddScoped<WebhookWriter>()
             .AddScoped<DeliveryService>();
@@ -546,7 +582,8 @@ public static class ModuleServices
             .AddScoped<DependencyLinks>().AddScoped<CorrectiveWork>().AddScoped<EnvironmentCases>().AddSingleton<EnvironmentSweep>()
             .AddScoped<SharingFactReader>().AddSingleton<SharingSweep>()
             .AddSingleton<ReportSweep>()
-            .AddSingleton<IntegrationSweep>();
+            .AddSingleton<IntegrationSweep>().AddSingleton<SampleSweep>().AddSingleton<ConnectionSweep>()
+            .AddScoped<RiskHistory>().AddSingleton<RiskSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
     public static IServiceCollection AddFileUpkeep(this IServiceCollection services)
@@ -554,13 +591,16 @@ public static class ModuleServices
         services.AddOptions<ScannerOptions>().BindConfiguration(ScannerOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         return services.AddSingleton<IFileScanner, ClamAvScanner>().AddSingleton<ScannerProof>().AddSingleton<FileScanSweep>()
-            .AddSingleton<FileCleanup>().AddSingleton<AnswerFileSweep>().AddSingleton<FileStatusReader>();
+            .AddSingleton<FileCleanup>().AddSingleton<AnswerFileSweep>().AddSingleton<TranscriptSweep>()
+            .AddSingleton<AnalysisSweep>()
+            .AddSingleton<FileStatusReader>();
     }
 
     /// <summary>Registers event delivery. Only the worker process calls this.</summary>
     public static IServiceCollection AddOutboxProcessing(this IServiceCollection services)
     {
         services.AddApprovedClient(LibreTranslateProvider.HttpClientName);
+        services.AddApprovedClient(HttpTranscriptionProvider.HttpClientName);
         services.AddApprovedClient(WebhookClient.HttpClientName)
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
             {
@@ -619,9 +659,18 @@ public static class ModuleServices
             .AddScoped<TranslationSources>()
             .AddScoped<TranslationProtection>()
             .AddScoped<IOutboxConsumer, TranslationDelivery>()
+            .AddScoped<IOutboxConsumer, TranscriptDelivery>().AddScoped<AssistanceGate>()
+            .AddScoped<IOutboxConsumer, ManualStepDelivery>()
+            .AddScoped<IOutboxConsumer, SuggestionDelivery>().AddScoped<SuggestionGrounds>()
+            .AddScoped<SuggestionOrigins>()
+            .AddScoped<IOutboxConsumer, InsightDelivery>().AddScoped<InsightOrigins>()
+            .AddSingleton<ITranscriptionProvider, HttpTranscriptionProvider>()
+            .AddSingleton<IDraftProvider, HttpDraftProvider>()
+            .AddSingleton<AssistanceSecrets>()
             .AddSingleton<WebhookSecrets>()
             .AddScoped<WebhookClient>()
             .AddScoped<IOutboxConsumer, WebhookDelivery>()
+            .AddScoped<IOutboxConsumer, LedgerDelivery>()
             .AddScoped<SlaClock>()
             .AddScoped<CostRecorder>()
             .AddScoped<WorkTimer>()

@@ -92,6 +92,34 @@ public sealed class OperationAccessTests(DatabaseFixture database) : OperationTe
     }
 
     [Fact]
+    public async Task WithoutTheRightToSeePersonsAServiceJobShowsNeitherItsArrivalNorItsStart()
+    {
+        const string Export = "reports/operations/OP02/export?format=Csv&language=en";
+        const string Hidden = "No permission";
+        var planner = (await SignInAsync("planner", Role.Planner)).Client;
+        var work = await AddClosedAsync();
+        await SpendAsync(work, Member, 20);
+        await VisitAsync(work, Now.AddMinutes(-605));
+
+        var (known, seen) = (Assert.Single((await Admin.OperationAsync("OP02")).Rows),
+            Assert.Single((await planner.OperationAsync("OP02")).Rows));
+
+        Assert.Equal(Now.AddMinutes(-605), known.At("ArrivedAt"), TimeSpan.FromMilliseconds(1));
+        Assert.Equal(Now.AddMinutes(-600), known.At("StartedAt"), TimeSpan.FromMilliseconds(1));
+        Assert.Equal(("NoRight", "NoRight"), (seen.Gap("ArrivedAt"), seen.Gap("StartedAt")));
+        Assert.Equal((JsonValueKind.Null, JsonValueKind.Null),
+            (seen.Cells["ArrivedAt"].GetProperty("at").ValueKind, seen.Cells["StartedAt"].GetProperty("at").ValueKind));
+
+        var listed = Assert.Single(ItemsOf((await planner.TryWorksAsync("OP02", "Works")).Body));
+        Assert.True(listed.GetProperty("hidesPerson").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, listed.GetProperty("workMinutes").ValueKind);
+
+        Assert.DoesNotContain(
+            Hidden, Encoding.UTF8.GetString(await Admin.ReadBytesAsync(Export)), StringComparison.Ordinal);
+        Assert.Equal(3, Encoding.UTF8.GetString(await planner.ReadBytesAsync(Export)).Split(Hidden).Length);
+    }
+
+    [Fact]
     public async Task TheTimeOfThreePeopleIsShownToSomebodyWhoSeesNoPersons()
     {
         var planner = (await SignInAsync("planner", Role.Planner)).Client;
@@ -194,7 +222,9 @@ public sealed class OperationAccessTests(DatabaseFixture database) : OperationTe
         Assert.Equal(NotFound, (await Admin.TryWorksAsync("OP01", "Completed", "nothing")).Refusal);
         Assert.Equal(["figure"], (await Admin.TryWorksAsync("OP01", "NetMinutes")).Fields);
         Assert.Equal(["figure"], (await Admin.TryWorksAsync("OP01", "99")).Fields);
-        Assert.Equal(Refused("report.range"), (await Admin.TryOperationAsync("OP01", "&from=2025-01-01&to=2026-03-01")).Refusal);
+        Assert.Equal(
+            (HttpStatusCode.UnprocessableEntity, "report.range"),
+            (await Admin.TryOperationAsync("OP01", "&from=2025-01-01&to=2026-03-01")).Refusal);
     }
 
     /// <summary>The work stays at the former site of its asset, so whoever has only the new site knows nothing of it.</summary>
@@ -245,6 +275,24 @@ public sealed class OperationAccessTests(DatabaseFixture database) : OperationTe
 
         Assert.Equal((team, "NoRight"), (row.Text("Team"), row.Gap("Person")));
     }
+
+    /// <summary>The technician was at the work, without the rules for whoever plans or begins a visit.</summary>
+    private Task<object?> VisitAsync(Guid work, DateTimeOffset arrivedAt) => Organization.ExecuteAsync(
+        """
+        WITH shift AS (
+            INSERT INTO org.shifts (id, tenant_id, facility_id, name, start_minute, end_minute, weekdays, is_active,
+                created_at, version)
+            VALUES (gen_random_uuid(), $1, $2, 'Visits', 480, 960, ARRAY[1], true, now(), 1) RETURNING id),
+        booking AS (
+            INSERT INTO org.bookings (id, tenant_id, work_order_id, membership_id, shift_id, shift_on, starts_at, ends_at,
+                is_automatic, created_by, created_at, version)
+            SELECT gen_random_uuid(), $1, $3, $4, shift.id, current_date, $5, $5 + interval '1 hour', false,
+                gen_random_uuid(), now(), 1
+            FROM shift RETURNING id)
+        INSERT INTO org.visits (id, tenant_id, booking_id, arrived_at, created_by, created_at, version)
+        SELECT gen_random_uuid(), $1, booking.id, $5, gen_random_uuid(), now(), 1 FROM booking
+        """,
+        Organization.Id, Organization.FacilityId, work, Member, arrivedAt);
 
     /// <summary>The pump goes to another site, while a team of the first one still has the work of a moved period.</summary>
     private async Task<(Guid Site, DateOnly Period, string Team, string Number)> MoveAssetWithOpenWorkAsync()

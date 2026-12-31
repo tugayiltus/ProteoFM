@@ -8,10 +8,12 @@ interface Props {
   input: ReturnType<Form<string>['field']>;
   /** What the downtime has already. It stays a choice when it is not active any more. */
   present: DowntimeValues['failureMode'];
+  /** Whether the record needs it. A downtime can be recorded before anybody knows it. */
+  isRequired?: boolean;
 }
 
 /** How the asset broke, chosen from the list of the organization. */
-export function FailureModeField({ input: { value, onChange, ...input }, present }: Props) {
+export function FailureModeField({ input: { value, onChange, ...input }, present, isRequired = false }: Props) {
   const { t } = useTranslation();
   const { data, error } = useActiveFailureModes();
   const active = data ?? [];
@@ -22,7 +24,7 @@ export function FailureModeField({ input: { value, onChange, ...input }, present
       <Selector
         {...input}
         label={t('failureModes.mode')}
-        placeholder={t('reliability.unknown')}
+        placeholder={t(isRequired ? 'common.choose' : 'reliability.unknown')}
         value={value || null}
         options={modes.map(({ id, name }) => ({ value: id, label: name }))}
         onChange={(next) => onChange(next ?? '')}

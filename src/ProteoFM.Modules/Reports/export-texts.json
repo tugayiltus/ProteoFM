@@ -200,7 +200,8 @@
         "Asset": "Asset",
         "WorkOrder": "Work order",
         "Department": "Department",
-        "Kind": "Kind"
+        "Kind": "Kind",
+        "Currency": "Currency"
       },
       "kinds": {
         "Labour": "Labour",
@@ -617,7 +618,8 @@
         "Asset": "Anlage",
         "WorkOrder": "Arbeitsauftrag",
         "Department": "Abteilung",
-        "Kind": "Art"
+        "Kind": "Art",
+        "Currency": "Währung"
       },
       "kinds": {
         "Labour": "Arbeitszeit",
@@ -1034,7 +1036,8 @@
         "Asset": "Activo",
         "WorkOrder": "Orden de trabajo",
         "Department": "Departamento",
-        "Kind": "Tipo"
+        "Kind": "Tipo",
+        "Currency": "Moneda"
       },
       "kinds": {
         "Labour": "Mano de obra",
@@ -1451,7 +1454,8 @@
         "Asset": "Équipement",
         "WorkOrder": "Ordre de travail",
         "Department": "Service",
-        "Kind": "Type"
+        "Kind": "Type",
+        "Currency": "Devise"
       },
       "kinds": {
         "Labour": "Main-d’œuvre",
@@ -1868,7 +1872,8 @@
         "Asset": "Varlık",
         "WorkOrder": "İş emri",
         "Department": "Bölüm",
-        "Kind": "Tür"
+        "Kind": "Tür",
+        "Currency": "Para birimi"
       },
       "kinds": {
         "Labour": "İşçilik",

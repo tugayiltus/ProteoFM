@@ -265,3 +265,69 @@ internal sealed class WorkSupportRequestConfiguration : IEntityTypeConfiguration
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+internal sealed class OutsidePersonConfiguration : IEntityTypeConfiguration<OutsidePerson>
+{
+    public void Configure(EntityTypeBuilder<OutsidePerson> builder)
+    {
+        builder.ToTable("outside_people", Schemas.Organization);
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id, row.MembershipId });
+        builder.Property(row => row.SourceSystem).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.OutsideId).HasMaxLength(Lengths.Key);
+        builder.HasIndex(row => new { row.TenantId, row.SourceSystem, row.OutsideId }).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.SourceSystem, row.MembershipId }).IsUnique();
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.MembershipId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal static class OutsideEntryConfiguration
+{
+    /// <summary>The conditions that both kinds of entries share.</summary>
+    public static void IsOutsideEntry<TEntry>(this EntityTypeBuilder<TEntry> builder, string table, Action<TableBuilder<TEntry>> own)
+        where TEntry : OutsideEntry
+    {
+        builder.ToTable(table, Schemas.Organization, checks =>
+        {
+            checks.HasCheckConstraint($"ck_{table}_conflict", "(review = 'None') = (conflict IS NULL)");
+            checks.HasCheckConstraint(
+                $"ck_{table}_decision",
+                "(review IN ('Accepted', 'Ignored')) = (decided_at IS NOT NULL) AND (decided_at IS NULL) = (decided_by IS NULL)");
+            own(checks);
+        });
+        builder.Property(row => row.SourceSystem).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.RecordKey).HasMaxLength(Lengths.Key);
+        builder.Property(row => row.Review).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Conflict).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.SourceSystem, row.RecordKey }).IsUnique();
+
+        // The entry belongs to the person that the outside number means, and to nobody else.
+        builder.HasOne<OutsidePerson>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.OutsidePersonId, row.MembershipId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id, row.MembershipId }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class OutsideAvailabilityConfiguration : IEntityTypeConfiguration<OutsideAvailability>
+{
+    public void Configure(EntityTypeBuilder<OutsideAvailability> builder)
+    {
+        builder.IsOutsideEntry("outside_availabilities", table =>
+            table.HasCheckConstraint("ck_outside_availabilities_period", "starts_at < ends_at"));
+        builder.Property(row => row.State).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.HasIndex(row => new { row.TenantId, row.MembershipId, row.EndsAt });
+    }
+}
+
+internal sealed class OutsideCertificateConfiguration : IEntityTypeConfiguration<OutsideCertificate>
+{
+    public void Configure(EntityTypeBuilder<OutsideCertificate> builder)
+    {
+        builder.IsOutsideEntry("outside_certificates", table =>
+            table.HasCheckConstraint("ck_outside_certificates_days", "valid_until IS NULL OR valid_from <= valid_until"));
+        builder.HasIndex(row => new { row.TenantId, row.MembershipId, row.SkillId });
+        builder.HasOne<Skill>().WithMany().HasForeignKey(row => new { row.TenantId, row.SkillId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
