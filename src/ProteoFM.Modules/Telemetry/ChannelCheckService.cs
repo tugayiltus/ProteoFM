@@ -51,8 +51,7 @@ public sealed class ChannelCheckService(
             var channel = await channels.FindAsync(scope, id, token);
             var item = (await channels.ReadItemsAsync([channel], token))[0];
             var received = await context.Samples.Where(row => row.ChannelId == id)
-                .OrderByDescending(row => row.ObservedAt).Select(row => (DateTimeOffset?)row.ReceivedAt)
-                .FirstOrDefaultAsync(token);
+                .MaxAsync(row => (DateTimeOffset?)row.ReceivedAt, token);
             return new ChannelConnection(await FindStateAsync(channel, item, token), item.LastSampleAt, received);
         }, cancellationToken);
 

@@ -33,7 +33,7 @@ public sealed record InboxDetails(InboxItem Item, NewInboxEvent Content);
 /// <summary>Shows the administrator what came in, repeats what failed and puts away what is not needed.</summary>
 public sealed class InboxAdministration(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, InboxProcessor processor,
-    EventRecorder events)
+    EventRecorder events, TimeProvider clock)
 {
     public Task<Page<InboxItem>> ListAsync(
         ActiveSession active, InboxState? state, Guid? connectorId, PageRequest page, CancellationToken cancellationToken)
@@ -71,9 +71,7 @@ public sealed class InboxAdministration(
                 return entry;
             }
 
-            var madeBy = await context.Connectors.Where(row => row.Id == entry.ConnectorId)
-                .Select(row => row.CreatedBy).SingleAsync(token);
-            return await processor.ApplyAsync(entry, madeBy, active.UserId, token);
+            return await processor.ApplyAsync(entry, await ConnectorForAsync(entry, token), active.UserId, token);
         }, cancellationToken);
 
     public Task<InboxItem> DismissAsync(
@@ -109,6 +107,20 @@ public sealed class InboxAdministration(
             await context.SaveChangesAsync(token);
             return (await DescribeAsync([after], token))[0];
         }, cancellationToken);
+
+    /// <summary>
+    /// The sites of a connection never change, so a person replaces one that is too narrow. The open connection of the same
+    /// system counts when it could send the entry itself, and otherwise the one that brought it.
+    /// </summary>
+    private async Task<Connector> ConnectorForAsync(InboxEvent entry, CancellationToken cancellationToken)
+    {
+        var ofSystem = await context.Connectors.AsNoTracking().Where(row => row.SourceSystem == entry.SourceSystem)
+            .ToListAsync(cancellationToken);
+        var scope = NewInboxEvent.ScopeOf(entry.Kind);
+        return ofSystem.Find(row =>
+                row.IsOpenAt(clock.GetUtcNow()) && row.Has(scope) && row.FacilityIds.Contains(entry.FacilityId))
+            ?? ofSystem.Single(row => row.Id == entry.ConnectorId);
+    }
 
     private async Task<InboxEvent> FindAsync(Guid id, CancellationToken cancellationToken) =>
         await context.InboxEvents.SingleOrDefaultAsync(row => row.Id == id, cancellationToken)

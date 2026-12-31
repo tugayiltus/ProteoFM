@@ -51,23 +51,23 @@ public sealed class InboxProcessor(
         };
         context.Add(entry);
         await context.SaveChangesAsync(cancellationToken);
-        return (isLate ? entry : await ApplyAsync(entry, connector.CreatedBy, null, cancellationToken), false);
+        return (isLate ? entry : await ApplyAsync(entry, connector, null, cancellationToken), false);
     }
 
     /// <summary>Tries a stored entry and writes down how it ended.</summary>
     /// <param name="stored">The entry. It is already in the database.</param>
-    /// <param name="madeBy">The person who made the connection. New records name this person.</param>
+    /// <param name="connector">The connection whose sites count. New records name the person who made it.</param>
     /// <param name="actor">The person who repeats the entry, or empty when it just came.</param>
     /// <param name="cancellationToken">Ends the transaction.</param>
     internal async Task<InboxEvent> ApplyAsync(
-        InboxEvent stored, Guid madeBy, Guid? actor, CancellationToken cancellationToken)
+        InboxEvent stored, Connector connector, Guid? actor, CancellationToken cancellationToken)
     {
-        var (id, connectorId) = (stored.Id, stored.ConnectorId);
+        var (id, connectorId) = (stored.Id, connector.Id);
         var transaction = context.Database.CurrentTransaction!;
         await transaction.CreateSavepointAsync(Savepoint, cancellationToken);
         try
         {
-            await ApplyContentAsync(stored, madeBy, cancellationToken);
+            await ApplyContentAsync(stored, connector, cancellationToken);
             Finish(stored, InboxState.Applied, null);
             events.Audit("inbox_event.applied", InboxEvent.Subject, id, actor, new { connectorId, stored.PurchaseOrderId });
             await context.SaveChangesAsync(cancellationToken);
@@ -85,13 +85,13 @@ public sealed class InboxProcessor(
         }
     }
 
-    private Task ApplyContentAsync(InboxEvent entry, Guid madeBy, CancellationToken cancellationToken)
+    private Task ApplyContentAsync(InboxEvent entry, Connector connector, CancellationToken cancellationToken)
     {
         var content = NewInboxEvent.Read(entry.Payload);
         return entry.Kind switch
         {
-            InboxKind.Order => orders.ApplyAsync(entry, madeBy, content.Order!, cancellationToken),
-            InboxKind.Catalog => parts.ApplyCatalogAsync(entry, madeBy, content.Catalog!, cancellationToken),
+            InboxKind.Order => orders.ApplyAsync(entry, connector.CreatedBy, content.Order!, cancellationToken),
+            InboxKind.Catalog => parts.ApplyCatalogAsync(entry, connector, content.Catalog!, cancellationToken),
             InboxKind.Stock => parts.ApplyStockAsync(entry, content.Stock!, cancellationToken),
             _ => throw new InvalidOperationException($"No rules for entries of the kind {entry.Kind}."),
         };

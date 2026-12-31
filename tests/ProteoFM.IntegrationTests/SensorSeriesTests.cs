@@ -157,6 +157,44 @@ public sealed class SensorSeriesTests(DatabaseFixture database) : ChannelTestBas
     }
 
     [Fact]
+    public async Task ACounterThatFellCountsForNothingOnALaterDayToo()
+    {
+        var channel = await AddHourlyAsync(await AddEnergyMeterAsync(), Main);
+        var key = await ConnectAsync();
+        var first = Yesterday.AddDays(-1);
+        await StoreHourlyAsync(key, Main, At(first, 0), Counting(1000, 3));
+        await StoreHourlyAsync(key, Main, At(first, 3 * 60), Counting(3, (2 * HoursOfADay) - 3));
+
+        var both = await SeriesAsync($"channels/{channel}", first, Yesterday);
+        var alone = await SeriesAsync($"channels/{channel}", Yesterday);
+
+        Assert.Equal(2m, SumOf(both).Use);
+        Assert.Null(SumOf(alone).Use);
+        var part = Assert.Single(PartsOf(alone));
+        Assert.Equal(HoursOfADay, part.GetProperty("lower").GetInt32());
+        Assert.Equal(PartsOf(both)[1].GetRawText(), part.GetRawText());
+    }
+
+    [Fact]
+    public async Task AValueUnderTheStartOfAnEarlierResetCountsForNothing()
+    {
+        var meter = await AddEnergyMeterAsync();
+        var channel = await AddHourlyAsync(meter, Main);
+        var key = await ConnectAsync();
+        var start = Now;
+        await StoreAsync(key, SampleOf(Main, start, 500));
+        await GoToAsync(start.AddHours(2));
+        Assert.Equal(HttpStatusCode.OK, (await ResetAsync(meter, 100, at: start.AddHours(1))).Status);
+        await GoToAsync(start.AddDays(3));
+        await StoreHourlyAsync(key, Main, At(Yesterday), 5, 6);
+
+        var series = await SeriesAsync($"channels/{channel}", Yesterday);
+
+        Assert.Null(SumOf(series).Use);
+        Assert.Equal(2, Assert.Single(PartsOf(series)).GetProperty("lower").GetInt32());
+    }
+
+    [Fact]
     public async Task ReadingsByHandAreSharedOutOverTheirDays()
     {
         var meter = await AddEnergyMeterAsync();

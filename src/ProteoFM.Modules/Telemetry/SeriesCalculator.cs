@@ -84,12 +84,11 @@ public sealed class SeriesCalculator(ProteoDbContext context, TimeProvider clock
         {
             var span = spans[number];
             var (first, end) = (span.FromAt - span.Pause, span.UntilAt + span.Pause);
-            epochs.AddRange(resets[span.Meter.Id].ToEpochs(number, end));
             var conversion = SampleUnits.Find(span.Channel.Quantity, span.Meter.Unit, span.Unit) ?? Conversion.None;
-            points.AddRange(resets[span.Meter.Id].Where(row => row.ObservedAt >= first && row.ObservedAt < end)
-                .Select(row => new SumPoint(
-                    number, row.Epoch, row.ObservedAt,
-                    decimal.Round(conversion.Apply(row.Value), SampleValues.Decimals), false)));
+            var turns = resets[span.Meter.Id].ToEpochs(number, end, conversion).ToList();
+            epochs.AddRange(turns);
+            points.AddRange(turns.Where(row => row.FromAt >= first && row.FromAt < end)
+                .Select(row => new SumPoint(number, row.Epoch, row.FromAt, row.StartValue, false)));
         }
     }
 

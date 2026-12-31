@@ -15,6 +15,9 @@ internal sealed partial class OutboxWorker(
     private static readonly TimeSpan IdleDelay = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan OutageDelay = TimeSpan.FromSeconds(10);
 
+    // So many organizations can have a slow receiver before the messages of the others wait.
+    private const int WebhookLoops = 4;
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         if (outbound.Value.Paused)
@@ -22,14 +25,36 @@ internal sealed partial class OutboxWorker(
             LogPaused(logger);
         }
 
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+        await Task.WhenAll(
+        [
+            RunAsync(ProcessAndBeatAsync, stop),
+            .. Enumerable.Range(0, WebhookLoops).Select(_ => RunAsync(processor.ProcessWebhookAsync, stop)),
+        ]);
+    }
+
+    /// <summary>One loop that fails ends the others too, so the error ends the process as it does with a single loop.</summary>
+    private async Task RunAsync(Func<CancellationToken, Task<int>> process, CancellationTokenSource stop)
+    {
+        try
+        {
+            await RepeatAsync(process, stop.Token);
+        }
+        catch
+        {
+            await stop.CancelAsync();
+            throw;
+        }
+    }
+
+    private async Task RepeatAsync(Func<CancellationToken, Task<int>> process, CancellationToken stoppingToken)
+    {
         while (!stoppingToken.IsCancellationRequested)
         {
             var delay = IdleDelay;
             try
             {
-                var count = await processor.ProcessBatchAsync(stoppingToken);
-                await BeatAsync(stoppingToken);
-                if (count > 0)
+                if (await process(stoppingToken) > 0)
                 {
                     continue;
                 }
@@ -43,6 +68,14 @@ internal sealed partial class OutboxWorker(
 
             await Task.Delay(delay, clock, stoppingToken);
         }
+    }
+
+    /// <summary>Only this loop beats, because the others would hide that it is stuck.</summary>
+    private async Task<int> ProcessAndBeatAsync(CancellationToken cancellationToken)
+    {
+        var count = await processor.ProcessBatchAsync(cancellationToken);
+        await BeatAsync(cancellationToken);
+        return count;
     }
 
     private async Task BeatAsync(CancellationToken cancellationToken)

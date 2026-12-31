@@ -169,6 +169,76 @@ public sealed class BudgetFigureTests(DatabaseFixture database) : AnnualBudgetTe
             FigureOf((await FiguresAsync(Admin, budget, $"?facilityId={other}")).GetProperty("total")));
     }
 
+    /// <summary>
+    /// Goods of an order that go to another site are bound there, and their use is a cost there. No transfer changes what is
+    /// left of both together.
+    /// </summary>
+    [Fact]
+    public async Task GoodsThatMoveToAnotherSiteAreBoundThere()
+    {
+        var other = await Admin.AddFacilityAsync("NORTH");
+        var side = await AddBinAsync(other);
+        var budget = await ApproveNewAsync(LineOf(20000), LineOf(20000, facility: other));
+        var work = await StartWorkAsync(Machine);
+        await IssueAsync(work, 10);
+        await ReceiveAsync(await OrderAsync(40, 500), 40);
+        Assert.Equal((20000m, 0m, 0m, 20000m), await SiteAsync(budget, other));
+
+        await TransferAsync(Shelf, side, 30);
+        Assert.Equal((20000m, 5000m, 5000m, 10000m), await SiteAsync(budget, Organization.FacilityId));
+        Assert.Equal((20000m, 0m, 15000m, 5000m), await SiteAsync(budget, other));
+        Assert.Equal((40000m, 5000m, 20000m, 15000m), await TotalAsync(budget));
+        var line = Assert.Single(ItemsOf(await Admin.ReadAsync($"{AnnualBudgets}/{budget}/commitments?facilityId={other}")));
+        Assert.Equal(
+            (other, 30m, 15000m, true),
+            (line.GetProperty("facilityId").GetGuid(), NumberOf(line, "quantity"), NumberOf(line, "amount"),
+                line.GetProperty("isReceived").GetBoolean()));
+
+        // The technician has one running timer, so the first work rests.
+        await ActAsync(Technician, work, "hold", version => new { version, reason = "Parts" });
+        await Organization.GrantAsync(Member, other, Role.Technician);
+        await IssueAsync(await StartWorkAsync(null, new { facilityId = other }), 10, side);
+        Assert.Equal((20000m, 5000m, 10000m, 5000m), await SiteAsync(budget, other));
+        Assert.Equal((40000m, 10000m, 15000m, 15000m), await TotalAsync(budget));
+
+        await TransferAsync(side, Shelf, 20);
+        Assert.Equal((20000m, 5000m, 15000m, 0m), await SiteAsync(budget, Organization.FacilityId));
+        Assert.Equal((20000m, 5000m, 0m, 15000m), await SiteAsync(budget, other));
+    }
+
+    /// <summary>The goods came by an order of the first site, so whoever may not see it learns only that something is hidden.</summary>
+    [Fact]
+    public async Task GoodsOfAHiddenOrderOfAnotherSiteAreNotTold()
+    {
+        var other = await Admin.AddFacilityAsync("NORTH");
+        var head = (await SignInAtAsync("head", other, Role.FacilityAdmin)).Client;
+        var budget = await ApproveNewAsync(LineOf(20000, facility: other));
+        await ReceiveAsync(await OrderAsync(40, 500), 40);
+        await TransferAsync(Shelf, await AddBinAsync(other), 30);
+
+        var figures = await FiguresAsync(head, budget);
+
+        Assert.True(figures.GetProperty("isWithoutOrders").GetBoolean());
+        Assert.Equal((20000m, 0m, -1m, -1m), FigureOf(KindOf(figures, "Part")));
+        Assert.Empty(ItemsOf(await head.ReadAsync($"{AnnualBudgets}/{budget}/commitments")));
+    }
+
+    /// <summary>A store with one empty bin.</summary>
+    private async Task<Guid> AddBinAsync(Guid facility)
+    {
+        var store = (await SucceedAsync(
+            Admin.PostAsync("warehouses", new { facilityId = facility, code = "SIDE", name = "Side store" }),
+            HttpStatusCode.Created)).Id;
+        return (await SucceedAsync(
+            Admin.PostAsync($"warehouses/{store}/bins", new { code = "B-1" }), HttpStatusCode.Created)).Id;
+    }
+
+    private Task<Answer> TransferAsync(Guid from, Guid to, decimal quantity) => SucceedAsync(
+        Admin.PostAsync("stock/transfer", new { partId = Filter, fromBinId = from, toBinId = to, quantity }));
+
+    private async Task<(decimal Planned, decimal Actual, decimal Open, decimal Available)> SiteAsync(Guid budget, Guid site) =>
+        FigureOf((await FiguresAsync(Admin, budget, $"?facilityId={site}")).GetProperty("total"));
+
     private async Task<(decimal Planned, decimal Actual, decimal Open, decimal Available)> TotalAsync(Guid budget) =>
         FigureOf((await FiguresAsync(Admin, budget)).GetProperty("total"));
 }

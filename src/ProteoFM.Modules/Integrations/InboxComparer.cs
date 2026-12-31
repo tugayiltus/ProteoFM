@@ -53,13 +53,14 @@ public sealed class InboxComparer(ProteoDbContext context)
             && row.Kind == input.Kind && sites.Contains(row.FacilityId));
         var theirs = input.Items.ToDictionary(item => item.Key, item => item.Version, StringComparer.Ordinal);
         var keys = theirs.Keys.ToList();
-        var ours = (await NewestAsync(entries.Where(row => keys.Contains(row.ExternalKey)), cancellationToken))
+        var ours = (await ReadAsync(NewestOf(entries.Where(row => keys.Contains(row.ExternalKey))), cancellationToken))
             .ToDictionary(row => row.Key, StringComparer.Ordinal);
         var differences = theirs.Select(item => Compare(item.Key, item.Value, ours.GetValueOrDefault(item.Key)))
             .OfType<InboxDifference>().ToList();
         var unknown = input.Since is { } since
-            ? await NewestAsync(
-                entries.Where(row => row.ReceivedAt >= since && !keys.Contains(row.ExternalKey)), cancellationToken)
+            ? await ReadAsync(
+                NewestOf(entries.Where(row => row.ReceivedAt >= since && !keys.Contains(row.ExternalKey)))
+                    .OrderBy(row => row.ExternalKey).Take(MostRecords + 1), cancellationToken)
             : [];
         differences.AddRange(unknown.Take(MostRecords).Select(row =>
             new InboxDifference(row.Key, InboxDifferenceKind.Unknown, null, row.Version, row.State)));
@@ -69,11 +70,12 @@ public sealed class InboxComparer(ProteoDbContext context)
 
     private sealed record Newest(string Key, long Version, InboxState State);
 
-    private static Task<List<Newest>> NewestAsync(IQueryable<InboxEvent> entries, CancellationToken cancellationToken) =>
+    private static IQueryable<InboxEvent> NewestOf(IQueryable<InboxEvent> entries) =>
         entries.Where(row => !entries.Any(other =>
-                other.ExternalKey == row.ExternalKey && other.ExternalVersion > row.ExternalVersion))
-            .OrderBy(row => row.ExternalKey).Take(MostRecords + 1)
-            .Select(row => new Newest(row.ExternalKey, row.ExternalVersion, row.State)).ToListAsync(cancellationToken);
+            other.ExternalKey == row.ExternalKey && other.ExternalVersion > row.ExternalVersion));
+
+    private static Task<List<Newest>> ReadAsync(IQueryable<InboxEvent> entries, CancellationToken cancellationToken) =>
+        entries.Select(row => new Newest(row.ExternalKey, row.ExternalVersion, row.State)).ToListAsync(cancellationToken);
 
     private static InboxDifference? Compare(string key, long theirs, Newest? ours) => ours switch
     {

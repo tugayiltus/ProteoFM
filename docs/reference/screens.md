@@ -1819,7 +1819,7 @@ connection shows.
   without a reading and one out of use are words.
 - **Filters:** a text, the site, only late readings, and one asset. The tab "Maintenance" of an asset leads to its meters.
 - **Who:** `ViewAssets`. The button for a new meter needs `ManageWorkOrders`.
-- **Tests:** `meters.test.tsx`, `meters.spec.ts`, `screens.spec.ts`.
+- **Tests:** `meters.test.tsx`, `meters.spec.ts`, `series.test.tsx`, `energy.spec.ts`, `screens.spec.ts`.
 
 ## `/meters/new`, `/meters/:id/edit` Meter form
 
@@ -1837,6 +1837,10 @@ connection shows.
   the chart. A reset begins a new line in the chart.
 - **Reading:** fits a phone. The present time is filled in, and a late reading gets its own time. Read during a maintenance, it
   begins the next period of use. Sent again after a lost connection, it counts once.
+- **Course:** only when a source sends to it. The use, the average, the lowest and the highest value for each hour or day, as a
+  chart and a table of the same values. A gap is drawn as a gap and named, never as zero. The use inside gaps stands apart, and
+  an estimated part is named.
+- **Filters:** the period and the step of the course. They stand in the address, in the time zone of the site.
 - **Who:** `ViewAssets` reads and enters readings. Correction, reset and rules need `ManageWorkOrders`.
 - **Tests:** `meters.test.tsx`, `meters.spec.ts`, `screens.spec.ts`.
 
@@ -2102,9 +2106,53 @@ connection shows.
 - **Reading:** fits a phone. More decimals than allowed are refused, and nothing is rounded. A reading with a device out of use
   or after the end of its calibration waits for a decision, and does not count before it.
 - **Decision and limits:** accepting and refusing need a reason. New limits are a new version, and the old ones stay.
+- **Course:** only when a source sends to it. The use, the average, the lowest and the highest value for each hour or day, as a
+  chart and a table of the same values. A gap is drawn as a gap and named, never as zero. The use inside gaps stands apart, and
+  an estimated part is named.
+- **Filters:** the period and the step of the course. They stand in the address, in the time zone of the site.
 - **Who:** `ViewAssets` reads and enters readings. Decisions and limits need `ManageWorkOrders`.
 - **Not there yet:** the page of a work order has no link to its measurement.
-- **Tests:** `measurements.test.tsx`, `gaps.test.ts`, `measurements.spec.ts`, `screens.spec.ts`.
+- **Tests:** `measurements.test.tsx`, `series.test.tsx`, `gaps.test.ts`, `measurements.spec.ts`, `screens.spec.ts`.
+
+## `/energy` Energy use
+
+- **Shows:** the energy by site and by asset for a period, in one unit. A submeter is named and is not in the total of its site.
+  Incomplete values are named as incomplete, and the use inside gaps stands apart.
+- **Filters:** the site and the period, at most 31 days. They stand in the address.
+- **Who:** `ViewAssets`. Vendors see nothing.
+- **Tests:** `series.test.tsx`, `energy.spec.ts`, `screens.spec.ts`.
+
+## `/channels` Sensor channels
+
+- **Shows:** name and what is measured, the meter or the measurement with the word whether the channel counts for it, the place,
+  the source with its system, the unit and the time of the last value. Silent, out of use and read by hand are words.
+- **Filters:** the site. It stands in the address.
+- **Who:** `ViewAssets`. The button for a new channel needs `ManageWorkOrders`.
+- **Tests:** `channels.test.tsx`, `screens.spec.ts`.
+
+## `/channels/new`, `/channels/:id/edit` Channel form
+
+- **Asks for:** the meter or the measurement, name, what is measured, unit, the source, and whether another meter of the site
+  counts the same use. A machine and a gateway also have a system, a name in it and the time between two values.
+- **Wrong unit:** the server refuses it, and the reason stands at the field.
+- **Later:** meter, source and unit stay as they are after the first save. A channel can be put out of use, and its values stay.
+- **Who:** `ManageWorkOrders`.
+- **Tests:** `channels.test.tsx`, `channels.spec.ts`, `screens.spec.ts`.
+
+## `/channels/:id` Channel
+
+- **Shows:** the state in words, the meter, the place, the unit, the source and the time of the last value. Which channel of the
+  meter counts, since when, by whom and why.
+- **Choice:** another channel counts only after a question and a reason. The question says that two channels of one meter never
+  count twice.
+- **Reset:** a counter that shows less than its last reading leads to the entry of a reset at the meter.
+- **Test of the connection:** a button asks for the state. Eight states stand in words, each with the next step. The page says that
+  the connection only reads and never sends a command to a machine.
+- **Example:** a person enters values as the source would send them, and reads what would happen with each. Nothing is stored.
+- **Values:** the values of the source by page, the newest first, with their quality in words. Single values are kept for 90 days.
+- **Filters:** the quality. It stands in the address.
+- **Who:** `ViewAssets` reads. The choice, the test and the example need `ManageWorkOrders`.
+- **Tests:** `channels.test.tsx`, `channels.spec.ts`, `screens.spec.ts`.
 
 ## `/security/patrols` Patrols
 

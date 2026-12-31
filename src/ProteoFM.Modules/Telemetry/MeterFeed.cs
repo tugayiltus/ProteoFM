@@ -62,6 +62,11 @@ public sealed class MeterFeed(
 
         var definition = await context.MeasurementDefinitions.AsNoTracking()
             .SingleOrDefaultAsync(row => row.MeterId == meter.Id, cancellationToken);
+        if (definition is not null)
+        {
+            live = await KeepNewestAsync(channel, live, now, cancellationToken);
+        }
+
         var conversion = SampleUnits.Of(channel, meter.Unit);
         var state = await ReadStateAsync(meter, definition, cancellationToken);
         foreach (var sample in live)
@@ -94,6 +99,19 @@ public sealed class MeterFeed(
             await TakeAsync(meter, definition, reading, cancellationToken);
             state = await ReadStateAsync(meter, definition, cancellationToken);
         }
+    }
+
+    /// <summary>
+    /// An alarm tells what is true now. So only the newest value of a measurement is judged, and only when it is not old,
+    /// however seldom the channel sends.
+    /// </summary>
+    private async Task<List<Sample>> KeepNewestAsync(
+        Channel channel, List<Sample> live, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var newest = await context.Samples
+            .Where(row => row.ChannelId == channel.Id && row.Quality != SampleQuality.Bad)
+            .MaxAsync(row => (DateTimeOffset?)row.ObservedAt, cancellationToken);
+        return live.FindAll(row => row.ObservedAt == newest && row.ObservedAt >= now - Between);
     }
 
     /// <summary>The same steps as for a reading of a person.</summary>

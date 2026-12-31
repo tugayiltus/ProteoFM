@@ -17,6 +17,8 @@ public sealed class DatabaseFixture : IAsyncLifetime
     private const string DatabaseName = "proteofm";
     private const string RoleScript = "10-roles.sh";
     private const int PostgresPort = 5432;
+    private static readonly TimeSpan CodePatience = TimeSpan.FromSeconds(20);
+    private static readonly TimeSpan CodePollDelay = TimeSpan.FromMilliseconds(50);
 
     private readonly string ownerPassword = RandomPassword();
     private readonly string apiPassword = RandomPassword();
@@ -73,6 +75,25 @@ public sealed class DatabaseFixture : IAsyncLifetime
         var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync(TestContext.Current.CancellationToken);
         return connection;
+    }
+
+    /// <summary>
+    /// Waits until the code of a mail counts. The worker sends the mail before its transaction ends, so a test can read the
+    /// mail while the hash of the code is not stored for others yet.
+    /// </summary>
+    public async Task WaitForCodeAsync(string table, string code)
+    {
+        var cancelled = TestContext.Current.CancellationToken;
+        await using var connection = await OpenAsync(SuperuserConnection);
+        await using var command = new NpgsqlCommand(
+            $"SELECT EXISTS (SELECT 1 FROM {table} WHERE code_hash = sha256(convert_to($1, 'UTF8')))", connection);
+        command.Parameters.Add(new NpgsqlParameter { Value = code });
+        var deadline = DateTime.UtcNow + CodePatience;
+        while (await command.ExecuteScalarAsync(cancelled) is not true)
+        {
+            Assert.True(DateTime.UtcNow < deadline, $"The code of the mail was never stored in {table}.");
+            await Task.Delay(CodePollDelay, cancelled);
+        }
     }
 
     /// <summary>An empty database beside the shared one, for a test that changes the schema.</summary>

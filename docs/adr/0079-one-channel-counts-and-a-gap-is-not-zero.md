@@ -29,10 +29,13 @@ sum and unknown as a course. So the answer tells it on its own, next to the leng
 Without any value the use is empty and not zero.
 
 **A lower value of a counter waits for a person.** It counts for nothing until a planner enters the reset as for every meter.
+The value is compared with the highest earlier one since the last reset, however long ago that was. So one day alone gives the
+same use as the same day among others.
 
 **Warnings stay where they are.** The channel that counts writes readings into the meter: at most one an hour, and one at once
 when the answer of a rule or a limit changes. The settlement of the meter then makes the work or the alarm, once for each
-crossing. A sample that arrives late stands in the trend and makes neither.
+crossing. A sample that arrives late stands in the trend and makes neither. Of a measurement only the newest sample is judged,
+and only when it is at most one hour old, whatever the expected interval is: an alarm tells what is true now.
 
 **Values only come in.** No route, no field and no outgoing call can reach a machine through a channel. The two checks answer
 what would be stored and store nothing.
@@ -73,6 +76,11 @@ an hour and deletes the samples in the same transaction. The sums stay for five 
 - Two channels of one meter have to show the same level of the counter. Another level needs a reset.
 - A reset that is entered later for a time that is summed already does not change these sums.
 - After 90 days a single sample cannot be read any more.
+- A sample from the future is refused, also when the clock of the gateway is only a second ahead. It becomes a reading of the
+  meter, and the database keeps no reading that was observed after it was recorded. The gateway sends it again, or its clock is
+  corrected.
+- A state of a measurement that was over before its samples came makes no alarm. It is seen in the trend only.
+- Each use of a counter looks at all its samples since the last reset, also at those before the chosen days.
 
 ### Risks
 - A wrong expected interval hides gaps or shows too many. It can be changed, and the trend follows at once while the samples are

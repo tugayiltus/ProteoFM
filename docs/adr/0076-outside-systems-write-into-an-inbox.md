@@ -22,9 +22,11 @@ already makes sure that a message leaves with the change that it tells about.
   order and not applied. An event carries the complete state, so a gap in the versions is accepted.
 - **What cannot be applied waits for a person.** The entry is stored as failed with a code, and its changes are rolled back. A
   person repeats or dismisses it. With too many failed entries of a system new ones are refused for a while. The comparison
-  names the differences and changes nothing.
+  names the differences and changes nothing. The sites of a connection never change, so a repeat uses the open connection of the
+  same source system when that one has the right and the site of the entry, and otherwise the one that brought the entry.
 - **An outside order stays a draft.** A person approves it. A later version changes the draft only while nobody else did.
-- **Messages are signed and go through the outbox.** The address has to be on the list of the operator and may lead only to
+- **Messages are signed and go through the outbox.** The worker sends them in loops of their own, one message of an organization
+  at a time, so a receiver that answers slowly holds up neither mail nor the events of other organizations. The address has to be on the list of the operator and may lead only to
   public addresses, checked at every connection. Redirects are not followed. A failed message is tried six times with growing
   waits. A connection that is revoked or over gets nothing more: its waiting messages end with `ConnectorEnded` and are not
   repeated. A message about an order describes the version that was sent (`SentVersion`), also when a later draft exists. An order
@@ -36,7 +38,8 @@ already makes sure that a message leaves with the change that it tells about.
   code has every site.
 - **A person decides, and the decision holds for what the person saw.** Mapping keeps the number that stood in the review as
   `ConfirmedSku`. A code that arrives with the number of another part goes to the review, unless it is exactly that number. A
-  dismissed code makes no offer and no quick part until a person maps it.
+  dismissed code makes no offer and no quick part until a person maps it. A settled code of a report of stock that fits no part any
+  more waits for a person again.
 - **A supplier needs a connection with all of its sites.** Its prices count at each of them. A catalogue from a narrower
   connection fails with `integration.supplier_sites` and names no site. Every supplier has a list of its sites, so a supplier for the
   whole organization needs a connection for all of them.

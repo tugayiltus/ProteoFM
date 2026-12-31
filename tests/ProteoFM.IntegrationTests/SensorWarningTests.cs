@@ -83,6 +83,53 @@ public sealed class SensorWarningTests(DatabaseFixture database) : ChannelTestBa
     }
 
     [Fact]
+    public async Task AStateThatWasOverBeforeItsBatchCameMakesNoAlarm()
+    {
+        var measurement = await AddLimitedAsync();
+        await AddVoltageChannelAsync(measurement, Main);
+        var key = await ConnectAsync();
+        Api.Clock.Advance(TimeSpan.FromHours(1));
+
+        await StoreAsync(key, VoltageOf(Now.AddMinutes(-45), 300), VoltageOf(Now, 240));
+
+        Assert.Empty(await AlarmsAsync(measurement));
+        Assert.Equal(0, await CountWorkAsync());
+        Assert.Single(await ReadingsAsync(measurement));
+    }
+
+    [Fact]
+    public async Task AValueThatCameAfterANewerOneMakesNoAlarm()
+    {
+        var measurement = await AddLimitedAsync();
+        await AddVoltageChannelAsync(measurement, Main);
+        var key = await ConnectAsync();
+        await SendVoltageAsync(key, 240);
+        Api.Clock.Advance(TimeSpan.FromMinutes(20));
+        await StoreAsync(key, VoltageOf(Now, 240));
+
+        await StoreAsync(key, VoltageOf(Now.AddMinutes(-10), 300));
+
+        Assert.Empty(await AlarmsAsync(measurement));
+        Assert.Equal(0, await CountWorkAsync());
+    }
+
+    [Fact]
+    public async Task AnOldValueMakesNoAlarmHoweverSeldomTheChannelSends()
+    {
+        var measurement = await AddLimitedAsync();
+        await AddChannelAsync(ChannelOf(measurement, Main, "Voltage", Volt, expected: 86_400));
+        var key = await ConnectAsync();
+        Api.Clock.Advance(TimeSpan.FromHours(3));
+
+        await StoreAsync(key, VoltageOf(Now.AddHours(-2), 300));
+        Assert.Empty(await AlarmsAsync(measurement));
+        Assert.Equal(0, await CountWorkAsync());
+
+        await StoreAsync(key, VoltageOf(Now, 300));
+        Assert.Single(await AlarmsAsync(measurement));
+    }
+
+    [Fact]
     public async Task ABadSampleWarnsNobodyAndAnUncertainOneDoes()
     {
         var measurement = await AddLimitedAsync();

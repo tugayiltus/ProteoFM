@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Reports;
@@ -127,12 +128,13 @@ public sealed class OperationPauseViews(ProteoDbContext context, OperationWorks 
 
     /// <summary>What was done last. Opening the work is no action.</summary>
     private async Task<Dictionary<Guid, Step>> ReadLastAsync(List<Guid> ids, CancellationToken cancellationToken) =>
-        await context.AuditEvents
-            .Where(one => one.SubjectType == WorkOrder.Subject && ids.Contains(one.SubjectId) && one.Action != Viewed)
-            .GroupBy(one => one.SubjectId)
-            .Select(group => group.OrderByDescending(one => one.OccurredAt).ThenByDescending(one => one.Id).First())
-            .Select(one => new Step(one.SubjectId, one.Action, one.OccurredAt, one.Details))
-            .ToDictionaryAsync(step => step.WorkId, cancellationToken);
+        (await context.WorkOrders.AsNoTracking().Where(work => ids.Contains(work.Id))
+            .Select(work => context.AuditEvents
+                .Where(one => one.SubjectType == WorkOrder.Subject && one.SubjectId == work.Id && one.Action != Viewed)
+                .OrderByDescending(one => one.OccurredAt).ThenByDescending(one => one.Id).FirstOrDefault())
+            .ToListAsync(cancellationToken))
+        .OfType<AuditEvent>()
+        .ToDictionary(one => one.SubjectId, one => new Step(one.SubjectId, one.Action, one.OccurredAt, one.Details));
 
     private static OperationTerm TermOf(HoldReason reason) => reason switch
     {
