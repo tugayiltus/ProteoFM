@@ -271,7 +271,8 @@ public sealed class OutboxTests(DatabaseFixture database) : IDisposable
 
     private static async Task DrainAsync(ServiceProvider worker)
     {
-        while (await worker.GetRequiredService<OutboxProcessor>().ProcessBatchAsync(Token) > 0)
+        var processor = worker.GetRequiredService<OutboxProcessor>();
+        while (await processor.ProcessBatchAsync(Token) + await processor.ProcessWebhookAsync(Token) > 0)
         {
         }
     }

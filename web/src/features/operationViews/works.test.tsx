@@ -57,7 +57,7 @@ test('the works come by page, and the page of the report stays in the way back',
 });
 
 test('a count that opens no list and a refused filter say so', async () => {
-  const api = operationServer().on({ [WORKS]: () => problem(400, 'report.range') });
+  const api = operationServer().on({ [WORKS]: () => problem(422, 'report.range') });
   const { router } = await openApp('/reports/operations/OP01/works?figure=NetMinutes', api);
   expect(await screen.findByRole('heading', { name: 'There is no list of works for this count.' })).toBeInTheDocument();
   expect(api.asked(WORKS)).toEqual([]);

@@ -121,7 +121,7 @@ test('costs are opened only together with the data sets', async () => {
   const api = server();
   const { user, dialog } = await openDialog(api);
   const costs = dialog.getByRole('checkbox', { name: 'Read costs' });
-  expect(costs).toBeDisabled();
+  expect(costs).toHaveAttribute('aria-disabled', 'true');
   expect(dialog.getByText(/This opens prices and costs as well/)).toBeInTheDocument();
 
   await user.click(dialog.getByRole('checkbox', { name: 'Read data sets' }));
@@ -129,7 +129,7 @@ test('costs are opened only together with the data sets', async () => {
   expect(costs).toBeChecked();
   await user.click(dialog.getByRole('checkbox', { name: 'Read data sets' }));
   expect(costs).not.toBeChecked();
-  expect(costs).toBeDisabled();
+  expect(costs).toHaveAttribute('aria-disabled', 'true');
 });
 
 test('a connection can send the values of sensors, and the form says that it cannot steer a machine', async () => {
