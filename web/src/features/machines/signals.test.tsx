@@ -126,7 +126,7 @@ test('a person who only sees assets reads the signals and cannot end an alarm', 
 });
 
 test('a person who may not see the asset gets no signals', async () => {
-  const server = serverFor(['ViewWorkOrders'], { [ASSET]: () => problem(403, 'forbidden') });
+  const server = serverFor(['ViewWorkOrders'], { [ASSET]: () => problem(403, 'auth.forbidden') });
   await openApp(PAGE, server);
   await expectAlert('You are not allowed to do this.');
   expect(server.asked(`GET ${SIGNALS}`)).toEqual([]);

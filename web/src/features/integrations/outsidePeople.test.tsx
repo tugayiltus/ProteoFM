@@ -39,7 +39,7 @@ const openDialog = async (api: FakeApi) => {
 
 /** Fills the form of a new match. The outside number has a space too many. */
 const fill = async ({ user, dialog }: Pick<Awaited<ReturnType<typeof openDialog>>, 'user' | 'dialog'>) => {
-  await user.click(await dialog.findByRole('button', { name: /^System/ }));
+  await user.click(await dialog.findByRole('combobox', { name: /^System/ }));
   await user.click(await screen.findByRole('option', { name: PERSONNEL_LINK.sourceSystem, hidden: true }));
   await user.type(dialog.getByRole('textbox', { name: /^Number there/ }), ' P-2001 ');
   await user.click(await dialog.findByRole('button', { name: `Choose ${BORA.displayName}` }));
@@ -83,7 +83,7 @@ test('a new match names the system, the number there and a member, and the list 
 
 test('only an open connection that may send people can be chosen', async () => {
   const { user, dialog } = await openDialog(server());
-  await user.click(await dialog.findByRole('button', { name: /^System/ }));
+  await user.click(await dialog.findByRole('combobox', { name: /^System/ }));
   expect(await screen.findByRole('option', { name: 'north-hr', hidden: true })).toBeInTheDocument();
   expect(screen.queryByRole('option', { name: 'closed-hr', hidden: true })).toBeNull();
 });
@@ -91,7 +91,7 @@ test('only an open connection that may send people can be chosen', async () => {
 test('nothing is sent while a value is missing', async () => {
   const api = server();
   const { user, dialog } = await openDialog(api);
-  await dialog.findByRole('button', { name: /^System/ });
+  await dialog.findByRole('combobox', { name: /^System/ });
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(dialog.getByRole('textbox', { name: /^Number there/ })).toBeInvalid());
   expect(api.sent(ADD)).toEqual([]);

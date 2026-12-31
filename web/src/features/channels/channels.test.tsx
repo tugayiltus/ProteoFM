@@ -64,7 +64,7 @@ test('the site in the address limits the list, and an empty list says so', async
 });
 
 test('a person without the right to see assets does not get the pages', async () => {
-  await openApp('/channels', serverFor(['ViewLocations']).on({ [`GET ${CHANNELS}`]: () => problem(403, 'forbidden') }));
+  await openApp('/channels', serverFor(['ViewLocations']).on({ [`GET ${CHANNELS}`]: () => problem(403, 'auth.forbidden') }));
   await expectAlert('You are not allowed to do this.');
 });
 
@@ -98,8 +98,8 @@ test('a planner connects a machine to a meter', async () => {
 test('a meter that is out of use cannot get a channel, and a measurement can', async () => {
   const app = await openApp('/channels/new', serverFor(PLANNER));
   await app.user.click(await screen.findByRole('combobox', { name: /^Meter/ }));
-  expect(await screen.findByRole('option', { name: /Cold store temperature/ })).toBeInTheDocument();
-  expect(screen.queryByRole('option', { name: /Old hours/ })).not.toBeInTheDocument();
+  expect(await screen.findByRole('option', { name: /Cold store temperature/, hidden: true })).toBeInTheDocument();
+  expect(screen.queryByRole('option', { name: /Old hours/, hidden: true })).not.toBeInTheDocument();
 });
 
 test('a wrong unit is refused at its field', async () => {
@@ -328,7 +328,7 @@ test('the filter of the address reaches the server, and no value says so', async
 });
 
 test('samples that cannot be read say so, and the channel stays', async () => {
-  const server = serverFor(TECHNICIAN).on({ [`GET ${CHANNELS}/${COUNTING.channel.id}/samples`]: () => problem(403, 'forbidden') });
+  const server = serverFor(TECHNICIAN).on({ [`GET ${CHANNELS}/${COUNTING.channel.id}/samples`]: () => problem(403, 'auth.forbidden') });
   await openApp(addressOf(COUNTING), server);
   await expectAlert('You are not allowed to do this.');
   expect(screen.getByRole('heading', { level: 1, name: 'Pump controller' })).toBeInTheDocument();
