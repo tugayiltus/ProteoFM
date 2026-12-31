@@ -596,6 +596,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/integrations/samples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SendSamples"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/samples/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CheckSamples"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analytics/datasets": {
         parameters: {
             query?: never;
@@ -2604,6 +2636,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["FollowLiveBoard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/meters/{id}/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMeterSeries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/energy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetEnergyUse"];
         put?: never;
         post?: never;
         delete?: never;
@@ -10837,6 +10901,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListChannels"];
+        put?: never;
+        post: operations["CreateChannel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/channels/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListChannelUnits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/channels/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetChannel"];
+        put: operations["ChangeChannel"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/channels/{id}/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CountChannel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/channels/{id}/samples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListChannelSamples"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/channels/{id}/samples/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CheckChannelSamples"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/channels/{id}/connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetChannelConnection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/channels/{id}/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetChannelSeries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/assets/{id}/files": {
         parameters: {
             query?: never;
@@ -12272,6 +12464,89 @@ export interface components {
             code: null | string;
             recoveryCode: null | string;
         };
+        ChannelChange: {
+            /** Format: int32 */
+            version: number;
+            name: string;
+            /** Format: int32 */
+            expectedSeconds: null | number;
+            isSubmeter: boolean;
+            isActive: boolean;
+        };
+        ChannelChoiceItem: {
+            /** Format: uuid */
+            channelId: string;
+            channelName: string;
+            /** Format: date-time */
+            validFrom: string;
+            chosenBy: null | string;
+            reason: null | string;
+        };
+        ChannelConnection: {
+            state: components["schemas"]["ChannelConnectionState"];
+            /** Format: date-time */
+            lastSampleAt: null | string;
+            /** Format: date-time */
+            lastReceivedAt: null | string;
+        };
+        /** @enum {unknown} */
+        ChannelConnectionState: "ByHand" | "OutOfUse" | "NoConnection" | "MissingScope" | "MissingSite" | "NoSample" | "Silent" | "Working";
+        ChannelCount: {
+            /** Format: int32 */
+            version: number;
+            reason: string;
+        };
+        ChannelDetails: {
+            channel: components["schemas"]["ChannelItem"];
+            /** Format: int32 */
+            version: number;
+            needsReset: boolean;
+            choices: components["schemas"]["ChannelChoiceItem"][];
+        };
+        ChannelItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            meter: components["schemas"]["ChannelMeter"];
+            quantity: components["schemas"]["Quantity"];
+            unit: string;
+            source: components["schemas"]["ChannelSource"];
+            sourceSystem: null | string;
+            key: null | string;
+            /** Format: int32 */
+            expectedSeconds: null | number;
+            isSubmeter: boolean;
+            isActive: boolean;
+            counts: boolean;
+            /** Format: date-time */
+            lastSampleAt: null | string;
+            isSilent: boolean;
+        };
+        ChannelMeter: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            unit: string;
+            kind: components["schemas"]["MeterKind"];
+            isMeasurement: boolean;
+            asset: null | components["schemas"]["AssetReference"];
+            location: null | components["schemas"]["NamedReference"];
+            /** Format: uuid */
+            facilityId: string;
+        };
+        ChannelSample: {
+            /** Format: date-time */
+            observedAt: string;
+            /** Format: date-time */
+            receivedAt: string;
+            /** Format: double */
+            value: number;
+            /** Format: double */
+            meterValue: number;
+            quality: components["schemas"]["SampleQuality"];
+        };
+        /** @enum {unknown} */
+        ChannelSource: "Machine" | "Gateway" | "Manual";
         /** @enum {unknown} */
         CheckpointOutcome: "NotApplicable" | "LeftOut" | null;
         CheckpointSettlement: {
@@ -13211,6 +13486,41 @@ export interface components {
         EndedSessionsResponse: {
             /** Format: int32 */
             ended: number;
+        };
+        EnergyOfAsset: {
+            /** Format: uuid */
+            facilityId: string;
+            asset: components["schemas"]["AssetReference"];
+            isSubmeter: boolean;
+            /** Format: double */
+            use: null | number;
+            /** Format: double */
+            useInGaps: number;
+            /** Format: int64 */
+            gapSeconds: number;
+            isComplete: boolean;
+        };
+        EnergyOfFacility: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            timeZone: string;
+            /** Format: double */
+            use: null | number;
+            /** Format: double */
+            useInGaps: number;
+            /** Format: int64 */
+            gapSeconds: number;
+            isComplete: boolean;
+        };
+        EnergyReport: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            unit: string;
+            facilities: components["schemas"]["EnergyOfFacility"][];
+            assets: components["schemas"]["EnergyOfAsset"][];
         };
         Entitlement: {
             state: components["schemas"]["TrialState"];
@@ -14538,7 +14848,7 @@ export interface components {
             notApplicable: components["schemas"]["NotApplicableQuestion"][];
         };
         /** @enum {unknown} */
-        IntegrationScope: "ReadDatasets" | "ReadCosts" | "SendOrders" | "SendParts";
+        IntegrationScope: "ReadDatasets" | "ReadCosts" | "SendOrders" | "SendParts" | "SendSamples";
         IntegrationTest: {
             /** Format: uuid */
             connectorId: string;
@@ -15731,6 +16041,20 @@ export interface components {
             name: string;
             terms: components["schemas"]["CertificateTerms"];
         };
+        NewChannel: {
+            /** Format: uuid */
+            meterId: string;
+            name: string;
+            quantity: components["schemas"]["Quantity"];
+            unit: string;
+            source: components["schemas"]["ChannelSource"];
+            sourceSystem?: null | string;
+            key?: null | string;
+            /** Format: int32 */
+            expectedSeconds?: null | number;
+            /** @default false */
+            isSubmeter: boolean;
+        };
         NewCleaningProgram: {
             /** Format: uuid */
             facilityId: string;
@@ -16267,6 +16591,18 @@ export interface components {
         NewRoleProfile: {
             name: string;
             permissions: components["schemas"]["Permission"][];
+        };
+        NewSample: {
+            channel: string;
+            /** Format: date-time */
+            observedAt: string;
+            /** Format: double */
+            value: number;
+            unit: string;
+            quality: components["schemas"]["SampleQuality"];
+        };
+        NewSamples: {
+            samples: components["schemas"]["NewSample"][];
         };
         NewSavedFilter: {
             name: string;
@@ -16910,6 +17246,16 @@ export interface components {
         };
         PageOfCertificateItem: {
             items: components["schemas"]["CertificateItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfChannelItem: {
+            items: components["schemas"]["ChannelItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfChannelSample: {
+            items: components["schemas"]["ChannelSample"][];
             /** Format: int32 */
             total: number;
         };
@@ -19338,6 +19684,12 @@ export interface components {
         };
         /** @enum {unknown} */
         QualityHoldState: "Open" | "Released" | "Rejected";
+        /** @enum {unknown} */
+        Quantity: "Energy" | "Power" | "Volume" | "Flow" | "Temperature" | "Humidity" | "Pressure" | "Acidity" | "Concentration" | "Duration" | "Distance" | "Mass" | "Pieces" | "Voltage" | "Current" | "Vibration" | "Sound" | "Illuminance";
+        QuantityUnits: {
+            quantity: components["schemas"]["Quantity"];
+            units: string[];
+        };
         QuickPartItem: {
             /** Format: uuid */
             id: string;
@@ -20125,6 +20477,17 @@ export interface components {
         };
         /** @enum {unknown} */
         RuleTrigger: "WorkCreated" | "StatusChanged";
+        SampleAnswer: {
+            /** Format: int32 */
+            stored: number;
+            /** Format: int32 */
+            repeated: number;
+            /** Format: int32 */
+            conflicts: number;
+            /** Format: int32 */
+            refused: number;
+            items: components["schemas"]["SampleResult"][];
+        };
         SampleItem: {
             kind: components["schemas"]["SampleKind"];
             /** Format: uuid */
@@ -20133,10 +20496,28 @@ export interface components {
         };
         /** @enum {unknown} */
         SampleKind: "WorkOrder" | "Asset" | "Location" | "AssetCategory" | "Facility";
+        /** @enum {unknown} */
+        SampleOutcome: "Stored" | "Repeated" | "Conflict" | "Refused";
+        /** @enum {unknown} */
+        SampleQuality: "Good" | "Uncertain" | "Bad";
+        /** @enum {unknown} */
+        SampleRefusal: "UnknownChannel" | "WrongUnit" | "OutOfRange" | "Future" | "TooOld" | null;
         SampleRemoval: {
             /** Format: int32 */
             removed: number;
             kept: components["schemas"]["SampleItem"][];
+        };
+        SampleResult: {
+            /** Format: int32 */
+            index: number;
+            channel: string;
+            /** Format: date-time */
+            observedAt: string;
+            outcome: components["schemas"]["SampleOutcome"];
+            reason: null | components["schemas"]["SampleRefusal"];
+            /** Format: double */
+            meterValue: null | number;
+            meterUnit: null | string;
         };
         SampleSummary: {
             /** Format: uuid */
@@ -20266,6 +20647,57 @@ export interface components {
             /** Format: date-time */
             returnedAt: null | string;
         };
+        Series: {
+            meter: components["schemas"]["ChannelMeter"];
+            unit: string;
+            timeZone: string;
+            step: components["schemas"]["SeriesStep"];
+            /** Format: double */
+            use: null | number;
+            /** Format: double */
+            useInGaps: number;
+            /** Format: int64 */
+            gapSeconds: number;
+            isComplete: boolean;
+            sources: components["schemas"]["SeriesSource"][];
+            parts: components["schemas"]["SeriesPart"][];
+        };
+        SeriesPart: {
+            /** Format: date-time */
+            startAt: string;
+            /** Format: date-time */
+            endAt: string;
+            /** Format: double */
+            use: null | number;
+            isEstimated: boolean;
+            /** Format: double */
+            average: null | number;
+            /** Format: double */
+            lowest: null | number;
+            /** Format: double */
+            highest: null | number;
+            /** Format: int64 */
+            good: number;
+            /** Format: int64 */
+            uncertain: number;
+            /** Format: int64 */
+            bad: number;
+            /** Format: int64 */
+            lower: number;
+            /** Format: int64 */
+            gapSeconds: number;
+        };
+        SeriesSource: {
+            /** Format: uuid */
+            channelId: string;
+            name: string;
+            /** Format: date-time */
+            startAt: string;
+            /** Format: date-time */
+            endAt: string;
+        };
+        /** @enum {unknown} */
+        SeriesStep: "Hour" | "Day";
         ServiceCallDetails: {
             work: components["schemas"]["WorkOrderDetails"];
             source: components["schemas"]["CallSource"];
@@ -23180,6 +23612,58 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InboxDifferences"];
+                };
+            };
+        };
+    };
+    SendSamples: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Integration-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewSamples"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleAnswer"];
+                };
+            };
+        };
+    };
+    CheckSamples: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Integration-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewSamples"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleAnswer"];
                 };
             };
         };
@@ -27068,6 +27552,59 @@ export interface operations {
                 };
                 content: {
                     "text/event-stream": components["schemas"]["SseItemOfSharingSignal"];
+                };
+            };
+        };
+    };
+    GetMeterSeries: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                step?: components["schemas"]["SeriesStep"];
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Series"];
+                };
+            };
+        };
+    };
+    GetEnergyUse: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                facilityId?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnergyReport"];
                 };
             };
         };
@@ -43424,6 +43961,263 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeasurementSeries"];
+                };
+            };
+        };
+    };
+    ListChannels: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                assetId?: string;
+                meterId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfChannelItem"];
+                };
+            };
+        };
+    };
+    CreateChannel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewChannel"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelDetails"];
+                };
+            };
+        };
+    };
+    ListChannelUnits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuantityUnits"][];
+                };
+            };
+        };
+    };
+    GetChannel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelDetails"];
+                };
+            };
+        };
+    };
+    ChangeChannel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChannelChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelDetails"];
+                };
+            };
+        };
+    };
+    CountChannel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChannelCount"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelDetails"];
+                };
+            };
+        };
+    };
+    ListChannelSamples: {
+        parameters: {
+            query?: {
+                quality?: components["schemas"]["SampleQuality"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfChannelSample"];
+                };
+            };
+        };
+    };
+    CheckChannelSamples: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewSamples"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleAnswer"];
+                };
+            };
+        };
+    };
+    GetChannelConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelConnection"];
+                };
+            };
+        };
+    };
+    GetChannelSeries: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                step?: components["schemas"]["SeriesStep"];
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Series"];
                 };
             };
         };
