@@ -73,6 +73,7 @@ public sealed class CostExportService(
             [texts.Costs.Filters[CostFilterLine.Department], Named(filter.DepartmentId, department)],
             [texts.Costs.Filters[CostFilterLine.Kind],
                 filter.Kind is { } kind ? texts.Costs.Kinds[kind] : texts.All],
+            [texts.Costs.Filters[CostFilterLine.Currency], filter.Currency ?? texts.All],
             [texts.Filters[ExportFilter.From], filter.Period?.From is { } from ? Day(from) : texts.All],
             [texts.Filters[ExportFilter.To], filter.Period?.To is { } to ? Day(to) : texts.All],
         ];
