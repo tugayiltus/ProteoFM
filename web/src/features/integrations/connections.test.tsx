@@ -132,6 +132,20 @@ test('costs are opened only together with the data sets', async () => {
   expect(costs).toBeDisabled();
 });
 
+test('a connection can send the values of sensors, and the form says that it cannot steer a machine', async () => {
+  const api = server();
+  const { user, dialog } = await openDialog(api);
+  await user.type(dialog.getByRole('textbox', { name: /^Name/ }), 'Building control');
+  await user.type(dialog.getByRole('textbox', { name: /^System/ }), 'building-control');
+  expect(dialog.getByText(/It cannot steer a machine\./)).toBeVisible();
+  await user.click(dialog.getByRole('checkbox', { name: 'Send values of sensors' }));
+  await chooseSite(user, dialog, OTHER_SITE.name);
+  await user.click(dialog.getByRole('button', { name: 'Open the connection' }));
+
+  await waitFor(() => expect(api.sent(`POST ${CONNECTIONS}`)).toHaveLength(1));
+  expect(api.sent(`POST ${CONNECTIONS}`)[0]).toMatchObject({ scopes: ['SendSamples'], sourceSystem: 'building-control' });
+});
+
 test('a connection without its choices is not sent', async () => {
   const api = server();
   const { user, dialog } = await openDialog(api);

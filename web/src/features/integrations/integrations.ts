@@ -48,7 +48,7 @@ export const REVIEW_TONES: Readonly<Record<SkuReviewItem['state'], BadgeProps['v
 export const REVIEW_STATES: readonly SkuReviewItem['state'][] = ['Open', 'Mapped', 'Dismissed', 'Resolved'];
 
 /** In the order of the form: what a system reads, then what it sends. */
-export const SCOPES: readonly IntegrationScope[] = ['ReadDatasets', 'ReadCosts', 'SendOrders', 'SendParts'];
+export const SCOPES: readonly IntegrationScope[] = ['ReadDatasets', 'ReadCosts', 'SendOrders', 'SendParts', 'SendSamples'];
 
 /** The records that a connection may send, by its scopes. */
 const SENT_KINDS: Readonly<Partial<Record<IntegrationScope, readonly InboxKind[]>>> = { SendOrders: ['Order'], SendParts: ['Catalog', 'Stock'] };
