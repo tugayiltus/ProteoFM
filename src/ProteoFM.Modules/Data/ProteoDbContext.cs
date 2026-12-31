@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Assistance;
 using ProteoFM.Modules.Automation;
 using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Controls;
@@ -511,6 +512,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<Translation> Translations => Set<Translation>();
 
+    public DbSet<AssistanceSettings> AssistanceSettings => Set<AssistanceSettings>();
+
     public DbSet<AuthProvider> AuthProviders => Set<AuthProvider>();
 
     public DbSet<AuthProviderDomain> AuthProviderDomains => Set<AuthProviderDomain>();
@@ -618,6 +621,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<TranslationSettings>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<TranslationGlossary>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Translation>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AssistanceSettings>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProvider>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProviderDomain>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ExternalIdentity>().HasQueryFilter(row => row.TenantId == TenantId);

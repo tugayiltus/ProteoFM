@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProteoFM.Images;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Assistance;
 using ProteoFM.Modules.Automation;
 using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Controls;
@@ -213,6 +214,7 @@ public static class ModuleServices
             .AddSingleton<OidcMetadata>()
             .AddSingleton<LdapDirectory>()
             .AddScoped<TranslationSettingsService>()
+            .AddSingleton<AssistanceSecrets>().AddScoped<AssistanceSettingsService>()
             .AddSingleton<DirectoryLoginLimit>()
             .AddScoped<OrganizationAccess>()
             .AddScoped<OrganizationReader>()
@@ -561,6 +563,7 @@ public static class ModuleServices
     public static IServiceCollection AddOutboxProcessing(this IServiceCollection services)
     {
         services.AddApprovedClient(LibreTranslateProvider.HttpClientName);
+        services.AddApprovedClient(HttpTranscriptionProvider.HttpClientName);
         services.AddApprovedClient(WebhookClient.HttpClientName)
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
             {
@@ -619,6 +622,9 @@ public static class ModuleServices
             .AddScoped<TranslationSources>()
             .AddScoped<TranslationProtection>()
             .AddScoped<IOutboxConsumer, TranslationDelivery>()
+            .AddSingleton<ITranscriptionProvider, HttpTranscriptionProvider>()
+            .AddSingleton<IDraftProvider, HttpDraftProvider>()
+            .AddSingleton<AssistanceSecrets>()
             .AddSingleton<WebhookSecrets>()
             .AddScoped<WebhookClient>()
             .AddScoped<IOutboxConsumer, WebhookDelivery>()
