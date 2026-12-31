@@ -944,5 +944,18 @@
   "org.sample_sums.epoch": "The number of resets of the meter before this value. A counter that began again has a new row.",
   "org.sample_sums.gap_seconds": "The part of the quarter of an hour whose use is unknown.",
   "org.sample_sums.lower": "Values of a counter below an earlier one. They count for nothing until somebody enters a reset.",
-  "org.sample_sums.used_in_gaps": "The use of steps over a gap. Its sum is known, its course is not."
+  "org.sample_sums.used_in_gaps": "The use of steps over a gap. Its sum is known, its course is not.",
+  "org.machine_codes": "What the codes of an outside system mean. A code that nobody named has no meaning and opens nothing (ADR-0083).",
+  "org.machine_codes.changed_by": "The planner who decided last. Null until somebody named the code.",
+  "org.machine_codes.is_downtime": "An alarm with this code is a confirmed downtime. It opens a downtime and one follow-up work.",
+  "org.machine_devices": "Which asset a machine of an outside system is.",
+  "org.machine_devices.key": "What the outside system calls the machine. Only one device in use has it.",
+  "org.machine_alarms": "The time from the start to the end of an alarm. The same alarm of a machine is open once.",
+  "org.machine_alarms.downtime_id": "The downtime that the alarm belongs to. It can be one that a person recorded.",
+  "org.machine_alarms.opened_downtime": "True when this alarm recorded the downtime, so a machine may end it.",
+  "org.machine_alarms.work_order_id": "The follow-up work. The end of the alarm changes nothing in it.",
+  "org.machine_events": "The messages of machines as they arrived, once for each id. Nothing goes back to a machine.",
+  "org.machine_events.code_id": "The code of the message, also when nobody named it yet.",
+  "org.machine_events.occurred_at": "The time of the machine. It decides the order, not the arrival.",
+  "org.machine_events.review": "Why the message changed nothing and a person has to look at it."
 }
