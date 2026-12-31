@@ -27,6 +27,11 @@ actual and the commitment when they are higher.
 **Once.** Goods become a cost when work uses them. An invoice that names an order with goods is refused as a cost. Work
 that carries parts of an order takes them out of the commitment, the oldest goods first.
 
+**Between sites.** The commitment follows the goods. A site that gives parts of an order to another one gives its oldest
+unused goods, and they become a commitment of the site that has them, at the same price, until they are used there. The use
+is a cost of that site. A transfer never changes the total of both sites. Which goods moved is computed from the movements
+of the stock, in the order of their time and then of their identifier, so each reading gives the same answer.
+
 **Scenario.** The need of a period is computed from the dates of the maintenance plans and the average cost of their closed
 works, and from the other costs of the same days a year before. Another distance of a plan is compared over the same first
 and last day. A scenario is only read. It changes neither a plan of maintenance nor a budget.
@@ -69,4 +74,5 @@ Work can still reserve. There is no connection to another system: a person or a 
 ### Risks
 - An invoice that is entered without its order is counted beside the goods. The person who enters it has to name the order.
 - Whoever may not see labour or orders sees no available amount, because it would tell the part that is hidden.
+  This includes goods from an order of another site that lie at the own one.
 - The average cost of few closed works says little. The number of works behind it is shown.

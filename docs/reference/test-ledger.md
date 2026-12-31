@@ -1017,6 +1017,8 @@ The screens stand in the same table.
 | D5: an approved version never changes | `AnnualBudgetTests.AChangeOfAnApprovedPlanIsANewVersion`, `AnnualBudgetTests.TheDatabaseKeepsAnApprovedVersion` | Written, not run yet |
 | D5: a year is spread over its months without losing a cent | `BudgetMathTests.AYearIsSpreadWithoutLosingACent` | Written, not run yet |
 | D5: a version tells nothing of sites that the person does not see | `AnnualBudgetTests.AVersionWithoutAnOwnLineIsNotThere`, `AnnualBudgetTests.APersonSeesThePlanOfTheirSites` | Written, not run yet |
+| D5: goods that move to another site are bound there, and no transfer changes the total | `BudgetFigureTests.GoodsThatMoveToAnotherSiteAreBoundThere`, `BudgetFigureTests.GoodsOfAHiddenOrderOfAnotherSiteAreNotTold`, `BudgetMathTests.NoTransferChangesTheSum` | Written, not run yet |
+| D5: goods that came at the same moment have one order | `BudgetMathTests.GoodsOfTheSameMomentHaveOneOrder` | Written, not run yet |
 | D5: a transfer is offered before a purchase | `PartSupplyTests.ATransferIsOfferedBeforeAPurchase`, `PartSupplyTests.WhatAnotherStoreHasIsNotBought` | Written, not run yet |
 | D5: imported stock has one source and the time of its last list | `StockSourceTests.OnlyTheNamedSystemChangesTheQuantities`, `StockSourceTests.AListSetsTheBinsAndTheTimeOfTheReconciliation`, `StockSourceTests.AListOfAnotherSystemIsRefused` | Written, not run yet |
 | D5, screens: the budgets of the departments stay, and the plans of a year stand beside them | `plans.test.tsx`, `screens.spec.ts` | Written, not run yet |

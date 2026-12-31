@@ -50,7 +50,7 @@ export function CommitmentsTab({ id, address }: { id: string; address: ReturnTyp
       >
         <Table<OpenCommitment & Record<string, unknown>>
           aria-label={t('annualBudgets.commitments')}
-          data={(data?.items ?? []).map((item) => ({ ...item, key: `${item.orderLineId} ${item.isReceived} ${item.expectedOn}` }))}
+          data={(data?.items ?? []).map((item) => ({ ...item, key: `${item.orderLineId} ${item.facilityId} ${item.isReceived} ${item.expectedOn}` }))}
           idKey="key"
           columns={[
             {
