@@ -62,7 +62,12 @@ answer late or not at all. The connections, the inbox and the queue of ADR-0076 
 ### Negative
 - An outside certificate helps only after a planner looked at it.
 - Entries are compared when they arrive. A shift or a leave that is planned later opens no review, but the time stays blocked.
-- Removing a match deletes the entries of the person. They come back only when the outside system sends them again.
+- Removing a match, and clearing the personal data of a member, deletes the periods and certificates from outside and every
+  entry of the inbox about this number in the same source system, whatever its state. Other entries stay. After a new match the
+  outside system has to send again, and the same version then counts as new.
+- An entry whose number is matched with nobody at that moment cannot be linked to a person. It stays in the inbox.
+- The way back to the version before stops while there are lines in a ledger, matched people, entries about people, or connections
+  for costs or people. They have to be removed by hand first.
 
 ### Risks
 - A real ledger that does not know the key of a sending could book twice after a lost answer. Its adapter has to check this.

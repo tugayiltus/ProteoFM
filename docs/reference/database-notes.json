@@ -917,7 +917,7 @@
   "org.connectors.key_hash": "The hash of the key. It finds the connection before the organization is known.",
   "org.connectors.scopes": "What the system can do. They never change.",
   "org.connectors.webhook_secret": "Encrypted. It signs the messages and belongs to this address only.",
-  "org.inbox_events": "What outside systems sent. Source system, kind, key and version are there once (ADR-0076).",
+  "org.inbox_events": "What outside systems sent. Source system, kind, key and version are there once (ADR-0076). Entries about a person go with the match (ADR-0081).",
   "org.inbox_events.content_hash": "Tells a repeated entry from another content under the same version.",
   "org.inbox_events.last_error": "The code of the refusal, never its message.",
   "org.inbox_events.purchase_order_version": "The version of the order that the entry left. When it moved on, a person changed the order.",
