@@ -28,6 +28,7 @@ import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
 import { BUILDING, details, LOCATION_HISTORY, ROOM, SITE, TREE } from '../test/locations';
 import { onMachines } from '../test/machines';
 import { onMaintenance } from '../test/maintenance';
+import { onManuals } from '../test/manuals';
 import { onMeasurements } from '../test/measurements';
 import { LIMITED_MEMBERS, MEMBERS } from '../test/members';
 import { onMessages } from '../test/messages';
@@ -254,9 +255,9 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onInsights(onAssistance(onMachines(onChannels(onIntegrations(onOperationViews(onSharing(onReportSchedules(onDashboards(onReportCatalogue(onEnvironment(onPermits(onTranslations(onVendors(onMessages(onQuality(onMeasurements(
+  return onManuals(onInsights(onAssistance(onMachines(onChannels(onIntegrations(onOperationViews(onSharing(onReportSchedules(onDashboards(onReportCatalogue(onEnvironment(onPermits(onTranslations(onVendors(onMessages(onQuality(onMeasurements(
     onParts(onControls(onFindings(onFieldService(onSecurity(onCleaning(onWorkforce(onMeters(onRouting(onMaintenance(onCatalogAdministration(api)))))))))),
-  ))))))))))))))))));
+  )))))))))))))))))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */

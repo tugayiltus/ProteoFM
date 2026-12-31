@@ -31,6 +31,8 @@ const WITHOUT_RULES: readonly [RegExp, Reply][] = [
       canRequestPurchase: false, followUp: null,
     },
   ],
+  [/^GET \/orgs\/[^/]+\/assets\/[^/]+\/manuals$/, { manufacturer: null, model: null, reason: 'manual.asset_without_model', manuals: [] }],
+  [/^GET \/orgs\/[^/]+\/procedures\/[^/]+\/manual-sources$/, { version: 1, needsReview: false, manuals: [], steps: [] }],
   [/^GET \/orgs\/[^/]+\/stock\/serials$/, { items: [], total: 0 }],
   [/^GET \/orgs\/[^/]+\/channels$/, { items: [], total: 0 }],
   [/^GET \/orgs\/[^/]+\/costs$/, { items: [], total: 0, isWithoutLabour: false }],

@@ -1,19 +1,10 @@
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
-import { sendOnce } from '../../api/sendOnce';
+import { sendForAnswer, sendOnce } from '../../api/sendOnce';
 import { useOrgId } from '../assets/assets';
 import { useRefreshProcedures, type ProcedureDraft, type ProcedureItem } from './procedures';
 
 type Schemas = components['schemas'];
-
-/** Sends a change and hands out its answer. A repeated change answers without the record. */
-async function sendForAnswer<T>(content: readonly unknown[], request: (headers: Record<string, string>) => Promise<T>): Promise<T | null> {
-  const answers: T[] = [];
-  await sendOnce(content, async (headers) => {
-    answers.push(await request(headers));
-  });
-  return answers[0] ?? null;
-}
 
 /** Sends a change that makes a procedure. Its id can be missing, when the change had arrived already. */
 const sendNew = async (content: readonly unknown[], request: (headers: Record<string, string>) => Promise<ProcedureItem>) => (

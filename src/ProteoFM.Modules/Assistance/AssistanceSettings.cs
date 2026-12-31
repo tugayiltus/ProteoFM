@@ -29,6 +29,12 @@ public sealed class AssistanceSettings : ITenantOwned
     /// <summary>Encrypted with <see cref="AssistanceSecrets"/>.</summary>
     public byte[]? DraftingKey { get; set; }
 
+    /// <summary>
+    /// Whether the manual of a manufacturer goes to the server for drafts, for steps with their page and quote (ADR-0086). It
+    /// is a decision of its own, because the manual belongs to somebody else.
+    /// </summary>
+    public bool SuggestsSteps { get; set; }
+
     /// <summary>Whether the servers may see what is sensitive, or what nobody has put into a category yet.</summary>
     public bool SendsSensitive { get; set; }
 

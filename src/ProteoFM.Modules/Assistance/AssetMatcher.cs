@@ -104,6 +104,34 @@ public sealed partial class AssetMatcher(ProteoDbContext context, LocationReader
         return new AssetMatches(found, certain.Count == 1 ? certain[0] : null);
     }
 
+    /// <summary>
+    /// Whether the name that a server read from a picture can mean this asset: one of the two names holds the other as whole
+    /// words, or it is the number or a printed label of the asset.
+    /// </summary>
+    internal async Task<bool> FitsAsync(Guid assetId, string label, CancellationToken cancellationToken)
+    {
+        var folded = Fold(label).Trim();
+        var asset = await context.Assets.AsNoTracking().Where(found => found.Id == assetId)
+            .Select(found => new { found.Code, found.Name }).SingleOrDefaultAsync(cancellationToken);
+        if (asset is null)
+        {
+            return false;
+        }
+
+        var printed = PrintedCodes(folded);
+        return HasWhole(Fold(asset.Name), folded) || HasWhole(folded, Fold(asset.Name)) || HasWhole(folded, Fold(asset.Code))
+            || await context.AssetLabels.AnyAsync(
+                row => row.AssetId == assetId && row.RevokedAt == null && printed.Contains(row.Code), cancellationToken);
+    }
+
+    /// <summary>The matches with an asset that stands in the report, so that a person can choose it too.</summary>
+    internal async Task<AssetMatches> WithAsync(
+        AssetMatches assets, Guid facilityId, Guid assetId, CancellationToken cancellationToken) =>
+        assets.Found.Any(match => match.Id == assetId)
+            || await ReadAsync(facilityId, assetId, confidence: 1, cancellationToken) is not { } reported
+            ? assets
+            : new AssetMatches([reported, .. assets.Found], assets.Certain);
+
     /// <summary>One asset of the site that was chosen without a search.</summary>
     internal async Task<AssetMatch?> ReadAsync(
         Guid facilityId, Guid assetId, double confidence, CancellationToken cancellationToken)

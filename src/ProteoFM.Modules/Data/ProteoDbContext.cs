@@ -22,6 +22,7 @@ using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.LocationSharing;
 using ProteoFM.Modules.Locations;
+using ProteoFM.Modules.Manuals;
 using ProteoFM.Modules.Machines;
 using ProteoFM.Modules.Maintenance;
 using ProteoFM.Modules.Measurements;
@@ -524,6 +525,12 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<AnalysisRun> AnalysisRuns => Set<AnalysisRun>();
 
+    public DbSet<Manual> Manuals => Set<Manual>();
+
+    public DbSet<ManualSuggestion> ManualSuggestions => Set<ManualSuggestion>();
+
+    public DbSet<ProcedureSource> ProcedureSources => Set<ProcedureSource>();
+
     public DbSet<AuthProvider> AuthProviders => Set<AuthProvider>();
 
     public DbSet<AuthProviderDomain> AuthProviderDomains => Set<AuthProviderDomain>();
@@ -676,6 +683,9 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<Suggestion>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<SuggestionDecision>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AnalysisRun>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Manual>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ManualSuggestion>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ProcedureSource>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProvider>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProviderDomain>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ExternalIdentity>().HasQueryFilter(row => row.TenantId == TenantId);

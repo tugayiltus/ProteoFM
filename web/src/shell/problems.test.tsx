@@ -13,6 +13,7 @@ import { FAILED } from '../../test/inspections';
 import { LABEL_CODE } from '../../test/labels';
 import { ROOM } from '../../test/locations';
 import { ACTIVE_PLAN } from '../../test/maintenance';
+import { READ_MANUAL, THIRD_EDITION } from '../../test/manuals';
 import { COLD_STORE } from '../../test/measurements';
 import { CYCLES } from '../../test/meters';
 import { openApp } from '../../test/openApp';
@@ -45,6 +46,7 @@ const PAGES = [
   `/maintenance/plans/${ACTIVE_PLAN.id}/periods/2027-01-18`, '/maintenance/calendar', '/maintenance/calendar?view=list',
   '/budgets', '/costs', '/costs/rates', '/purchasing', '/purchasing/queues', '/purchasing/comparison', '/purchasing/offers',
   '/purchasing/orders', '/purchasing/orders/0199b3a0-0000-7000-8000-00000000c501', '/purchasing/orders/0199b3a0-0000-7000-8000-00000000c501/edit',
+  '/manuals', `/manuals/${THIRD_EDITION.id}`, `/manual-suggestions/${READ_MANUAL.id}`,
   '/meters', '/meters/new', `/meters/${CYCLES.meter.id}`, `/meters/${CYCLES.meter.id}/edit`,
   '/machine-codes', '/machine-devices', '/machine-events',
   '/reliability', `/reliability/risks/${WARM.id}`, '/reliability/intervals', `/reliability/intervals/${PROPOSED.id}`, '/reliability/analyses',

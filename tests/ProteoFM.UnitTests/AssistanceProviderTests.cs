@@ -18,6 +18,12 @@ public sealed class AssistanceProviderTests
         "en", "Water under the sink", null, [new DraftOption(Guid.Parse("11111111-1111-1111-1111-111111111111"), "Repair")],
         [], [], []);
 
+    private static readonly DraftQuestion StepQuestion = new("en", "Service manual", null, [], [], [], [])
+    {
+        Purpose = "manual_steps",
+        Document = new DraftDocument("application/pdf", "JVBERg==", "Pumpworks", "PX-200", "2.0", 40),
+    };
+
     [Fact]
     public async Task ARecordingGoesOutAsItIsAndComesBackAsText()
     {
@@ -99,6 +105,48 @@ public sealed class AssistanceProviderTests
 
         await Assert.ThrowsAsync<HttpRequestException>(
             () => new HttpDraftProvider(server).DraftAsync(new DraftCall(Address, null, Question), Token));
+    }
+
+    [Fact]
+    public async Task AManualGoesOutAsADocumentAndComesBackAsSteps()
+    {
+        using var server = new Server(
+            HttpStatusCode.OK, """{"steps":[{"label":"Check the seal","page":3,"quote":"Check the seal."},{"label":"Go"}]}""");
+
+        var answer = await new HttpDraftProvider(server).DraftAsync(new DraftCall(Address, null, StepQuestion), Token);
+
+        Assert.Equal([new DraftedStep("Check the seal", null, 3, "Check the seal."), new("Go", null, null, null)], answer.Steps!);
+        Assert.Equal("POST https://assistant.example.test/base/draft", server.Asked);
+        using var body = JsonDocument.Parse(server.Body);
+        Assert.Equal("manual_steps", body.RootElement.GetProperty("purpose").GetString());
+        var document = body.RootElement.GetProperty("document");
+        Assert.Equal("application/pdf", document.GetProperty("contentType").GetString());
+        Assert.Equal("PX-200", document.GetProperty("model").GetString());
+        Assert.Equal("2.0", document.GetProperty("edition").GetString());
+    }
+
+    [Theory]
+    [InlineData("""{"fields":[],"grounds":[]}""")]
+    [InlineData("""{"steps":[{"label":"Go","page":"three","quote":"Go."}]}""")]
+    public async Task AnAnswerWithoutReadableStepsIsAFailure(string answer)
+    {
+        using var server = new Server(HttpStatusCode.OK, answer);
+
+        await Assert.ThrowsAsync<HttpRequestException>(
+            () => new HttpDraftProvider(server).DraftAsync(new DraftCall(Address, null, StepQuestion), Token));
+    }
+
+    /// <summary>A server that knows nothing of manuals gets the same question as before.</summary>
+    [Fact]
+    public async Task ADraftOfWorkNamesNoPurposeAndNoDocument()
+    {
+        using var server = new Server(HttpStatusCode.OK, """{"fields":[],"grounds":[]}""");
+
+        await new HttpDraftProvider(server).DraftAsync(new DraftCall(Address, null, Question), Token);
+
+        using var body = JsonDocument.Parse(server.Body);
+        Assert.False(body.RootElement.TryGetProperty("purpose", out _));
+        Assert.False(body.RootElement.TryGetProperty("document", out _));
     }
 
     [Fact]

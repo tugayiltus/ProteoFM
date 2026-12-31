@@ -9,6 +9,7 @@ using ProteoFM.Modules.EnvironmentDuties;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Locations;
+using ProteoFM.Modules.Manuals;
 using ProteoFM.Modules.Messaging;
 using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
@@ -527,6 +528,9 @@ public sealed class FileService(
                     context, AccessRules.ScopeOf(grants, Permission.ViewVendors) ?? throw NotFound(), id, token)
                     ? found
                     : throw NotFound(),
+                { Purpose: FilePurpose.Manual } =>
+                    AccessRules.ScopeOf(grants, Permission.ViewAssets) is not null
+                    && await ManualService.HasFileAsync(context, id, token) ? found : throw NotFound(),
                 { Purpose: FilePurpose.Part } =>
                     AccessRules.ScopeOf(grants, Permission.ViewStock) is not null ? found : throw NotFound(),
                 _ => await FindOfAssetAsync(
@@ -591,7 +595,7 @@ public sealed class FileService(
             else if (file.Purpose is FilePurpose.Request or FilePurpose.Work or FilePurpose.Procedure or FilePurpose.Inspection
                 or FilePurpose.Certificate or FilePurpose.Vendor or FilePurpose.Qualification or FilePurpose.Message
                 or FilePurpose.Incident or FilePurpose.Environment or FilePurpose.Recording
-                or FilePurpose.Suggestion)
+                or FilePurpose.Suggestion or FilePurpose.Manual)
             {
                 // It belongs to what the planner decides about or to a history that stays, or goes only through the
                 // procedure or the qualification that has it.
@@ -718,11 +722,12 @@ public sealed class FileService(
         var claimed = upload.ContentType ?? string.Empty;
         var fits = FileKinds.MayBeSound(claimed)
             ? purpose is FilePurpose.Work or FilePurpose.Inspection or FilePurpose.MessageDraft or FilePurpose.Recording
-            : (FileKinds.IsImage(claimed) && purpose != FilePurpose.Recording)
+            : (FileKinds.IsImage(claimed) && purpose is not (FilePurpose.Recording or FilePurpose.Manual))
                 || (claimed == FileKinds.Pdf
                     && purpose is FilePurpose.Asset or FilePurpose.Work or FilePurpose.Location or FilePurpose.Procedure
                         or FilePurpose.Inspection or FilePurpose.Certificate or FilePurpose.Vendor or FilePurpose.Qualification
-                        or FilePurpose.MessageDraft or FilePurpose.Incident or FilePurpose.Environment)
+                        or FilePurpose.MessageDraft or FilePurpose.Incident or FilePurpose.Environment
+                        or FilePurpose.Manual)
                 || (claimed == FileKinds.Video && purpose == FilePurpose.Procedure);
         return fits ? claimed : throw WrongType();
     }

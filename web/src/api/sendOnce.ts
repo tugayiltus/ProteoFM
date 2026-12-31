@@ -25,3 +25,12 @@ export async function sendOnce(content: readonly unknown[], send: (headers: Reco
 
   openKeys.delete(name);
 }
+
+/** Sends a change once and hands out its answer. A repeated change answers without the record. */
+export async function sendForAnswer<T>(content: readonly unknown[], send: (headers: Record<string, string>) => Promise<T>): Promise<T | null> {
+  const answers: T[] = [];
+  await sendOnce(content, async (headers) => {
+    answers.push(await send(headers));
+  });
+  return answers[0] ?? null;
+}

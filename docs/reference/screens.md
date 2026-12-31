@@ -365,6 +365,8 @@ connection shows.
 - **Report a problem:** for an asset in use, with `CreateRequests` in the site. It opens a new request about the asset.
 - **Files:** JPEG, PNG, WebP and PDF up to 20 MB. Photos have a preview. A file is always downloaded, never opened as a
   page. A file that was refused stays chosen, so that it can be sent again. Deleting asks first.
+- **Manuals:** below the files stand the manuals in force of exactly the brand and model, or the reason why there is none. For an
+  asset in use, `ManageWorkOrders` in the site asks here for steps from one of them, and the answer opens on its own page (ADR-0086).
 - **Who:** editing, copying, adding a part, the operating status, taking out of use, and adding or deleting a file need
   `ManageAssets` in the site.
 - **Refused:** an asset with active parts cannot be taken out of use, and the page tells how many there are. The status of
@@ -376,7 +378,7 @@ connection shows.
   it is stored. It hides as soon as a number changes. An asset in use is asked for another site here, see `/assets/transfers`.
 - **Compliance:** a tab with the controls, the certificates and the measurements of the asset. An asset that is out of use keeps
   them and takes no new ones.
-- **Tests:** `assetLife.test.tsx`, `costs.spec.ts`, `connections.test.tsx`, `fieldRules.test.tsx`, `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
+- **Tests:** `manualSteps.test.tsx`, `assetLife.test.tsx`, `costs.spec.ts`, `connections.test.tsx`, `fieldRules.test.tsx`, `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
   `maintenance.spec.ts`, `screens.spec.ts`.
 
 ## `/assets/:id/downtime` Downtime of one asset
@@ -841,6 +843,41 @@ connection shows.
 - **Tests:** `suggestion.test.tsx`, `suggestionDecision.test.tsx`, `assistance.spec.ts`, `screens.spec.ts`, `problems.test.tsx`,
   `SuggestionDraftTests`, `SuggestionAssetTests`, `SuggestionSourceTests`.
 
+## `/manuals` Manuals
+
+- **Who:** `ViewAssets` reads. `ManageCategories` for the whole organization adds a manual.
+- **List:** every edition with its brand and model, whether it is in force, the days and the file with the state of its check. An
+  edition is in force, in force until the next one starts, not in force yet, ended, replaced or withdrawn, and the page says so in words.
+- **Search and filter:** by title, brand or model, and by whether an edition is in force. Both stand in the address.
+- **New manual:** title, brand, model, edition, the first day in force, and if known the first day out of force and the number of pages.
+- **API:** `GET` and `POST /orgs/{orgId}/manuals`.
+- **Tests:** `manuals.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `ManualTests`.
+
+## `/manual-suggestions/:id` Steps from a manual
+
+- **Who:** `ManageWorkOrders` in the site of the asset. It opens from the files of the asset. There is no list of them.
+- **States:** the server still reads, the help is off, it failed, no step has a page and a quote, or steps were found. While the server
+  reads, the page asks again by itself.
+- **Steps:** each with the edition, the page and the quote, and in words whether anybody compared the quote with the manual. The
+  manual can always be opened from here.
+- **Copy:** with `ManageCategories` for the whole organization, chosen steps go into a new draft or into the draft of a procedure in
+  use. No step is chosen in advance, it works once for each suggestion, and nothing is published. Others see who can copy. The steps
+  of a manual that ended can only be read.
+- **API:** `GET /orgs/{orgId}/assets/{id}/manuals`, `POST /orgs/{orgId}/manual-suggestions`, `GET /orgs/{orgId}/manual-suggestions/{id}`,
+  `POST .../{id}/copy`.
+- **Tests:** `manualSteps.test.tsx`, `manuals.spec.ts`, `screens.spec.ts`, `problems.test.tsx`, `ManualSuggestionTests`, `ManualCopyTests`.
+
+## `/manuals/:id` One edition of a manual
+
+- **Who:** `ViewAssets` reads. `ManageCategories` for the whole organization changes, and sees the procedures.
+- **File:** one PDF for each edition. It opens only after the check, and before that the page says what holds it back.
+- **Next edition:** only from the newest one. The edition before it ends when the next one starts.
+- **Withdraw:** needs a reason, takes the edition out of force at once and cannot be undone. The page shows when and why.
+- **Editions:** all of the same manual. **Procedures:** the drafts and published versions with steps from this edition, and which of
+  them wait for a review (ADR-0086).
+- **API:** `GET /orgs/{orgId}/manuals/{id}`, `POST .../editions`, `POST .../withdraw`, `POST .../files`, `GET .../procedures`.
+- **Tests:** `manuals.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `ManualTests`.
+
 ## `/insights/new` What would be sent for an explanation
 
 - **Who:** `ManageWorkOrders` at the site for a measurement and an inspection. A report needs only the rights that open it.
@@ -877,6 +914,8 @@ connection shows.
   first, which the page says. Explanations of data are a third switch, also off at first. They use the server for drafts, so that
   needs an address then, also while it drafts nothing (ADR-0085). A stored key is never shown, only that there is one. An address that the operator has not approved is
   refused beside its field (ADR-0080).
+- **Steps from manuals:** a switch of their own, off at first. It uses the server for drafts and needs only its address. While it is
+  off, the page says that no steps are suggested and that manuals can still be kept and opened (ADR-0086).
 - **What may leave the installation:** the page names what each server gets. Content in a sensitive category, or without a category,
   stays here until the organization allows it.
 - **API:** `GET` and `PUT /orgs/{orgId}/settings/assistance`.
@@ -1170,6 +1209,9 @@ connection shows.
 - **Files of the procedure:** pictures, PDF documents and MP4 videos, at most 20 MB each and 100 per procedure. Both limits
   stand at the upload. A file shows the state of its check, and which fields of the draft use it. Deleting asks first. A file that
   the draft in the editor uses is not offered for it, and the server refuses one that the saved draft or a version uses.
+- **Steps from a manual:** a field that was copied from a manual names the edition, the page and the quote. When a manual ended, a
+  list at the top says what happened to it and which steps wait. The person compares them, corrects the draft, saves it and
+  confirms the review. Publishing with an open review leads there. When the draft or a manual changed meanwhile, both are read again.
 - **Contents of a step:** a note, a web address, a document, a video, a responsible role or person, and an asset. The picture is a
   field of its own that asks nothing, and its label is the text for people who cannot see it. Pictures and other files appear in
   the order of the fields.
@@ -1177,7 +1219,7 @@ connection shows.
 - **Web address:** it has to start with `https://`. When the person leaves the input, and before saving, it is written in its plain
   form: `xn--` for international names, percent form for other letters. A text that is no such address stays as typed.
   An address that is too long is not cut: the input says how long it is and how long it can be.
-- **Tests:** `procedureEditor.test.tsx`, `procedureFiles.test.tsx`, `webAddress.test.ts`, `procedureDraft.test.ts`, `procedures.spec.ts`.
+- **Tests:** `procedureEditor.test.tsx`, `manualReview.test.tsx`, `manuals.spec.ts`, `procedureFiles.test.tsx`, `webAddress.test.ts`, `procedureDraft.test.ts`, `procedures.spec.ts`.
 
 ## `/procedures/:id/preview`
 

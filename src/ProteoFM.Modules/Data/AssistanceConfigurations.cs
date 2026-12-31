@@ -22,7 +22,8 @@ internal sealed class AssistanceSettingsConfiguration : IEntityTypeConfiguration
                 "(transcription_address IS NOT NULL OR (NOT transcribes AND transcription_key IS NULL))");
             table.HasCheckConstraint(
                 "ck_assistance_settings_drafting",
-                "(drafting_address IS NOT NULL OR (NOT drafts AND NOT explains AND drafting_key IS NULL))");
+                "(drafting_address IS NOT NULL OR (NOT drafts AND NOT explains AND NOT suggests_steps "
+                    + "AND drafting_key IS NULL))");
         });
         builder.HasKey(row => row.TenantId);
         builder.Property(row => row.TranscriptionAddress).HasMaxLength(AssistanceSettingsService.LongestAddress);

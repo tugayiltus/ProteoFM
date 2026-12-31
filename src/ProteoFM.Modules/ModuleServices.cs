@@ -34,6 +34,7 @@ using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Machines;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Maintenance;
+using ProteoFM.Modules.Manuals;
 using ProteoFM.Modules.Measurements;
 using ProteoFM.Modules.Messaging;
 using ProteoFM.Modules.Meters;
@@ -498,6 +499,10 @@ public static class ModuleServices
             .AddScoped<WindowNeedService>()
             .AddScoped<ProposalService>()
             .AddScoped<ProcedureService>()
+            .AddScoped<ManualService>()
+            .AddScoped<ManualSuggestionService>()
+            .AddScoped<ManualCopyService>()
+            .AddScoped<ProcedureSourceService>()
             .AddSingleton(_ => ProcedureGallery.Load())
             .AddScoped<GalleryService>()
             .AddScoped<AssetReader>()
@@ -655,6 +660,7 @@ public static class ModuleServices
             .AddScoped<TranslationProtection>()
             .AddScoped<IOutboxConsumer, TranslationDelivery>()
             .AddScoped<IOutboxConsumer, TranscriptDelivery>().AddScoped<AssistanceGate>()
+            .AddScoped<IOutboxConsumer, ManualStepDelivery>()
             .AddScoped<IOutboxConsumer, SuggestionDelivery>().AddScoped<SuggestionGrounds>()
             .AddScoped<SuggestionOrigins>()
             .AddScoped<IOutboxConsumer, InsightDelivery>().AddScoped<InsightOrigins>()

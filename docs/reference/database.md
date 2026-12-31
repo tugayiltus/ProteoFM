@@ -336,6 +336,13 @@ erDiagram
   org_work_types ||--o{ org_maintenance_plan_revisions : ""
   org_assets ||--o{ org_maintenance_plans : ""
   platform_tenants ||--o{ org_maintenance_plans : ""
+  org_assets ||--o{ org_manual_suggestions : ""
+  org_manuals ||--o{ org_manual_suggestions : ""
+  org_procedures ||--o{ org_manual_suggestions : ""
+  platform_tenants ||--o{ org_manual_suggestions : ""
+  org_files ||--o{ org_manuals : ""
+  org_manuals ||--o{ org_manuals : ""
+  platform_tenants ||--o{ org_manuals : ""
   org_measurement_limits ||--o{ org_measurement_alarms : ""
   org_meter_readings ||--o{ org_measurement_alarms : ""
   org_meters ||--o{ org_measurement_alarms : ""
@@ -410,6 +417,9 @@ erDiagram
   org_files ||--o{ org_procedure_files : ""
   org_procedures ||--o{ org_procedure_files : ""
   platform_tenants ||--o{ org_procedure_files : ""
+  org_manuals ||--o{ org_procedure_sources : ""
+  org_procedures ||--o{ org_procedure_sources : ""
+  platform_tenants ||--o{ org_procedure_sources : ""
   org_procedure_files ||--o{ org_procedure_version_files : ""
   org_procedure_versions ||--o{ org_procedure_version_files : ""
   platform_tenants ||--o{ org_procedure_version_files : ""
@@ -1658,6 +1668,7 @@ API: read, add, change. Worker: read.
 | `sends_sensitive` | boolean | no | Whether the servers may see sensitive categories, incidents and hidden kinds of work. |
 | `version` | integer | no |  |
 | `explains` | boolean | no | Turns on the explanations of data. It needs the server for drafts. |
+| `suggests_steps` | boolean | no | Whether the server that drafts may read a manual and suggest steps. Off until the organization switches it on (ADR-0086). |
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -3880,6 +3891,69 @@ API: read, add, change. Worker: read, change.
 
 `tenant_id` refers to `platform.tenants`.
 
+## org.manual_suggestions
+
+Steps that a server read from the manual of an asset. They change nothing until a person copies them.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `asset_id` | uuid | no |  |
+| `manual_id` | uuid | no |  |
+| `language` | character varying(10) | no |  |
+| `state` | character varying(50) | no |  |
+| `steps` | jsonb | no | Each step with its page, its quote and whether the quote was compared with the file. Empty unless the server answered. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `procedure_id` | uuid | yes | The one procedure that steps were copied into. |
+| `copied_at` | timestamp with time zone | yes |  |
+| `version` | integer | no |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, manual_id` refers to `org.manuals`.
+
+`tenant_id, procedure_id` refers to `org.procedures`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.manuals
+
+The manuals of manufacturers. One row is one edition for exactly one manufacturer and model. The app has no right to delete a row (ADR-0086).
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `series_id` | uuid | no | The first edition of the same manual. |
+| `title` | character varying(200) | no |  |
+| `manufacturer` | character varying(200) | no |  |
+| `model` | character varying(200) | no |  |
+| `edition` | character varying(200) | no |  |
+| `starts_on` | date | no |  |
+| `ends_on` | date | yes | The first day on which it is not in force any more. |
+| `page_count` | integer | yes | As a person entered it. A step on a later page is dropped. |
+| `file_id` | uuid | yes |  |
+| `replaced_by_id` | uuid | yes | The next edition. It asks for a review of the drafts, also before that edition starts. |
+| `withdrawn_at` | timestamp with time zone | yes |  |
+| `withdrawal_reason` | character varying(1000) | yes |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, file_id` refers to `org.files`.
+
+`tenant_id, replaced_by_id` refers to `org.manuals`.
+
+`tenant_id, series_id` refers to `org.manuals`.
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.measurement_alarms
 
 One time that the values were outside the limits, from the first bad reading to the first good one.
@@ -4544,6 +4618,30 @@ API: read, add, delete. Worker: read, delete.
 | `file_id` (key) | uuid | no | A file of the purpose `Procedure`. It goes with the last procedure that has it. |
 
 `tenant_id, file_id` refers to `org.files`.
+
+`tenant_id, procedure_id` refers to `org.procedures`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.procedure_sources
+
+Which manual, page and quote a step of a procedure came from.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `procedure_id` (key) | uuid | no |  |
+| `field_id` (key) | uuid | no | The step in the definition of the procedure. It has no foreign key, because the definition is one value. A source without its step counts for nothing. |
+| `manual_id` | uuid | no |  |
+| `page` | integer | no |  |
+| `quote` | character varying(1000) | no |  |
+| `is_quote_checked` | boolean | no | False means that nobody compared the quote with the file. |
+| `reviewed_at` | timestamp with time zone | yes | When a person confirmed the step after the manual ended. Emptied when the manual is replaced or withdrawn after that. |
+| `reviewed_by` | uuid | yes |  |
+
+`tenant_id, manual_id` refers to `org.manuals`.
 
 `tenant_id, procedure_id` refers to `org.procedures`.
 
@@ -6210,7 +6308,7 @@ API: read, add, change. Worker: read, change.
 | `state` | character varying(50) | no |  |
 | `draft` | character varying(50) | no | What became of the server that drafts. A suggestion is complete without it. |
 | `fields` | jsonb | no | Each field with its value, where it came from, how sure it is and what a person changed. There is no field for a root cause. |
-| `is_asset_decided` | boolean | no | Whether a person chose the asset, or said that none fits. |
+| `is_asset_decided` | boolean | no | Whether a person chose the asset, or said that none fits. A picture that a server read takes the choice back, until the picture is known to show that asset or a person confirms it. |
 | `offered_grounds` | uuid[] | no | The work and procedures of the chosen asset that the person saw when they asked. Only these may go to the server. |
 | `cited_grounds` | uuid[] | no | Those of them that the server named. |
 | `created_by` | uuid | no |  |

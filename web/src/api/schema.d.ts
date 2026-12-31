@@ -1572,6 +1572,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/assets/{id}/manuals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListAssetManuals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/procedures/{id}/manual-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListProcedureSources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/procedures/{id}/manual-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReviewProcedureSources"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/manuals/{id}/procedures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListManualProcedures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/user-preferences": {
         parameters: {
             query?: never;
@@ -5438,6 +5502,134 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["RejectInsight"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/manuals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListManuals"];
+        put?: never;
+        post: operations["CreateManual"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/manuals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetManual"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/manuals/{id}/editions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AddManualEdition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/manuals/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["WithdrawManual"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/manuals/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AddManualFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/manual-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CreateManualSuggestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/manual-suggestions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetManualSuggestion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/manual-suggestions/{id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CopyManualSteps"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12648,6 +12840,12 @@ export interface components {
             /** Format: date-time */
             nextDueAt: null | string;
         };
+        AssetManuals: {
+            manufacturer: null | string;
+            model: null | string;
+            reason: null | string;
+            manuals: components["schemas"]["ManualItem"][];
+        };
         AssetMatch: {
             /** Format: uuid */
             id: string;
@@ -12803,6 +13001,7 @@ export interface components {
             /** Format: int32 */
             version: number;
             explains?: null | boolean;
+            suggestsSteps?: null | boolean;
         };
         AssistanceSettingsItem: {
             transcription: components["schemas"]["AssistanceServerItem"];
@@ -12811,6 +13010,7 @@ export interface components {
             /** Format: int32 */
             version: number;
             explains: boolean;
+            suggestsSteps: boolean;
         };
         /** @enum {unknown} */
         AssistanceState: "Waiting" | "Done" | "Failed" | "Off" | "Withheld";
@@ -13855,6 +14055,13 @@ export interface components {
             personId?: null | string;
             /** Format: uuid */
             departmentId?: null | string;
+        };
+        CopiedManualSteps: {
+            /** Format: uuid */
+            procedureId: string;
+            /** Format: int32 */
+            procedureVersion: number;
+            fieldIds: string[];
         };
         CostItem: {
             /** Format: uuid */
@@ -16896,6 +17103,81 @@ export interface components {
             /** Format: uuid */
             procedureId: null | string;
         };
+        ManualItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            seriesId: string;
+            title: string;
+            manufacturer: string;
+            model: string;
+            edition: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: null | string;
+            /** Format: int32 */
+            pageCount: null | number;
+            isInForce: boolean;
+            file: null | components["schemas"]["FileItem"];
+            /** Format: uuid */
+            replacedById: null | string;
+            /** Format: date-time */
+            withdrawnAt: null | string;
+            withdrawalReason: null | string;
+            /** Format: int32 */
+            version: number;
+        };
+        ManualProcedure: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            title: string;
+            isActive: boolean;
+            isInDraft: boolean;
+            needsReview: boolean;
+            /** Format: int32 */
+            publishedNumber: null | number;
+        };
+        ManualReview: {
+            /** Format: int32 */
+            version: number;
+            manuals: components["schemas"]["ReviewedManual"][];
+        };
+        ManualStepCopy: {
+            /** Format: int32 */
+            version: number;
+            stepIds: string[];
+            /** Format: uuid */
+            procedureId?: null | string;
+            /** Format: int32 */
+            procedureVersion?: null | number;
+            code?: null | string;
+            title?: null | string;
+        };
+        ManualSuggestionItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            assetId: string;
+            assetCode: string;
+            assetName: string;
+            manual: components["schemas"]["ManualItem"];
+            language: string;
+            state: components["schemas"]["AssistanceState"];
+            steps: components["schemas"]["SuggestedStep"][];
+            /** Format: uuid */
+            procedureId: null | string;
+            /** Format: date-time */
+            copiedAt: null | string;
+            /** Format: int32 */
+            version: number;
+        };
+        ManualWithdrawal: {
+            /** Format: int32 */
+            version: number;
+            reason: string;
+        };
         MapPoint: {
             /** Format: double */
             latitude: number;
@@ -17765,6 +18047,37 @@ export interface components {
             /** Format: uuid */
             assetId: string;
             terms: components["schemas"]["MaintenanceTerms"];
+        };
+        NewManual: {
+            title: string;
+            manufacturer: string;
+            model: string;
+            edition: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn?: null | string;
+            /** Format: int32 */
+            pageCount?: null | number;
+        };
+        NewManualEdition: {
+            /** Format: int32 */
+            version: number;
+            edition: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn?: null | string;
+            /** Format: int32 */
+            pageCount?: null | number;
+            title?: null | string;
+        };
+        NewManualSuggestion: {
+            /** Format: uuid */
+            assetId: string;
+            /** Format: uuid */
+            manualId?: null | string;
+            language?: null | string;
         };
         NewMeasurement: {
             /** Format: uuid */
@@ -19054,6 +19367,11 @@ export interface components {
         };
         PageOfMaintenancePlanItem: {
             items: components["schemas"]["MaintenancePlanItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfManualItem: {
+            items: components["schemas"]["ManualItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -20879,6 +21197,27 @@ export interface components {
             number?: null | string;
             fields: components["schemas"]["ProcedureField"][];
         };
+        ProcedureSourceItem: {
+            /** Format: uuid */
+            fieldId: string;
+            label: string;
+            /** Format: uuid */
+            manualId: string;
+            /** Format: int32 */
+            page: number;
+            quote: string;
+            isQuoteChecked: boolean;
+            needsReview: boolean;
+            /** Format: date-time */
+            reviewedAt: null | string;
+        };
+        ProcedureSources: {
+            /** Format: int32 */
+            version: number;
+            needsReview: boolean;
+            manuals: components["schemas"]["ManualItem"][];
+            steps: components["schemas"]["ProcedureSourceItem"][];
+        };
         ProductionRecordItem: {
             /** Format: uuid */
             id: string;
@@ -22038,6 +22377,12 @@ export interface components {
             code: null | string;
             language: string;
         };
+        ReviewedManual: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            version: number;
+        };
         /** @enum {unknown} */
         ReviewReason: "DeviceOutOfUse" | "CalibrationEnded" | null;
         /** @enum {unknown} */
@@ -23113,6 +23458,16 @@ export interface components {
         };
         /** @enum {unknown} */
         SuggestedBy: "Source" | "Machine" | "Person";
+        SuggestedStep: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            instructions: null | string;
+            /** Format: int32 */
+            page: number;
+            quote: string;
+            isQuoteChecked: boolean;
+        };
         SuggestionChange: {
             /** Format: int32 */
             version: number;
@@ -27365,6 +27720,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TranscriptItem"];
+                };
+            };
+        };
+    };
+    ListAssetManuals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetManuals"];
+                };
+            };
+        };
+    };
+    ListProcedureSources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcedureSources"];
+                };
+            };
+        };
+    };
+    ReviewProcedureSources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualReview"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcedureSources"];
+                };
+            };
+        };
+    };
+    ListManualProcedures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualProcedure"][];
                 };
             };
         };
@@ -35363,6 +35814,244 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InsightItem"];
+                };
+            };
+        };
+    };
+    ListManuals: {
+        parameters: {
+            query?: {
+                search?: string;
+                manufacturer?: string;
+                model?: string;
+                seriesId?: string;
+                isInForce?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfManualItem"];
+                };
+            };
+        };
+    };
+    CreateManual: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewManual"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualItem"];
+                };
+            };
+        };
+    };
+    GetManual: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualItem"];
+                };
+            };
+        };
+    };
+    AddManualEdition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewManualEdition"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualItem"];
+                };
+            };
+        };
+    };
+    WithdrawManual: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualWithdrawal"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualItem"];
+                };
+            };
+        };
+    };
+    AddManualFile: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "*/*": components["schemas"]["Stream"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileItem"];
+                };
+            };
+        };
+    };
+    CreateManualSuggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewManualSuggestion"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualSuggestionItem"];
+                };
+            };
+        };
+    };
+    GetManualSuggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualSuggestionItem"];
+                };
+            };
+        };
+    };
+    CopyManualSteps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualStepCopy"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopiedManualSteps"];
                 };
             };
         };

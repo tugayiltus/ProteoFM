@@ -10,6 +10,7 @@ import {
   BellAlertIcon,
   BellIcon,
   BoltIcon,
+  BookmarkSquareIcon,
   BookOpenIcon,
   BriefcaseIcon,
   BuildingOffice2Icon,
@@ -83,6 +84,7 @@ import { HISTORY_ADDRESS } from '../features/inspections/history';
 import { PROGRAMS_ADDRESS } from '../features/inspections/programs';
 import { ROUNDS_ADDRESS } from '../features/inspections/rounds';
 import { INTEGRATIONS_ADDRESS } from '../features/integrations/integrations';
+import { MANUALS_ADDRESS } from '../features/manuals/manuals';
 import { canUseMessages, MESSAGES_ADDRESS } from '../features/messages/messages';
 import { OPERATIONS_ADDRESS } from '../features/operationViews/operationViews';
 import { PARTS_ADDRESS, QUICK_PARTS_ADDRESS, WAREHOUSES_ADDRESS } from '../features/parts/parts';
@@ -232,6 +234,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
   }
 
   if (isAllowedSomewhere(account, 'ViewAssets')) {
+    groups[0]?.items.push({ href: MANUALS_ADDRESS, text: 'manuals', icon: BookmarkSquareIcon });
     groups[0]?.items.push({ href: '/meters', text: 'meters', icon: PresentationChartLineIcon });
     groups[0]?.items.push({ href: '/measurements', text: 'measurements', icon: AdjustmentsHorizontalIcon });
     groups[0]?.items.push({ href: '/channels', text: 'channels', icon: CpuChipIcon });

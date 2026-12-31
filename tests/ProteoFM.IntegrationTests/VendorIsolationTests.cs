@@ -249,6 +249,56 @@ public sealed class VendorIsolationTests(DatabaseFixture database, StorageFixtur
         Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refused.SqlState);
     }
 
+    [Fact]
+    public async Task TheDatabaseKeepsManualsAndTheirStepsFromEveryVendor()
+    {
+        var own = await HireAsync("Alpha");
+        await Organization.ExecuteAsync(
+            """
+            WITH category AS (
+                INSERT INTO org.asset_categories (tenant_id, id, code, name, is_active, created_at, version)
+                VALUES ($1, gen_random_uuid(), 'PUMPS', 'Pumps', true, now(), 1) RETURNING id),
+            asset AS (
+                INSERT INTO org.assets (tenant_id, id, facility_id, category_id, code, name, criticality, operating_status,
+                    is_active, created_at, version)
+                SELECT $1, gen_random_uuid(), $2, id, 'PUMP-1', 'Pump', 'Low', 'NotTracked', true, now(), 1
+                FROM category RETURNING id),
+            procedure AS (
+                INSERT INTO org.procedures (tenant_id, id, code, title, description, draft, is_active, created_at, version)
+                VALUES ($1, gen_random_uuid(), 'MANUAL', 'P', 'D', '{"format":1,"sections":[]}', true, now(), 1)
+                RETURNING id),
+            number AS (SELECT gen_random_uuid() AS id),
+            manual AS (
+                INSERT INTO org.manuals (tenant_id, id, series_id, title, manufacturer, model, edition, starts_on, created_by,
+                    created_at, version)
+                SELECT $1, id, id, 'T', 'M', 'X', '1', '2026-01-01', gen_random_uuid(), now(), 1 FROM number RETURNING id),
+            suggestion AS (
+                INSERT INTO org.manual_suggestions (tenant_id, id, asset_id, manual_id, language, state, steps, created_by,
+                    created_at, version)
+                SELECT $1, gen_random_uuid(), asset.id, manual.id, 'en', 'Waiting', '[]', gen_random_uuid(), now(), 1
+                FROM asset, manual)
+            INSERT INTO org.procedure_sources (tenant_id, procedure_id, field_id, manual_id, page, quote, is_quote_checked)
+            SELECT $1, procedure.id, gen_random_uuid(), manual.id, 1, 'Q', false FROM procedure, manual
+            """,
+            Organization.Id, Organization.FacilityId);
+        await using var connection = await DatabaseFixture.OpenAsync(Database.ApiConnection);
+        await using var transaction = await connection.BeginTransactionAsync(Token);
+        string[] tables = ["org.manuals", "org.manual_suggestions", "org.procedure_sources"];
+
+        // Nobody of a vendor: the rows are there, so that the empty answers below come from the policy.
+        await EnterAsync(connection, null);
+        foreach (var table in tables)
+        {
+            Assert.Equal([Organization.Id], await IdsAsync(connection, $"SELECT tenant_id FROM {table}"));
+        }
+
+        await EnterAsync(connection, own.Vendor);
+        foreach (var table in tables)
+        {
+            Assert.Empty(await IdsAsync(connection, $"SELECT tenant_id FROM {table}"));
+        }
+    }
+
     /// <summary>A person of a vendor never gets a role, a team or a department, whoever writes it.</summary>
     [Fact]
     public async Task APersonOfAVendorNeverGetsARole()

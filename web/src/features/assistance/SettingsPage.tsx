@@ -1,6 +1,7 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import { Link } from '@astryxdesign/core/Link';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
@@ -20,6 +21,7 @@ import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 import { useOrgId } from '../assets/assets';
 import { insightRoot } from '../insights/insights';
+import { MANUALS_ADDRESS } from '../manuals/manuals';
 import { limited } from '../procedures/textLimits';
 import { LONGEST, SERVERS, settingsKey, useAssistanceSettings, type AssistanceSettings, type ServerName } from './assistance';
 
@@ -27,7 +29,7 @@ import { LONGEST, SERVERS, settingsKey, useAssistanceSettings, type AssistanceSe
 const YES = 'true';
 const written = (value: boolean) => String(value);
 
-const valuesOf = ({ transcription, drafting, explains, sendsSensitive }: AssistanceSettings) => ({
+const valuesOf = ({ transcription, drafting, explains, suggestsSteps, sendsSensitive }: AssistanceSettings) => ({
   'transcription.isOn': written(transcription.isOn),
   'transcription.address': transcription.address ?? '',
   'transcription.key': '',
@@ -37,11 +39,12 @@ const valuesOf = ({ transcription, drafting, explains, sendsSensitive }: Assista
   'drafting.key': '',
   'drafting.removesKey': written(false),
   explains: written(explains),
+  suggestsSteps: written(suggestsSteps),
   sendsSensitive: written(sendsSensitive),
 });
 
 type Values = ReturnType<typeof valuesOf>;
-type SwitchName = 'explains' | 'sendsSensitive' | `${ServerName}.${'isOn' | 'removesKey'}`;
+type SwitchName = 'explains' | 'suggestsSteps' | 'sendsSensitive' | `${ServerName}.${'isOn' | 'removesKey'}`;
 
 /** No key keeps the stored one, an empty key removes it. */
 const serverOf = (values: Values, server: ServerName) => ({
@@ -50,24 +53,29 @@ const serverOf = (values: Values, server: ServerName) => ({
   key: values[`${server}.removesKey`] === YES ? '' : values[`${server}.key`] || null,
 });
 
-/** Explanations come from the server for drafts, also while that server drafts nothing. */
-const isAsked = (values: Values, server: ServerName) => values[`${server}.isOn`] === YES || (server === 'drafting' && values.explains === YES);
-const mandatory = (values: Values) => SERVERS.filter((server) => isAsked(values, server)).map((server) => `${server}.address` as const);
+/** Explanations and steps from manuals come from the server for drafts, also while that one drafts no work. */
+const isNeeded = (values: Values, server: ServerName) => (
+  values[`${server}.isOn`] === YES || (server === 'drafting' && (values.explains === YES || values.suggestsSteps === YES))
+);
+const mandatory = (values: Values) => (
+  SERVERS.filter((server) => isNeeded(values, server)).map((server) => `${server}.address` as const)
+);
 
-/** The words must stay true when the server gets no sources of suggestions, but facts to explain. */
-const sentenceOf = (server: ServerName, { [server]: { isOn }, explains }: AssistanceSettings) => {
+/** The words must stay true when the server gets no sources of suggestions, but facts to explain or a manual. */
+const sentenceOf = (server: ServerName, { [server]: { isOn }, explains, suggestsSteps }: AssistanceSettings) => {
   if (isOn) {
     return `assistance.${server}.isOn` as const;
   }
-  return server === 'drafting' && explains ? 'assistance.drafting.onlyExplains' : `assistance.${server}.isOff` as const;
+  return server === 'drafting' && explains && !suggestsSteps ? 'assistance.drafting.onlyExplains' : `assistance.${server}.isOff` as const;
 };
 
-function OnOrOff({ isOn, sentence }: { isOn: boolean; sentence: string }) {
+/** Says in words whether a kind of help is on, and what that means for the data. */
+function Status({ isOn, text }: { isOn: boolean; text: string }) {
   const { t } = useTranslation();
   return (
     <HStack gap={2} vAlign="center" wrap="wrap">
       <Badge variant={isOn ? 'success' : 'neutral'} label={t(isOn ? 'assistance.on' : 'assistance.off')} />
-      <Text>{sentence}</Text>
+      <Text>{text}</Text>
     </HStack>
   );
 }
@@ -89,6 +97,7 @@ function SettingsForm({ settings, onSaved }: { settings: AssistanceSettings; onS
         transcription: serverOf(values, 'transcription'),
         drafting: serverOf(values, 'drafting'),
         explains: values.explains === YES,
+        suggestsSteps: values.suggestsSteps === YES,
         sendsSensitive: values.sendsSensitive === YES,
       };
       await sendOnce(['assistance settings', orgId, body], (headers) => (
@@ -115,7 +124,7 @@ function SettingsForm({ settings, onSaved }: { settings: AssistanceSettings; onS
           const { isOn, hasKey } = settings[server];
           return (
             <SettingsGroup key={server} title={t(`assistance.${server}.title`)} help={t(`assistance.${server}.help`)}>
-              <OnOrOff isOn={isOn} sentence={t(sentenceOf(server, settings))} />
+              <Status isOn={isOn} text={t(sentenceOf(server, settings))} />
               <CheckboxInput {...box(`${server}.isOn`)} label={t(`assistance.${server}.turnOn`)} />
               <TextInput
                 {...limited(field(`${server}.address`), LONGEST.address)}
@@ -133,13 +142,19 @@ function SettingsForm({ settings, onSaved }: { settings: AssistanceSettings; onS
           );
         })}
         <SettingsGroup title={t('assistance.explaining.title')} help={t('assistance.explaining.help')}>
-          <OnOrOff isOn={settings.explains} sentence={t(settings.explains ? 'assistance.explaining.isOn' : 'assistance.explaining.isOff')} />
+          <Status isOn={settings.explains} text={t(settings.explains ? 'assistance.explaining.isOn' : 'assistance.explaining.isOff')} />
           <CheckboxInput {...box('explains')} label={t('assistance.explaining.turnOn')} description={t('assistance.explaining.turnOnHelp')} />
+        </SettingsGroup>
+        <SettingsGroup title={t('assistance.steps.title')} help={t('assistance.steps.help')}>
+          <Status isOn={settings.suggestsSteps} text={t(settings.suggestsSteps ? 'assistance.steps.isOn' : 'assistance.steps.isOff')} />
+          <CheckboxInput {...box('suggestsSteps')} label={t('assistance.steps.turnOn')} />
+          <Link href={MANUALS_ADDRESS}>{t('manuals.all')}</Link>
         </SettingsGroup>
         <SettingsGroup title={t('assistance.leaves')} help={t('assistance.leavesHelp')}>
           <Text>{t('assistance.leavesRecording')}</Text>
           <Text>{t('assistance.leavesDraft')}</Text>
           <Text>{t('assistance.leavesExplanation')}</Text>
+          <Text>{t('assistance.leavesManual')}</Text>
           <CheckboxInput {...box('sendsSensitive')} label={t('assistance.sendsSensitive')} description={t('assistance.sendsSensitiveHelp')} />
         </SettingsGroup>
         <HStack><Button label={t('common.save')} type="submit" variant="primary" isLoading={form.isPending} /></HStack>

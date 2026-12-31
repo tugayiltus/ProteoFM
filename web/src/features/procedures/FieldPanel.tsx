@@ -5,6 +5,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { oneOf } from '../assets/assets';
 import { ConditionEditor } from './ConditionEditor';
@@ -31,13 +32,15 @@ interface Props {
   /** The files of the procedure, as soon as they are read. */
   files: FileItem[] | undefined;
   visit: number;
+  /** Where the field comes from, when it was copied from a manual. */
+  source: ReactNode;
   onChange: (field: Field) => void;
   onMove: (sectionId: string) => void;
   onRemove: () => void;
 }
 
 /** Everything about one field. Changes count at once; the draft as a whole is saved at the top of the page. */
-export function FieldPanel({ field, section, definition, faults, files, visit, onChange, onMove, onRemove }: Props) {
+export function FieldPanel({ field, section, definition, faults, files, visit, source, onChange, onMove, onRemove }: Props) {
   const { t } = useTranslation();
   const heading = useFocusOnVisit(visit);
   const before = fieldsBefore(definition, field);
@@ -50,6 +53,7 @@ export function FieldPanel({ field, section, definition, faults, files, visit, o
         {t('procedures.fieldTitle', { name: field.label.trim() || t('procedures.unnamedField') })}
       </Heading>
       <Text type="supporting" color="secondary">{t(`procedures.type.${typeOf(field)}`)}</Text>
+      {source}
       <FaultNote faults={faults} />
       <TextInput label={t('procedures.part.label')} {...limited({ value: field.label, onChange: (label) => onChange({ ...field, label }) }, LONGEST.label)} isRequired />
       {isOfType(field, 'picture') && (

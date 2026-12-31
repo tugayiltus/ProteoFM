@@ -5,7 +5,7 @@ import { expectAlert } from '../../../test/alerts';
 import { ASSETS, BOOSTER, itemOf } from '../../../test/assets';
 import { CHOSEN, LEAK_DRAFT, onSuggestion, PREVIEW, REFUSED_DRAFT, SUGGESTIONS, TWIN } from '../../../test/assistance';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
-import { TREE } from '../../../test/locations';
+import { BUILDING, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { groupOf } from '../../../test/queries';
@@ -73,6 +73,38 @@ test('two assets of the same name need a choice, and nothing is chosen beforehan
     expect.objectContaining({ version: 4, assetId: TWIN.id, locationId: null, isAssetDecided: true, title: 'Seal of the booster pump leaks' }),
   ]));
   expect(await choice.findByText('These assets fit the words. Choose another one if this one is wrong.')).toBeTruthy();
+});
+
+test('when picture and words name different assets, the page asks which one is right, also with an asset filled in', async () => {
+  const [booster] = LEAK_DRAFT.assets;
+  if (!booster) {
+    throw new Error('The draft has no asset.');
+  }
+
+  // The words named the booster pump and it stands in the field already. Only the picture says something else.
+  const seen: SuggestionItem = {
+    ...LEAK_DRAFT, source: { ...LEAK_DRAFT.source, kind: 'Picture' }, assets: [{ ...booster, confidence: 1 }],
+  };
+  let current = seen;
+  const server = planner(seen, {
+    [`GET ${ONE}`]: () => current,
+    [`PUT ${ONE}`]: () => {
+      current = { ...seen, isAssetDecided: true, needsChoice: false, version: 5 };
+      return current;
+    },
+  });
+  const app = await openApp(PAGE, server);
+  const choice = await groupOf('Which asset is it?');
+  const reported = choice.getByRole('radio', { name: new RegExp(`^${BOOSTER.code} `) });
+  expect((reported as HTMLInputElement).checked).toBe(false);
+  expect(screen.getByRole('button', { name: 'Approve and make the work' }).getAttribute('aria-disabled')).toBe('true');
+
+  await app.user.click(reported);
+  await app.user.click(choice.getByRole('button', { name: 'Save this choice' }));
+  await waitFor(() => expect(server.sent(`PUT ${ONE}`)).toEqual([
+    expect.objectContaining({ version: 4, assetId: BOOSTER.id, locationId: BUILDING.id, isAssetDecided: true }),
+  ]));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Approve and make the work' }).getAttribute('aria-disabled')).toBeNull());
 });
 
 test('the preview names team, start and expected end, or why there is no proposal', async () => {
