@@ -917,8 +917,9 @@ connection shows.
   filter by state stands in the address; the ways to this page lead to what waits for a decision.
 - **One number:** both numbers beside each other. A person searches the part and links it, or marks the number as not needed. A link works
   from the next price list on.
-- **Changed in the meantime:** nothing is decided. The dialog shows the new state, forgets the chosen part, and the person decides again.
-- **API:** `GET /integrations/sku-reviews`, `POST …/{id}/map`, `POST …/{id}/dismiss`.
+- **Changed in the meantime:** nothing is decided. The dialog reads only this number again, shows its new state,
+  forgets the chosen part, and the person decides again. The list is read again when the number has another state or is gone.
+- **API:** `GET /integrations/sku-reviews`, `GET …/{id}`, `POST …/{id}/map`, `POST …/{id}/dismiss`.
 - **Tests:** `reviews.test.tsx`, `integrations.spec.ts`, `screens.spec.ts`.
 
 ## `/integrations/:connectorId` Connection
