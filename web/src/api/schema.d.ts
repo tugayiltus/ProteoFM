@@ -1220,6 +1220,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/risks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListRisks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/risks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetRisk"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{assetId}/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAssetHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{assetId}/risk-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReviewAssetRisks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{assetId}/production-records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListProductionRecords"];
+        put?: never;
+        post: operations["CreateProductionRecord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/production-records/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["WithdrawProductionRecord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{assetId}/effectiveness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAssetEffectiveness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-type-grants": {
         parameters: {
             query?: never;
@@ -4356,6 +4468,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/interval-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListIntervalProposals"];
+        put?: never;
+        post: operations["CreateIntervalProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/interval-proposals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetIntervalProposal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/interval-proposals/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AcceptIntervalProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/interval-proposals/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RejectIntervalProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/failure-analyses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListFailureAnalyses"];
+        put?: never;
+        post: operations["CreateFailureAnalysis"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/failure-analyses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["UpdateFailureAnalysis"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/failure-analyses/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetFailureAnalysisHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/sla/calendars": {
         parameters: {
             query?: never;
@@ -5086,6 +5310,102 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["RejectSuggestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/insights/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PreviewInsight"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StartInsight"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/insights/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListInsightNotes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/insights/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetInsight"];
+        put: operations["UpdateInsight"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/insights/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AcceptInsight"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/insights/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RejectInsight"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11885,6 +12205,8 @@ export interface components {
             /** Format: date-time */
             dueAt: null | string;
         };
+        /** @enum {unknown} */
+        AnalysisState: "Waiting" | "Done" | "Failed" | "Refused" | "Off" | "Withheld";
         AnnualBudgetAmount: {
             /** Format: uuid */
             facilityId: string;
@@ -12158,6 +12480,16 @@ export interface components {
             version: number;
             isSample: boolean;
         };
+        AssetEffectiveness: {
+            asset: components["schemas"]["AssetReference"];
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** Format: int32 */
+            records: number;
+            figures: components["schemas"]["EffectivenessFigures"];
+        };
         AssetEventItem: {
             /** Format: uuid */
             id: string;
@@ -12195,6 +12527,22 @@ export interface components {
             lastFaultAt: null | string;
             warning: components["schemas"]["AssetWarning"];
         };
+        AssetHealth: {
+            asset: components["schemas"]["AssetReference"];
+            state: components["schemas"]["AssetHealthState"];
+            confidence: components["schemas"]["RiskConfidence"];
+            /** Format: date-time */
+            assessedAt: string;
+            /** Format: date-time */
+            lastValueAt: null | string;
+            method: string;
+            /** Format: int32 */
+            methodVersion: number;
+            basis: components["schemas"]["HealthBasis"][];
+            risks: components["schemas"]["RiskItem"][];
+        };
+        /** @enum {unknown} */
+        AssetHealthState: "Unknown" | "Good" | "Watch" | "Poor";
         AssetHistoryItem: {
             /** Format: uuid */
             id: string;
@@ -12390,6 +12738,7 @@ export interface components {
             sendsSensitive: boolean;
             /** Format: int32 */
             version: number;
+            explains?: null | boolean;
         };
         AssistanceSettingsItem: {
             transcription: components["schemas"]["AssistanceServerItem"];
@@ -12397,6 +12746,7 @@ export interface components {
             sendsSensitive: boolean;
             /** Format: int32 */
             version: number;
+            explains: boolean;
         };
         /** @enum {unknown} */
         AssistanceState: "Waiting" | "Done" | "Failed" | "Off" | "Withheld";
@@ -13962,6 +14312,19 @@ export interface components {
         };
         /** @enum {unknown} */
         Duty: "Unknown" | "OnDuty" | "OffDuty";
+        EffectivenessFigures: {
+            /** Format: double */
+            availability: null | number;
+            /** Format: double */
+            performance: null | number;
+            /** Format: double */
+            quality: null | number;
+            /** Format: double */
+            effectiveness: null | number;
+            missing: components["schemas"]["EffectivenessPart"][];
+        };
+        /** @enum {unknown} */
+        EffectivenessPart: "PlannedTime" | "ProducedAmount" | "GoodAmount" | "IdealRate" | "SingleUnit" | "RunningTime";
         EnableMfaRequest: {
             code: string;
         };
@@ -14238,6 +14601,45 @@ export interface components {
         };
         /** @enum {unknown} */
         ExportFormat: "Csv" | "Xlsx";
+        FailureAnalysisChangeItem: {
+            /** Format: uuid */
+            id: string;
+            rating: components["schemas"]["FailureRating"];
+            /** Format: int32 */
+            productOfRatings: number;
+            isActive: boolean;
+            reason: string;
+            changedBy: null | string;
+            /** Format: date-time */
+            changedAt: string;
+        };
+        FailureAnalysisItem: {
+            /** Format: uuid */
+            id: string;
+            asset: null | components["schemas"]["AssetReference"];
+            /** Format: uuid */
+            categoryId: null | string;
+            categoryName: null | string;
+            /** Format: uuid */
+            failureModeId: string;
+            failureMode: string;
+            rating: components["schemas"]["FailureRating"];
+            /** Format: int32 */
+            productOfRatings: number;
+            isActive: boolean;
+            createdBy: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int32 */
+            version: number;
+        };
+        FailureAnalysisUpdate: {
+            /** Format: int32 */
+            version: number;
+            rating: components["schemas"]["FailureRating"];
+            isActive: boolean;
+            reason: string;
+        };
         FailureModeChange: {
             /** Format: int32 */
             version: number;
@@ -14255,6 +14657,17 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+        };
+        FailureRating: {
+            effect: string;
+            cause: string;
+            control: null | string;
+            /** Format: int32 */
+            severity: number;
+            /** Format: int32 */
+            occurrence: number;
+            /** Format: int32 */
+            detection: number;
         };
         FieldCondition: {
             /** Format: uuid */
@@ -14716,6 +15129,15 @@ export interface components {
         };
         /** @enum {unknown} */
         HandoverState: "Waiting" | "Accepted" | "Withdrawn";
+        HealthBasis: {
+            kind: components["schemas"]["RiskKind"];
+            isSign: boolean;
+            confidence: components["schemas"]["RiskConfidence"];
+            reason: components["schemas"]["RiskReason"];
+            /** Format: int32 */
+            horizonDays: number;
+            factors: components["schemas"]["RiskFactor"][];
+        };
         HoldDecisionInput: {
             outcome: components["schemas"]["HoldOutcome"];
             reason: null | string;
@@ -14978,6 +15400,133 @@ export interface components {
         IncidentSeverity: "Low" | "Medium" | "High" | "Critical";
         /** @enum {unknown} */
         IncidentState: "Open" | "Resolved" | "Closed";
+        InsightChange: {
+            /** Format: int32 */
+            version: number;
+            text: string;
+        };
+        InsightConsent: {
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        InsightDecision: "Open" | "Accepted" | "Rejected";
+        InsightFact: {
+            key: string;
+            text: string;
+            /** Format: double */
+            number?: null | number;
+            unit?: null | string;
+            subject?: null | string;
+        };
+        InsightItem: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["InsightKind"];
+            /** Format: uuid */
+            meterId: null | string;
+            /** Format: uuid */
+            inspectionId: null | string;
+            report: null | components["schemas"]["InsightReport"];
+            /** Format: date */
+            from: null | string;
+            /** Format: date */
+            to: null | string;
+            unit: null | string;
+            language: string;
+            /** Format: date-time */
+            readAt: string;
+            facts: components["schemas"]["InsightFact"][];
+            unanswered: string[];
+            state: components["schemas"]["AnalysisState"];
+            refusal: null | components["schemas"]["InsightRefusal"];
+            model: null | string;
+            /** Format: int32 */
+            promptVersion: number;
+            explanations: string[];
+            text: null | string;
+            decision: components["schemas"]["InsightDecision"];
+            reason: null | string;
+            /** Format: date-time */
+            decidedAt: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        InsightKind: "Measurement" | "Report" | "Inspection";
+        InsightNote: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["InsightKind"];
+            /** Format: date */
+            from: null | string;
+            /** Format: date */
+            to: null | string;
+            /** Format: date-time */
+            readAt: string;
+            facts: components["schemas"]["InsightFact"][];
+            unanswered: string[];
+            text: string;
+            writtenBy: null | string;
+            /** Format: date-time */
+            writtenAt: string;
+        };
+        InsightOrder: {
+            kind: components["schemas"]["InsightKind"];
+            /** Format: uuid */
+            meterId?: null | string;
+            /** Format: uuid */
+            inspectionId?: null | string;
+            reportId?: null | string;
+            /** Format: date */
+            from?: null | string;
+            /** Format: date */
+            to?: null | string;
+            /** Format: uuid */
+            facilityId?: null | string;
+            /** Format: uuid */
+            teamId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
+            language?: null | string;
+        };
+        InsightPreview: {
+            kind: components["schemas"]["InsightKind"];
+            /** Format: uuid */
+            facilityId: null | string;
+            /** Format: date */
+            from: null | string;
+            /** Format: date */
+            to: null | string;
+            unit: null | string;
+            language: string;
+            /** Format: date-time */
+            readAt: string;
+            facts: components["schemas"]["InsightFact"][];
+            unanswered: string[];
+            isEnough: boolean;
+            state: components["schemas"]["AssistanceState"];
+            prompt: string;
+            digest: string;
+        };
+        /** @enum {unknown} */
+        InsightRefusal: "UnknownNumber" | null;
+        InsightRefusalReason: {
+            /** Format: int32 */
+            version: number;
+            reason: string;
+        };
+        InsightReport: {
+            id: string;
+            /** Format: uuid */
+            facilityId?: null | string;
+            /** Format: uuid */
+            teamId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
+        };
         InspectedWork: {
             /** Format: uuid */
             id: string;
@@ -15334,6 +15883,58 @@ export interface components {
         IntegrationTest: {
             /** Format: uuid */
             connectorId: string;
+        };
+        IntervalDecision: {
+            /** Format: int32 */
+            version: number;
+            reason: string;
+        };
+        IntervalProposalItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            planId: string;
+            /** Format: int32 */
+            planVersion: number;
+            asset: components["schemas"]["AssetReference"];
+            /** Format: uuid */
+            facilityId: string;
+            method: string;
+            /** Format: int32 */
+            methodVersion: number;
+            confidence: components["schemas"]["RiskConfidence"];
+            reason: components["schemas"]["RiskReason"];
+            /** Format: date-time */
+            from: string;
+            /** Format: date-time */
+            until: string;
+            /** Format: int32 */
+            failures: number;
+            present: components["schemas"]["IntervalSide"];
+            proposed: components["schemas"]["IntervalSide"];
+            costs: null | components["schemas"]["ProposalCost"][];
+            isWithoutLabour: boolean;
+            state: components["schemas"]["IntervalProposalState"];
+            decisionReason: null | string;
+            decidedBy: null | string;
+            /** Format: date-time */
+            decidedAt: null | string;
+            createdBy: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        IntervalProposalState: "Open" | "Accepted" | "Rejected";
+        IntervalSide: {
+            unit: components["schemas"]["RecurrenceUnit"];
+            /** Format: int32 */
+            every: number;
+            /** Format: int32 */
+            workMinutes: number;
+            /** Format: int32 */
+            downtimeMinutes: number;
         };
         InvitationAnswer: {
             code: string;
@@ -16889,6 +17490,15 @@ export interface components {
             facilityId: null | string;
             levels: components["schemas"]["EscalationLevel"][];
         };
+        NewFailureAnalysis: {
+            /** Format: uuid */
+            assetId: null | string;
+            /** Format: uuid */
+            categoryId: null | string;
+            /** Format: uuid */
+            failureModeId: string;
+            rating: components["schemas"]["FailureRating"];
+        };
         NewFailureMode: {
             name: string;
         };
@@ -16962,6 +17572,10 @@ export interface components {
             /** Format: date-time */
             occurredAt: null | string;
         };
+        NewInsight: {
+            order: components["schemas"]["InsightOrder"];
+            digest: string;
+        };
         NewInspection: {
             /** Format: uuid */
             workOrderId?: null | string;
@@ -16981,6 +17595,10 @@ export interface components {
             /** Format: uuid */
             facilityId: string;
             terms: components["schemas"]["InspectionProgramTerms"];
+        };
+        NewIntervalProposal: {
+            /** Format: uuid */
+            planId: string;
         };
         NewInvitation: {
             email: string;
@@ -17139,6 +17757,21 @@ export interface components {
             assetCategoryId: null | string;
             /** Format: uuid */
             workTypeId: null | string;
+        };
+        NewProductionRecord: {
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: string;
+            /** Format: int32 */
+            plannedMinutes: null | number;
+            /** Format: double */
+            produced: null | number;
+            /** Format: double */
+            good: null | number;
+            /** Format: double */
+            idealPerHour: null | number;
+            unit: string;
         };
         NewProvider: {
             kind: components["schemas"]["AuthProviderKind"];
@@ -18149,6 +18782,16 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfFailureAnalysisChangeItem: {
+            items: components["schemas"]["FailureAnalysisChangeItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfFailureAnalysisItem: {
+            items: components["schemas"]["FailureAnalysisItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfFailureModeItem: {
             items: components["schemas"]["FailureModeItem"][];
             /** Format: int32 */
@@ -18221,6 +18864,11 @@ export interface components {
         };
         PageOfInspectionRoundItem: {
             items: components["schemas"]["InspectionRoundItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfIntervalProposalItem: {
+            items: components["schemas"]["IntervalProposalItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -18419,6 +19067,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfProductionRecordItem: {
+            items: components["schemas"]["ProductionRecordItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfProposalItem: {
             items: components["schemas"]["ProposalItem"][];
             /** Format: int32 */
@@ -18511,6 +19164,11 @@ export interface components {
         };
         PageOfResultLinkOpeningItem: {
             items: components["schemas"]["ResultLinkOpeningItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfRiskItem: {
+            items: components["schemas"]["RiskItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -20017,6 +20675,38 @@ export interface components {
             number?: null | string;
             fields: components["schemas"]["ProcedureField"][];
         };
+        ProductionRecordItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            assetId: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: string;
+            /** Format: int32 */
+            plannedMinutes: null | number;
+            /** Format: double */
+            produced: null | number;
+            /** Format: double */
+            good: null | number;
+            /** Format: double */
+            idealPerHour: null | number;
+            unit: string;
+            recordedBy: null | string;
+            /** Format: date-time */
+            recordedAt: string;
+            /** Format: date-time */
+            withdrawnAt: null | string;
+            withdrawalReason: null | string;
+            /** Format: int32 */
+            version: number;
+        };
+        ProductionWithdrawal: {
+            /** Format: int32 */
+            version: number;
+            reason: string;
+        };
         Profile: {
             displayName: string;
             email: null | string;
@@ -20058,6 +20748,13 @@ export interface components {
         ProposalAcceptance: {
             /** Format: int32 */
             version: number;
+        };
+        ProposalCost: {
+            currency: string;
+            /** Format: double */
+            present: number;
+            /** Format: double */
+            proposed: number;
         };
         ProposalDismissal: {
             /** Format: int32 */
@@ -21139,6 +21836,96 @@ export interface components {
         };
         /** @enum {unknown} */
         ReviewReason: "DeviceOutOfUse" | "CalibrationEnded" | null;
+        /** @enum {unknown} */
+        RiskAction: "InspectAsset" | "ReviewMaintenance";
+        /** @enum {unknown} */
+        RiskConfidence: "Insufficient" | "Low" | "Medium" | "High";
+        RiskFactor: {
+            kind: components["schemas"]["RiskFactorKind"];
+            /** Format: double */
+            value: number;
+            /** Format: double */
+            usual: null | number;
+            unit: null | string;
+            /** Format: date-time */
+            from: string;
+            /** Format: date-time */
+            until: string;
+            /** Format: uuid */
+            sourceId: null | string;
+        };
+        /** @enum {unknown} */
+        RiskFactorKind: "MeanOfSensor" | "HoursWithoutValues" | "Failures" | "UnplannedDowntimes" | "Repairs";
+        RiskItem: {
+            /** Format: uuid */
+            id: string;
+            asset: components["schemas"]["AssetReference"];
+            /** Format: uuid */
+            facilityId: string;
+            kind: components["schemas"]["RiskKind"];
+            confidence: components["schemas"]["RiskConfidence"];
+            reason: components["schemas"]["RiskReason"];
+            method: string;
+            /** Format: int32 */
+            methodVersion: number;
+            /** Format: int32 */
+            horizonDays: number;
+            action: components["schemas"]["RiskAction"];
+            factors: components["schemas"]["RiskFactor"][];
+            sources: components["schemas"]["RiskSource"][];
+            /** Format: date-time */
+            observedAt: string;
+            /** Format: date-time */
+            checkedAt: string;
+            /** Format: date-time */
+            endedAt: null | string;
+        };
+        /** @enum {unknown} */
+        RiskKind: "ChannelAnomaly" | "FailureTrend";
+        /** @enum {unknown} */
+        RiskReason: "NoSensor" | "SensorGap" | "ShortHistory" | "FewFailures" | "SmallSample" | "FairSample" | "LargeSample";
+        RiskReview: {
+            asset: components["schemas"]["AssetReference"];
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            method: string;
+            /** Format: int32 */
+            methodVersion: number;
+            results: components["schemas"]["RiskReviewResult"][];
+        };
+        RiskReviewResult: {
+            kind: components["schemas"]["RiskKind"];
+            /** Format: int32 */
+            horizonDays: number;
+            /** Format: int32 */
+            checks: number;
+            /** Format: int32 */
+            checksWithoutData: number;
+            /** Format: int32 */
+            undecided: number;
+            /** Format: int32 */
+            hits: number;
+            /** Format: int32 */
+            falseAlarms: number;
+            /** Format: int32 */
+            failures: number;
+            /** Format: int32 */
+            foundFailures: number;
+            /** Format: int32 */
+            missedFailures: number;
+            /** Format: int32 */
+            failuresWithoutData: number;
+            isSampleSufficient: boolean;
+        };
+        RiskSource: {
+            kind: components["schemas"]["RiskSourceKind"];
+            /** Format: uuid */
+            id: string;
+        };
+        /** @enum {unknown} */
+        RiskSourceKind: "Channel" | "Downtime" | "WorkOrder";
         /** @enum {unknown} */
         Role: "OrgAdmin" | "FacilityAdmin" | "Planner" | "Technician" | "Requester" | "StoreKeeper" | "Purchaser" | "SecurityGuard";
         RoleChange: {
@@ -25650,6 +26437,214 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PageOfCriticalAssetReliability"];
+                };
+            };
+        };
+    };
+    ListRisks: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                assetId?: string;
+                kind?: components["schemas"]["RiskKind"];
+                confidence?: components["schemas"]["RiskConfidence"];
+                isOpen?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfRiskItem"];
+                };
+            };
+        };
+    };
+    GetRisk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskItem"];
+                };
+            };
+        };
+    };
+    GetAssetHealth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetHealth"];
+                };
+            };
+        };
+    };
+    ReviewAssetRisks: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskReview"];
+                };
+            };
+        };
+    };
+    ListProductionRecords: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfProductionRecordItem"];
+                };
+            };
+        };
+    };
+    CreateProductionRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewProductionRecord"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductionRecordItem"];
+                };
+            };
+        };
+    };
+    WithdrawProductionRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductionWithdrawal"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductionRecordItem"];
+                };
+            };
+        };
+    };
+    GetAssetEffectiveness: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetEffectiveness"];
                 };
             };
         };
@@ -31977,6 +32972,246 @@ export interface operations {
             };
         };
     };
+    ListIntervalProposals: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                assetId?: string;
+                planId?: string;
+                state?: components["schemas"]["IntervalProposalState"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfIntervalProposalItem"];
+                };
+            };
+        };
+    };
+    CreateIntervalProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewIntervalProposal"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntervalProposalItem"];
+                };
+            };
+        };
+    };
+    GetIntervalProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntervalProposalItem"];
+                };
+            };
+        };
+    };
+    AcceptIntervalProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntervalDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntervalProposalItem"];
+                };
+            };
+        };
+    };
+    RejectIntervalProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntervalDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntervalProposalItem"];
+                };
+            };
+        };
+    };
+    ListFailureAnalyses: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                assetId?: string;
+                categoryId?: string;
+                isActive?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfFailureAnalysisItem"];
+                };
+            };
+        };
+    };
+    CreateFailureAnalysis: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewFailureAnalysis"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureAnalysisItem"];
+                };
+            };
+        };
+    };
+    UpdateFailureAnalysis: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FailureAnalysisUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureAnalysisItem"];
+                };
+            };
+        };
+    };
+    GetFailureAnalysisHistory: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfFailureAnalysisChangeItem"];
+                };
+            };
+        };
+    };
     ListCalendars: {
         parameters: {
             query?: {
@@ -33647,6 +34882,188 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SuggestionItem"];
+                };
+            };
+        };
+    };
+    PreviewInsight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InsightOrder"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightPreview"];
+                };
+            };
+        };
+    };
+    StartInsight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewInsight"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightItem"];
+                };
+            };
+        };
+    };
+    ListInsightNotes: {
+        parameters: {
+            query?: {
+                meterId?: string;
+                inspectionId?: string;
+                reportId?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightNote"][];
+                };
+            };
+        };
+    };
+    GetInsight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightItem"];
+                };
+            };
+        };
+    };
+    UpdateInsight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InsightChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightItem"];
+                };
+            };
+        };
+    };
+    AcceptInsight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InsightConsent"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightItem"];
+                };
+            };
+        };
+    };
+    RejectInsight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InsightRefusalReason"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightItem"];
                 };
             };
         };

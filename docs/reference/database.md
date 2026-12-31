@@ -47,6 +47,9 @@ erDiagram
   identity_users ||--o{ identity_user_logins : ""
   identity_users ||--o{ identity_user_tokens : ""
   identity_memberships ||--o{ org_absences : ""
+  org_inspections ||--o{ org_analysis_runs : ""
+  org_meters ||--o{ org_analysis_runs : ""
+  platform_tenants ||--o{ org_analysis_runs : ""
   org_annual_budget_versions ||--o{ org_annual_budget_lines : ""
   org_facilities ||--o{ org_annual_budget_lines : ""
   platform_tenants ||--o{ org_annual_budget_lines : ""
@@ -64,6 +67,10 @@ erDiagram
   platform_tenants ||--o{ org_asset_events : ""
   org_vendors ||--o{ org_asset_events : ""
   org_assets ||--o{ org_asset_labels : ""
+  org_assets ||--o{ org_asset_risk_checks : ""
+  platform_tenants ||--o{ org_asset_risk_checks : ""
+  org_assets ||--o{ org_asset_risks : ""
+  platform_tenants ||--o{ org_asset_risks : ""
   org_assets ||--o{ org_asset_transfers : ""
   org_facilities ||--o{ org_asset_transfers : ""
   org_locations ||--o{ org_asset_transfers : ""
@@ -190,6 +197,12 @@ erDiagram
   org_work_orders ||--o{ org_escalations : ""
   identity_sample_sets ||--o{ org_facilities : ""
   platform_tenants ||--o{ org_facilities : ""
+  org_asset_categories ||--o{ org_failure_analyses : ""
+  org_assets ||--o{ org_failure_analyses : ""
+  org_failure_modes ||--o{ org_failure_analyses : ""
+  platform_tenants ||--o{ org_failure_analyses : ""
+  org_failure_analyses ||--o{ org_failure_analysis_changes : ""
+  platform_tenants ||--o{ org_failure_analysis_changes : ""
   platform_tenants ||--o{ org_failure_modes : ""
   org_field_rule_versions ||--o{ org_field_proofs : ""
   org_files ||--o{ org_field_proofs : ""
@@ -273,6 +286,8 @@ erDiagram
   org_procedure_versions ||--o{ org_inspections : ""
   platform_tenants ||--o{ org_inspections : ""
   org_work_orders ||--o{ org_inspections : ""
+  org_maintenance_plans ||--o{ org_interval_proposals : ""
+  platform_tenants ||--o{ org_interval_proposals : ""
   org_facilities ||--o{ org_last_controls : ""
   org_last_controls ||--o{ org_last_controls : ""
   org_procedure_versions ||--o{ org_last_controls : ""
@@ -400,6 +415,8 @@ erDiagram
   org_asset_categories ||--o{ org_procedures : ""
   platform_tenants ||--o{ org_procedures : ""
   org_work_types ||--o{ org_procedures : ""
+  org_assets ||--o{ org_production_records : ""
+  platform_tenants ||--o{ org_production_records : ""
   platform_tenants ||--o{ org_purchase_order_counters : ""
   org_parts ||--o{ org_purchase_order_lines : ""
   org_purchase_order_versions ||--o{ org_purchase_order_lines : ""
@@ -1229,6 +1246,52 @@ API: read, add, delete. Worker: read.
 
 `tenant_id, membership_id` refers to `identity.memberships`.
 
+## org.analysis_runs
+
+One explanation of data (ADR-0085). An accepted one is the note itself. The others go after 180 days.
+
+API: read, add, change, delete. Worker: read, change, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `kind` | character varying(50) | no |  |
+| `meter_id` | uuid | yes |  |
+| `inspection_id` | uuid | yes |  |
+| `report` | jsonb | yes |  |
+| `from` | date | yes |  |
+| `to` | date | yes |  |
+| `unit` | character varying(50) | yes |  |
+| `language` | character varying(10) | no |  |
+| `read_at` | timestamp with time zone | no |  |
+| `source_ids` | uuid[] | no | What was read for it: readings, the inspection or the entries of the report. They have no foreign key, because a source may go earlier. |
+| `work_ids` | uuid[] | no | The work behind the sources. When one of them is sensitive or gone, nothing is sent. |
+| `procedure_ids` | uuid[] | no | The procedures of the inspections behind the sources. A sensitive one keeps the data here. |
+| `is_origin_known` | boolean | no | False when the work behind the numbers cannot be found. Then the data counts as sensitive. |
+| `digest` | bytea | no | Compared again with the start and the acceptance. Data that changed needs a new run. |
+| `facts` | jsonb | no | Filled by the server from real values. Nothing in it comes from a model. |
+| `unanswered` | jsonb | no | The questions without an answer. The note keeps them, whatever the model says. |
+| `state` | character varying(50) | no |  |
+| `refusal` | character varying(50) | yes |  |
+| `model` | character varying(200) | yes |  |
+| `prompt_version` | integer | no |  |
+| `explanations` | jsonb | no | The guesses of the model, exactly as they came. A person edits only the text. |
+| `text` | character varying(4000) | yes |  |
+| `decision` | character varying(50) | no |  |
+| `reason` | character varying(1000) | yes |  |
+| `decided_by` | uuid | yes |  |
+| `decided_at` | timestamp with time zone | yes |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, inspection_id` refers to `org.inspections`.
+
+`tenant_id, meter_id` refers to `org.meters`.
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.annual_budget_lines
 
 The amounts of a version for a site, a kind of cost and a month. A trigger refuses every change once the version is approved.
@@ -1404,6 +1467,52 @@ API: read, add, change. Worker: nothing.
 
 `tenant_id, asset_id` refers to `org.assets`.
 
+## org.asset_risk_checks
+
+When the worker looked at an asset last. It looks once a day.
+
+API: nothing. Worker: read, add, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `asset_id` (key) | uuid | no |  |
+| `checked_at` | timestamp with time zone | no |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.asset_risks
+
+What the method found out about one asset. A sign, never a probability (ADR-0084).
+
+API: read. Worker: read, add, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `asset_id` | uuid | no |  |
+| `kind` | character varying(50) | no |  |
+| `method` | character varying(50) | no |  |
+| `method_version` | integer | no |  |
+| `confidence` | character varying(50) | no |  |
+| `reason` | character varying(50) | no |  |
+| `horizon_days` | integer | no |  |
+| `action` | character varying(50) | no |  |
+| `factors` | jsonb | no | The values that led to the observation, also the hours for which a sensor was silent. |
+| `sources` | jsonb | no |  |
+| `counts_work` | boolean | no | The observation counts repairs. Only a person who sees all of them at the site sees it. |
+| `observed_at` | timestamp with time zone | no |  |
+| `checked_at` | timestamp with time zone | no |  |
+| `ended_at` | timestamp with time zone | yes | Null while it is open. An asset has one open observation of a kind at most. |
+| `version` | integer | no |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.asset_transfers
 
 Moves of an asset to another site. The asset moves when both sites have accepted.
@@ -1545,6 +1654,7 @@ API: read, add, change. Worker: read.
 | `drafting_key` | bytea | yes | The same for the server that drafts work. |
 | `sends_sensitive` | boolean | no | Whether the servers may see sensitive categories, incidents and hidden kinds of work. |
 | `version` | integer | no |  |
+| `explains` | boolean | no | Turns on the explanations of data. It needs the server for drafts. |
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -2280,7 +2390,7 @@ API: read, add, change. Worker: read.
 
 The values before a correction, with its person and its reason. Rows are only added.
 
-API: read, add. Worker: nothing.
+API: read, add. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -2311,7 +2421,7 @@ API: read, add. Worker: nothing.
 
 One time in which an asset stood still. Times of one asset may overlap. The figures count them once.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -2551,6 +2661,64 @@ API: read, add, change, delete. Worker: read.
 | `sample_set_id` | uuid | yes | Set when the record was made as a sample, and never changed. The API can delete such rows only. |
 
 `tenant_id, sample_set_id` refers to `identity.sample_sets`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.failure_analyses
+
+One kind of failure of an asset or of a class of assets, with its effect, cause, control and ratings.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `asset_id` | uuid | yes |  |
+| `category_id` | uuid | yes | The class of assets. Exactly one of the asset and the category is there. |
+| `failure_mode_id` | uuid | no |  |
+| `effect` | character varying(1000) | no |  |
+| `cause` | character varying(1000) | no |  |
+| `control` | character varying(1000) | yes |  |
+| `severity` | integer | no |  |
+| `occurrence` | integer | no |  |
+| `detection` | integer | no |  |
+| `is_active` | boolean | no |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, category_id` refers to `org.asset_categories`.
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, failure_mode_id` refers to `org.failure_modes`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.failure_analysis_changes
+
+The values of an analysis before a change, with the reason. A row is only added.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `analysis_id` | uuid | no |  |
+| `effect` | character varying(1000) | no |  |
+| `cause` | character varying(1000) | no |  |
+| `control` | character varying(1000) | yes |  |
+| `severity` | integer | no |  |
+| `occurrence` | integer | no |  |
+| `detection` | integer | no |  |
+| `is_active` | boolean | no |  |
+| `reason` | character varying(1000) | no |  |
+| `changed_by` | uuid | no |  |
+| `changed_at` | timestamp with time zone | no |  |
+
+`tenant_id, analysis_id` refers to `org.failure_analyses`.
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -3243,6 +3411,47 @@ API: read, add, change. Worker: read.
 `tenant_id` refers to `platform.tenants`.
 
 `tenant_id, facility_id, work_order_id` refers to `org.work_orders`.
+
+## org.interval_proposals
+
+Another interval for a plan, with its grounds. It changes nothing until a person accepts it (ADR-0084).
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `plan_id` | uuid | no |  |
+| `plan_version` | integer | no | Compared again with the acceptance. A plan that changed needs a new proposal. |
+| `method` | character varying(50) | no |  |
+| `method_version` | integer | no |  |
+| `confidence` | character varying(50) | no |  |
+| `reason` | character varying(50) | no |  |
+| `present_unit` | character varying(50) | no |  |
+| `present_every` | integer | no |  |
+| `proposed_unit` | character varying(50) | no |  |
+| `proposed_every` | integer | no |  |
+| `from_at` | timestamp with time zone | no |  |
+| `until_at` | timestamp with time zone | no |  |
+| `failures` | integer | no |  |
+| `present_work_minutes` | integer | no |  |
+| `proposed_work_minutes` | integer | no |  |
+| `present_downtime_minutes` | integer | no |  |
+| `proposed_downtime_minutes` | integer | no |  |
+| `planned_work_ids` | uuid[] | no | The work of the plan in the figures. Costs are summed from it for each reader and never stored. |
+| `repair_ids` | uuid[] | no | The repairs in the figures. Their type or category can change later. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `state` | character varying(50) | no |  |
+| `decision_reason` | character varying(1000) | yes |  |
+| `decided_by` | uuid | yes |  |
+| `decided_at` | timestamp with time zone | yes |  |
+| `version` | integer | no |  |
+
+`tenant_id, plan_id` refers to `org.maintenance_plans`.
+
+`tenant_id` refers to `platform.tenants`.
 
 ## org.last_controls
 
@@ -4354,6 +4563,35 @@ API: read, add, change. Worker: read.
 `tenant_id` refers to `platform.tenants`.
 
 `tenant_id, work_type_id` refers to `org.work_types`.
+
+## org.production_records
+
+The amounts of one period of production, as a person entered them. Null means not known, never zero.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `asset_id` | uuid | no |  |
+| `started_at` | timestamp with time zone | no |  |
+| `ended_at` | timestamp with time zone | no |  |
+| `planned_minutes` | integer | yes |  |
+| `produced` | numeric(18,4) | yes |  |
+| `good` | numeric(18,4) | yes |  |
+| `ideal_per_hour` | numeric(18,4) | yes |  |
+| `unit` | character varying(50) | no |  |
+| `recorded_by` | uuid | no |  |
+| `recorded_at` | timestamp with time zone | no |  |
+| `withdrawn_at` | timestamp with time zone | yes | A wrong record is withdrawn and stays in the list. It does not count any more. |
+| `withdrawn_by` | uuid | yes |  |
+| `withdrawal_reason` | character varying(1000) | yes |  |
+| `version` | integer | no |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id` refers to `platform.tenants`.
 
 ## org.purchase_order_counters
 

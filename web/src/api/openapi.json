@@ -2688,6 +2688,436 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/risks": {
+      "get": {
+        "tags": [
+          "RiskEndpoints"
+        ],
+        "operationId": "ListRisks",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/RiskKind"
+            }
+          },
+          {
+            "name": "confidence",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/RiskConfidence"
+            }
+          },
+          {
+            "name": "isOpen",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfRiskItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/risks/{id}": {
+      "get": {
+        "tags": [
+          "RiskEndpoints"
+        ],
+        "operationId": "GetRisk",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/assets/{assetId}/health": {
+      "get": {
+        "tags": [
+          "RiskEndpoints"
+        ],
+        "operationId": "GetAssetHealth",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetHealth"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/assets/{assetId}/risk-review": {
+      "get": {
+        "tags": [
+          "RiskEndpoints"
+        ],
+        "operationId": "ReviewAssetRisks",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskReview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/assets/{assetId}/production-records": {
+      "get": {
+        "tags": [
+          "ProductionEndpoints"
+        ],
+        "operationId": "ListProductionRecords",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfProductionRecordItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ProductionEndpoints"
+        ],
+        "operationId": "CreateProductionRecord",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewProductionRecord"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionRecordItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/production-records/{id}/withdraw": {
+      "post": {
+        "tags": [
+          "ProductionEndpoints"
+        ],
+        "operationId": "WithdrawProductionRecord",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductionWithdrawal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionRecordItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/assets/{assetId}/effectiveness": {
+      "get": {
+        "tags": [
+          "ProductionEndpoints"
+        ],
+        "operationId": "GetAssetEffectiveness",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetEffectiveness"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/work-type-grants": {
       "get": {
         "tags": [
@@ -15131,6 +15561,486 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/interval-proposals": {
+      "get": {
+        "tags": [
+          "IntervalProposalEndpoints"
+        ],
+        "operationId": "ListIntervalProposals",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "planId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/IntervalProposalState"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfIntervalProposalItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "IntervalProposalEndpoints"
+        ],
+        "operationId": "CreateIntervalProposal",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewIntervalProposal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntervalProposalItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/interval-proposals/{id}": {
+      "get": {
+        "tags": [
+          "IntervalProposalEndpoints"
+        ],
+        "operationId": "GetIntervalProposal",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntervalProposalItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/interval-proposals/{id}/accept": {
+      "post": {
+        "tags": [
+          "IntervalProposalEndpoints"
+        ],
+        "operationId": "AcceptIntervalProposal",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntervalDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntervalProposalItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/interval-proposals/{id}/reject": {
+      "post": {
+        "tags": [
+          "IntervalProposalEndpoints"
+        ],
+        "operationId": "RejectIntervalProposal",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntervalDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntervalProposalItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/failure-analyses": {
+      "get": {
+        "tags": [
+          "FailureAnalysisEndpoints"
+        ],
+        "operationId": "ListFailureAnalyses",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "isActive",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfFailureAnalysisItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "FailureAnalysisEndpoints"
+        ],
+        "operationId": "CreateFailureAnalysis",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewFailureAnalysis"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureAnalysisItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/failure-analyses/{id}": {
+      "put": {
+        "tags": [
+          "FailureAnalysisEndpoints"
+        ],
+        "operationId": "UpdateFailureAnalysis",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FailureAnalysisUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureAnalysisItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/failure-analyses/{id}/history": {
+      "get": {
+        "tags": [
+          "FailureAnalysisEndpoints"
+        ],
+        "operationId": "GetFailureAnalysisHistory",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfFailureAnalysisChangeItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/sla/calendars": {
       "get": {
         "tags": [
@@ -18232,6 +19142,333 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SuggestionItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/insights/preview": {
+      "post": {
+        "tags": [
+          "InsightEndpoints"
+        ],
+        "operationId": "PreviewInsight",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsightOrder"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightPreview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/insights": {
+      "post": {
+        "tags": [
+          "InsightEndpoints"
+        ],
+        "operationId": "StartInsight",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewInsight"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/insights/notes": {
+      "get": {
+        "tags": [
+          "InsightEndpoints"
+        ],
+        "operationId": "ListInsightNotes",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "meterId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "inspectionId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "reportId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InsightNote"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/insights/{id}": {
+      "get": {
+        "tags": [
+          "InsightEndpoints"
+        ],
+        "operationId": "GetInsight",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "InsightEndpoints"
+        ],
+        "operationId": "UpdateInsight",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsightChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/insights/{id}/accept": {
+      "post": {
+        "tags": [
+          "InsightEndpoints"
+        ],
+        "operationId": "AcceptInsight",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsightConsent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/insights/{id}/reject": {
+      "post": {
+        "tags": [
+          "InsightEndpoints"
+        ],
+        "operationId": "RejectInsight",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsightRefusalReason"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightItem"
                 }
               }
             }
@@ -44728,6 +45965,16 @@
           }
         }
       },
+      "AnalysisState": {
+        "enum": [
+          "Waiting",
+          "Done",
+          "Failed",
+          "Refused",
+          "Off",
+          "Withheld"
+        ]
+      },
       "AnnualBudgetAmount": {
         "required": [
           "facilityId",
@@ -45870,6 +47117,36 @@
           }
         }
       },
+      "AssetEffectiveness": {
+        "required": [
+          "asset",
+          "from",
+          "to",
+          "records",
+          "figures"
+        ],
+        "type": "object",
+        "properties": {
+          "asset": {
+            "$ref": "#/components/schemas/AssetReference"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "records": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "figures": {
+            "$ref": "#/components/schemas/EffectivenessFigures"
+          }
+        }
+      },
       "AssetEventItem": {
         "required": [
           "id",
@@ -46021,6 +47298,69 @@
             "$ref": "#/components/schemas/AssetWarning"
           }
         }
+      },
+      "AssetHealth": {
+        "required": [
+          "asset",
+          "state",
+          "confidence",
+          "assessedAt",
+          "lastValueAt",
+          "method",
+          "methodVersion",
+          "basis",
+          "risks"
+        ],
+        "type": "object",
+        "properties": {
+          "asset": {
+            "$ref": "#/components/schemas/AssetReference"
+          },
+          "state": {
+            "$ref": "#/components/schemas/AssetHealthState"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/RiskConfidence"
+          },
+          "assessedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastValueAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "method": {
+            "type": "string"
+          },
+          "methodVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "basis": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HealthBasis"
+            }
+          },
+          "risks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RiskItem"
+            }
+          }
+        }
+      },
+      "AssetHealthState": {
+        "enum": [
+          "Unknown",
+          "Good",
+          "Watch",
+          "Poor"
+        ]
       },
       "AssetHistoryItem": {
         "required": [
@@ -46777,6 +48117,12 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          },
+          "explains": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -46785,7 +48131,8 @@
           "transcription",
           "drafting",
           "sendsSensitive",
-          "version"
+          "version",
+          "explains"
         ],
         "type": "object",
         "properties": {
@@ -46801,6 +48148,9 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          },
+          "explains": {
+            "type": "boolean"
           }
         }
       },
@@ -52722,6 +54072,62 @@
           "OffDuty"
         ]
       },
+      "EffectivenessFigures": {
+        "required": [
+          "availability",
+          "performance",
+          "quality",
+          "effectiveness",
+          "missing"
+        ],
+        "type": "object",
+        "properties": {
+          "availability": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "performance": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "quality": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "effectiveness": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EffectivenessPart"
+            }
+          }
+        }
+      },
+      "EffectivenessPart": {
+        "enum": [
+          "PlannedTime",
+          "ProducedAmount",
+          "GoodAmount",
+          "IdealRate",
+          "SingleUnit",
+          "RunningTime"
+        ]
+      },
       "EnableMfaRequest": {
         "required": [
           "code"
@@ -53746,6 +55152,148 @@
           "Xlsx"
         ]
       },
+      "FailureAnalysisChangeItem": {
+        "required": [
+          "id",
+          "rating",
+          "productOfRatings",
+          "isActive",
+          "reason",
+          "changedBy",
+          "changedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rating": {
+            "$ref": "#/components/schemas/FailureRating"
+          },
+          "productOfRatings": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "changedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "changedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "FailureAnalysisItem": {
+        "required": [
+          "id",
+          "asset",
+          "categoryId",
+          "categoryName",
+          "failureModeId",
+          "failureMode",
+          "rating",
+          "productOfRatings",
+          "isActive",
+          "createdBy",
+          "createdAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "asset": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AssetReference"
+              }
+            ]
+          },
+          "categoryId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "categoryName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "failureModeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "failureMode": {
+            "type": "string"
+          },
+          "rating": {
+            "$ref": "#/components/schemas/FailureRating"
+          },
+          "productOfRatings": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "FailureAnalysisUpdate": {
+        "required": [
+          "version",
+          "rating",
+          "isActive",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rating": {
+            "$ref": "#/components/schemas/FailureRating"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
       "FailureModeChange": {
         "required": [
           "version",
@@ -53800,6 +55348,43 @@
           },
           "name": {
             "type": "string"
+          }
+        }
+      },
+      "FailureRating": {
+        "required": [
+          "effect",
+          "cause",
+          "control",
+          "severity",
+          "occurrence",
+          "detection"
+        ],
+        "type": "object",
+        "properties": {
+          "effect": {
+            "type": "string"
+          },
+          "cause": {
+            "type": "string"
+          },
+          "control": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "severity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "occurrence": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "detection": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -55667,6 +57252,41 @@
           "Withdrawn"
         ]
       },
+      "HealthBasis": {
+        "required": [
+          "kind",
+          "isSign",
+          "confidence",
+          "reason",
+          "horizonDays",
+          "factors"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/RiskKind"
+          },
+          "isSign": {
+            "type": "boolean"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/RiskConfidence"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/RiskReason"
+          },
+          "horizonDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "factors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RiskFactor"
+            }
+          }
+        }
+      },
       "HoldDecisionInput": {
         "required": [
           "outcome",
@@ -56656,6 +58276,515 @@
           "Resolved",
           "Closed"
         ]
+      },
+      "InsightChange": {
+        "required": [
+          "version",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "InsightConsent": {
+        "required": [
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "InsightDecision": {
+        "enum": [
+          "Open",
+          "Accepted",
+          "Rejected"
+        ]
+      },
+      "InsightFact": {
+        "required": [
+          "key",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "number": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "unit": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "subject": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "InsightItem": {
+        "required": [
+          "id",
+          "kind",
+          "meterId",
+          "inspectionId",
+          "report",
+          "from",
+          "to",
+          "unit",
+          "language",
+          "readAt",
+          "facts",
+          "unanswered",
+          "state",
+          "refusal",
+          "model",
+          "promptVersion",
+          "explanations",
+          "text",
+          "decision",
+          "reason",
+          "decidedAt",
+          "createdAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/InsightKind"
+          },
+          "meterId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "inspectionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "report": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/InsightReport"
+              }
+            ]
+          },
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "unit": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "language": {
+            "type": "string"
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightFact"
+            }
+          },
+          "unanswered": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "state": {
+            "$ref": "#/components/schemas/AnalysisState"
+          },
+          "refusal": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/InsightRefusal"
+              }
+            ]
+          },
+          "model": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "promptVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "explanations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "decision": {
+            "$ref": "#/components/schemas/InsightDecision"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "decidedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "InsightKind": {
+        "enum": [
+          "Measurement",
+          "Report",
+          "Inspection"
+        ]
+      },
+      "InsightNote": {
+        "required": [
+          "id",
+          "kind",
+          "from",
+          "to",
+          "readAt",
+          "facts",
+          "unanswered",
+          "text",
+          "writtenBy",
+          "writtenAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/InsightKind"
+          },
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightFact"
+            }
+          },
+          "unanswered": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "text": {
+            "type": "string"
+          },
+          "writtenBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "writtenAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "InsightOrder": {
+        "required": [
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/InsightKind"
+          },
+          "meterId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "inspectionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "reportId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "facilityId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "teamId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "assetId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "InsightPreview": {
+        "required": [
+          "kind",
+          "facilityId",
+          "from",
+          "to",
+          "unit",
+          "language",
+          "readAt",
+          "facts",
+          "unanswered",
+          "isEnough",
+          "state",
+          "prompt",
+          "digest"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/InsightKind"
+          },
+          "facilityId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "unit": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "language": {
+            "type": "string"
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightFact"
+            }
+          },
+          "unanswered": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isEnough": {
+            "type": "boolean"
+          },
+          "state": {
+            "$ref": "#/components/schemas/AssistanceState"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string"
+          }
+        }
+      },
+      "InsightRefusal": {
+        "enum": [
+          "UnknownNumber",
+          null
+        ]
+      },
+      "InsightRefusalReason": {
+        "required": [
+          "version",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "InsightReport": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "facilityId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "teamId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "assetId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
       },
       "InspectedWork": {
         "required": [
@@ -58034,6 +60163,183 @@
           "connectorId": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "IntervalDecision": {
+        "required": [
+          "version",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "IntervalProposalItem": {
+        "required": [
+          "id",
+          "planId",
+          "planVersion",
+          "asset",
+          "facilityId",
+          "method",
+          "methodVersion",
+          "confidence",
+          "reason",
+          "from",
+          "until",
+          "failures",
+          "present",
+          "proposed",
+          "costs",
+          "isWithoutLabour",
+          "state",
+          "decisionReason",
+          "decidedBy",
+          "decidedAt",
+          "createdBy",
+          "createdAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "asset": {
+            "$ref": "#/components/schemas/AssetReference"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "method": {
+            "type": "string"
+          },
+          "methodVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/RiskConfidence"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/RiskReason"
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "failures": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "present": {
+            "$ref": "#/components/schemas/IntervalSide"
+          },
+          "proposed": {
+            "$ref": "#/components/schemas/IntervalSide"
+          },
+          "costs": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ProposalCost"
+            }
+          },
+          "isWithoutLabour": {
+            "type": "boolean"
+          },
+          "state": {
+            "$ref": "#/components/schemas/IntervalProposalState"
+          },
+          "decisionReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "decidedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "decidedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "createdBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "IntervalProposalState": {
+        "enum": [
+          "Open",
+          "Accepted",
+          "Rejected"
+        ]
+      },
+      "IntervalSide": {
+        "required": [
+          "unit",
+          "every",
+          "workMinutes",
+          "downtimeMinutes"
+        ],
+        "type": "object",
+        "properties": {
+          "unit": {
+            "$ref": "#/components/schemas/RecurrenceUnit"
+          },
+          "every": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "workMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "downtimeMinutes": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -63871,6 +66177,38 @@
           }
         }
       },
+      "NewFailureAnalysis": {
+        "required": [
+          "assetId",
+          "categoryId",
+          "failureModeId",
+          "rating"
+        ],
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "failureModeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rating": {
+            "$ref": "#/components/schemas/FailureRating"
+          }
+        }
+      },
       "NewFailureMode": {
         "required": [
           "name"
@@ -64197,6 +66535,21 @@
           }
         }
       },
+      "NewInsight": {
+        "required": [
+          "order",
+          "digest"
+        ],
+        "type": "object",
+        "properties": {
+          "order": {
+            "$ref": "#/components/schemas/InsightOrder"
+          },
+          "digest": {
+            "type": "string"
+          }
+        }
+      },
       "NewInspection": {
         "type": "object",
         "properties": {
@@ -64267,6 +66620,18 @@
           },
           "terms": {
             "$ref": "#/components/schemas/InspectionProgramTerms"
+          }
+        }
+      },
+      "NewIntervalProposal": {
+        "required": [
+          "planId"
+        ],
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },
@@ -64903,6 +67268,59 @@
               "string"
             ],
             "format": "uuid"
+          }
+        }
+      },
+      "NewProductionRecord": {
+        "required": [
+          "startedAt",
+          "endedAt",
+          "plannedMinutes",
+          "produced",
+          "good",
+          "idealPerHour",
+          "unit"
+        ],
+        "type": "object",
+        "properties": {
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "plannedMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "produced": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "good": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "idealPerHour": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "unit": {
+            "type": "string"
           }
         }
       },
@@ -68980,6 +71398,44 @@
           }
         }
       },
+      "PageOfFailureAnalysisChangeItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FailureAnalysisChangeItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfFailureAnalysisItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FailureAnalysisItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfFailureModeItem": {
         "required": [
           "items",
@@ -69257,6 +71713,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/InspectionRoundItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfIntervalProposalItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntervalProposalItem"
             }
           },
           "total": {
@@ -70006,6 +72481,25 @@
           }
         }
       },
+      "PageOfProductionRecordItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductionRecordItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfProposalItem": {
         "required": [
           "items",
@@ -70359,6 +72853,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ResultLinkOpeningItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfRiskItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RiskItem"
             }
           },
           "total": {
@@ -76708,6 +79221,117 @@
           }
         }
       },
+      "ProductionRecordItem": {
+        "required": [
+          "id",
+          "assetId",
+          "startedAt",
+          "endedAt",
+          "plannedMinutes",
+          "produced",
+          "good",
+          "idealPerHour",
+          "unit",
+          "recordedBy",
+          "recordedAt",
+          "withdrawnAt",
+          "withdrawalReason",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "plannedMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "produced": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "good": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "idealPerHour": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "recordedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "withdrawnAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "withdrawalReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ProductionWithdrawal": {
+        "required": [
+          "version",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
       "Profile": {
         "required": [
           "displayName",
@@ -76886,6 +79510,27 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "ProposalCost": {
+        "required": [
+          "currency",
+          "present",
+          "proposed"
+        ],
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "present": {
+            "type": "number",
+            "format": "double"
+          },
+          "proposed": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -80971,6 +83616,303 @@
           "DeviceOutOfUse",
           "CalibrationEnded",
           null
+        ]
+      },
+      "RiskAction": {
+        "enum": [
+          "InspectAsset",
+          "ReviewMaintenance"
+        ]
+      },
+      "RiskConfidence": {
+        "enum": [
+          "Insufficient",
+          "Low",
+          "Medium",
+          "High"
+        ]
+      },
+      "RiskFactor": {
+        "required": [
+          "kind",
+          "value",
+          "usual",
+          "unit",
+          "from",
+          "until",
+          "sourceId"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/RiskFactorKind"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "usual": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "unit": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sourceId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "RiskFactorKind": {
+        "enum": [
+          "MeanOfSensor",
+          "HoursWithoutValues",
+          "Failures",
+          "UnplannedDowntimes",
+          "Repairs"
+        ]
+      },
+      "RiskItem": {
+        "required": [
+          "id",
+          "asset",
+          "facilityId",
+          "kind",
+          "confidence",
+          "reason",
+          "method",
+          "methodVersion",
+          "horizonDays",
+          "action",
+          "factors",
+          "sources",
+          "observedAt",
+          "checkedAt",
+          "endedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "asset": {
+            "$ref": "#/components/schemas/AssetReference"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RiskKind"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/RiskConfidence"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/RiskReason"
+          },
+          "method": {
+            "type": "string"
+          },
+          "methodVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "horizonDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "action": {
+            "$ref": "#/components/schemas/RiskAction"
+          },
+          "factors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RiskFactor"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RiskSource"
+            }
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "RiskKind": {
+        "enum": [
+          "ChannelAnomaly",
+          "FailureTrend"
+        ]
+      },
+      "RiskReason": {
+        "enum": [
+          "NoSensor",
+          "SensorGap",
+          "ShortHistory",
+          "FewFailures",
+          "SmallSample",
+          "FairSample",
+          "LargeSample"
+        ]
+      },
+      "RiskReview": {
+        "required": [
+          "asset",
+          "from",
+          "to",
+          "method",
+          "methodVersion",
+          "results"
+        ],
+        "type": "object",
+        "properties": {
+          "asset": {
+            "$ref": "#/components/schemas/AssetReference"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "method": {
+            "type": "string"
+          },
+          "methodVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RiskReviewResult"
+            }
+          }
+        }
+      },
+      "RiskReviewResult": {
+        "required": [
+          "kind",
+          "horizonDays",
+          "checks",
+          "checksWithoutData",
+          "undecided",
+          "hits",
+          "falseAlarms",
+          "failures",
+          "foundFailures",
+          "missedFailures",
+          "failuresWithoutData",
+          "isSampleSufficient"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/RiskKind"
+          },
+          "horizonDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "checks": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "checksWithoutData": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "undecided": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "falseAlarms": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "failures": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "foundFailures": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "missedFailures": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "failuresWithoutData": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isSampleSufficient": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RiskSource": {
+        "required": [
+          "kind",
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/RiskSourceKind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "RiskSourceKind": {
+        "enum": [
+          "Channel",
+          "Downtime",
+          "WorkOrder"
         ]
       },
       "Role": {
@@ -91111,6 +94053,12 @@
       "name": "ReliabilityEndpoints"
     },
     {
+      "name": "RiskEndpoints"
+    },
+    {
+      "name": "ProductionEndpoints"
+    },
+    {
       "name": "WorkTypeGrantEndpoints"
     },
     {
@@ -91258,6 +94206,12 @@
       "name": "FailureModeEndpoints"
     },
     {
+      "name": "IntervalProposalEndpoints"
+    },
+    {
+      "name": "FailureAnalysisEndpoints"
+    },
+    {
       "name": "CalendarEndpoints"
     },
     {
@@ -91277,6 +94231,9 @@
     },
     {
       "name": "WorkTypeEndpoints"
+    },
+    {
+      "name": "InsightEndpoints"
     },
     {
       "name": "RequestEndpoints"
