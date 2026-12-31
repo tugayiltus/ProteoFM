@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Locations;
 
@@ -49,6 +50,7 @@ public sealed partial class AssetMatcher(ProteoDbContext context, LocationReader
         var folded = Fold(label is null ? text : $"{text}\n{label}");
         var patterns = Words().Matches(folded).Select(word => word.Value).Where(word => word.Length >= ShortestWord)
             .Distinct(StringComparer.OrdinalIgnoreCase).Take(MostWords).Select(word => $"%{word}%").ToArray();
+        var printed = PrintedCodes(folded);
         var assets = await context.Assets.AsNoTracking()
             .Where(asset => asset.FacilityId == facilityId && asset.IsActive && asset.SampleSetId == null)
             .Select(asset => new
@@ -70,12 +72,22 @@ public sealed partial class AssetMatcher(ProteoDbContext context, LocationReader
                         SearchPattern.Escape),
                 IsClose = patterns.Any(
                     pattern => EF.Functions.ILike(asset.Name.Replace(SearchPattern.DotlessI, "i"), pattern)),
+                Printed = context.AssetLabels
+                    .Where(row => row.AssetId == asset.Id && row.RevokedAt == null && printed.Contains(row.Code))
+                    .Select(row => row.Code).OrderBy(code => code).FirstOrDefault(),
             })
-            .Where(asset => asset.IsNamed || asset.IsClose)
-            .OrderByDescending(asset => asset.IsNamed).ThenBy(asset => asset.Name).ThenBy(asset => asset.Id).Take(MostRead)
+            .Where(asset => asset.IsNamed || asset.IsClose || asset.Printed != null)
+            .OrderByDescending(asset => asset.Printed != null).ThenByDescending(asset => asset.IsNamed).ThenBy(asset => asset.Name).ThenBy(asset => asset.Id).Take(MostRead)
             .ToListAsync(cancellationToken);
+        var ownCodes = PrintedCodes(Fold(text));
         var scored = assets
-            .Select(asset => new { Asset = asset, Score = Score(asset.Code, asset.Name, text, label, labelConfidence) })
+            .Select(asset => new
+            {
+                Asset = asset,
+                Score = Math.Max(
+                    Score(asset.Code, asset.Name, text, label, labelConfidence),
+                    ScoreOfPrinted(asset.Printed, ownCodes, labelConfidence)),
+            })
             .OrderByDescending(row => row.Score).ThenBy(row => row.Asset.Name, StringComparer.Ordinal)
             .ThenBy(row => row.Asset.Id).Take(MostShown).ToList();
         if (scored.Count == 0)
@@ -130,6 +142,21 @@ public sealed partial class AssetMatcher(ProteoDbContext context, LocationReader
             : score;
     }
 
+    /// <summary>A code from the words is clear. One that only the server read counts as much as the server is sure.</summary>
+    private static double ScoreOfPrinted(string? code, string[] ownCodes, double labelConfidence)
+    {
+        if (code is null)
+        {
+            return 0;
+        }
+
+        return ownCodes.Contains(code, StringComparer.Ordinal) ? WholeCode : Math.Min(WholeName, labelConfidence);
+    }
+
+    /// <summary>What can be the code of a printed label, in one piece or in the two groups of the label.</summary>
+    private static string[] PrintedCodes(string text) =>
+        [.. LabelCodes().Matches(text).Select(match => LabelCode.Read(match.Groups[1].Value)).Distinct(StringComparer.Ordinal)];
+
     private static bool IsSame(string label, string name) =>
         string.Equals(Fold(label).Trim(), Fold(name), StringComparison.OrdinalIgnoreCase);
 
@@ -154,4 +181,9 @@ public sealed partial class AssetMatcher(ProteoDbContext context, LocationReader
 
     [GeneratedRegex(@"[\p{L}\p{N}]+", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex Words();
+
+    // It looks ahead only, so a word before the code does not take its first group away.
+    [GeneratedRegex(
+        @"(?<![\p{L}\p{N}])(?=([0-9A-Za-z]{5}[\s-]*[0-9A-Za-z]{5})(?![\p{L}\p{N}]))", RegexOptions.CultureInvariant, 1000)]
+    private static partial Regex LabelCodes();
 }

@@ -102,6 +102,39 @@ public sealed class SuggestionAssetTests(DatabaseFixture database, StorageFixtur
     }
 
     [Fact]
+    public async Task ThePrintedLabelNamesItsAssetInEveryWayOfWritingIt()
+    {
+        var asset = await AddAssetAsync("PR-100", Press);
+        await AddAssetAsync("LX-100", "Lift");
+        var code = await PrintLabelAsync(asset);
+
+        foreach (var typed in new[] { code, code.ToLowerInvariant(), $"{code[..5]} {code[5..]}", $"{code[..5]}-{code[5..]}" })
+        {
+            var read = await ReadAsync(await SuggestAsync($"Label {typed}: oil on the floor."));
+
+            Assert.Equal($"{asset}", ValueOf(read, SuggestionFields.Asset));
+            Assert.Equal(asset, Assert.Single(read.GetProperty("assets").EnumerateArray()).GetProperty("id").GetGuid());
+            Assert.False(read.GetProperty("needsChoice").GetBoolean());
+        }
+
+        Assert.Empty(await FoundAsync($"Label {code}7: oil on the floor."));
+    }
+
+    [Fact]
+    public async Task AWithdrawnLabelAndALabelOfAnotherSiteNameNothing()
+    {
+        var site = await Admin.AddFacilityAsync("SITE-2");
+        var asset = await AddAssetAsync("PR-100", Press);
+        var elsewhere = await PrintLabelAsync(await AddAssetAsync("PR-200", Press, site));
+        var withdrawn = await PrintLabelAsync(asset);
+        var valid = await PrintLabelAsync(asset);
+
+        Assert.Empty(await FoundAsync($"Label {withdrawn}: oil on the floor."));
+        Assert.Empty(await FoundAsync($"Label {elsewhere}: oil on the floor."));
+        Assert.Equal([asset], await FoundAsync($"Label {valid}: oil on the floor."));
+    }
+
+    [Fact]
     public async Task GroundsAreTheProceduresAndSolutionsOfThisAssetOnly()
     {
         await TurnOnAsync();
@@ -290,6 +323,18 @@ public sealed class SuggestionAssetTests(DatabaseFixture database, StorageFixtur
 
         WorkOf(await ApproveAsync(id, proof: new { declared = new[] { condition } }));
     }
+
+    /// <summary>A new label withdraws the one before it.</summary>
+    private async Task<string> PrintLabelAsync(Guid asset)
+    {
+        var printed = await Admin.PostAsync($"assets/{asset}/labels", new { });
+        Assert.True(printed.Status == HttpStatusCode.Created, $"label: {printed.Status} {printed.Body}");
+        return TextOf(printed.Body, "code")!;
+    }
+
+    private async Task<IEnumerable<Guid>> FoundAsync(string text) =>
+        (await ReadAsync(await SuggestAsync(text))).GetProperty("assets").EnumerateArray()
+            .Select(asset => asset.GetProperty("id").GetGuid());
 
     private async Task RuleAsync(object condition)
     {
