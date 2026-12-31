@@ -3722,7 +3722,15 @@
     "leftAt": "{{place}} üzerinden {{time}} tarihinde söküldü. Yeni zaman bundan önce olamaz.",
     "installedAt": "Bu makineye takıldığı zaman",
     "installedHelp": "Sensör baştan beri oradaysa boş bırakın.",
-    "notRemoved": "Bu sensör hâlâ makinesinde. Önce onu oradan sökün."
+    "notRemoved": "Bu sensör hâlâ makinesinde. Önce onu oradan sökün.",
+    "breaks": "Kopan bağlantılar",
+    "breaksHelp": "Eksik değerler makinenin durduğu anlamına gelmez. Değerler geri gelince sayaç kaldığı yerden devam eder.",
+    "noBreaks": "Kayıtlı bağlantı kopması yok.",
+    "lastBefore": "Önceki son değer",
+    "lostSince": "Koptuğu anlaşıldı",
+    "backSince": "Geri geldiği zaman",
+    "stillLost": "Hâlâ kopuk",
+    "endedUnused": "Kanal {{time}} tarihinde kullanım dışı kaldı"
   },
   "series": {
     "title": "Değerlerin seyri",

@@ -3761,7 +3761,15 @@
     "leftAt": "Il a quitté {{place}} le {{time}}. Le nouveau moment ne peut pas être antérieur.",
     "installedAt": "Sur cette machine depuis",
     "installedHelp": "Laissez ce champ vide si le capteur est là depuis le début.",
-    "notRemoved": "Ce capteur est encore sur sa machine. Retirez-le d’abord."
+    "notRemoved": "Ce capteur est encore sur sa machine. Retirez-le d’abord.",
+    "breaks": "Connexions perdues",
+    "breaksHelp": "Des valeurs manquantes ne veulent pas dire que la machine était arrêtée. Un compteur reprend où il en était quand les valeurs reviennent.",
+    "noBreaks": "Aucune perte de connexion n’est enregistrée.",
+    "lastBefore": "Dernière valeur avant",
+    "lostSince": "Perte constatée",
+    "backSince": "Rétablie depuis",
+    "stillLost": "Toujours perdue",
+    "endedUnused": "Le canal a été mis hors service le {{time}}"
   },
   "series": {
     "title": "Évolution des valeurs",

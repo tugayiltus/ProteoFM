@@ -20,6 +20,7 @@ export type QuantityUnits = Schemas['QuantityUnits'];
 export type ChannelSample = Schemas['ChannelSample'];
 export type NewSample = Schemas['NewSample'];
 export type SampleResult = Schemas['SampleResult'];
+export type ConnectionEvent = Schemas['ConnectionEvent'];
 export type SensorPlacement = Schemas['SensorPlacement'];
 export type ConnectionState = Schemas['ChannelConnection']['state'];
 export type Quality = ChannelSample['quality'];
@@ -152,6 +153,19 @@ export function useChannelSamples(id: string, quality: Quality | null, page: num
   return useQuery({
     queryKey: [...channelRoot(orgId), 'channel', id, 'samples', query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/channels/{id}/samples', { params: { path: { orgId, id }, query }, signal })),
+    placeholderData: (previous) => previous,
+  });
+}
+
+/** When the values of a channel stayed away. One that still lasts comes first. */
+export function useConnectionEvents(id: string, page: number) {
+  const orgId = useOrgId();
+  const query = { page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...channelRoot(orgId), 'channel', id, 'events', query],
+    queryFn: ({ signal }) => (
+      unwrap(api.GET('/api/v1/orgs/{orgId}/channels/{id}/connection-events', { params: { path: { orgId, id }, query }, signal }))
+    ),
     placeholderData: (previous) => previous,
   });
 }

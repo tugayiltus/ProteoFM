@@ -3722,7 +3722,15 @@
     "leftAt": "It left {{place}} on {{time}}. The new time cannot be before that.",
     "installedAt": "At this machine since",
     "installedHelp": "Leave it empty when the sensor has been there from the beginning.",
-    "notRemoved": "This sensor is still at its machine. Remove it there first."
+    "notRemoved": "This sensor is still at its machine. Remove it there first.",
+    "breaks": "Lost connections",
+    "breaksHelp": "Missing values do not mean that the machine stood still. A counter goes on where it was when the values come back.",
+    "noBreaks": "No lost connection is recorded.",
+    "lastBefore": "Last value before",
+    "lostSince": "Noticed as lost",
+    "backSince": "Back since",
+    "stillLost": "Still lost",
+    "endedUnused": "The channel went out of use on {{time}}"
   },
   "series": {
     "title": "Course of the values",

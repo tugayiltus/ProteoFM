@@ -3722,7 +3722,15 @@
     "leftAt": "Er war bis {{time}} an {{place}}. Die neue Zeit kann nicht davor liegen.",
     "installedAt": "An dieser Maschine seit",
     "installedHelp": "Lassen Sie das Feld leer, wenn der Sensor von Anfang an dort war.",
-    "notRemoved": "Dieser Sensor ist noch an seiner Maschine. Nehmen Sie ihn dort zuerst ab."
+    "notRemoved": "Dieser Sensor ist noch an seiner Maschine. Nehmen Sie ihn dort zuerst ab.",
+    "breaks": "Verlorene Verbindungen",
+    "breaksHelp": "Fehlende Werte bedeuten nicht, dass die Maschine stand. Ein Zähler läuft weiter, wo er war, sobald die Werte wieder kommen.",
+    "noBreaks": "Es ist keine verlorene Verbindung erfasst.",
+    "lastBefore": "Letzter Wert davor",
+    "lostSince": "Als verloren bemerkt",
+    "backSince": "Wieder da seit",
+    "stillLost": "Noch verloren",
+    "endedUnused": "Der Kanal ging am {{time}} außer Betrieb"
   },
   "series": {
     "title": "Verlauf der Werte",

@@ -16,6 +16,7 @@ import { ChannelChoices } from './ChannelChoices';
 import { ChannelSamples } from './ChannelSamples';
 import { ChannelState } from './ChannelState';
 import { ConnectionTest } from './ConnectionTest';
+import { ConnectionEvents } from './ConnectionEvents';
 import { SampleCheck } from './SampleCheck';
 import { SensorPlacements } from './SensorPlacements';
 import { addressOfMeter, CHANNELS_ADDRESS, editChannelAddress, moveAddress, removalOf, useChannel, type ChannelDetails } from './channels';
@@ -65,6 +66,7 @@ function Details({ details, canManage }: { details: ChannelDetails; canManage: b
       <ChannelChoices details={details} canManage={canManage} />
       {source !== 'Manual' && <SensorPlacements details={details} canManage={canManage} />}
       {canManage && !removedAt && <ConnectionTest id={channel.id} />}
+      {source !== 'Manual' && <ConnectionEvents channelId={channel.id} />}
       {canManage && channel.isActive && source !== 'Manual' && <SampleCheck channel={channel} />}
       {source !== 'Manual' && <ChannelSamples channel={channel} />}
     </VStack>

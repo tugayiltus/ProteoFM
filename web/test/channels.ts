@@ -105,6 +105,21 @@ const sample = (time: string, value: number, quality: Schemas['ChannelSample']['
 /** The newest values, the newest first. */
 export const SAMPLES = [sample('08:00', 41_000, 'Good'), sample('07:45', 40_990, 'Uncertain'), sample('07:30', 0, 'Bad')];
 
+type Break = Schemas['ConnectionEvent'];
+/** The gateway of the cold store is lost now, and was lost for a night before. */
+export const LOST_NOW: Break = {
+  id: id('e451'), lastSampleAt: '2026-12-29T06:00:00Z', openedAt: '2026-12-29T07:00:00Z', endedAt: null, nextSampleAt: null,
+};
+export const LOST_BEFORE: Break = {
+  id: id('e452'), lastSampleAt: '2026-12-20T18:00:00Z', openedAt: '2026-12-20T19:00:00Z', endedAt: '2026-12-21T06:00:05Z',
+  nextSampleAt: '2026-12-21T06:00:00Z',
+};
+/** Nobody waited for values any more, because the sensor was removed. */
+export const LOST_UNTIL_REMOVED: Break = {
+  ...LOST_BEFORE, id: id('e453'), endedAt: '2026-12-28T08:00:00Z', nextSampleAt: null,
+};
+const BREAKS = new Map([[SILENT, [LOST_NOW, LOST_BEFORE]], [TAKEN_OFF, [LOST_UNTIL_REMOVED]]]);
+
 const part = (day: string, use: number | null, more: Partial<Schemas['SeriesPart']> = {}): Schemas['SeriesPart'] => ({
   startAt: `2026-12-${day}T21:00:00Z`, endAt: `2026-12-${Number(day) + 1}T21:00:00Z`, use, isEstimated: false, average: null, lowest: null,
   highest: null, good: 96, uncertain: 0, bad: 0, lower: 0, gapSeconds: 0, ...more,
@@ -156,6 +171,10 @@ export function onChannels(api: FakeApi) {
     api.on({
       [`GET ${CHANNELS}/${one.channel.id}`]: () => one,
       [`GET ${CHANNELS}/${one.channel.id}/samples`]: () => ({ items: SAMPLES, total: 60 }),
+      [`GET ${CHANNELS}/${one.channel.id}/connection-events`]: () => {
+        const items = BREAKS.get(one) ?? [];
+        return { items, total: items.length };
+      },
     });
   }
   return api;

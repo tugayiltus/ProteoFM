@@ -3761,7 +3761,15 @@
     "leftAt": "Dejó {{place}} el {{time}}. La nueva hora no puede ser anterior.",
     "installedAt": "En esta máquina desde",
     "installedHelp": "Déjelo vacío si el sensor está allí desde el principio.",
-    "notRemoved": "Este sensor sigue en su máquina. Retírelo primero de allí."
+    "notRemoved": "Este sensor sigue en su máquina. Retírelo primero de allí.",
+    "breaks": "Conexiones perdidas",
+    "breaksHelp": "La falta de valores no significa que la máquina estuviera parada. Un contador sigue donde estaba cuando vuelven los valores.",
+    "noBreaks": "No hay ninguna conexión perdida registrada.",
+    "lastBefore": "Último valor antes",
+    "lostSince": "Pérdida detectada",
+    "backSince": "Recuperada desde",
+    "stillLost": "Sigue perdida",
+    "endedUnused": "El canal quedó fuera de uso el {{time}}"
   },
   "series": {
     "title": "Evolución de los valores",

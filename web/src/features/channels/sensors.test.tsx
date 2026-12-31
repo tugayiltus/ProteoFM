@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { MOTOR } from '../../../test/assets';
-import { BY_HAND, CHANNELS, COUNTING, onChannels, TAKEN_OFF } from '../../../test/channels';
+import { BY_HAND, CHANNELS, COUNTING, LOST_BEFORE, LOST_NOW, onChannels, SILENT, TAKEN_OFF } from '../../../test/channels';
 import { FakeApi, problem } from '../../../test/fakeApi';
 import { TREE } from '../../../test/locations';
 import { COLD_STORE, onMeasurements } from '../../../test/measurements';
@@ -196,4 +196,53 @@ test('a person who may only look is not led to a new place for the sensor', asyn
 
   expect(await screen.findByText(/^The sensor left this place on /)).toBeInTheDocument();
   expect(screen.queryByRole('link', { name: 'Put the sensor at another machine' })).not.toBeInTheDocument();
+});
+
+const breaksOf = async () => within(await screen.findByRole('table', { name: 'Lost connections' })).getAllByRole('row').slice(1);
+const eventsOf = ({ channel: { id } }: typeof COUNTING) => `GET ${CHANNELS}/${id}/connection-events`;
+
+test('a connection that is still lost stands first, and the page says what missing values mean', async () => {
+  await openApp(addressOf(SILENT), serverFor(TECHNICIAN));
+
+  const [now, before] = await breaksOf();
+  expect(now).toHaveTextContent('Still lost');
+  expect(before).not.toHaveTextContent('Still lost');
+  expect(screen.getByText(
+    'Missing values do not mean that the machine stood still. A counter goes on where it was when the values come back.',
+  )).toBeInTheDocument();
+});
+
+test('a connection that nobody waited for any more says when the channel went out of use', async () => {
+  await openApp(addressOf(TAKEN_OFF), serverFor(TECHNICIAN));
+
+  const [only] = await breaksOf();
+  expect(only).toHaveTextContent(/The channel went out of use on /);
+});
+
+test('the lost connections turn their own pages, and the values of the source stay on theirs', async () => {
+  const server = serverFor(TECHNICIAN).on({
+    [eventsOf(SILENT)]: (_body, _path, query) => ({ items: [query?.get('page') === '2' ? LOST_BEFORE : LOST_NOW], total: 30 }),
+  });
+  const app = await openApp(addressOf(SILENT), server);
+  await breaksOf();
+  // The values of the source stand below and have pages too.
+  const [next] = screen.getAllByRole('button', { name: /next/i });
+  await app.user.click(next as HTMLElement);
+
+  await waitFor(async () => expect((await breaksOf())[0]).not.toHaveTextContent('Still lost'));
+  expect(server.asked(eventsOf(SILENT)).at(-1)).toContain('page=2');
+  expect(app.address()).toBe(addressOf(SILENT));
+});
+
+test('a channel that was never lost says so', async () => {
+  await openApp(addressOf(COUNTING), serverFor(TECHNICIAN));
+
+  expect(await screen.findByText('No lost connection is recorded.')).toBeInTheDocument();
+});
+
+test('lost connections that cannot be read say so, and the channel stays', async () => {
+  await openApp(addressOf(SILENT), serverFor(TECHNICIAN).on({ [eventsOf(SILENT)]: () => problem(403, 'forbidden') }));
+
+  await expectAlert('You are not allowed to do this.');
+  expect(screen.getByRole('heading', { level: 1, name: SILENT.channel.name })).toBeInTheDocument();
 });

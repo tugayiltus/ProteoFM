@@ -2405,6 +2405,9 @@ connection shows.
 - **Reset:** a counter that shows less than its last reading leads to the entry of a reset at the meter.
 - **Test of the connection:** a button asks for the state. Eight states stand in words, each with the next step. The page says that
   the connection only reads and never sends a command to a machine.
+- **Lost connections:** noticed as lost, back since and the last value before, one that still lasts first. The page says that
+  missing values do not mean that the machine stood still, and that a counter goes on where it was. A connection that nobody
+  waited for any more says when the channel went out of use.
 - **Example:** a person enters values as the source would send them, and reads what would happen with each. Nothing is stored.
 - **Values:** the values of the source by page, the newest first, with their quality in words. Single values are kept for 90 days.
 - **Filters:** the quality. It stands in the address.
