@@ -206,10 +206,12 @@ public sealed class CapacityTests(DatabaseFixture database) : ScheduleTestBase(d
     public async Task TheWorkedTimeStandsBesideThePlannedOne()
     {
         const int Worked = 5;
+        // Taken once: five minutes later it can be the next day.
+        var planned = At(Tomorrow, Noon);
         await SignInAsync("second", Role.Technician);
         await AddDayShiftAsync(Member);
         var work = await AddWorkAsync();
-        await BookAsync(work, Member, At(Tomorrow, Noon));
+        await BookAsync(work, Member, planned);
         var startedAt = Api.Clock.GetUtcNow();
         await ActAsync(Technician, work, "start");
         Api.Clock.Advance(TimeSpan.FromMinutes(Worked));
@@ -220,7 +222,7 @@ public sealed class CapacityTests(DatabaseFixture database) : ScheduleTestBase(d
 
         var person = Assert.Single(ItemsOf(capacity));
         Assert.Equal(1, capacity.GetProperty("total").GetInt32());
-        Assert.Equal(At(Tomorrow, Noon), Assert.Single(person.GetProperty("bookings").EnumerateArray())
+        Assert.Equal(planned, Assert.Single(person.GetProperty("bookings").EnumerateArray())
             .GetProperty("startsAt").GetDateTimeOffset());
         var worked = Assert.Single(person.GetProperty("worked").EnumerateArray());
         Assert.Equal(work, WorkOf(worked));
