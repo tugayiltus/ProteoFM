@@ -45970,6 +45970,7 @@
       "AssetSignals": {
         "required": [
           "channels",
+          "submeters",
           "openAlarms",
           "openAlarmCount"
         ],
@@ -45979,6 +45980,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SignalChannel"
+            }
+          },
+          "submeters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubmeterUse"
             }
           },
           "openAlarms": {
@@ -83491,6 +83498,48 @@
       "Stream": {
         "type": "string",
         "format": "binary"
+      },
+      "SubmeterUse": {
+        "required": [
+          "id",
+          "name",
+          "unit",
+          "use",
+          "useInGaps",
+          "gapSeconds",
+          "isComplete"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "use": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "useInGaps": {
+            "type": "number",
+            "format": "double"
+          },
+          "gapSeconds": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "isComplete": {
+            "type": "boolean"
+          }
+        }
       },
       "SuggestedBy": {
         "enum": [

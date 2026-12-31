@@ -12182,6 +12182,7 @@ export interface components {
         };
         AssetSignals: {
             channels: components["schemas"]["SignalChannel"][];
+            submeters: components["schemas"]["SubmeterUse"][];
             openAlarms: components["schemas"]["MachineAlarmItem"][];
             /** Format: int32 */
             openAlarmCount: number;
@@ -21810,6 +21811,19 @@ export interface components {
         };
         /** Format: binary */
         Stream: string;
+        SubmeterUse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            unit: string;
+            /** Format: double */
+            use: null | number;
+            /** Format: double */
+            useInGaps: number;
+            /** Format: int64 */
+            gapSeconds: number;
+            isComplete: boolean;
+        };
         /** @enum {unknown} */
         SuggestedBy: "Source" | "Machine" | "Person";
         SuggestionChange: {
