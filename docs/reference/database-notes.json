@@ -985,5 +985,19 @@
   "org.machine_events": "The messages of machines as they arrived, once for each id. Nothing goes back to a machine.",
   "org.machine_events.code_id": "The code of the message, also when nobody named it yet.",
   "org.machine_events.occurred_at": "The time of the machine. It decides the order, not the arrival.",
-  "org.machine_events.review": "Why the message changed nothing and a person has to look at it."
+  "org.machine_events.review": "Why the message changed nothing and a person has to look at it.",
+  "org.asset_risks": "What the method found out about one asset. A sign, never a probability (ADR-0084).",
+  "org.asset_risks.factors": "The values that led to the observation, also the hours for which a sensor was silent.",
+  "org.asset_risks.counts_work": "The observation counts repairs. Only a person who sees all of them at the site sees it.",
+  "org.asset_risks.ended_at": "Null while it is open. An asset has one open observation of a kind at most.",
+  "org.asset_risk_checks": "When the worker looked at an asset last. It looks once a day.",
+  "org.interval_proposals": "Another interval for a plan, with its grounds. It changes nothing until a person accepts it (ADR-0084).",
+  "org.interval_proposals.plan_version": "Compared again with the acceptance. A plan that changed needs a new proposal.",
+  "org.interval_proposals.planned_work_ids": "The work of the plan in the figures. Costs are summed from it for each reader and never stored.",
+  "org.interval_proposals.repair_ids": "The repairs in the figures. Their type or category can change later.",
+  "org.failure_analyses": "One kind of failure of an asset or of a class of assets, with its effect, cause, control and ratings.",
+  "org.failure_analyses.category_id": "The class of assets. Exactly one of the asset and the category is there.",
+  "org.failure_analysis_changes": "The values of an analysis before a change, with the reason. A row is only added.",
+  "org.production_records": "The amounts of one period of production, as a person entered them. Null means not known, never zero.",
+  "org.production_records.withdrawn_at": "A wrong record is withdrawn and stays in the list. It does not count any more."
 }

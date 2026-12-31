@@ -4168,4 +4168,96 @@ internal static class RowLevelSecurity
         CREATE POLICY only_answer_files_change ON org.files AS RESTRICTIVE FOR UPDATE TO proteofm_api
             USING (purpose IN ('Answer', 'MessageDraft')) WITH CHECK (purpose IN ('Request', 'Message'));
         """;
+
+    /// <summary>
+    /// Observations of risks, proposals of intervals, analyses of failures and production records. The worker finds the
+    /// observations and reads only the times of the downtimes. A decided proposal and a history are never deleted.
+    /// </summary>
+    public const string Reliability =
+        """
+        ALTER TABLE org.asset_risks ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.asset_risks FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.asset_risks USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.asset_risks AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT ON org.asset_risks TO proteofm_api;
+        GRANT SELECT, INSERT, UPDATE (method, method_version, confidence, reason, horizon_days, action, factors, sources,
+            counts_work, checked_at, ended_at, version) ON org.asset_risks TO proteofm_worker;
+
+        ALTER TABLE org.asset_risk_checks ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.asset_risk_checks FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.asset_risk_checks USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.asset_risk_checks FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL);
+        CREATE POLICY not_for_vendors ON org.asset_risk_checks AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (checked_at) ON org.asset_risk_checks TO proteofm_worker;
+
+        ALTER TABLE org.interval_proposals ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.interval_proposals FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.interval_proposals USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.interval_proposals AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (state, decision_reason, decided_by, decided_at, version) ON org.interval_proposals TO proteofm_api;
+
+        ALTER TABLE org.failure_analyses ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.failure_analyses FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.failure_analyses USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.failure_analyses AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (effect, cause, control, severity, occurrence, detection, is_active, version)
+            ON org.failure_analyses TO proteofm_api;
+
+        ALTER TABLE org.failure_analysis_changes ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.failure_analysis_changes FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.failure_analysis_changes USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.failure_analysis_changes AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.failure_analysis_changes TO proteofm_api;
+
+        ALTER TABLE org.production_records ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.production_records FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.production_records USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.production_records AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (withdrawn_at, withdrawn_by, withdrawal_reason, version)
+            ON org.production_records TO proteofm_api;
+
+        CREATE POLICY worker_due ON org.assets FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND is_active AND sample_set_id IS NULL);
+        GRANT SELECT (tenant_id, id, asset_id, is_planned, started_at, recorded_at, work_order_id)
+            ON org.downtimes TO proteofm_worker;
+        GRANT SELECT (tenant_id, downtime_id, corrected_at, is_planned, started_at)
+            ON org.downtime_corrections TO proteofm_worker;
+        """;
+
+    /// <summary>
+    /// Observations are found again, but decisions, analyses and entered amounts exist nowhere else. So the way back stops
+    /// while there are some.
+    /// </summary>
+    public const string ReliabilityDown =
+        """
+        ALTER TABLE org.interval_proposals NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.failure_analyses NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.production_records NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.interval_proposals) OR EXISTS (SELECT 1 FROM org.failure_analyses)
+                OR EXISTS (SELECT 1 FROM org.production_records) THEN
+                RAISE EXCEPTION 'There are proposals, analyses of failures or production records. The version before cannot keep them.';
+            END IF;
+        END $$;
+
+        DROP POLICY worker_due ON org.assets;
+        REVOKE SELECT (tenant_id, id, asset_id, is_planned, started_at, recorded_at, work_order_id)
+            ON org.downtimes FROM proteofm_worker;
+        REVOKE SELECT (tenant_id, downtime_id, corrected_at, is_planned, started_at)
+            ON org.downtime_corrections FROM proteofm_worker;
+        """;
 }

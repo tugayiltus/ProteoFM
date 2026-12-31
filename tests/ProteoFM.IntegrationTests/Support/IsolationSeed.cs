@@ -1115,6 +1115,38 @@ internal static class IsolationSeed
         SELECT $1, id, false, false, 'R', '[]', {{Person}}, now() FROM suggestion
         """,
 
+        """
+        WITH asset AS (SELECT id, category_id FROM org.assets WHERE tenant_id = $1 ORDER BY id LIMIT 1),
+        looked AS (
+            INSERT INTO org.asset_risk_checks (tenant_id, asset_id, checked_at) SELECT $1, id, now() FROM asset),
+        risk AS (
+            INSERT INTO org.asset_risks (tenant_id, id, asset_id, kind, method, method_version, confidence, reason,
+                horizon_days, action, factors, sources, counts_work, observed_at, checked_at, version)
+            SELECT $1, gen_random_uuid(), id, 'FailureTrend', 'm', 1, 'Low', 'SmallSample', 30, 'ReviewMaintenance', '[]',
+                '[]', false, now(), now(), 1 FROM asset),
+        record AS (
+            INSERT INTO org.production_records (tenant_id, id, asset_id, started_at, ended_at, unit, recorded_by,
+                recorded_at, version)
+            SELECT $1, gen_random_uuid(), id, now() - interval '1 hour', now(), 'piece', gen_random_uuid(), now(), 1
+            FROM asset),
+        proposal AS (
+            INSERT INTO org.interval_proposals (tenant_id, id, plan_id, plan_version, method, method_version, confidence,
+                reason, present_unit, present_every, proposed_unit, proposed_every, from_at, until_at, failures,
+                present_work_minutes, proposed_work_minutes, present_downtime_minutes, proposed_downtime_minutes,
+                planned_work_ids, repair_ids, created_by, created_at, state, version)
+            SELECT $1, gen_random_uuid(), id, 1, 'm', 1, 'Low', 'SmallSample', 'Day', 60, 'Day', 30, now(), now(), 3, 1, 2,
+                2, 1, '{}', '{}', gen_random_uuid(), now(), 'Open', 1
+            FROM (SELECT id FROM org.maintenance_plans WHERE tenant_id = $1 ORDER BY id LIMIT 1) plan),
+        analysis AS (
+            INSERT INTO org.failure_analyses (tenant_id, id, asset_id, failure_mode_id, effect, cause, severity, occurrence,
+                detection, is_active, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), asset.id, mode.id, 'E', 'C', 1, 1, 1, true, gen_random_uuid(), now(), 1
+            FROM asset, (SELECT id FROM org.failure_modes WHERE tenant_id = $1 ORDER BY id LIMIT 1) mode RETURNING id)
+        INSERT INTO org.failure_analysis_changes (tenant_id, id, analysis_id, effect, cause, severity, occurrence, detection,
+            is_active, reason, changed_by, changed_at)
+        SELECT $1, gen_random_uuid(), id, 'E', 'C', 1, 1, 1, true, 'R', gen_random_uuid(), now() FROM analysis
+        """,
+
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """

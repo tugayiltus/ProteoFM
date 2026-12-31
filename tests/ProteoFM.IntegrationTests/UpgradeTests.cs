@@ -1547,6 +1547,48 @@ public sealed class UpgradeTests(DatabaseFixture database)
     }
 
     [Fact]
+    public Task TheReliabilityMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("Suggestions", "Reliability");
+
+    [Theory]
+    [InlineData(
+        "org.interval_proposals",
+        "INSERT INTO org.interval_proposals (tenant_id, id, plan_id, plan_version, method, method_version, confidence, reason, "
+        + "present_unit, present_every, proposed_unit, proposed_every, from_at, until_at, failures, present_work_minutes, "
+        + "proposed_work_minutes, present_downtime_minutes, proposed_downtime_minutes, planned_work_ids, repair_ids, "
+        + "created_by, created_at, state, version) VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, 'm', 1, 'Low', 'SmallSample', 'Day', "
+        + "60, 'Day', 30, now(), now(), 3, 1, 2, 2, 1, '{}', '{}', gen_random_uuid(), now(), 'Open', 1)")]
+    [InlineData(
+        "org.failure_analyses",
+        "INSERT INTO org.failure_analyses (tenant_id, id, asset_id, failure_mode_id, effect, cause, severity, occurrence, "
+        + "detection, is_active, created_by, created_at, version) VALUES (gen_random_uuid(), gen_random_uuid(), "
+        + "gen_random_uuid(), gen_random_uuid(), 'E', 'C', 1, 1, 1, true, gen_random_uuid(), now(), 1)")]
+    [InlineData(
+        "org.production_records",
+        "INSERT INTO org.production_records (tenant_id, id, asset_id, started_at, ended_at, unit, recorded_by, recorded_at, "
+        + "version) VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), now() - interval '1 hour', now(), "
+        + "'piece', gen_random_uuid(), now(), 1)")]
+    public async Task TheWayBackStopsWhileThereAreDecisionsOrEnteredValues(string table, string insert)
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Reliability", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(connection, insert);
+        var before = await DescribeAsync(connection);
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("Suggestions", Token));
+
+        Assert.StartsWith("There are proposals, analyses", refusal.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM {table}"));
+        await ExecuteAsync(connection, $"DELETE FROM {table}");
+        await context.Database.MigrateAsync("Suggestions", Token);
+    }
+
+    [Fact]
     public async Task TheWayBackStopsWhileSomebodyHasAnOwnRoleOrARuleIsInForce()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();
