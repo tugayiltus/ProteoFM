@@ -8210,6 +8210,21 @@
     "next": "Der nächste Versuch kommt von selbst: {{time}}.",
     "ended": "Es gibt keinen Versuch mehr von selbst. Senden Sie die Zeile, sobald die Buchhaltung erreichbar ist.",
     "again": "{{amount}} aus {{number}} noch einmal senden",
-    "repeated": "Die Zeile ist wieder unterwegs. Die anderen Zeilen bleiben, wie sie sind."
+    "repeated": "Die Zeile ist wieder unterwegs. Die anderen Zeilen bleiben, wie sie sind.",
+    "ofWork": "Buchungszeilen dieses Auftrags",
+    "send": {
+      "title": "Kosten an eine Buchhaltung senden",
+      "help": "Gesendet werden Material, Arbeit und Fremdleistungen dieses Auftrags. Was schon gesendet ist, geht nicht noch einmal hinaus.",
+      "connection": "Verbindung",
+      "now": "Kosten senden",
+      "noConnection": "Keine offene Verbindung darf an diesem Standort Kosten buchen. Fragen Sie die Verwaltung der fremden Systeme.",
+      "added_one": "{{count}} neue Zeile ist unterwegs zur Buchhaltung.",
+      "added_other": "{{count}} neue Zeilen sind unterwegs zur Buchhaltung.",
+      "nothing": "Es gab nichts Neues zu senden.",
+      "others_one": "{{count}} sonstiger Kostenposten bleibt hier, denn die Buchhaltung nimmt solche Kosten nicht.",
+      "others_other": "{{count}} sonstige Kostenposten bleiben hier, denn die Buchhaltung nimmt solche Kosten nicht.",
+      "withoutLabour": "Die Arbeit wurde nicht gesendet, weil Sie den Stundensatz nicht sehen dürfen. Das muss jemand mit diesem Recht tun.",
+      "replayed": "Ein früherer Versuch war schon angekommen. Die Liste zeigt, was aus den Zeilen geworden ist."
+    }
   }
 }

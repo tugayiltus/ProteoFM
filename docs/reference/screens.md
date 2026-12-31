@@ -1504,8 +1504,10 @@ connection shows.
 - **Parts:** needed, reserved, used and available are separate numbers. Whoever plans the work sets the need, reserves from a
   bin of the site and releases. Handing out and taking back need `IssueStock`.
 - **Costs:** with `ViewStockCosts` in the site, time, parts and extra costs stand as lines of their own, with the sums of the server. Labour
-  that the reader may not see is named as left out. A link leads to every cost of the work.
-- **Tests:** `workCosts.test.tsx`, `conditions.test.tsx`, `support.test.tsx`, `SupportRequestTests`, `workOrders.test.tsx`, `board.test.tsx`, `week.test.ts`, `weekStrip.test.tsx`, `savedFilters.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `connections.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
+  that the reader may not see is named as left out. Links lead to every cost of the work and to its ledger lines.
+- **Ledger:** `ManageCosts` in the site sends the costs to the ledger of an outside system. The person chooses the connection. Afterwards the
+  page says how many lines are new, how many other costs stay here, and whether labour is missing because the person may not read its rate.
+- **Tests:** `workCosts.test.tsx`, `sendToLedger.test.tsx`, `ledger.spec.ts`, `conditions.test.tsx`, `support.test.tsx`, `SupportRequestTests`, `workOrders.test.tsx`, `board.test.tsx`, `week.test.ts`, `weekStrip.test.tsx`, `savedFilters.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `connections.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
   `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`,
   `workParts.test.tsx`, `workMaterials.test.tsx`, `parts.spec.ts`, `materials.spec.ts`, `WorkPartTests`.
 
@@ -1904,7 +1906,7 @@ connection shows.
   answer the page says when the server tries again by itself, or that a person has to do it.
 - **Send again:** only for a refused or a failed line. The other lines stay as they are, and the ledger never books a line twice.
 - **API:** `GET /ledger-lines`, `POST /ledger-lines/{id}/repeat`.
-- **Tests:** `ledger.test.tsx`, `screens.spec.ts`, `LedgerLineTests`, `LedgerAccessTests`.
+- **Tests:** `ledger.test.tsx`, `ledger.spec.ts`, `screens.spec.ts`, `LedgerLineTests`, `LedgerAccessTests`.
 
 ## `/budgets` Budgets
 

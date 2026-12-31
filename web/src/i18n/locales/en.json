@@ -8210,6 +8210,21 @@
     "next": "It is tried again by itself at {{time}}.",
     "ended": "It is not tried by itself any more. Send the line again when the ledger can be reached.",
     "again": "Send {{amount}} of {{number}} again",
-    "repeated": "The line is on its way again. The other lines stay as they are."
+    "repeated": "The line is on its way again. The other lines stay as they are.",
+    "ofWork": "Ledger lines of this work",
+    "send": {
+      "title": "Send costs to a ledger",
+      "help": "Material, labour and outside services of this work are sent. What was sent before is not sent again.",
+      "connection": "Connection",
+      "now": "Send costs",
+      "noConnection": "No open connection may book costs at this site. Ask the people who manage the outside systems.",
+      "added_one": "{{count}} new line is on its way to the ledger.",
+      "added_other": "{{count}} new lines are on their way to the ledger.",
+      "nothing": "There was nothing new to send.",
+      "others_one": "{{count}} other cost stays here, because the ledger takes no costs of this kind.",
+      "others_other": "{{count}} other costs stay here, because the ledger takes no costs of this kind.",
+      "withoutLabour": "Labour was not sent, because you may not read its hourly rate. Somebody with that right has to send it.",
+      "replayed": "An earlier try had already arrived. The list shows what became of the lines."
+    }
   }
 }

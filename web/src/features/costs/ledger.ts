@@ -9,8 +9,13 @@ import { costsRoot, given, useSendCost } from './costs';
 type Schemas = components['schemas'];
 export type LedgerItem = Schemas['LedgerItem'];
 export type LedgerState = Schemas['LedgerState'];
+export type LedgerConnection = Schemas['LedgerConnection'];
+export type LedgerSending = Schemas['LedgerSending'];
 
 export const LEDGER_ADDRESS = '/ledger-lines';
+
+/** What became of the costs of one work order. */
+export const ledgerOfWork = (workOrderId: string) => `${LEDGER_ADDRESS}?${new URLSearchParams({ work: workOrderId })}`;
 
 export const LEDGER_STATES = ['Waiting', 'Accepted', 'Refused', 'Failed'] as const satisfies readonly LedgerState[];
 export const LEDGER_TONES: Readonly<Record<LedgerState, BadgeProps['variant']>> = {
@@ -41,4 +46,26 @@ export function useRepeatLine() {
   return ({ id, version }: LedgerItem) => send(`ledger repeat ${id}`, { version }, (headers) => (
     unwrap(api.POST('/api/v1/orgs/{orgId}/ledger-lines/{id}/repeat', { params: { path: { orgId, id } }, headers, body: { version } }))
   ));
+}
+
+/** The connections that take costs, each with the sites where this person may send them. */
+export function useLedgerConnections() {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...costsRoot(orgId), 'ledger', 'connections'],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/ledger-lines/connections', { params: { path: { orgId } }, signal })),
+  });
+}
+
+/** Sends what the ledger does not have yet. The answer is missing when an earlier try had arrived and only its answer was lost. */
+export function useSendToLedger() {
+  const orgId = useOrgId();
+  const send = useSendCost();
+  return async (body: Schemas['LedgerRequest']) => {
+    let answer: LedgerSending | undefined;
+    await send('ledger send', body, async (headers) => {
+      answer = await unwrap(api.POST('/api/v1/orgs/{orgId}/ledger-lines', { params: { path: { orgId } }, headers, body }));
+    });
+    return answer;
+  };
 }

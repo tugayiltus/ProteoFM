@@ -109,6 +109,12 @@ export const CORRECTING_LINE: Schemas['LedgerItem'] = {
 };
 export const LEDGER_LINES = [CORRECTING_LINE, SILENT_LINE, REFUSED_LINE, ACCEPTED_LINE];
 
+/** An open connection that books costs at the first site. */
+export const LEDGER_LINK: Schemas['LedgerConnection'] = {
+  id: id('d501'), name: 'Ledger of the north', sourceSystem: 'north-erp', facilityIds: [SITE.id],
+};
+export const LEDGER_CONNECTIONS = `${LEDGER}/connections`;
+
 /** The costs for a person who may read the hourly rates. */
 export function onCosts(api: FakeApi) {
   return api.on({
@@ -117,5 +123,6 @@ export function onCosts(api: FakeApi) {
     [`GET ${COSTS}`]: () => ({ ...page(COST_LINES), isWithoutLabour: false }),
     [`GET ${COST_SUMMARY}`]: () => SUMMARY,
     [`GET ${LEDGER}`]: () => page(LEDGER_LINES),
+    [`GET ${LEDGER_CONNECTIONS}`]: () => ({ isReady: true, items: [LEDGER_LINK] }),
   });
 }

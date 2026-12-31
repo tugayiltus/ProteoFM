@@ -8210,6 +8210,19 @@
     "next": "Kendiliğinden yeniden denenecek: {{time}}.",
     "ended": "Artık kendiliğinden denenmiyor. Muhasebeye ulaşılabildiğinde satırı yeniden gönderin.",
     "again": "{{number}} için {{amount}} tutarını yeniden gönder",
-    "repeated": "Satır yeniden yolda. Diğer satırlar olduğu gibi kalır."
+    "repeated": "Satır yeniden yolda. Diğer satırlar olduğu gibi kalır.",
+    "ofWork": "Bu işin muhasebe satırları",
+    "send": {
+      "title": "Maliyetleri muhasebeye gönder",
+      "help": "Bu işin malzemesi, işçiliği ve dış hizmetleri gönderilir. Daha önce gönderilenler yeniden gönderilmez.",
+      "connection": "Bağlantı",
+      "now": "Maliyetleri gönder",
+      "noConnection": "Bu tesiste maliyet işleyebilen açık bir bağlantı yok. Dış sistemleri yönetenlere başvurun.",
+      "added_other": "{{count}} yeni satır muhasebeye gidiyor.",
+      "nothing": "Gönderilecek yeni bir şey yoktu.",
+      "others_other": "{{count}} diğer maliyet burada kalır, çünkü muhasebe bu türü almaz.",
+      "withoutLabour": "İşçilik gönderilmedi, çünkü saat ücretini görme yetkiniz yok. Bu yetkiye sahip biri göndermeli.",
+      "replayed": "Önceki bir deneme zaten ulaşmıştı. Satırların durumu listede görünür."
+    }
   }
 }

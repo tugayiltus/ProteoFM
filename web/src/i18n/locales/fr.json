@@ -8320,6 +8320,23 @@
     "next": "Un nouvel essai part tout seul : {{time}}.",
     "ended": "Il n’y a plus d’essai automatique. Renvoyez la ligne quand le grand livre sera joignable.",
     "again": "Renvoyer {{amount}} de {{number}}",
-    "repeated": "La ligne est de nouveau en route. Les autres lignes restent inchangées."
+    "repeated": "La ligne est de nouveau en route. Les autres lignes restent inchangées.",
+    "ofWork": "Lignes comptables de ce travail",
+    "send": {
+      "title": "Envoyer les coûts à un grand livre",
+      "help": "Le matériel, la main-d’œuvre et les services externes de ce travail sont envoyés. Ce qui est déjà parti n’est pas renvoyé.",
+      "connection": "Connexion",
+      "now": "Envoyer les coûts",
+      "noConnection": "Aucune connexion ouverte ne peut enregistrer des coûts sur ce site. Demandez à ceux qui gèrent les systèmes externes.",
+      "added_one": "{{count}} nouvelle ligne est en route vers le grand livre.",
+      "added_many": "{{count}} de nouvelles lignes sont en route vers le grand livre.",
+      "added_other": "{{count}} nouvelles lignes sont en route vers le grand livre.",
+      "nothing": "Il n’y avait rien de nouveau à envoyer.",
+      "others_one": "{{count}} autre coût reste ici, car le grand livre ne prend pas ce type de coût.",
+      "others_many": "{{count}} d’autres coûts restent ici, car le grand livre ne prend pas ce type de coût.",
+      "others_other": "{{count}} autres coûts restent ici, car le grand livre ne prend pas ce type de coût.",
+      "withoutLabour": "La main-d’œuvre n’a pas été envoyée, car vous ne pouvez pas voir son taux horaire. Une personne qui a ce droit doit l’envoyer.",
+      "replayed": "Un essai précédent était déjà arrivé. La liste montre ce que les lignes sont devenues."
+    }
   }
 }

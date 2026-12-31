@@ -8320,6 +8320,23 @@
     "next": "Se reintenta solo: {{time}}.",
     "ended": "Ya no se reintenta solo. Envíe la línea cuando el libro contable esté disponible.",
     "again": "Enviar de nuevo {{amount}} de {{number}}",
-    "repeated": "La línea está otra vez en camino. Las demás líneas quedan como están."
+    "repeated": "La línea está otra vez en camino. Las demás líneas quedan como están.",
+    "ofWork": "Líneas contables de este trabajo",
+    "send": {
+      "title": "Enviar costes a un libro contable",
+      "help": "Se envían el material, la mano de obra y los servicios externos de este trabajo. Lo que ya se envió no se repite.",
+      "connection": "Conexión",
+      "now": "Enviar costes",
+      "noConnection": "Ninguna conexión abierta puede registrar costes en este sitio. Pregunte a quienes gestionan los sistemas externos.",
+      "added_one": "{{count}} línea nueva va de camino al libro contable.",
+      "added_many": "{{count}} de líneas nuevas van de camino al libro contable.",
+      "added_other": "{{count}} líneas nuevas van de camino al libro contable.",
+      "nothing": "No había nada nuevo que enviar.",
+      "others_one": "{{count}} coste de otro tipo se queda aquí, porque el libro contable no admite esa clase.",
+      "others_many": "{{count}} de costes de otro tipo se quedan aquí, porque el libro contable no admite esa clase.",
+      "others_other": "{{count}} costes de otro tipo se quedan aquí, porque el libro contable no admite esa clase.",
+      "withoutLabour": "La mano de obra no se envió, porque usted no puede ver su tarifa por hora. Debe enviarla alguien con ese permiso.",
+      "replayed": "Un intento anterior ya había llegado. La lista muestra qué pasó con las líneas."
+    }
   }
 }
