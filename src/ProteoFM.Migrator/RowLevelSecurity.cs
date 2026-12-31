@@ -3961,6 +3961,7 @@ internal static class RowLevelSecurity
     /// <summary>
     /// The worker books the lines of a ledger and finds the ones that are due again. It also reads what an outside system says
     /// about the days and the certificates of a person, because it assigns work. A line that is sent stays.
+    /// Entries of the inbox about people can go, because nothing of a person may stay behind. All others stay.
     /// </summary>
     public const string LedgerAndPeople =
         """
@@ -4004,16 +4005,23 @@ internal static class RowLevelSecurity
         GRANT SELECT, INSERT, UPDATE (skill_id, valid_from, valid_until, is_withdrawn, review, conflict, decided_by, decided_at,
             received_at, version), DELETE ON org.outside_certificates TO proteofm_api;
         GRANT SELECT ON org.outside_certificates TO proteofm_worker;
+
+        CREATE POLICY only_people_go ON org.inbox_events AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (kind IN ('Availability', 'Certificate'));
+        GRANT DELETE ON org.inbox_events TO proteofm_api;
         """;
 
     /// <summary>
     /// Without the numbers of the ledger a cost could be booked a second time, and without the people an absence would be
-    /// forgotten. So the way back stops while there is one of them.
+    /// forgotten. The version before also cannot read the new kinds of entries and scopes. So the way back stops while there is
+    /// one of them.
     /// </summary>
     public const string LedgerAndPeopleDown =
         """
         ALTER TABLE org.ledger_lines NO FORCE ROW LEVEL SECURITY;
         ALTER TABLE org.outside_people NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.inbox_events NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.connectors NO FORCE ROW LEVEL SECURITY;
         DO $$
         BEGIN
             IF EXISTS (SELECT 1 FROM org.ledger_lines) THEN
@@ -4022,6 +4030,16 @@ internal static class RowLevelSecurity
             IF EXISTS (SELECT 1 FROM org.outside_people) THEN
                 RAISE EXCEPTION 'There are people from an outside system. The version before cannot keep them.';
             END IF;
+            IF EXISTS (SELECT 1 FROM org.inbox_events WHERE kind IN ('Availability', 'Certificate')) THEN
+                RAISE EXCEPTION 'There are entries about people in the inbox. The version before cannot read them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.connectors WHERE scopes && ARRAY['BookCosts', 'SendPeople']) THEN
+                RAISE EXCEPTION 'There are connections for costs or people. The version before cannot read them.';
+            END IF;
         END $$;
+        ALTER TABLE org.inbox_events FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.connectors FORCE ROW LEVEL SECURITY;
+        REVOKE DELETE ON org.inbox_events FROM proteofm_api;
+        DROP POLICY only_people_go ON org.inbox_events;
         """;
 }

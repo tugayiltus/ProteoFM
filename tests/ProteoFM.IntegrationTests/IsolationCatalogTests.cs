@@ -450,6 +450,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             (platform.current_tenant_id() IS NULL AND status IN ('Ready', 'Blocked'));
         CREATE POLICY not_for_vendors ON org.inbox_events AS RESTRICTIVE TO proteofm_api
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY only_people_go ON org.inbox_events AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (kind IN ('Availability', 'Certificate'));
         CREATE POLICY only_while_open ON org.inspection_answers AS RESTRICTIVE FOR INSERT TO proteofm_api
             WITH CHECK (EXISTS (SELECT 1 FROM org.inspections i WHERE i.tenant_id =
             inspection_answers.tenant_id AND i.id = inspection_answers.inspection_id AND i.status =

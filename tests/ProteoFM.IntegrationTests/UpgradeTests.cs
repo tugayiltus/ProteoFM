@@ -1433,6 +1433,24 @@ public sealed class UpgradeTests(DatabaseFixture database)
         VALUES (gen_random_uuid(), gen_random_uuid(), 'people', 'P', gen_random_uuid(), gen_random_uuid(), now())
         """,
         "There are people from an outside system")]
+    [InlineData(
+        "inbox_events",
+        """
+        INSERT INTO org.inbox_events (tenant_id, id, connector_id, source_system, kind, external_key, external_version,
+            facility_id, payload, content_hash, state, attempts, error_fields, received_at, version)
+        VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'people', 'Certificate', 'C', 1, gen_random_uuid(),
+            '{}', decode('00', 'hex'), 'Failed', 1, ARRAY[]::text[], now(), 1)
+        """,
+        "There are entries about people in the inbox")]
+    [InlineData(
+        "connectors",
+        """
+        INSERT INTO org.connectors (tenant_id, id, name, source_system, key_hash, scopes, facility_ids, created_by, created_at,
+            valid_until, webhook_events, version)
+        VALUES (gen_random_uuid(), gen_random_uuid(), 'C', 'people', decode('00', 'hex'), ARRAY['ReadDatasets', 'SendPeople'],
+            ARRAY[gen_random_uuid()], gen_random_uuid(), now(), now() + interval '1 day', ARRAY[]::text[], 1)
+        """,
+        "There are connections for costs or people")]
     public async Task TheWayBackStopsWhileThereAreCostsInALedgerOrPeopleFromOutside(string table, string row, string reason)
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();
@@ -1451,6 +1469,13 @@ public sealed class UpgradeTests(DatabaseFixture database)
         Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM org.{table}"));
         await ExecuteAsync(connection, $"DELETE FROM org.{table}");
         await context.Database.MigrateAsync("Integrations", Token);
+        // The version before keeps every entry, and its tables are still bound to the organization for everybody.
+        Assert.Equal(false, await ReadAsync(
+            connection, "SELECT has_table_privilege('proteofm_api', 'org.inbox_events', 'DELETE')"));
+        Assert.Equal(2L, await ReadAsync(
+            connection,
+            "SELECT count(*) FROM pg_class WHERE relforcerowsecurity "
+            + "AND oid IN ('org.inbox_events'::regclass, 'org.connectors'::regclass)"));
     }
 
     [Fact]
