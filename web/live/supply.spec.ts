@@ -32,22 +32,22 @@ async function prepare(browser: Browser, organization: string) {
     year, currency: 'TRY', lines: [{ facilityId: facility.id, kind: 'Part', month: null, amount: 1000 }],
   });
   await add(`annual-budgets/${budget.id}/approve`, { version: 1 });
-  for (const [name, role] of [['tess', 'Technician'], ['finn', 'FacilityAdmin']]) {
+  for (const [name, role] of [['nell', 'Technician'], ['finn', 'FacilityAdmin']]) {
     await add('invitations', { email: `${name}@${organization}.test`, grants: [{ role, facilityId: facility.id }] });
   }
 
-  /** The work is for Tess, who must have joined. */
+  /** The work is for Nell, who must have joined. */
   const plan = async () => {
     const { items: [corrective] } = await read<{ items: Row[] }>('work-types?key=corrective');
     const work = await add('work-orders', {
       facilityId: facility.id, workTypeId: corrective?.id, priority: 'Medium', title: TITLE, description: 'Both belts are worn.',
-      assetId: pump.id, assignment: { assigneeId: await memberOf('tess'), teamId: null },
+      assetId: pump.id, assignment: { assigneeId: await memberOf('nell'), teamId: null },
     });
     await put(`work-orders/${work.id}/parts/${part.id}`, { quantity: NEEDED, version: 0 });
     return work.id;
   };
 
-  /** Writes the order for what Tess asked for. It waits until somebody else approves it. */
+  /** Writes the order for what Nell asked for. It waits until somebody else approves it. */
   const order = async () => {
     const { items: [request] } = await read<{ items: Row[] }>(`purchase-requests?facilityId=${facility.id}`);
     const { order: written } = await add<Order>('purchase-orders', {
@@ -70,15 +70,15 @@ async function prepare(browser: Browser, organization: string) {
 
 type Setup = Awaited<ReturnType<typeof prepare>>;
 
-/** Tess asks for the belt that is missing, Finn approves the order and books what arrived. */
-async function buy(tess: Page, finn: Page, setup: Setup, work: string) {
-  await tess.goto(`/work-orders/${work}`);
-  await tess.getByRole('button', { name: `Ask for ${SKU}` }).click();
-  const request = tess.getByRole('dialog', { name: 'Ask for a part' });
+/** Nell asks for the belt that is missing, Finn approves the order and books what arrived. */
+async function buy(nell: Page, finn: Page, setup: Setup, work: string) {
+  await nell.goto(`/work-orders/${work}`);
+  await nell.getByRole('button', { name: `Ask for ${SKU}` }).click();
+  const request = nell.getByRole('dialog', { name: 'Ask for a part' });
   await expect(request.getByRole('spinbutton', { name: /^Quantity/ })).toHaveValue('1');
   await request.getByRole('button', { name: 'Ask for a part' }).click();
   await expect(request).toBeHidden();
-  await expect(tess.getByText('Nothing to ask for: 1 pcs are already being bought.')).toBeVisible();
+  await expect(nell.getByText('Nothing to ask for: 1 pcs are already being bought.')).toBeVisible();
 
   const order = await setup.order();
   await finn.goto(`/purchasing/orders/${order}`);
@@ -95,47 +95,47 @@ async function buy(tess: Page, finn: Page, setup: Setup, work: string) {
   await expect(delivery).toBeHidden();
   await expect(finn.getByRole('button', { name: 'Receive goods' })).toHaveCount(0);
 
-  await tess.reload();
-  await expect(tess.getByText('Nothing is missing.')).toBeVisible();
+  await nell.reload();
+  await expect(nell.getByText('Nothing is missing.')).toBeVisible();
 }
 
-/** Tess writes about the work, and Finn opens it from the message. */
-async function talk(tess: Page, finn: Page, work: string) {
-  await tess.goto('/messages');
-  await tess.getByRole('button', { name: 'New conversation' }).click();
-  const dialog = tess.getByRole('dialog', { name: 'New conversation' });
+/** Nell writes about the work, and Finn opens it from the message. */
+async function talk(nell: Page, finn: Page, work: string) {
+  await nell.goto('/messages');
+  await nell.getByRole('button', { name: 'New conversation' }).click();
+  const dialog = nell.getByRole('dialog', { name: 'New conversation' });
   await dialog.getByRole('button', { name: /Finn/ }).click();
   await dialog.getByRole('button', { name: 'Open the conversation' }).click();
-  await expect(tess).toHaveURL(/\/messages\/[0-9a-f-]{36}$/);
-  await tess.getByRole('button', { name: 'Link a work order' }).click();
-  await choose(tess, /^Work order/, TITLE);
-  await tess.getByRole('textbox', { name: 'Message' }).fill(TEXT);
-  await tess.getByRole('button', { name: 'Send' }).click();
-  await expect(tess.getByText('Sent', { exact: true })).toBeVisible();
+  await expect(nell).toHaveURL(/\/messages\/[0-9a-f-]{36}$/);
+  await nell.getByRole('button', { name: 'Link a work order' }).click();
+  await choose(nell, /^Work order/, TITLE);
+  await nell.getByRole('textbox', { name: 'Message' }).fill(TEXT);
+  await nell.getByRole('button', { name: 'Send' }).click();
+  await expect(nell.getByText('Sent', { exact: true })).toBeVisible();
 
   await finn.goto('/messages');
-  await finn.getByRole('link', { name: /Tess/ }).click();
-  const thread = finn.getByRole('group', { name: 'Conversation: Tess' });
+  await finn.getByRole('link', { name: /Nell/ }).click();
+  const thread = finn.getByRole('group', { name: 'Conversation: Nell' });
   await expect(thread.getByText(TEXT)).toBeVisible(CHECKED);
   await thread.getByRole('link', { name: new RegExp(TITLE) }).click();
   await expect(finn).toHaveURL(new RegExp(`/work-orders/${work}$`));
 }
 
-test('a missing belt is asked for, bought, used and counted, and the same amount stands on every page', async ({ browser, page: tess }, { project }) => {
+test('a missing belt is asked for, bought, used and counted, and the same amount stands on every page', async ({ browser, page: nell }, { project }) => {
   test.slow();
   const organization = project.name;
   const setup = await prepare(browser, organization);
   const window = await browser.newContext();
   const finn = await window.newPage();
-  await join(tess, `tess@${organization}.test`, 'Tess');
+  await join(nell, `nell@${organization}.test`, 'Nell');
   await join(finn, `finn@${organization}.test`, 'Finn');
   const work = await setup.plan();
 
-  await tess.goto(`/field/my-jobs/${work}`);
-  await tess.getByRole('button', { name: 'Start the work' }).click();
-  await expect(tess.getByRole('button', { name: 'Submit for review' })).toBeVisible();
-  await buy(tess, finn, setup, work);
-  await talk(tess, finn, work);
+  await nell.goto(`/field/my-jobs/${work}`);
+  await nell.getByRole('button', { name: 'Start the work' }).click();
+  await expect(nell.getByRole('button', { name: 'Submit for review' })).toBeVisible();
+  await buy(nell, finn, setup, work);
+  await talk(nell, finn, work);
 
   await setup.reserve(work);
   await finn.reload();
@@ -143,8 +143,8 @@ test('a missing belt is asked for, bought, used and counted, and the same amount
   const handOut = finn.getByRole('dialog', { name: 'Hand out' });
   await handOut.getByRole('button', { name: 'Hand out', exact: true }).click();
   await expect(handOut).toBeHidden();
-  await tess.goto(`/field/my-jobs/${work}`);
-  await submit(tess, 'Both belts are new');
+  await nell.goto(`/field/my-jobs/${work}`);
+  await submit(nell, 'Both belts are new');
   await closeWork(finn, work);
 
   // The work, the list of costs, the plan of the year and the report name one amount.
@@ -160,11 +160,11 @@ test('a missing belt is asked for, bought, used and counted, and the same amount
   const { totals } = await (await finn.request.get(`${setup.base}/costs/summary?workOrderId=${work}`)).json() as Summary;
   expect(totals).toMatchObject([{ currency: 'TRY', parts: SPENT, total: SPENT }]);
 
-  // Tess used the belts and sees no amount, on the page of the work or by the address of the costs.
-  await tess.goto(`/work-orders/${work}`);
-  await expect(tess.getByRole('table', { name: 'Parts', exact: true })).toBeVisible();
-  await expect(tess.getByText(ANY_AMOUNT)).toHaveCount(0);
-  expect((await tess.request.get(`${setup.base}/costs/summary?workOrderId=${work}`)).status()).toBe(403);
+  // Nell used the belts and sees no amount, on the page of the work or by the address of the costs.
+  await nell.goto(`/work-orders/${work}`);
+  await expect(nell.getByRole('table', { name: 'Parts', exact: true })).toBeVisible();
+  await expect(nell.getByText(ANY_AMOUNT)).toHaveCount(0);
+  expect((await nell.request.get(`${setup.base}/costs/summary?workOrderId=${work}`)).status()).toBe(403);
   await window.close();
   await setup.close();
 });
