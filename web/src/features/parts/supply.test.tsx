@@ -48,7 +48,7 @@ test('a store that misses some is offered a transfer before a purchase', async (
 
   await app.user.click(await screen.findByRole('button', { name: 'Transfer from Service van · BOX, 6 pcs available' }));
   const dialog = within(screen.getByRole('dialog'));
-  expect(dialog.getByRole('spinbutton', { name: /^Quantity/ })).toHaveValue(6);
+  expect(dialog.getByRole('spinbutton', { name: /^Quantity/ })).toHaveValue('6');
   expect(dialog.getByRole('button', { name: /^Store/ })).toHaveTextContent(MAIN_STORE.name);
 });
 
