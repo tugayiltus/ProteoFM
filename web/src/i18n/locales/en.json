@@ -6824,15 +6824,25 @@
       "help": "Fills in a suggestion of work for a planner. Without a server the planner fills it in alone.",
       "isOn": "Sources of suggestions go to the server below.",
       "isOff": "No text and no picture leaves this installation. This is the state at the start.",
+      "onlyExplains": "No source of a suggestion leaves this installation. The server below only gets facts to explain.",
       "turnOn": "Draft suggestions of work",
       "address": "Address of the server for drafts",
       "key": "Access key for drafts",
       "removeKey": "Remove the stored key for drafts"
     },
+    "explaining": {
+      "title": "Explaining data",
+      "help": "Somebody who looks at a measurement, a report or an inspection can ask for possible explanations. The person first sees what would be sent.",
+      "isOn": "Facts go to the server for drafts when somebody asks for an explanation.",
+      "isOff": "No measurement, report or inspection is explained by a machine. This is the state at the start.",
+      "turnOn": "Offer possible explanations",
+      "turnOnHelp": "It uses the address and the key of the server for drafts, also when that server drafts nothing."
+    },
     "leaves": "What may leave this installation",
     "leavesHelp": "Only a server that is turned on above gets anything.",
     "leavesRecording": "For recordings: the sound and its language.",
     "leavesDraft": "For drafts: the text or the picture of the source, the names of work types, categories and departments, and earlier solutions and procedures of the same asset. Names of people are not added.",
+    "leavesExplanation": "For explanations: the numbers and facts of the chosen measurement, report or inspection, with the names of the measurement, the report and the questions. Written answers, files, signatures, places and names from the accounts are never sent.",
     "sendsSensitive": "Send sensitive content as well",
     "sendsSensitiveHelp": "Recordings and sources in a sensitive category, or without a category, then leave this installation too. Without this they stay here and a person writes the text."
   },

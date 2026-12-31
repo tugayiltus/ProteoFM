@@ -791,7 +791,8 @@ connection shows.
 
 - **Who:** `ManageOrgSettings` for the whole organization.
 - **Settings:** writing down recordings and drafting work are turned on apart. Each has its own server and key, and both are off at
-  first, which the page says. A stored key is never shown, only that there is one. An address that the operator has not approved is
+  first, which the page says. Explanations of data are a third switch, also off at first. They use the server for drafts, so that
+  needs an address then, also while it drafts nothing (ADR-0085). A stored key is never shown, only that there is one. An address that the operator has not approved is
   refused beside its field (ADR-0080).
 - **What may leave the installation:** the page names what each server gets. Content in a sensitive category, or without a category,
   stays here until the organization allows it.

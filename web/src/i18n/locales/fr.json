@@ -6915,15 +6915,25 @@
       "help": "Remplit une proposition de travail pour le planificateur. Sans serveur, le planificateur la remplit seul.",
       "isOn": "Les sources des propositions vont au serveur ci-dessous.",
       "isOff": "Aucun texte ni aucune image ne quitte cette installation. C’est l’état de départ.",
+      "onlyExplains": "Aucune source de proposition ne quitte cette installation. Le serveur ci-dessous ne reçoit que des faits à expliquer.",
       "turnOn": "Préparer des propositions de travail",
       "address": "Adresse du serveur pour les propositions",
       "key": "Clé d’accès pour les propositions",
       "removeKey": "Supprimer la clé enregistrée pour les propositions"
     },
+    "explaining": {
+      "title": "Explication des données",
+      "help": "Une personne qui consulte une mesure, un rapport ou une inspection peut demander des explications possibles. Elle voit d’abord ce qui serait envoyé.",
+      "isOn": "Les faits vont au serveur des propositions quand une personne demande une explication.",
+      "isOff": "Aucune mesure, aucun rapport ni aucune inspection n’est expliqué par une machine. C’est l’état de départ.",
+      "turnOn": "Offrir des explications possibles",
+      "turnOnHelp": "L’adresse et la clé du serveur des propositions sont utilisées, même si ce serveur ne prépare rien."
+    },
     "leaves": "Ce qui peut quitter cette installation",
     "leavesHelp": "Seul un serveur activé ci-dessus reçoit quelque chose.",
     "leavesRecording": "Pour les enregistrements : le son et sa langue.",
     "leavesDraft": "Pour les propositions : le texte ou l’image de la source, les noms des types de travaux, des catégories et des départements, ainsi que les solutions et procédures antérieures du même équipement. Aucun nom de personne n’est ajouté.",
+    "leavesExplanation": "Pour les explications : les nombres et les faits de la mesure, du rapport ou de l’inspection choisis, avec les noms de la mesure, du rapport et des questions. Les réponses écrites, les fichiers, les signatures, les lieux et les noms des comptes ne sont jamais envoyés.",
     "sendsSensitive": "Envoyer aussi les contenus sensibles",
     "sendsSensitiveHelp": "Les enregistrements et sources d’une catégorie sensible, ou sans catégorie, quittent alors aussi cette installation. Sinon, ils restent ici et une personne écrit le texte."
   },

@@ -6824,15 +6824,25 @@
       "help": "Füllt einen Arbeitsvorschlag für die Planung aus. Ohne Server füllt die Planung ihn selbst aus.",
       "isOn": "Quellen von Vorschlägen gehen an den Server unten.",
       "isOff": "Kein Text und kein Bild verlässt diese Installation. Das ist der Zustand am Anfang.",
+      "onlyExplains": "Keine Quelle eines Vorschlags verlässt diese Installation. Der Server unten bekommt nur Fakten zum Erklären.",
       "turnOn": "Arbeitsvorschläge entwerfen lassen",
       "address": "Adresse des Servers für Entwürfe",
       "key": "Zugangsschlüssel für Entwürfe",
       "removeKey": "Gespeicherten Schlüssel für Entwürfe entfernen"
     },
+    "explaining": {
+      "title": "Daten erklären",
+      "help": "Wer eine Messung, einen Bericht oder eine Inspektion ansieht, kann mögliche Erklärungen anfordern. Zuerst sieht die Person, was gesendet würde.",
+      "isOn": "Fakten gehen an den Server für Entwürfe, wenn jemand eine Erklärung anfordert.",
+      "isOff": "Keine Messung, kein Bericht und keine Inspektion wird von einer Maschine erklärt. Das ist der Zustand am Anfang.",
+      "turnOn": "Mögliche Erklärungen anbieten",
+      "turnOnHelp": "Dafür gelten die Adresse und der Schlüssel des Servers für Entwürfe, auch wenn er nichts entwirft."
+    },
     "leaves": "Was diese Installation verlassen darf",
     "leavesHelp": "Nur ein Server, der oben eingeschaltet ist, bekommt etwas.",
     "leavesRecording": "Für Aufnahmen: der Ton und seine Sprache.",
     "leavesDraft": "Für Entwürfe: der Text oder das Bild der Quelle, die Namen von Arbeitsarten, Kategorien und Abteilungen sowie frühere Lösungen und Verfahren derselben Anlage. Namen von Personen werden nicht hinzugefügt.",
+    "leavesExplanation": "Für Erklärungen: die Zahlen und Fakten der gewählten Messung, des Berichts oder der Inspektion mit den Namen der Messung, des Berichts und der Fragen. Geschriebene Antworten, Dateien, Unterschriften, Orte und Namen aus den Konten werden nie gesendet.",
     "sendsSensitive": "Auch sensible Inhalte senden",
     "sendsSensitiveHelp": "Dann verlassen auch Aufnahmen und Quellen in einer sensiblen Kategorie oder ohne Kategorie diese Installation. Sonst bleiben sie hier und ein Mensch schreibt den Text."
   },

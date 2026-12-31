@@ -6824,15 +6824,25 @@
       "help": "Planlamacı için bir iş önerisini doldurur. Sunucu yoksa öneriyi planlamacı kendisi doldurur.",
       "isOn": "Önerilerin kaynakları aşağıdaki sunucuya gider.",
       "isOff": "Hiçbir metin ve resim bu kurulumun dışına çıkmaz. Başlangıçtaki durum budur.",
+      "onlyExplains": "Hiçbir öneri kaynağı bu kurulumun dışına çıkmaz. Aşağıdaki sunucu yalnızca açıklanacak bilgileri alır.",
       "turnOn": "İş önerisi taslağı hazırla",
       "address": "Taslaklar için sunucu adresi",
       "key": "Taslaklar için erişim anahtarı",
       "removeKey": "Taslaklar için kayıtlı anahtarı sil"
     },
+    "explaining": {
+      "title": "Verileri açıklama",
+      "help": "Bir ölçüme, rapora veya denetime bakan kişi olası açıklamalar isteyebilir. Önce nelerin gönderileceğini görür.",
+      "isOn": "Biri açıklama istediğinde bilgiler taslak sunucusuna gider.",
+      "isOff": "Hiçbir ölçüm, rapor veya denetim makine tarafından açıklanmaz. Başlangıçtaki durum budur.",
+      "turnOn": "Olası açıklamalar sun",
+      "turnOnHelp": "Taslak sunucusunun adresini ve anahtarını kullanır. O sunucu taslak hazırlamasa da bu böyledir."
+    },
     "leaves": "Bu kurulumun dışına çıkabilecekler",
     "leavesHelp": "Yalnızca yukarıda açılmış bir sunucuya bilgi gider.",
     "leavesRecording": "Ses kayıtları için: ses ve dili.",
     "leavesDraft": "Taslaklar için: kaynağın metni veya resmi, iş türlerinin, kategorilerin ve departmanların adları ile aynı varlığa ait önceki çözümler ve prosedürler. Kişi adları eklenmez.",
+    "leavesExplanation": "Açıklamalar için: seçilen ölçümün, raporun veya denetimin sayıları ve bilgileri ile ölçümün, raporun ve soruların adları. Yazılı yanıtlar, dosyalar, imzalar, yerler ve hesaplardaki kişi adları hiçbir zaman gönderilmez.",
     "sendsSensitive": "Hassas içerikleri de gönder",
     "sendsSensitiveHelp": "O zaman hassas kategorideki veya kategorisi olmayan ses kayıtları ve kaynaklar da bu kurulumun dışına çıkar. Seçilmezse burada kalırlar ve metni bir insan yazar."
   },
