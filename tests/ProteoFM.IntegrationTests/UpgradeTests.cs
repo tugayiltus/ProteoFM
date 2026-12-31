@@ -1294,6 +1294,37 @@ public sealed class UpgradeTests(DatabaseFixture database)
     }
 
     [Fact]
+    public Task TheIntegrationMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("Dashboards", "Integrations");
+
+    [Fact]
+    public async Task TheWayBackStopsWhileThereAreConnections()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Integrations", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(
+            connection,
+            """
+            INSERT INTO org.connectors (tenant_id, id, name, source_system, key_hash, scopes, facility_ids, created_by,
+                created_at, valid_until, webhook_events, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), 'C', 'erp', decode('00', 'hex'), ARRAY['SendOrders'],
+                ARRAY[gen_random_uuid()], gen_random_uuid(), now(), now() + interval '1 day', ARRAY[]::text[], 1)
+            """);
+        var before = await DescribeAsync(connection);
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("Dashboards", Token));
+
+        Assert.StartsWith("There are connections of outside systems", refusal.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.connectors"));
+        await ExecuteAsync(connection, "DELETE FROM org.connectors");
+        await context.Database.MigrateAsync("Dashboards", Token);
+    }
+
+    [Fact]
     public async Task TheWayBackStopsWhileSomebodyHasAnOwnRoleOrARuleIsInForce()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();

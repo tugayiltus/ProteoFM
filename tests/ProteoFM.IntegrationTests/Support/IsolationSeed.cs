@@ -1019,6 +1019,34 @@ internal static class IsolationSeed
         FROM org.stock_movements WHERE tenant_id = $1 LIMIT 1
         """,
 
+        $$"""
+        WITH connector AS (
+            INSERT INTO org.connectors (tenant_id, id, name, source_system, key_hash, scopes, facility_ids, created_by,
+                created_at, valid_until, webhook_events, version)
+            SELECT $1, gen_random_uuid(), 'C', 'erp', decode(md5($1::text), 'hex'), ARRAY['SendOrders'], ARRAY[{{Site}}],
+                gen_random_uuid(), now(), now() + interval '1 day', ARRAY[]::text[], 1 RETURNING id),
+        entry AS (
+            INSERT INTO org.inbox_events (tenant_id, id, connector_id, source_system, kind, external_key, external_version,
+                facility_id, payload, content_hash, state, attempts, error_fields, received_at, version)
+            SELECT $1, gen_random_uuid(), id, 'erp', 'Order', 'K', 1, {{Site}}, '{}', decode('00', 'hex'), 'Failed', 1,
+                ARRAY[]::text[], now(), 1 FROM connector),
+        delivery AS (
+            INSERT INTO org.deliveries (tenant_id, id, connector_id, event_type, payload, state, attempts, next_try_at,
+                created_at, version)
+            SELECT $1, gen_random_uuid(), id, 'Test', '{}', 'Failed', 1, now(), now(), 1 FROM connector),
+        reading AS (
+            INSERT INTO org.dataset_snapshots (tenant_id, id, connector_id, dataset_id, content, created_at, expires_at)
+            SELECT $1, gen_random_uuid(), id, 'R01', '{}', now(), now() + interval '1 day' FROM connector),
+        line AS (SELECT id, vendor_id, part_id FROM org.quote_lines WHERE tenant_id = $1 LIMIT 1),
+        quick AS (
+            INSERT INTO org.quick_parts (tenant_id, id, source_system, facility_id, warehouse_id, vendor_id, part_id,
+                outside_code, quote_line_id, updated_at)
+            SELECT $1, gen_random_uuid(), 'erp', store.facility_id, store.id, line.vendor_id, line.part_id, 'C', line.id, now()
+            FROM line, (SELECT id, facility_id FROM org.warehouses WHERE tenant_id = $1 LIMIT 1) store)
+        INSERT INTO org.sku_reviews (tenant_id, id, source_system, vendor_id, outside_code, reason, state, seen_at, version)
+        SELECT $1, gen_random_uuid(), 'erp', vendor_id, 'C-2', 'UnknownSku', 'Open', now(), 1 FROM line
+        """,
+
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """
