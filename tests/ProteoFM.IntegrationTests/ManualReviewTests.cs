@@ -63,7 +63,8 @@ public sealed class ManualReviewTests(DatabaseFixture database, StorageFixture s
         Assert.Equal(OldVersion, (await TryReviewAsync(procedure, manuals: [manual, other])).Refusal);
         Assert.Equal(OldVersion, (await Admin.PostAsync($"procedures/{procedure}/manual-review", new
         {
-            version = await DraftVersionAsync(procedure), manuals = new[] { new { id = manual, version = 1 } },
+            version = await DraftVersionAsync(procedure),
+            manuals = new[] { new { id = manual, version = 1 } },
         })).Refusal);
         Assert.Equal(ReviewNeeded, (await TryPublishAsync(procedure)).Refusal);
     }

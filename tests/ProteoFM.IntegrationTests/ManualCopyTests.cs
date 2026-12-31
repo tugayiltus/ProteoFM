@@ -69,7 +69,8 @@ public sealed class ManualCopyTests(DatabaseFixture database, StorageFixture sto
 
         await Admin.PutAsync($"procedures/{procedure}/draft", new
         {
-            version = await DraftVersionAsync(procedure), definition = new { sections = Array.Empty<object>() },
+            version = await DraftVersionAsync(procedure),
+            definition = new { sections = Array.Empty<object>() },
         });
 
         var sources = await SourcesAsync(procedure);
