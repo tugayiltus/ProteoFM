@@ -1377,6 +1377,10 @@
     "machine_event_nothing_to_review": "Nobody has to look at this message, or somebody did already.",
     "channel_counts_already": "This channel already counts for its meter.",
     "channel_out_of_use": "This channel is out of use. Put it into use first.",
+    "channel_removed": "The sensor of this channel has left the machine. Add it again as a new channel.",
+    "condition_pilot_exists": "This comparison is there already, with the same data.",
+    "condition_pilot_no_signal": "A comparison needs the values of a sensor. A counter and readings by hand have none.",
+    "channel_no_sensor": "People read this meter by hand, so there is no sensor to remove.",
     "channel_range": "Choose at most 366 days, and at most 31 days for hours or for the energy use."
   },
   "assets": {

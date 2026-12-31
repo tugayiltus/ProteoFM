@@ -88,3 +88,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0083](0083-only-a-confirmed-alarm-opens-a-downtime.md) | Only a code that a planner confirmed opens a downtime, and its end approves no work | accepted | 2026-12-31 |
 | [0084](0084-explained-risks-and-a-person-decides.md) | A risk is explained by its factors, and only a person changes an interval | accepted | 2026-12-31 |
 | [0085](0085-the-server-states-facts-and-a-model-only-guesses.md) | The server states facts and a model only guesses at causes | accepted | 2026-12-31 |
+| [0087](0087-a-pilot-is-measured-on-a-later-part-of-the-history.md) | A sensor belongs to a machine for a time, and a pilot is measured on a later part of the history | accepted | 2026-12-31 |

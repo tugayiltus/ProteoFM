@@ -429,9 +429,11 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `integration.source_taken` | 409 | This system already has an open connection. Close it first. | An outside system has one open connection. |
 | `integration.supplier_sites` | 409 | The supplier also serves sites that this connection does not cover. A connection for all its sites is needed. | A catalogue came for a supplier that also serves a site outside the connection. Its prices would count there too. Give the outside system a connection for all sites of the supplier. |
 | `channel.counts_already` | 409 | This channel already counts for its meter. | Nothing has to change. |
-| `channel.exists` | 409 | This channel is there already. Each source and each manual reading has one. | A key of an outside system names one channel, and a meter has one channel for readings by hand. |
+| `channel.exists` | 409 | This channel is there already. Each source and each manual reading has one. | A sensor, named by its system and its key, is at one machine at a time, and a meter has one channel for readings by hand. Remove the sensor from the other machine first, and name the time from which it is at the new one. |
+| `channel.no_sensor` | 409 | People read this meter by hand, so there is no sensor to remove. | Only a channel of a machine or a gateway has a sensor. |
 | `channel.out_of_use` | 409 | This channel is out of use. Put it into use first. | Only a channel in use can be the one that counts for a meter. |
 | `channel.range` | 422 | Choose at most 366 days, and at most 31 days for hours or for the energy use. | A longer range would read too many samples at once. |
+| `channel.removed` | 409 | The sensor of this channel has left the machine. Add it again as a new channel. | Its samples stay with the machine of their time, so the channel is never used again. |
 | `channel.unit_mismatch` | 422 | This unit does not fit the quantity and the unit of the meter. | Units are converted only inside one quantity. A counter takes no temperature, because degrees cannot be added up. |
 | `ledger.no_adapter` | 409 | No ledger is set for this installation. Ask the operator. | The operator has set no ledger, so no cost leaves the product. |
 | `ledger.no_connection` | 409 | No open connection may book costs in the ledger of this work. Open one first. | The connection of the line was closed, and its system has no other one with the scope for costs at the site. |
@@ -459,6 +461,8 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_permit_type.not_published` | 409 | This type has no published version or is not in use. | Nobody could ask for the permit, so work is not made to need it. |
 | `work_permit_type.required` | 409 | Work still needs this type. Take it out of the requirements first. | A kind of work, a category or a work order still needs the type. |
 | `work_permit_type.system` | 409 | The name of this type is given and cannot change. | The name of a type of the system is translated by the client. |
+| `condition_pilot.exists` | 409 | This comparison is there already, with the same data. | The same channel, period, method and data give the same result. Read the run that is there. |
+| `condition_pilot.no_signal` | 409 | A comparison needs the values of a sensor. A counter and readings by hand have none. | Choose a channel of a machine or a gateway whose meter shows a measurement. |
 | `failure_analysis.one_target` | 400 | Choose an asset or a category, not both. | An analysis belongs to one asset or to one class of assets. |
 | `interval_proposal.already_open` | 409 | This plan has an open proposal. Decide about it first. | A plan has one open proposal at most. Reject one that is out of date. |
 | `interval_proposal.decided` | 409 | This proposal is already decided. | A proposal is accepted or rejected once. Both stay in the list. |

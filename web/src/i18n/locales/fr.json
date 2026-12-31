@@ -1385,6 +1385,10 @@
     "machine_event_nothing_to_review": "Personne n'a à examiner ce message, ou quelqu'un l'a déjà fait.",
     "channel_counts_already": "Ce canal compte déjà pour son compteur.",
     "channel_out_of_use": "Ce canal est hors service. Remettez-le d’abord en service.",
+    "channel_removed": "Le capteur de ce canal n’est plus sur la machine. Ajoutez-le comme nouveau canal.",
+    "condition_pilot_exists": "Cette comparaison existe déjà, avec les mêmes données.",
+    "condition_pilot_no_signal": "Une comparaison a besoin des valeurs d’un capteur. Un compteur et les relevés à la main n’en ont pas.",
+    "channel_no_sensor": "Ce compteur est relevé à la main, il n’y a donc pas de capteur à retirer.",
     "channel_range": "Choisissez au plus 366 jours, et au plus 31 jours pour les heures ou la consommation d’énergie."
   },
   "assets": {

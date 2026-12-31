@@ -1377,6 +1377,10 @@
     "machine_event_nothing_to_review": "Bu mesaja kimsenin bakması gerekmiyor ya da biri zaten baktı.",
     "channel_counts_already": "Bu kanal sayacı için zaten geçerli.",
     "channel_out_of_use": "Bu kanal kullanım dışı. Önce kullanıma alın.",
+    "channel_removed": "Bu kanalın sensörü makineden söküldü. Yeni bir kanal olarak ekleyin.",
+    "condition_pilot_exists": "Bu karşılaştırma aynı verilerle zaten var.",
+    "condition_pilot_no_signal": "Karşılaştırma için bir sensörün değerleri gerekir. Sayaçta ve elle yapılan okumalarda bu yoktur.",
+    "channel_no_sensor": "Bu sayaç elle okunuyor, bu yüzden sökülecek sensör yok.",
     "channel_range": "En çok 366 gün seçin. Saatlik görünüm ve enerji tüketimi için en çok 31 gün seçin."
   },
   "assets": {

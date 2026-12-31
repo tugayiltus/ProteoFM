@@ -1068,7 +1068,15 @@ internal static class IsolationSeed
             SELECT $1, gen_random_uuid(), meter_id, id, now(), gen_random_uuid() FROM channel),
         sample AS (
             INSERT INTO org.samples (tenant_id, channel_id, observed_at, value, quality, received_at)
-            SELECT $1, id, now(), 1, 'Good', now() FROM channel)
+            SELECT $1, id, now(), 1, 'Good', now() FROM channel),
+        outage AS (
+            INSERT INTO org.channel_outages (tenant_id, id, channel_id, last_sample_at, opened_at)
+            SELECT $1, gen_random_uuid(), id, now() - interval '1 day', now() FROM channel),
+        pilot AS (
+            INSERT INTO org.condition_pilots (tenant_id, id, channel_id, from_day, to_day, method, method_version, unit,
+                inputs, input_hash, result, work_ids, is_without_repairs, created_by, created_at)
+            SELECT $1, gen_random_uuid(), id, '2026-01-01', '2026-03-31', 'm', 1, 'h', '{}', sha256('x'), '{}', '{}', false,
+                gen_random_uuid(), now() FROM channel)
         INSERT INTO org.sample_sums (tenant_id, channel_id, start_at, epoch, used, used_in_gaps, gap_seconds, total, good,
             uncertain, bad, lower)
         SELECT $1, id, '2099-01-01Z', 0, 0, 0, 0, 0, 0, 0, 1, 0 FROM channel

@@ -1377,6 +1377,10 @@
     "machine_event_nothing_to_review": "Diese Meldung muss niemand ansehen, oder jemand hat es schon getan.",
     "channel_counts_already": "Dieser Kanal zählt schon für seinen Zähler.",
     "channel_out_of_use": "Dieser Kanal ist außer Betrieb. Nehmen Sie ihn zuerst in Betrieb.",
+    "channel_removed": "Der Sensor dieses Kanals ist nicht mehr an der Maschine. Fügen Sie ihn als neuen Kanal hinzu.",
+    "condition_pilot_exists": "Diesen Vergleich gibt es schon, mit denselben Daten.",
+    "condition_pilot_no_signal": "Ein Vergleich braucht die Werte eines Sensors. Ein Zähler und Ablesungen von Hand haben keine.",
+    "channel_no_sensor": "Dieser Zähler wird von Hand abgelesen, deshalb gibt es keinen Sensor zum Entfernen.",
     "channel_range": "Wählen Sie höchstens 366 Tage, und höchstens 31 Tage für Stunden oder für den Energieverbrauch."
   },
   "assets": {

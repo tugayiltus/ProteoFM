@@ -21,7 +21,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     private static readonly string[] Discovery =
     [
         "org.analysis_runs", "org.asset_risk_checks", "org.assets", "org.assignment_policies", "org.certificates",
-        "org.channels", "org.cleaning_rounds", "org.control_plans",
+        "org.channel_outages", "org.channels", "org.cleaning_rounds", "org.control_plans",
         "org.dataset_snapshots", "org.deliveries", "org.environment_obligations", "org.file_deletions", "org.files",
         "org.findings", "org.import_batches", "org.inspection_programs", "org.ledger_lines", "org.maintenance_plans",
         "org.meters",
@@ -90,11 +90,14 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.certificates.created_by", // History.
         "org.channel_choices.chosen_by", // History. Only the name is shown.
         "org.channels.created_by", // History.
+        "org.channels.removed_by", // History.
         "org.cleaning_checks.checked_by", // History.
         "org.cleaning_confirmations.confirmed_by", // History.
         "org.compliance_documents.approved_by", // History.
         "org.compliance_documents.finding_ids", // The snapshot names them. They only hide a document, never open one.
         "org.compliance_documents.form_ids", // The same for the forms.
+        "org.condition_pilots.created_by", // History.
+        "org.condition_pilots.work_ids", // Work that is gone or that a person may not see hides the run.
         "org.connectors.created_by", // History. It outlives the person.
         "org.connectors.facility_ids", // Checked when the connection is made. A site that is gone gives nothing.
         "org.control_plans.created_by", // History.
@@ -398,6 +401,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
         CREATE POLICY not_for_vendors ON org.channel_choices AS RESTRICTIVE TO proteofm_api
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY not_for_vendors ON org.channel_outages AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        CREATE POLICY worker_due ON org.channel_outages FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL);
         CREATE POLICY not_for_vendors ON org.channels AS RESTRICTIVE TO proteofm_api
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY worker_due ON org.channels FOR SELECT TO proteofm_worker USING
@@ -410,6 +417,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             (platform.current_tenant_id() IS NULL AND notice_at IS NOT NULL);
         CREATE POLICY new_ones_have_no_file ON org.compliance_documents AS RESTRICTIVE FOR INSERT TO proteofm_api
             WITH CHECK (stored_at IS NULL);
+        CREATE POLICY not_for_vendors ON org.condition_pilots AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         CREATE POLICY connector_by_key ON org.connectors FOR SELECT TO proteofm_api USING (key_hash =
             decode(nullif(current_setting('app.integration_key_hash', true), ''), 'hex'));
         CREATE POLICY not_for_vendors ON org.connectors AS RESTRICTIVE TO proteofm_api

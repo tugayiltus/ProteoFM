@@ -4380,4 +4380,54 @@ internal static class RowLevelSecurity
         REVOKE SELECT (tenant_id, downtime_id, corrected_at, is_planned, started_at)
             ON org.downtime_corrections FROM proteofm_worker;
         """;
+
+    /// <summary>
+    /// A sensor is at one machine at a time. The worker opens and ends the events of a connection, and the application only
+    /// reads them. A run of the comparison is only added.
+    /// </summary>
+    public const string ConditionPilot =
+        """
+        ALTER TABLE org.channels ADD CONSTRAINT ex_channels_sensor
+            EXCLUDE USING gist (tenant_id WITH =, source_system WITH =, key WITH =,
+                tstzrange(installed_at, removed_at) WITH &&)
+            WHERE (key IS NOT NULL);
+        GRANT UPDATE (removed_at, removed_by, removal_reason, deactivated_at, reactivated_at) ON org.channels TO proteofm_api;
+
+        ALTER TABLE org.channel_outages ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.channel_outages FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.channel_outages USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.channel_outages FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL);
+        CREATE POLICY not_for_vendors ON org.channel_outages AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT ON org.channel_outages TO proteofm_api;
+        GRANT SELECT, INSERT, UPDATE (ended_at, next_sample_at) ON org.channel_outages TO proteofm_worker;
+
+        ALTER TABLE org.condition_pilots ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.condition_pilots FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.condition_pilots USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.condition_pilots AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT ON org.condition_pilots TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// The version before would take the values of a sensor for the machine that it left, and it has no place for a run. So
+    /// the way back stops while there are some.
+    /// </summary>
+    public const string ConditionPilotDown =
+        """
+        ALTER TABLE org.condition_pilots NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.channels NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.condition_pilots) OR EXISTS (SELECT 1 FROM org.channels WHERE removed_at IS NOT NULL) THEN
+                RAISE EXCEPTION 'There are runs of the comparison or sensors that left a machine. The version before cannot keep them.';
+            END IF;
+        END $$;
+        ALTER TABLE org.channels FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.channels DROP CONSTRAINT ex_channels_sensor;
+        """;
 }

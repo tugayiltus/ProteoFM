@@ -33,6 +33,11 @@ public sealed class ReliabilityIsolationTests(DatabaseFixture database) : IAsync
     [InlineData("UPDATE org.failure_analysis_changes SET reason = 'X'")]
     [InlineData("DELETE FROM org.production_records")]
     [InlineData("UPDATE org.production_records SET good = 1")]
+    [InlineData("DELETE FROM org.condition_pilots")]
+    [InlineData("UPDATE org.condition_pilots SET result = '{}'")]
+    [InlineData("DELETE FROM org.channel_outages")]
+    [InlineData("UPDATE org.channel_outages SET last_sample_at = now()")]
+    [InlineData("UPDATE org.channels SET installed_at = now()")]
     public async Task NoRoleOfTheApplicationHasTheRight(string sql)
     {
         foreach (var role in new[] { database.ApiConnection, database.WorkerConnection })
@@ -49,11 +54,19 @@ public sealed class ReliabilityIsolationTests(DatabaseFixture database) : IAsync
         await AssertRefusedAsync(database.WorkerConnection, "UPDATE org.interval_proposals SET state = 'Accepted'");
         await AssertRefusedAsync(database.WorkerConnection, "SELECT reason FROM org.downtimes");
         await AssertRefusedAsync(database.WorkerConnection, "SELECT produced FROM org.production_records");
+        await AssertRefusedAsync(database.WorkerConnection, "SELECT result FROM org.condition_pilots");
+        await AssertRefusedAsync(database.WorkerConnection, "UPDATE org.channels SET removed_at = now()");
+        await AssertRefusedAsync(database.ApiConnection, "UPDATE org.channel_outages SET ended_at = now()");
+        await AssertRefusedAsync(
+            database.ApiConnection,
+            "INSERT INTO org.channel_outages (tenant_id, id, channel_id, last_sample_at, opened_at) "
+            + "SELECT tenant_id, gen_random_uuid(), channel_id, last_sample_at, opened_at FROM org.channel_outages");
     }
 
     [Theory]
     [InlineData("UPDATE org.asset_risks SET confidence = 'High'", true)]
     [InlineData("UPDATE org.asset_risk_checks SET checked_at = now()", true)]
+    [InlineData("UPDATE org.channel_outages SET ended_at = now(), next_sample_at = now()", true)]
     [InlineData(
         "UPDATE org.interval_proposals SET state = 'Rejected', decision_reason = 'R', decided_at = now(), "
         + "decided_by = gen_random_uuid()", false)]
@@ -79,6 +92,25 @@ public sealed class ReliabilityIsolationTests(DatabaseFixture database) : IAsync
         var refused = await Assert.ThrowsAsync<PostgresException>(() => RunAsync(database.ApiConnection, sql));
 
         Assert.Equal(PostgresErrorCodes.CheckViolation, refused.SqlState);
+    }
+
+    [Fact]
+    public async Task ASensorIsAtOneMachineAtATime()
+    {
+        const string Copy =
+            "INSERT INTO org.channels (tenant_id, id, meter_id, name, quantity, unit, source, source_system, key, "
+            + "expected_seconds, is_submeter, is_active, version, created_by, created_at, installed_at) "
+            + "SELECT tenant_id, gen_random_uuid(), meter_id, name, quantity, unit, source, source_system, key, "
+            + "expected_seconds, is_submeter, true, 1, created_by, now(), now() FROM org.channels WHERE key = 'K'";
+
+        var refused = await Assert.ThrowsAsync<PostgresException>(() => RunAsync(database.ApiConnection, Copy));
+
+        Assert.Equal(PostgresErrorCodes.ExclusionViolation, refused.SqlState);
+        await RunAsync(
+            database.ApiConnection,
+            "UPDATE org.channels SET is_active = false, removed_at = now() - interval '1 hour', "
+            + "removed_by = gen_random_uuid(), removal_reason = 'R' WHERE key = 'K'");
+        Assert.Equal(1, await RunAsync(database.ApiConnection, Copy));
     }
 
     private async Task AssertRefusedAsync(string role, string sql)

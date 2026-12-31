@@ -1385,6 +1385,10 @@
     "machine_event_nothing_to_review": "Nadie tiene que revisar este mensaje, o alguien ya lo hizo.",
     "channel_counts_already": "Este canal ya cuenta para su medidor.",
     "channel_out_of_use": "Este canal está fuera de uso. Póngalo en uso primero.",
+    "channel_removed": "El sensor de este canal ya no está en la máquina. Añádalo de nuevo como canal nuevo.",
+    "condition_pilot_exists": "Esta comparación ya existe, con los mismos datos.",
+    "condition_pilot_no_signal": "Una comparación necesita los valores de un sensor. Un contador y las lecturas a mano no los tienen.",
+    "channel_no_sensor": "Este contador se lee a mano, así que no hay ningún sensor que retirar.",
     "channel_range": "Elija como máximo 366 días, y como máximo 31 días para las horas o el consumo de energía."
   },
   "assets": {

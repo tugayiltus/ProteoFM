@@ -1683,6 +1683,43 @@ public sealed class UpgradeTests(DatabaseFixture database)
     }
 
     [Fact]
+    public Task TheMigrationOfThePilotLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("Reliability", "ConditionPilot");
+
+    [Theory]
+    [InlineData(
+        "org.condition_pilots",
+        "INSERT INTO org.condition_pilots (tenant_id, id, channel_id, from_day, to_day, method, method_version, unit, inputs, "
+        + "input_hash, result, work_ids, is_without_repairs, created_by, created_at) VALUES (gen_random_uuid(), "
+        + "gen_random_uuid(), gen_random_uuid(), '2026-01-01', '2026-03-31', 'm', 1, 'h', '{}', sha256('x'), '{}', '{}', "
+        + "false, gen_random_uuid(), now())")]
+    [InlineData(
+        "org.channels",
+        "INSERT INTO org.channels (tenant_id, id, meter_id, name, quantity, unit, source, source_system, key, "
+        + "expected_seconds, is_submeter, is_active, version, created_by, created_at, removed_at, removed_by, removal_reason) "
+        + "VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'C', 'Duration', 'h', 'Gateway', 'gateway', 'K', "
+        + "900, false, false, 1, gen_random_uuid(), now(), now(), gen_random_uuid(), 'R')")]
+    public async Task TheWayBackStopsWhileThereAreRunsOrSensorsThatLeft(string table, string insert)
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("ConditionPilot", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(connection, insert);
+        var before = await DescribeAsync(connection);
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("Reliability", Token));
+
+        Assert.StartsWith("There are runs of the comparison", refusal.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM {table}"));
+        await ExecuteAsync(connection, $"DELETE FROM {table}");
+        await context.Database.MigrateAsync("Reliability", Token);
+    }
+
+    [Fact]
     public async Task TheWayBackStopsWhileSomebodyHasAnOwnRoleOrARuleIsInForce()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();
