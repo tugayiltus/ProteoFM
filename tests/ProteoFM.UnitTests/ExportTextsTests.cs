@@ -17,7 +17,7 @@ public sealed class ExportTextsTests
     private const int CostColumnCount = 13;
     private const int LongestSheetName = 31;
     private const int OperationViewCount = 11;
-    private const int InterventionViewCount = 6;
+    private const int InterventionViewCount = 8;
 
     public static TheoryData<string> Languages => ["en", "tr", "de", "fr", "es"];
 

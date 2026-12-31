@@ -1,4 +1,5 @@
 using ProteoFM.Modules.Maintenance;
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
 
@@ -159,6 +160,43 @@ public enum OperationColumnId
 
     /// <summary>How often works were opened again.</summary>
     Reopenings,
+    Part,
+    Unit,
+
+    /// <summary>The first day of the month at the site.</summary>
+    Month,
+
+    /// <summary>What arrived from this vendor, less what went back.</summary>
+    Received,
+
+    /// <summary>What one unit cost by the order, with carriage and without tax.</summary>
+    UnitPrice,
+
+    /// <summary>What the received goods cost by the order, without tax.</summary>
+    PaidAmount,
+
+    /// <summary>What went into work, less what came back to the shelf, whoever delivered it.</summary>
+    Used,
+
+    /// <summary>How sure it is that the used parts came from the vendor.</summary>
+    SupplierLink,
+
+    /// <summary>Equal assets at the site.</summary>
+    AssetCount,
+
+    /// <summary>Those of them whose running time is known.</summary>
+    AssetsWithHours,
+
+    /// <summary>Works that put the part into one of the assets.</summary>
+    Uses,
+    UsePerHour,
+    CostPerUse,
+
+    /// <summary>How many intervals between two changes there are.</summary>
+    Intervals,
+
+    /// <summary>The middle of the days between two changes on the same asset.</summary>
+    ChangeDays,
 }
 
 public enum OperationColumnKind
@@ -188,6 +226,9 @@ public enum OperationColumnKind
 
     /// <summary>A share of a hundred, or the difference between two of them.</summary>
     Percent,
+
+    /// <summary>The unit in which a part is counted.</summary>
+    Unit,
 }
 
 /// <summary>Why a cell has no value, or not all of it. A missing value is never shown as zero.</summary>
@@ -221,6 +262,15 @@ public enum OperationGap
 
     /// <summary>Without an asset and a kind of fault nothing can be compared.</summary>
     NoFaultKind,
+
+    /// <summary>No order brought the part to the site.</summary>
+    NoPurchase,
+
+    /// <summary>Nobody recorded when the assets ran.</summary>
+    HoursUnknown,
+
+    /// <summary>The assets did not run in the period, so nothing can be divided by their hours.</summary>
+    NoHours,
 }
 
 /// <summary>The words that a cell can hold. A screen and a file have a text for each of them.</summary>
@@ -244,6 +294,9 @@ public enum OperationTerm
 
     /// <summary>Nobody recorded what the asset did.</summary>
     AssetUnknown,
+
+    /// <summary>No batch leads from the delivery to the use.</summary>
+    LinkUncertain,
 }
 
 public sealed record OperationColumn(OperationColumnId Id, OperationColumnKind Kind)
@@ -262,7 +315,7 @@ public sealed record OperationCell(
     string? Text = null, WorkTypeReference? WorkType = null, WorkOrderStatus? Status = null,
     MaintenanceStatus? MaintenanceStatus = null, WorkPriority? Priority = null, decimal? Value = null, DateOnly? Day = null,
     DateTimeOffset? At = null, IReadOnlyList<OperationAmount>? Amounts = null, OperationGap? Gap = null,
-    OperationTerm? Term = null);
+    OperationTerm? Term = null, PartUnit? Unit = null);
 
 /// <param name="Key">Names the row in the question for its works.</param>
 /// <param name="TimeZone">The zone of the site, in which the times are shown. Empty for a row without times.</param>

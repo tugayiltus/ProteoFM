@@ -99,6 +99,21 @@ internal static class OperationCatalogue
             Columns(
                 Site, Building, Department, Works, WithTarget, Late, LateRate, PreviousWorks, PreviousLateRate, RateDifference),
             (all, question, token) => all.Interventions.TrendAsync(question, token)),
+        new("V07", ["R20", "R37", "R40"], [Permission.ViewWorkOrders, Permission.ViewStock, Permission.ViewVendors],
+            Columns(
+                Site, Vendor, Part, Unit, Month, Received, UnitPrice, PaidAmount, Used, Faults, SupplierLink),
+            (all, question, token) => all.Supply.SuppliersAsync(question, token))
+        {
+            Filters = [],
+        },
+        new("A21", ["R19", "R37"], [Permission.ViewWorkOrders, Permission.ViewStock, Permission.ViewAssets],
+            Columns(
+                Site, AssetGroup, AssetCount, Part, Unit, Vendor, SupplierLink, Uses, Used, AssetsWithHours, RunningMinutes,
+                UsePerHour, CostPerUse, Intervals, ChangeDays),
+            (all, question, token) => all.Supply.EqualAssetsAsync(question, token))
+        {
+            Filters = [],
+        },
     ];
 
     public static OperationDefinition? Find(string id) =>
@@ -113,21 +128,23 @@ internal static class OperationCatalogue
         Priority => OperationColumnKind.Priority,
         Status => OperationColumnKind.Status,
         MaintenanceStatus => OperationColumnKind.MaintenanceStatus,
-        Day or Week => OperationColumnKind.Day,
+        Day or Week or Month => OperationColumnKind.Day,
         Works or Opened or Completed or Cancelled or Open or OpenAtEnd or Late or Unassigned or WithoutTime or Samples
             or EstimateSamples or TargetSamples or DeviationSamples or Requests or Worked or WithTarget or PreviousWorks
-            or Faults or RepeatedFaults or PlannedRepeats or Reopened => OperationColumnKind.Works,
-        Periods or Evidence or Reopenings => OperationColumnKind.Number,
+            or Faults or RepeatedFaults or PlannedRepeats or Reopened or Uses => OperationColumnKind.Works,
+        Periods or Evidence or Reopenings or Received or Used or AssetCount or AssetsWithHours or Intervals
+            or ChangeDays => OperationColumnKind.Number,
         NetMinutes or EstimateMinutes or ElapsedMinutes or WaitingMinutes or DeviationMinutes or TargetMinutes
             or MovedMinutes or CapacityMinutes or LeftMinutes or RunningMinutes or PlannedStopMinutes
             or UnplannedStopMinutes or UnknownMinutes => OperationColumnKind.Minutes,
-        WorksPerHour => OperationColumnKind.Rate,
+        WorksPerHour or UsePerHour => OperationColumnKind.Rate,
         CreatedAt or CalledAt or PlannedArrivalAt or ArrivedAt or StartedAt or DeliveredAt or ClosedAt or FirstDueAt
             or PreviousDueAt or DueAt or ChangedAt or FromAt or UntilAt => OperationColumnKind.Time,
-        Cost => OperationColumnKind.Money,
+        Cost or UnitPrice or PaidAmount or CostPerUse => OperationColumnKind.Money,
         Hour => OperationColumnKind.Hour,
-        WorkGroup or Condition => OperationColumnKind.Term,
+        WorkGroup or Condition or SupplierLink => OperationColumnKind.Term,
         LateRate or PreviousLateRate or RateDifference => OperationColumnKind.Percent,
+        Unit => OperationColumnKind.Unit,
         _ => OperationColumnKind.Text,
     };
 }

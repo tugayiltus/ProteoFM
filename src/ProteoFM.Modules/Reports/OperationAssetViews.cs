@@ -5,7 +5,13 @@ using ProteoFM.Modules.Reliability;
 
 namespace ProteoFM.Modules.Reports;
 
-/// <summary>The views about assets and about what they use (ADR-0078).</summary>
+/// <param name="Known">The stretches in which somebody recorded what the asset did. Empty when nobody ever did.</param>
+internal sealed record RunningTime(decimal Minutes, List<(DateTimeOffset From, DateTimeOffset Until)> Known)
+{
+    public bool Covers(DateTimeOffset at) => Known.Exists(stretch => at >= stretch.From && at <= stretch.Until);
+}
+
+/// <summary>The views about what assets did (ADR-0078).</summary>
 public sealed class OperationAssetViews(AssetReader assets, ReliabilityService reliability)
 {
     /// <summary>
@@ -36,8 +42,23 @@ public sealed class OperationAssetViews(AssetReader assets, ReliabilityService r
             new OperationLine(string.Empty, LengthsOf(stretches)));
     }
 
+    /// <summary>How long each asset ran in the period, and when anybody knew what it did.</summary>
+    internal async Task<Dictionary<Guid, RunningTime>> ReadRunningAsync(
+        OperationQuestion question, List<Asset> found, CancellationToken cancellationToken)
+    {
+        var figures = await reliability.ReadFiguresAsync(found, question.Period, question.UserId, cancellationToken);
+        return found.Zip(figures).ToDictionary(pair => pair.First.Id, pair =>
+        {
+            var known = StretchesOf(pair.First, question.Sites[pair.First.FacilityId], pair.Second.Stretches, question.Now)
+                .Where(stretch => stretch.Condition is not OperationTerm.AssetUnknown).ToList();
+            var ran = known.Where(stretch => stretch.Condition is OperationTerm.AssetRunning)
+                .Sum(stretch => (stretch.Until - stretch.From).TotalMinutes);
+            return new RunningTime(decimal.Round((decimal)ran), known.ConvertAll(stretch => (stretch.From, stretch.Until)));
+        });
+    }
+
     /// <summary>The assets in use at the sites of the question, without samples.</summary>
-    private async Task<List<Asset>> ReadInUseAsync(OperationQuestion question, CancellationToken cancellationToken) =>
+    internal async Task<List<Asset>> ReadInUseAsync(OperationQuestion question, CancellationToken cancellationToken) =>
         (await assets.Within(new AccessScope(question.SiteIds)).Where(row => row.IsActive && row.SampleSetId == null)
             .OrderBy(row => row.Name).ThenBy(row => row.Id).Take(ReportLimits.MostRows + 1)
             .ToListAsync(cancellationToken)).Whole();

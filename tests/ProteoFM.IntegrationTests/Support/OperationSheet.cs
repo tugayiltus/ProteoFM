@@ -48,7 +48,7 @@ public static class OperationViews
 {
     private const string Path = "reports/operations";
 
-    private static readonly string[] Interventions = ["V01", "V02", "V03", "V04", "V05", "V06"];
+    private static readonly string[] Interventions = ["V01", "V02", "V03", "V04", "V05", "V06", "V07", "A21"];
 
     /// <summary>The names of the views, in the order of the server.</summary>
     public static IReadOnlyList<string> Ids { get; } =

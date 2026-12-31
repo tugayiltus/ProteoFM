@@ -14,7 +14,8 @@ namespace ProteoFM.Modules.Reports;
 /// </summary>
 public sealed class OperationViewService(
     ProteoDbContext context, OrganizationAccess access, OperationWorkViews works, OperationTimeViews times,
-    OperationPlanViews plans, OperationInterventionViews interventions, OperationAssetViews assets, WorkOrderReportService reports, ReportExportService exports, TimeProvider clock)
+    OperationPlanViews plans, OperationInterventionViews interventions, OperationAssetViews assets,
+    OperationSupplyViews supply, WorkOrderReportService reports, ReportExportService exports, TimeProvider clock)
 {
     /// <summary>The most days of one question.</summary>
     public const int LongestRange = 366;
@@ -183,7 +184,7 @@ public sealed class OperationViewService(
         var question = new OperationQuestion(
             active, grants, sites.ToDictionary(site => site.Id), filter, period, now,
             StringComparer.Create(CultureInfo.GetCultureInfo(active.Language), ignoreCase: false));
-        var sources = new OperationSources(works, times, plans, interventions, assets);
+        var sources = new OperationSources(works, times, plans, interventions, assets, supply);
         return (view, question, await view.Build(sources, question, cancellationToken));
     }
 

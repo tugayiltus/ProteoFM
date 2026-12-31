@@ -1,5 +1,6 @@
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Maintenance;
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
 
@@ -11,7 +12,10 @@ namespace ProteoFM.Modules.Reports;
 /// <param name="PlansWork">Whether the reader plans the work here. The shifts and what a planner may do come with it.</param>
 internal sealed record OperationSite(
     Guid Id, string Name, TimeZoneInfo Zone, DateTimeOffset Start, DateTimeOffset End, bool ShowsPersons, bool ShowsCosts,
-    bool ShowsVendors, bool ShowsLocations, bool PlansWork);
+    bool ShowsVendors, bool ShowsLocations, bool PlansWork)
+{
+    public bool Covers(DateTimeOffset at) => at >= Start && at < End;
+}
 
 internal sealed record OperationQuestion(
     ActiveSession Active, IReadOnlyCollection<AccessGrant> Grants, IReadOnlyDictionary<Guid, OperationSite> Sites,
@@ -21,6 +25,13 @@ internal sealed record OperationQuestion(
 
     /// <summary>In a form that a query can carry.</summary>
     public Guid[] SiteIds { get; } = [.. Sites.Keys];
+
+    /// <summary>
+    /// The first moment that counts at any site. A query reads from here to the last one, and then each site takes its own part.
+    /// </summary>
+    public DateTimeOffset Start { get; } = Sites.Values.Select(site => site.Start).DefaultIfEmpty().Min();
+
+    public DateTimeOffset End { get; } = Sites.Values.Select(site => site.End).DefaultIfEmpty().Max();
 
     /// <summary>The filter of the works. Counts, lists and files all begin with it.</summary>
     public WorkOrderFilter FilterOf(WorkMeasure? measure = null) => new(
@@ -43,6 +54,8 @@ internal sealed record OperationFigure(OperationCell Cell, IReadOnlyCollection<G
     public static OperationFigure Of(WorkPriority priority) => new(new OperationCell(Priority: priority));
 
     public static OperationFigure Of(OperationTerm term) => new(new OperationCell(Term: term));
+
+    public static OperationFigure Of(PartUnit unit) => new(new OperationCell(Unit: unit));
 
     public static OperationFigure Of(DateOnly day) => new(new OperationCell(Day: day));
 
@@ -87,7 +100,7 @@ internal sealed record OperationSheet(IReadOnlyList<OperationLine> Lines, Operat
 
 internal sealed record OperationSources(
     OperationWorkViews Works, OperationTimeViews Times, OperationPlanViews Plans, OperationInterventionViews Interventions,
-    OperationAssetViews Assets);
+    OperationAssetViews Assets, OperationSupplyViews Supply);
 
 internal delegate Task<OperationSheet> BuildOperation(
     OperationSources sources, OperationQuestion question, CancellationToken cancellationToken);

@@ -4,7 +4,7 @@ using ProteoFM.Modules.Identity;
 
 namespace ProteoFM.IntegrationTests;
 
-/// <summary>V05, V07 and A21: what assets did, and what they used.</summary>
+/// <summary>V05: what assets did.</summary>
 public sealed class OperationAssetViewTests(DatabaseFixture database) : OperationTestBase(database)
 {
     private DateOnly Yesterday => Today.AddDays(-1);

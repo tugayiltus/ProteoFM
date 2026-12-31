@@ -227,7 +227,9 @@
         "V04": "Late and unassigned works",
         "V05": "Condition of assets",
         "V06": "Late works against before",
-        "V03": "Repeated faults"
+        "V03": "Repeated faults",
+        "V07": "Suppliers and parts",
+        "A21": "Parts on equal assets"
       },
       "columns": {
         "Site": "Site",
@@ -311,7 +313,22 @@
         "RepeatedFaults": "Repeated faults",
         "PlannedRepeats": "Planned repeats",
         "Reopened": "Reopened works",
-        "Reopenings": "Reopenings"
+        "Reopenings": "Reopenings",
+        "Part": "Part",
+        "Unit": "Unit",
+        "Month": "Month",
+        "Received": "Received",
+        "UnitPrice": "Price of a unit, net",
+        "PaidAmount": "Price paid, net",
+        "Used": "Used",
+        "SupplierLink": "Link to the supplier",
+        "AssetCount": "Assets",
+        "AssetsWithHours": "Assets with known hours",
+        "Uses": "Uses",
+        "UsePerHour": "Use per running hour",
+        "CostPerUse": "Cost of one use",
+        "Intervals": "Intervals",
+        "ChangeDays": "Days between changes"
       },
       "timeZone": "Time zone",
       "gaps": {
@@ -325,7 +342,10 @@
         "WithoutLabour": "Without labour",
         "NotComparable": "Not comparable",
         "NoSamples": "No samples",
-        "NoFaultKind": "Asset or kind of fault not known"
+        "NoFaultKind": "Asset or kind of fault not known",
+        "NoPurchase": "No purchase",
+        "HoursUnknown": "Running hours unknown",
+        "NoHours": "Did not run"
       },
       "maintenanceStatuses": {
         "Coming": "Coming",
@@ -357,7 +377,8 @@
         "AssetRunning": "Running",
         "AssetPlannedStop": "Planned stop",
         "AssetUnplannedStop": "Unplanned stop",
-        "AssetUnknown": "Unknown"
+        "AssetUnknown": "Unknown",
+        "LinkUncertain": "Uncertain, no batch"
       }
     }
   },
@@ -589,7 +610,9 @@
         "V04": "Überfällig oder unzugewiesen",
         "V05": "Zustand der Anlagen",
         "V06": "Überfällig im Vergleich",
-        "V03": "Wiederholte Störungen"
+        "V03": "Wiederholte Störungen",
+        "V07": "Lieferanten und Teile",
+        "A21": "Teile an gleichen Anlagen"
       },
       "columns": {
         "Site": "Standort",
@@ -673,7 +696,22 @@
         "RepeatedFaults": "Wiederholte Störungen",
         "PlannedRepeats": "Geplante Wiederholungen",
         "Reopened": "Wieder geöffnete Aufträge",
-        "Reopenings": "Wiederöffnungen"
+        "Reopenings": "Wiederöffnungen",
+        "Part": "Teil",
+        "Unit": "Einheit",
+        "Month": "Monat",
+        "Received": "Erhalten",
+        "UnitPrice": "Preis je Einheit, netto",
+        "PaidAmount": "Bezahlter Preis, netto",
+        "Used": "Verbraucht",
+        "SupplierLink": "Bezug zum Lieferanten",
+        "AssetCount": "Anlagen",
+        "AssetsWithHours": "Anlagen mit bekannter Laufzeit",
+        "Uses": "Einsätze",
+        "UsePerHour": "Verbrauch je Laufstunde",
+        "CostPerUse": "Kosten je Einsatz",
+        "Intervals": "Abstände",
+        "ChangeDays": "Tage zwischen Wechseln"
       },
       "timeZone": "Zeitzone",
       "gaps": {
@@ -687,7 +725,10 @@
         "WithoutLabour": "Ohne Arbeitszeit",
         "NotComparable": "Nicht vergleichbar",
         "NoSamples": "Keine Stichproben",
-        "NoFaultKind": "Anlage oder Störungsart unbekannt"
+        "NoFaultKind": "Anlage oder Störungsart unbekannt",
+        "NoPurchase": "Kein Einkauf",
+        "HoursUnknown": "Laufzeit unbekannt",
+        "NoHours": "Lief nicht"
       },
       "maintenanceStatuses": {
         "Coming": "Bevorstehend",
@@ -719,7 +760,8 @@
         "AssetRunning": "In Betrieb",
         "AssetPlannedStop": "Geplanter Stillstand",
         "AssetUnplannedStop": "Ungeplanter Stillstand",
-        "AssetUnknown": "Unbekannt"
+        "AssetUnknown": "Unbekannt",
+        "LinkUncertain": "Unsicher, keine Charge"
       }
     }
   },
@@ -951,7 +993,9 @@
         "V04": "Atrasadas y sin asignar",
         "V05": "Estado de los equipos",
         "V06": "Atrasadas frente a antes",
-        "V03": "Averías repetidas"
+        "V03": "Averías repetidas",
+        "V07": "Proveedores y piezas",
+        "A21": "Piezas en activos iguales"
       },
       "columns": {
         "Site": "Sede",
@@ -1035,7 +1079,22 @@
         "RepeatedFaults": "Averías repetidas",
         "PlannedRepeats": "Repeticiones planificadas",
         "Reopened": "Órdenes reabiertas",
-        "Reopenings": "Reaperturas"
+        "Reopenings": "Reaperturas",
+        "Part": "Pieza",
+        "Unit": "Unidad",
+        "Month": "Mes",
+        "Received": "Recibido",
+        "UnitPrice": "Precio por unidad, neto",
+        "PaidAmount": "Precio pagado, neto",
+        "Used": "Consumido",
+        "SupplierLink": "Relación con el proveedor",
+        "AssetCount": "Activos",
+        "AssetsWithHours": "Activos con horas conocidas",
+        "Uses": "Usos",
+        "UsePerHour": "Consumo por hora de marcha",
+        "CostPerUse": "Coste por uso",
+        "Intervals": "Intervalos",
+        "ChangeDays": "Días entre cambios"
       },
       "timeZone": "Zona horaria",
       "gaps": {
@@ -1049,7 +1108,10 @@
         "WithoutLabour": "Sin mano de obra",
         "NotComparable": "No comparable",
         "NoSamples": "Sin muestras",
-        "NoFaultKind": "Equipo o tipo de avería desconocido"
+        "NoFaultKind": "Equipo o tipo de avería desconocido",
+        "NoPurchase": "Sin compra",
+        "HoursUnknown": "Horas de marcha desconocidas",
+        "NoHours": "No funcionó"
       },
       "maintenanceStatuses": {
         "Coming": "Próximo",
@@ -1081,7 +1143,8 @@
         "AssetRunning": "En marcha",
         "AssetPlannedStop": "Parada planificada",
         "AssetUnplannedStop": "Parada no planificada",
-        "AssetUnknown": "Desconocido"
+        "AssetUnknown": "Desconocido",
+        "LinkUncertain": "Incierto, sin lote"
       }
     }
   },
@@ -1313,7 +1376,9 @@
         "V04": "En retard ou non attribués",
         "V05": "État des équipements",
         "V06": "Retards et période passée",
-        "V03": "Pannes répétées"
+        "V03": "Pannes répétées",
+        "V07": "Fournisseurs et pièces",
+        "A21": "Pièces sur équipements égaux"
       },
       "columns": {
         "Site": "Site",
@@ -1397,7 +1462,22 @@
         "RepeatedFaults": "Pannes répétées",
         "PlannedRepeats": "Répétitions planifiées",
         "Reopened": "Interventions rouvertes",
-        "Reopenings": "Réouvertures"
+        "Reopenings": "Réouvertures",
+        "Part": "Pièce",
+        "Unit": "Unité",
+        "Month": "Mois",
+        "Received": "Reçu",
+        "UnitPrice": "Prix unitaire, net",
+        "PaidAmount": "Prix payé, net",
+        "Used": "Consommé",
+        "SupplierLink": "Lien avec le fournisseur",
+        "AssetCount": "Équipements",
+        "AssetsWithHours": "Équipements aux heures connues",
+        "Uses": "Utilisations",
+        "UsePerHour": "Consommation par heure de marche",
+        "CostPerUse": "Coût par utilisation",
+        "Intervals": "Intervalles",
+        "ChangeDays": "Jours entre changements"
       },
       "timeZone": "Fuseau horaire",
       "gaps": {
@@ -1411,7 +1491,10 @@
         "WithoutLabour": "Hors main-d’œuvre",
         "NotComparable": "Non comparable",
         "NoSamples": "Aucun échantillon",
-        "NoFaultKind": "Équipement ou type de panne inconnu"
+        "NoFaultKind": "Équipement ou type de panne inconnu",
+        "NoPurchase": "Aucun achat",
+        "HoursUnknown": "Heures de marche inconnues",
+        "NoHours": "N’a pas fonctionné"
       },
       "maintenanceStatuses": {
         "Coming": "À venir",
@@ -1443,7 +1526,8 @@
         "AssetRunning": "En marche",
         "AssetPlannedStop": "Arrêt planifié",
         "AssetUnplannedStop": "Arrêt non planifié",
-        "AssetUnknown": "Inconnu"
+        "AssetUnknown": "Inconnu",
+        "LinkUncertain": "Incertain, sans lot"
       }
     }
   },
@@ -1675,7 +1759,9 @@
         "V04": "Geciken ve atanmamış işler",
         "V05": "Varlıkların durumu",
         "V06": "Gecikme ve önceki dönem",
-        "V03": "Tekrar eden arızalar"
+        "V03": "Tekrar eden arızalar",
+        "V07": "Tedarikçiler ve parçalar",
+        "A21": "Eş varlıklarda parça"
       },
       "columns": {
         "Site": "Tesis",
@@ -1759,7 +1845,22 @@
         "RepeatedFaults": "Tekrar eden arızalar",
         "PlannedRepeats": "Planlı tekrarlar",
         "Reopened": "Yeniden açılan işler",
-        "Reopenings": "Yeniden açma sayısı"
+        "Reopenings": "Yeniden açma sayısı",
+        "Part": "Parça",
+        "Unit": "Birim",
+        "Month": "Ay",
+        "Received": "Gelen",
+        "UnitPrice": "Birim fiyat, net",
+        "PaidAmount": "Ödenen tutar, net",
+        "Used": "Kullanılan",
+        "SupplierLink": "Tedarikçi ile ilişki",
+        "AssetCount": "Varlık sayısı",
+        "AssetsWithHours": "Saati bilinen varlık",
+        "Uses": "Kullanım sayısı",
+        "UsePerHour": "Çalışma saati başına kullanım",
+        "CostPerUse": "Kullanım başına maliyet",
+        "Intervals": "Aralık sayısı",
+        "ChangeDays": "Değişimler arası gün"
       },
       "timeZone": "Saat dilimi",
       "gaps": {
@@ -1773,7 +1874,10 @@
         "WithoutLabour": "İşçilik hariç",
         "NotComparable": "Karşılaştırılamaz",
         "NoSamples": "Örnek yok",
-        "NoFaultKind": "Varlık veya arıza türü bilinmiyor"
+        "NoFaultKind": "Varlık veya arıza türü bilinmiyor",
+        "NoPurchase": "Satın alma yok",
+        "HoursUnknown": "Çalışma saati bilinmiyor",
+        "NoHours": "Çalışmadı"
       },
       "maintenanceStatuses": {
         "Coming": "Yaklaşan",
@@ -1805,7 +1909,8 @@
         "AssetRunning": "Çalışıyor",
         "AssetPlannedStop": "Planlı duruş",
         "AssetUnplannedStop": "Plansız duruş",
-        "AssetUnknown": "Bilinmiyor"
+        "AssetUnknown": "Bilinmiyor",
+        "LinkUncertain": "Belirsiz, parti yok"
       }
     }
   }

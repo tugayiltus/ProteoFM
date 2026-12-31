@@ -77,6 +77,7 @@ internal sealed class OperationFile(ExportTexts texts)
         { MaintenanceStatus: { } status } => texts.Operations.MaintenanceStatuses[status],
         { Priority: { } priority } => texts.Priorities[priority],
         { Term: { } term } => texts.Operations.Terms[term],
+        { Unit: { } unit } => texts.Stock.Units[unit],
         { Value: { } value } => value,
         { Day: { } day } => day.ToString(DayFormat, CultureInfo.InvariantCulture),
         { At: { } at } => TimeZoneInfo.ConvertTime(at, TimeZoneInfo.FindSystemTimeZoneById(timeZone!)).DateTime,
