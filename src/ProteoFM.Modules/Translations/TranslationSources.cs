@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Maintenance;
 using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.WorkOrders;
 
@@ -171,6 +172,12 @@ public sealed class TranslationSources(ProteoDbContext context)
     /// <summary>Text without a type hides nothing.</summary>
     internal async Task<bool> IsOpenTypeAsync(Guid? typeId, CancellationToken cancellationToken) =>
         typeId is null || await OpenTypes.AnyAsync(id => id == typeId, cancellationToken);
+
+    internal Task<bool> IsAnySensitiveAsync(
+        IQueryable<MaintenancePlanRevision> revisions, CancellationToken cancellationToken) =>
+        revisions.AnyAsync(
+            revision => !OpenTypes.Contains(revision.WorkTypeId) || !OpenCategories.Contains(revision.CategoryId),
+            cancellationToken);
 
     internal Task<bool> IsAnySensitiveAsync(IQueryable<WorkOrder> works, CancellationToken cancellationToken) =>
         works.AnyAsync(

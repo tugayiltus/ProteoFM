@@ -32,13 +32,13 @@ public sealed record InsightOrder(
 /// <param name="IsEnough">False when there is too little to say something about.</param>
 /// <param name="FacilityId">The site. Null for a report about several.</param>
 internal sealed record InsightData(
-    InsightOrder Order, string Language, string? Unit, DateTimeOffset ReadAt, Guid[] SourceIds, Guid[] WorkIds,
+    InsightOrder Order, string Language, string? Unit, DateTimeOffset ReadAt, Guid[] SourceIds, InsightOrigin Origin,
     List<InsightFact> Facts, List<string> Unanswered, bool IsEnough, Guid? FacilityId, byte[] Digest);
 
 /// <summary>Reads each kind of source with the rights of the person and fills the sentences with real values.</summary>
 public sealed class InsightSources(
     ProteoDbContext context, MeasurementReader measurements, InspectionReader inspections, InspectionForms forms,
-    ReportService reports, TimeProvider clock)
+    InsightOrigins origins, ReportService reports, TimeProvider clock)
 {
     /// <summary>With fewer readings nothing is sent (ADR-0085).</summary>
     public const int FewestReadings = 5;
@@ -209,7 +209,7 @@ public sealed class InsightSources(
 
         return Data(
             order with { From = from, To = to }, meter.Unit, now, [.. readings.Select(row => row.Id)],
-            [.. readings.Select(row => row.WorkOrderId).OfType<Guid>().Distinct()], facts, [],
+            new([.. readings.Select(row => row.WorkOrderId).OfType<Guid>().Distinct()], []), facts, [],
             readings.Count >= FewestReadings, facilityId, readings.Select(row => $"{row.Id} {row.Value}"));
 
         InsightFact Fact(string key, decimal? number = null, string? unit = null, string? subject = null) =>
@@ -245,7 +245,8 @@ public sealed class InsightSources(
         // Something that still runs gets longer with every second, so its length says nothing about a change of the data.
         var isGrowing = answer.Report.Unit is ReportUnit.Minutes or ReportUnit.Hours;
         return Data(
-            used, usual, answer.Question.Now, ids, answer.Report.Subject is ReportSubject.WorkOrder ? ids : [], facts, [],
+            used, usual, answer.Question.Now, ids,
+            await origins.FindAsync(answer.Report.Subject, ids, cancellationToken), facts, [],
             answer.Facts.Count >= FewestRows, order.FacilityId,
             answer.Facts.Select(fact => isGrowing
                 ? $"{fact.Id} {fact.On:O}"
@@ -289,7 +290,8 @@ public sealed class InsightSources(
             .. open.Select(field => Fact("open", subject: field.Label)),
         ];
         return Data(
-            order, null, clock.GetUtcNow(), [row.Id], row.WorkOrderId is { } workId ? [workId] : [], facts,
+            order, null, clock.GetUtcNow(), [row.Id],
+            await origins.FindAsync(ReportSubject.Inspection, [row.Id], cancellationToken), facts,
             open.ConvertAll(field => field.Label), open.Count < questions.Count, row.FacilityId, [$"{row.AnswersVersion}"]);
 
         InsightFact Fact(string key, decimal? number = null, string? unit = null, string? subject = null) =>
@@ -297,9 +299,10 @@ public sealed class InsightSources(
     }
 
     private static InsightData Data(
-        InsightOrder order, string? unit, DateTimeOffset readAt, Guid[] sourceIds, Guid[] workIds, List<InsightFact> facts,
-        List<string> unanswered, bool isEnough, Guid? facilityId, IEnumerable<string> values, bool withFacts = true) => new(
-        order, order.Language!, unit, readAt, sourceIds, workIds, facts, unanswered, isEnough, facilityId,
+        InsightOrder order, string? unit, DateTimeOffset readAt, Guid[] sourceIds, InsightOrigin origin,
+        List<InsightFact> facts, List<string> unanswered, bool isEnough, Guid? facilityId, IEnumerable<string> values,
+        bool withFacts = true) => new(
+        order, order.Language!, unit, readAt, sourceIds, origin, facts, unanswered, isEnough, facilityId,
         SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { order, facts = withFacts ? facts : [], values })));
 
     private static (DateOnly From, DateOnly To) DaysOf(InsightOrder order, DateOnly today)

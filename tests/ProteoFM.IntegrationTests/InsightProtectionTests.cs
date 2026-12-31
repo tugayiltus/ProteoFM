@@ -120,6 +120,72 @@ public sealed class InsightProtectionTests(DatabaseFixture database, StorageFixt
         Assert.Empty(Drafter.Calls);
     }
 
+    /// <summary>The numbers of a report come from its rows, and the rows can stand on sensitive work.</summary>
+    [Theory]
+    [InlineData("R26", false)]
+    [InlineData("R27", true)]
+    public async Task AReportWithoutWorkOfItsOwnIsJudgedByTheWorkBehindItsRows(string report, bool isOfFindings)
+    {
+        await AllowAsync();
+        var work = await CreateWorkAsync();
+        for (var number = 0; number < 3; number++)
+        {
+            // A work has one open inspection. One sensitive row among others is enough.
+            await PutRowAsync(number == 0 ? work : await CreateWorkAsync(), isOfFindings);
+        }
+
+        var order = new { kind = "Report", reportId = report };
+        Assert.Equal("Waiting", TextOf(await PreviewAsync(order), "state"));
+        await MakeWorkSensitiveAsync(work);
+
+        Assert.Equal("Withheld", TextOf(await PreviewAsync(order), "state"));
+        Assert.Equal(IsWithheld, (await TryStartAsync(order)).Refusal);
+
+        await AllowAsync(("sendsSensitive", true));
+        var late = await StartAsync(order);
+        await AllowAsync(("sendsSensitive", false));
+        await DeliverAsync();
+
+        Assert.Equal("Withheld", await RunStateAsync(late));
+        Assert.Empty(Drafter.Calls);
+
+        await AllowAsync(("sendsSensitive", true));
+        Assert.Equal("Done", await RunStateAsync(await ExplainAsync(order)));
+        Assert.Single(Drafter.Calls);
+    }
+
+    /// <summary>The hours of a person sum up work that no row names, so nobody can tell whether it is sensitive.</summary>
+    [Fact]
+    public async Task AReportWhoseWorkCannotBeFoundCountsAsSensitive()
+    {
+        await AllowAsync();
+        var order = new { kind = "Report", reportId = "R10" };
+
+        Assert.Equal("Withheld", TextOf(await PreviewAsync(order), "state"));
+        await AllowAsync(("sendsSensitive", true));
+
+        Assert.Equal("Waiting", TextOf(await PreviewAsync(order), "state"));
+    }
+
+    /// <summary>The numbers of a machine come from its downtimes too.</summary>
+    [Fact]
+    public async Task AReportOfMachinesIsJudgedByTheirDowntimes()
+    {
+        await AllowAsync();
+        var work = await CreateWorkAsync();
+        await Organization.ExecuteAsync(
+            "INSERT INTO org.downtimes (tenant_id, id, asset_id, is_planned, started_at, ended_at, reason, work_order_id, "
+            + "recorded_by, recorded_at, version) VALUES ($1, gen_random_uuid(), $2, false, $4::timestamptz - interval '2 hours', "
+            + "$4::timestamptz - interval '1 hour', 'R', $3, gen_random_uuid(), now(), 1)",
+            Organization.Id, await AddAssetAsync("P-1", "Pump"), work, Api.Clock.GetUtcNow());
+        var order = new { kind = "Report", reportId = "R20" };
+        Assert.Equal("Waiting", TextOf(await PreviewAsync(order), "state"));
+
+        await MakeWorkSensitiveAsync(work);
+
+        Assert.Equal("Withheld", TextOf(await PreviewAsync(order), "state"));
+    }
+
     [Fact]
     public async Task ARecordThatGivesOrdersChangesNothingOutsideItsField()
     {
@@ -192,6 +258,32 @@ public sealed class InsightProtectionTests(DatabaseFixture database, StorageFixt
 
     private async Task<JsonElement> ReadInspectionAsync(Guid id) =>
         await Planner.Client.ReadAsync($"inspections/{id}");
+
+    private async Task PutRowAsync(Guid work, bool isFinding)
+    {
+        if (isFinding)
+        {
+            await Organization.ExecuteAsync(
+                "INSERT INTO org.findings (tenant_id, id, facility_id, work_order_id, is_critical_question, title, severity, "
+                + "state, notices_sent, created_by, created_at, version) VALUES ($1, gen_random_uuid(), $2, $3, false, 'N', 'Low', "
+                + "'Open', 0, gen_random_uuid(), $4, 1)",
+                Organization.Id, Organization.FacilityId, work, Api.Clock.GetUtcNow());
+            return;
+        }
+
+        var (inspection, _) = await InspectedAsync(questions: 2, answered: 1);
+        await Organization.ExecuteAsync(
+            "UPDATE org.inspections SET work_order_id = $2, assignee_id = NULL, due_at = NULL, started_at = "
+            + "coalesce(started_at, $3) WHERE id = $1",
+            inspection, work, Api.Clock.GetUtcNow());
+    }
+
+    private async Task MakeWorkSensitiveAsync(Guid work)
+    {
+        await Organization.ExecuteAsync("UPDATE org.work_orders SET category_id = $2 WHERE id = $1", work, Category);
+        Assert.Equal(
+            HttpStatusCode.OK, (await MakeSensitiveAsync(Category, await CreateTeamAsync(Planner.Member))).Status);
+    }
 
     private async Task MoveAsync(Guid member, Guid site) => await Organization.ExecuteAsync(
         "UPDATE identity.role_assignments SET facility_id = $3 WHERE tenant_id = $1 AND membership_id = $2",

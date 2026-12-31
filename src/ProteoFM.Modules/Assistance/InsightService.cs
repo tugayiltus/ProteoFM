@@ -114,7 +114,9 @@ public sealed class InsightService(
                 Language = data.Language,
                 ReadAt = data.ReadAt,
                 SourceIds = data.SourceIds,
-                WorkIds = data.WorkIds,
+                WorkIds = data.Origin.WorkIds,
+                ProcedureIds = data.Origin.ProcedureIds,
+                IsOriginKnown = data.Origin.IsKnown,
                 Digest = data.Digest,
                 Facts = data.Facts,
                 Unanswered = data.Unanswered,
@@ -278,7 +280,7 @@ public sealed class InsightService(
     private async Task<AssistanceState> StateOfAsync(InsightData data, CancellationToken cancellationToken) =>
         await gate.CheckAsync(
             AssistanceService.Explanation,
-            await origins.IsOpenAsync(data.WorkIds, data.Order.InspectionId, cancellationToken), cancellationToken);
+            await origins.IsOpenAsync(data.Origin, cancellationToken), cancellationToken);
 
     private static void CheckDraft(AnalysisRun row)
     {

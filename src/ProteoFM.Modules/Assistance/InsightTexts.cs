@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace ProteoFM.Modules.Assistance;
 
 /// <summary>The sentences of the facts and the words around them, in the languages of the interface (ADR-0085).</summary>
-internal static class InsightTexts
+public static class InsightTexts
 {
     /// <summary>Goes up with every change of the words around the facts.</summary>
     public const int PromptVersion = 1;

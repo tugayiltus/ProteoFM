@@ -6,7 +6,7 @@ using ProteoFM.Modules.Platform;
 namespace ProteoFM.Modules.Assistance;
 
 /// <summary>Reads the answer of a server that was asked for possible explanations (ADR-0085).</summary>
-internal static partial class InsightReading
+public static partial class InsightReading
 {
     /// <summary>The only field that counts. Everything else in the answer is ignored.</summary>
     public const string Field = "explanation";
@@ -17,11 +17,15 @@ internal static partial class InsightReading
     public const int LongestExplanation = 700;
 
     /// <returns>Nothing when the answer has no explanation.</returns>
-    public static List<string> Read(DraftAnswer answer) =>
-    [
-        .. (answer.Fields ?? []).Where(field => field?.Name == Field && !string.IsNullOrWhiteSpace(field.Value))
-            .Select(field => FieldChecks.Cut(field!.Value!.Trim(), LongestExplanation)).Take(MostExplanations),
-    ];
+    public static IReadOnlyList<string> Read(DraftAnswer answer)
+    {
+        ArgumentNullException.ThrowIfNull(answer);
+        return
+        [
+            .. (answer.Fields ?? []).Where(field => field?.Name == Field && !string.IsNullOrWhiteSpace(field.Value))
+                .Select(field => FieldChecks.Cut(field!.Value!.Trim(), LongestExplanation)).Take(MostExplanations),
+        ];
+    }
 
     /// <summary>
     /// Tells whether every number in the text is a value of a fact. A name from the source can have digits in it, so it may
@@ -29,6 +33,7 @@ internal static partial class InsightReading
     /// </summary>
     public static bool HasOnlyKnownNumbers(string text, IReadOnlyCollection<InsightFact> facts)
     {
+        ArgumentNullException.ThrowIfNull(text);
         var rest = text.Normalize(NormalizationForm.FormC);
         foreach (var name in facts.SelectMany(fact => new[] { fact.Subject, fact.Unit }).OfType<string>()
             .Where(name => name.Any(char.IsLetter) || IsoDays().IsMatch(name))

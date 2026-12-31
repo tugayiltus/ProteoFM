@@ -47,7 +47,7 @@ public sealed partial class InsightDelivery(
                             Purpose = DraftQuestion.Explanation,
                         }),
                     cancellationToken);
-                explanations = InsightReading.Read(answer);
+                explanations = [.. InsightReading.Read(answer)];
                 model = string.IsNullOrWhiteSpace(answer.Model) ? null : FieldChecks.Cut(answer.Model.Trim(), Lengths.Name);
                 state = explanations.Count == 0
                     ? AnalysisState.Failed
@@ -100,7 +100,9 @@ public sealed partial class InsightDelivery(
 
     private async Task<AnalysisState> CheckAsync(AnalysisRun row, CancellationToken cancellationToken) =>
         await gate.CheckAsync(
-            AssistanceService.Explanation, await origins.IsOpenAsync(row.WorkIds, row.InspectionId, cancellationToken),
+            AssistanceService.Explanation,
+            await origins.IsOpenAsync(
+                new InsightOrigin(row.WorkIds, row.ProcedureIds, row.IsOriginKnown), cancellationToken),
             cancellationToken) switch
         {
             AssistanceState.Waiting => AnalysisState.Waiting,

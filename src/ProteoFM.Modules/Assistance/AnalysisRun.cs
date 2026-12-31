@@ -104,6 +104,12 @@ public sealed class AnalysisRun : ITenantOwned
     /// <summary>The work around the source. It decides whether the data is sensitive.</summary>
     public required Guid[] WorkIds { get; init; }
 
+    /// <summary>The procedures of the inspections around the source. A sensitive one makes the data sensitive.</summary>
+    public required Guid[] ProcedureIds { get; init; }
+
+    /// <summary>False when the work behind the numbers cannot be found. Then the data counts as sensitive.</summary>
+    public required bool IsOriginKnown { get; init; }
+
     /// <summary>Changes with every change of the source.</summary>
     public required byte[] Digest { get; init; }
 
