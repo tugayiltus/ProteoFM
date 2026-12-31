@@ -222,6 +222,6 @@ test('a cost of an order that is already counted is refused, and the entries sta
   await app.user.click(dialog.getByRole('button', { name: 'Add a cost' }));
   await expectAlert(en.problem.cost_order_already_counted);
   expect(server.sent(add)).toEqual([expect.objectContaining({ purchaseOrderId: DRAFT.id, amount: 250 })]);
-  expect(dialog.getByRole('spinbutton', { name: /^Amount/ })).toHaveValue(250);
+  expect(dialog.getByRole('spinbutton', { name: /^Amount/ })).toHaveValue('250');
   expect(new URLSearchParams(server.asked(`GET ${ORDERS}`)[0]).get('facilityId')).toBe(SITE.id);
 });

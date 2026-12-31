@@ -46,11 +46,14 @@ public abstract class OperationTestBase(DatabaseFixture database) : CostTestBase
 
     /// <summary>A finished entry of the work itself, without the rules for whoever enters it.</summary>
     /// <param name="ago">How many minutes before now it began.</param>
-    protected Task SpendAsync(Guid work, Guid member, int minutes, int ago = 600) => Organization.ExecuteAsync(
+    protected Task SpendAsync(Guid work, Guid member, int minutes, int ago = 600) =>
+        SpendAtAsync(work, member, Now.AddMinutes(-ago), minutes);
+
+    protected Task SpendAtAsync(Guid work, Guid member, DateTimeOffset start, int minutes) => Organization.ExecuteAsync(
         """
         INSERT INTO org.time_entries (tenant_id, id, work_order_id, user_id, kind, started_at, ended_at, minutes)
         SELECT $1, gen_random_uuid(), $2, user_id, 'Timer', $4, $4 + make_interval(mins => $5), $5
         FROM identity.memberships WHERE id = $3
         """,
-        Organization.Id, work, member, Now.AddMinutes(-ago), minutes);
+        Organization.Id, work, member, start, minutes);
 }
