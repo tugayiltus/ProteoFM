@@ -60,9 +60,13 @@ public sealed class AssistanceGate(ProteoDbContext context, AssistanceSecrets se
         var settings = await context.AssistanceSettings.AsNoTracking().SingleAsync(cancellationToken);
         var address = AddressOf(settings, service)
             ?? throw new InvalidOperationException("The organization turned this server off.");
-        var stored = service == AssistanceService.Transcription ? settings.TranscriptionKey : settings.DraftingKey;
+
+        // One server drafts and explains, so there is one key for both.
+        var (owner, stored) = service == AssistanceService.Transcription
+            ? (service, settings.TranscriptionKey)
+            : (AssistanceService.Drafting, settings.DraftingKey);
         return new AssistanceServer(
-            new Uri(address), stored is null ? null : secrets.Unprotect(settings.TenantId, service, address, stored));
+            new Uri(address), stored is null ? null : secrets.Unprotect(settings.TenantId, owner, address, stored));
     }
 
     /// <summary>What a call to a server ends with when it does not work. A mistake of this program is not among it.</summary>
@@ -73,6 +77,7 @@ public sealed class AssistanceGate(ProteoDbContext context, AssistanceSecrets se
     private static string? AddressOf(AssistanceSettings settings, AssistanceService service) => service switch
     {
         AssistanceService.Transcription => settings.Transcribes ? settings.TranscriptionAddress : null,
+        AssistanceService.Explanation => settings.Explains ? settings.DraftingAddress : null,
         _ => settings.Drafts ? settings.DraftingAddress : null,
     };
 }

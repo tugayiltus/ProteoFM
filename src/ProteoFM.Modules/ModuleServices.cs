@@ -224,6 +224,7 @@ public static class ModuleServices
             .AddScoped<SuggestionOrigins>()
             .AddScoped<AssetMatcher>().AddScoped<SuggestionReader>().AddScoped<SuggestionService>()
             .AddScoped<SuggestionApproval>()
+            .AddScoped<InsightSources>().AddScoped<InsightOrigins>().AddScoped<InsightService>()
             .AddSingleton<DirectoryLoginLimit>()
             .AddScoped<OrganizationAccess>()
             .AddScoped<OrganizationReader>()
@@ -573,6 +574,7 @@ public static class ModuleServices
             .ValidateDataAnnotations().ValidateOnStart();
         return services.AddSingleton<IFileScanner, ClamAvScanner>().AddSingleton<ScannerProof>().AddSingleton<FileScanSweep>()
             .AddSingleton<FileCleanup>().AddSingleton<AnswerFileSweep>().AddSingleton<TranscriptSweep>()
+            .AddSingleton<AnalysisSweep>()
             .AddSingleton<FileStatusReader>();
     }
 
@@ -642,6 +644,7 @@ public static class ModuleServices
             .AddScoped<IOutboxConsumer, TranscriptDelivery>().AddScoped<AssistanceGate>()
             .AddScoped<IOutboxConsumer, SuggestionDelivery>().AddScoped<SuggestionGrounds>()
             .AddScoped<SuggestionOrigins>()
+            .AddScoped<IOutboxConsumer, InsightDelivery>().AddScoped<InsightOrigins>()
             .AddSingleton<ITranscriptionProvider, HttpTranscriptionProvider>()
             .AddSingleton<IDraftProvider, HttpDraftProvider>()
             .AddSingleton<AssistanceSecrets>()

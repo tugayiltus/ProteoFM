@@ -522,6 +522,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<SuggestionDecision> SuggestionDecisions => Set<SuggestionDecision>();
 
+    public DbSet<AnalysisRun> AnalysisRuns => Set<AnalysisRun>();
+
     public DbSet<AuthProvider> AuthProviders => Set<AuthProvider>();
 
     public DbSet<AuthProviderDomain> AuthProviderDomains => Set<AuthProviderDomain>();
@@ -649,6 +651,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<Transcript>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Suggestion>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<SuggestionDecision>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AnalysisRun>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProvider>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProviderDomain>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ExternalIdentity>().HasQueryFilter(row => row.TenantId == TenantId);

@@ -31,6 +31,7 @@ public static class OutboundEvents
         JoinService.ProofRequestedEvent,
         JoinRequestService.ApprovedEvent,
         NotificationDelivery.MailRequestedEvent,
+        InsightDelivery.RequestedEvent,
         PersonalDataRequestService.DecidedEvent,
         PdfMailService.RequestedEvent,
         PhoneCodes.RequestedEvent,

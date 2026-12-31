@@ -8,6 +8,9 @@ public enum AssistanceService
 {
     Transcription,
     Drafting,
+
+    /// <summary>Possible explanations of counted facts. The drafting server gives them (ADR-0085).</summary>
+    Explanation,
 }
 
 /// <summary>Encrypts the access keys of the servers. Nothing returns one to an administrator.</summary>

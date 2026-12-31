@@ -188,6 +188,7 @@ organization.MapRoleProfiles();
 organization.MapAutomation();
 organization.MapTranslations();
 organization.MapAssistance();
+organization.MapInsights();
 organization.MapUserPreferences();
 organization.MapSavedFilters();
 organization.MapRequests();
