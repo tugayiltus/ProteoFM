@@ -8150,6 +8150,23 @@
       "dismiss": "Gerekmiyor olarak işaretle",
       "dismissQuestion": "Numara listede kapanır ve hiçbir parça ona bağlı olmaz. Daha sonra yine bir parçaya bağlanabilir.",
       "stale": "Bu kayıt siz açtıktan sonra değişti. Kararınız uygulanmadı. Yeni duruma bakıp yeniden karar verin."
+    },
+    "people": {
+      "title": "Kişiler",
+      "help": "Dış sistemdeki bir numaranın hangi üyeye ait olduğunu burada belirlersiniz. O sistemden gelen yokluklar ve belgeler ancak bundan sonra geçerli olur.",
+      "none": "Henüz eşleştirilmiş kişi yok.",
+      "anySystem": "Tüm sistemler",
+      "number": "Oradaki numara",
+      "numberHelp": "Dış sistemin bu kişi için kullandığı numara.",
+      "since": "Eşleştirildi",
+      "add": "Kişi eşleştir",
+      "noSystem": "Uygunluk ve belge gönderebilen açık bir bağlantı yok. Önce böyle bir bağlantı oluşturun.",
+      "noMembers": "Üyeleri görme yetkiniz yok, bu yüzden seçim yapamazsınız. Üyeleri yöneten birine başvurun.",
+      "matched": "Kişi eşleştirildi. Sistemin daha önce gönderdikleri hâlâ bekliyor ve tekrarlanabilir.",
+      "toWaiting": "Bekleyenleri göster",
+      "remove": "{{number}} eşleşmesini kaldır",
+      "removeQuestion": "{{system}} sistemindeki {{number}} artık {{name}} için geçerli olmaz. Bu numara için gelen yokluklar ve belgeler de silinir. Yeni bir eşleştirmeden sonra sistem bunları yeniden gönderebilir.",
+      "removed": "Eşleşme, onun için gelen yokluklar ve belgelerle birlikte kaldırıldı."
     }
   },
   "quickParts": {

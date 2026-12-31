@@ -157,6 +157,7 @@ const PRIVATE = [
   '/vendors', '/vendors?search=pump&state=active&page=2', '/vendors/new', `/vendors/${PUMP_CARE.id}`, `/vendors/${PUMP_CARE.id}/edit`,
   ...['contracts', 'documents', 'access', 'jobs'].map((tab) => `/vendors/${PUMP_CARE.id}?tab=${tab}`),
   '/integrations', '/integrations?page=2', '/integrations/events', '/integrations/events?state=Applied', '/integrations/deliveries', '/integrations/sku-reviews?state=Open',
+  '/integrations/people',
   `/integrations/${PURCHASING_LINK.id}`, `/integrations/${CLOSED_LINK.id}`,
   '/trial', '/trial/evidence', '/trial/form', '/trial/table', '/no-such-page',
 ];

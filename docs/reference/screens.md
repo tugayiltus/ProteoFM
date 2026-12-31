@@ -882,7 +882,7 @@ connection shows.
 - **Who:** people with `ManageIntegrations`, which counts for the whole organization only.
 - **List:** each connection with the outside system, its sites, what it may do, and its state in words with the day of the end. A
   person who may not see places reads how many sites there are. Each row also leads to its failed entries.
-- **Sections:** links at the top lead to what came in, what went out and the part numbers.
+- **Sections:** links at the top lead to what came in, what went out, the part numbers and the people.
 - **New connection:** name, system, what it may do, sites and days. The dialog says that sites and rights never change afterwards.
   "Read costs" can only be chosen together with "Read data sets". Booking costs in a ledger and sending availability and certificates each
   say in words what leaves or comes in. The key is shown once, and Escape does not close that dialog.
@@ -921,6 +921,17 @@ connection shows.
 - **Changed in the meantime:** nothing is decided. The dialog shows the new state, forgets the chosen part, and the person decides again.
 - **API:** `GET /integrations/sku-reviews`, `POST …/{id}/map`, `POST …/{id}/dismiss`.
 - **Tests:** `reviews.test.tsx`, `integrations.spec.ts`, `screens.spec.ts`.
+
+## `/integrations/people` People of outside systems
+
+- **Who:** people with `ManageIntegrations`. Choosing a member needs `ViewMembers` as well; without it the dialog says so.
+- **List:** each number of an outside system with the member it stands for. The filter by system stands in the address.
+- **New match:** the system, the number there and a member. Only systems whose open connection may send availability and certificates
+  can be chosen. Afterwards a link leads to the entries that came before the match and wait for a decision.
+- **Removal:** asks first and says that the absences and certificates of this number go with it, and that the system can send them again
+  after a new match.
+- **API:** `GET` and `POST /integrations/people`, `DELETE /integrations/people/{id}`, `GET /integrations/connectors`, `GET /members`.
+- **Tests:** `outsidePeople.test.tsx`, `screens.spec.ts`.
 
 ## `/integrations/:connectorId` Connection
 

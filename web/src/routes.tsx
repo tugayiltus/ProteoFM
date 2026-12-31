@@ -122,6 +122,7 @@ export const routes: RouteObject[] = [
           { path: '/integrations/events', lazy: page(() => import('./features/integrations/EventsPage')) },
           { path: '/integrations/deliveries', lazy: page(() => import('./features/integrations/DeliveriesPage')) },
           { path: '/integrations/sku-reviews', lazy: page(() => import('./features/integrations/ReviewsPage')) },
+          { path: '/integrations/people', lazy: page(() => import('./features/integrations/PeoplePage')) },
           { path: '/integrations/:connectorId', lazy: page(() => import('./features/integrations/ConnectionPage')) },
           { path: '/inspections', lazy: page(() => import('./features/inspections/InspectionsPage')) },
           { path: '/inspections/new', lazy: page(() => import('./features/inspections/NewInspectionPage')) },

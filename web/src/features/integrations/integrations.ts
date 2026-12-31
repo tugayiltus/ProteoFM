@@ -5,6 +5,7 @@ import { isConflict } from '../../api/queries';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
+import { workforceRoot } from '../workforce/workforce';
 
 type Schemas = components['schemas'];
 export type ConnectorItem = Schemas['ConnectorItem'];
@@ -15,6 +16,7 @@ export type InboxDifferences = Schemas['InboxDifferences'];
 export type InboxDifference = Schemas['InboxDifference'];
 export type InboxItem = Schemas['InboxItem'];
 export type DeliveryItem = Schemas['DeliveryItem'];
+export type OutsidePersonItem = Schemas['OutsidePersonItem'];
 export type SkuReviewItem = Schemas['SkuReviewItem'];
 /** What a person can do with an entry in the queue of errors. */
 export type EntryDecision = 'replay' | 'dismiss';
@@ -23,6 +25,7 @@ export const INTEGRATIONS_ADDRESS = '/integrations';
 export const INBOX_ADDRESS = '/integrations/events';
 export const DELIVERIES_ADDRESS = '/integrations/deliveries';
 export const REVIEWS_ADDRESS = '/integrations/sku-reviews';
+export const PEOPLE_ADDRESS = '/integrations/people';
 /** What waits for a decision, which is what a person comes for. */
 export const OPEN_REVIEWS_ADDRESS = `${REVIEWS_ADDRESS}?state=Open`;
 export const connectionAddress = (id: string) => `/integrations/${id}`;
@@ -213,6 +216,42 @@ export function useDecideReview() {
       }
 
       return { review: now, isStale: true };
+    } finally {
+      await refresh();
+    }
+  };
+}
+
+/** Which member each number of an outside system stands for. */
+export function useMatches(sourceSystem: string | null, page: number) {
+  const orgId = useOrgId();
+  const query = { ...(sourceSystem && { sourceSystem }), page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...integrationRoot(orgId), 'people', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/integrations/people', { params: { path: { orgId }, query }, signal })),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useMatchPerson() {
+  const orgId = useOrgId();
+  const refresh = useRefreshIntegrations();
+  return async (body: Schemas['NewOutsidePerson']) => {
+    await unwrap(api.POST('/api/v1/orgs/{orgId}/integrations/people', { params: { path: { orgId } }, body }));
+    await refresh();
+  };
+}
+
+/** Takes a match away, with everything that came for it. Whatever the answer is, the list is read again. */
+export function useRemoveMatch() {
+  const orgId = useOrgId();
+  const client = useQueryClient();
+  const refresh = useRefreshIntegrations();
+  return async (id: string) => {
+    try {
+      await unwrap(api.DELETE('/api/v1/orgs/{orgId}/integrations/people/{id}', { params: { path: { orgId, id } } }));
+      // The absences from outside are gone too.
+      await client.invalidateQueries({ queryKey: workforceRoot(orgId) });
     } finally {
       await refresh();
     }

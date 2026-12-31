@@ -2,6 +2,7 @@ import type { components } from '../src/api/schema';
 import { PAGE_SIZE } from '../src/shell/useAddressFilter';
 import type { FakeApi } from './fakeApi';
 import { OTHER_SITE, SITE } from './locations';
+import { BORA } from './members';
 import { SMALL_SEAL } from './parts';
 import { NORTH } from './people';
 
@@ -108,6 +109,15 @@ export const SOLVED_REVIEW: Schemas['SkuReviewItem'] = {
 };
 export const ALL_REVIEWS = [OPEN_REVIEW, STOCK_REVIEW, SOLVED_REVIEW];
 
+/** The system of the personnel department. It sends absences and certificates, and nothing else. */
+export const PERSONNEL_LINK: Schemas['ConnectorItem'] = {
+  ...PURCHASING_LINK, id: id('f105'), name: 'Personnel of North', sourceSystem: 'north-hr', scopes: ['SendPeople'], webhookAddress: null, webhookEvents: [], version: 1,
+};
+export const MATCHES = `/orgs/${NORTH.id}/integrations/people`;
+export const MATCHED: Schemas['OutsidePersonItem'] = {
+  id: id('f501'), sourceSystem: PERSONNEL_LINK.sourceSystem, outsideId: 'P-1007', membershipId: BORA.id, name: BORA.displayName, createdAt: '2027-01-11T07:00:00Z',
+};
+
 const matching = <T extends { state: string; connectorId: string }>(items: readonly T[], query: URLSearchParams | undefined) => items.filter((item) => (
   item.state === (query?.get('state') ?? item.state) && item.connectorId === (query?.get('connectorId') ?? item.connectorId)
 ));
@@ -142,6 +152,7 @@ export const onIntegrations = (api: FakeApi) => api.on({
     ...OPEN_REVIEW, state: 'Mapped', partId: SMALL_SEAL.id, partSku: SMALL_SEAL.sku, partName: SMALL_SEAL.name, decidedAt: '2027-01-15T09:00:00Z', version: 2,
   }),
   [`POST ${REVIEWS}/${OPEN_REVIEW.id}/dismiss`]: () => ({ ...OPEN_REVIEW, state: 'Dismissed', decidedAt: '2027-01-15T09:00:00Z', version: 2 }),
+  [`GET ${MATCHES}`]: () => page([MATCHED]),
   [`GET ${DELIVERIES}`]: (_body, _path, query) => page(matching(ALL_MESSAGES, query)),
   ...Object.fromEntries(ALL_MESSAGES.map((item) => [`GET ${DELIVERIES}/${item.id}`, detailsOf(item)])),
   [`POST ${DELIVERIES}/${FAILED_MESSAGE.id}/replay`]: () => ({ ...FAILED_MESSAGE, state: 'Waiting', nextTryAt: null, version: 8 }),

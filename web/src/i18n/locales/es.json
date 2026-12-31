@@ -8260,6 +8260,23 @@
       "dismiss": "Marcar como no necesario",
       "dismissQuestion": "El número se cierra y ninguna pieza queda vinculada. Más adelante aún se puede vincular a una pieza.",
       "stale": "Este número cambió después de abrirlo. Su decisión no se aplicó. Mire el nuevo estado y decida de nuevo."
+    },
+    "people": {
+      "title": "Personas",
+      "help": "Aquí indica a qué miembro corresponde un número de un sistema externo. Solo entonces cuentan las ausencias y los certificados de ese sistema.",
+      "none": "Todavía no hay ninguna persona vinculada.",
+      "anySystem": "Cualquier sistema",
+      "number": "Número allí",
+      "numberHelp": "El número que el sistema externo usa para esta persona.",
+      "since": "Vinculado",
+      "add": "Vincular una persona",
+      "noSystem": "Ninguna conexión abierta puede enviar disponibilidad y certificados. Cree primero una conexión así.",
+      "noMembers": "No puede ver a los miembros, así que no puede elegir uno. Pregunte a quien gestiona los miembros.",
+      "matched": "La persona está vinculada. Lo que el sistema envió antes sigue en espera y se puede repetir.",
+      "toWaiting": "Ver lo que espera",
+      "remove": "Quitar el vínculo de {{number}}",
+      "removeQuestion": "{{number}} de {{system}} deja de corresponder a {{name}}. También se eliminan las ausencias y los certificados que llegaron para este número. El sistema puede enviarlos otra vez tras un nuevo vínculo.",
+      "removed": "El vínculo se ha quitado, junto con las ausencias y los certificados que llegaron para él."
     }
   },
   "quickParts": {

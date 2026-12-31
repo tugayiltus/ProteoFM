@@ -8260,6 +8260,23 @@
       "dismiss": "Marquer comme pas nécessaire",
       "dismissQuestion": "La référence est close et aucune pièce n’y est liée. Elle pourra encore être liée à une pièce plus tard.",
       "stale": "Cette référence a changé après son ouverture. Votre décision n’a pas été appliquée. Regardez le nouvel état et décidez à nouveau."
+    },
+    "people": {
+      "title": "Personnes",
+      "help": "Vous indiquez ici à quel membre correspond un numéro d’un système externe. Alors seulement, les absences et les certificats de ce système comptent.",
+      "none": "Aucune personne n’est encore associée.",
+      "anySystem": "Tous les systèmes",
+      "number": "Numéro là-bas",
+      "numberHelp": "Le numéro que le système externe utilise pour cette personne.",
+      "since": "Associé",
+      "add": "Associer une personne",
+      "noSystem": "Aucune connexion ouverte ne peut envoyer les disponibilités et les certificats. Créez d’abord une telle connexion.",
+      "noMembers": "Vous ne pouvez pas voir les membres, donc pas en choisir un. Demandez à une personne qui gère les membres.",
+      "matched": "La personne est associée. Ce que le système a envoyé avant attend encore et peut être répété.",
+      "toWaiting": "Voir ce qui attend",
+      "remove": "Supprimer l’association de {{number}}",
+      "removeQuestion": "{{number}} de {{system}} ne correspond plus à {{name}}. Les absences et les certificats reçus pour ce numéro sont aussi supprimés. Le système peut les renvoyer après une nouvelle association.",
+      "removed": "L’association est supprimée, avec les absences et les certificats reçus pour elle."
     }
   },
   "quickParts": {

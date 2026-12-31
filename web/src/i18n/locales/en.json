@@ -8150,6 +8150,23 @@
       "dismiss": "Mark as not needed",
       "dismissQuestion": "The number is closed and no part is linked to it. It can still be linked to a part later.",
       "stale": "This number changed after you opened it. Your decision was not carried out. Look at the new state and decide again."
+    },
+    "people": {
+      "title": "People",
+      "help": "Here you say which member a number of an outside system stands for. Only then do absences and certificates from that system count here.",
+      "none": "No person is matched yet.",
+      "anySystem": "Any system",
+      "number": "Number there",
+      "numberHelp": "The number that the outside system uses for this person.",
+      "since": "Matched",
+      "add": "Match a person",
+      "noSystem": "No open connection may send availability and certificates. Make such a connection first.",
+      "noMembers": "You may not see the members, so you cannot choose one. Ask a person who manages the members.",
+      "matched": "The person is matched. What the system sent before still waits and can be repeated.",
+      "toWaiting": "Show what waits",
+      "remove": "Remove the match of {{number}}",
+      "removeQuestion": "{{number}} of {{system}} no longer stands for {{name}}. The absences and certificates that came for this number are removed too. The system can send them again after a new match.",
+      "removed": "The match is removed, with the absences and certificates that came for it."
     }
   },
   "quickParts": {

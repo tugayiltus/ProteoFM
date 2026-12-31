@@ -8150,6 +8150,23 @@
       "dismiss": "Als nicht benötigt markieren",
       "dismissQuestion": "Die Nummer wird geschlossen und kein Teil ist mit ihr verknüpft. Sie kann später noch mit einem Teil verknüpft werden.",
       "stale": "Diese Nummer hat sich geändert, nachdem Sie sie geöffnet haben. Ihre Entscheidung wurde nicht ausgeführt. Sehen Sie sich den neuen Stand an und entscheiden Sie neu."
+    },
+    "people": {
+      "title": "Personen",
+      "help": "Hier legen Sie fest, für welches Mitglied eine Nummer aus einem fremden System steht. Erst dann zählen Abwesenheiten und Nachweise aus diesem System.",
+      "none": "Noch ist keine Person zugeordnet.",
+      "anySystem": "Jedes System",
+      "number": "Nummer dort",
+      "numberHelp": "Die Nummer, die das fremde System für diese Person verwendet.",
+      "since": "Zugeordnet",
+      "add": "Person zuordnen",
+      "noSystem": "Keine offene Verbindung darf Verfügbarkeit und Nachweise senden. Legen Sie zuerst eine solche Verbindung an.",
+      "noMembers": "Sie dürfen die Mitglieder nicht sehen und können deshalb keines wählen. Fragen Sie die Verwaltung der Mitglieder.",
+      "matched": "Die Person ist zugeordnet. Was das System vorher gesendet hat, wartet noch und kann wiederholt werden.",
+      "toWaiting": "Wartendes anzeigen",
+      "remove": "Zuordnung von {{number}} entfernen",
+      "removeQuestion": "{{number}} aus {{system}} steht dann nicht mehr für {{name}}. Abwesenheiten und Nachweise zu dieser Nummer werden mit entfernt. Nach einer neuen Zuordnung kann das System sie wieder senden.",
+      "removed": "Die Zuordnung ist entfernt, samt den Abwesenheiten und Nachweisen dazu."
     }
   },
   "quickParts": {
