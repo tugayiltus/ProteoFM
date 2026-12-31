@@ -2,10 +2,9 @@
 import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
-import { FakeApi, problem } from '../../../test/fakeApi';
+import { type FakeApi, problem } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
-import { onOperationViews, OPERATION_ROUTE } from '../../../test/operationViews';
-import { account } from '../../../test/people';
+import { operationServer, OPERATION_ROUTE } from '../../../test/operationViews';
 import { listOf } from '../../../test/queries';
 import { saveFile } from '../../shell/saveFile';
 
@@ -14,9 +13,6 @@ vi.mock('../../shell/saveFile', () => ({ saveFile: vi.fn() }));
 beforeEach(() => vi.mocked(saveFile).mockClear());
 
 const EXPORT = `GET ${OPERATION_ROUTE}/OP01/export`;
-const server = () => onOperationViews(new FakeApi({
-  'GET /me': account({ permissions: [{ permission: 'ViewReports', facilityIds: null }] }),
-}));
 const fileOf = (name: string) => () => (
   new Response('content', { headers: { 'Content-Type': 'application/octet-stream', 'Content-Disposition': `attachment; filename=${name}` } })
 );
@@ -24,7 +20,7 @@ const asked = (api: FakeApi) => Object.fromEntries(new URLSearchParams(api.asked
 
 test.each([['Export as CSV', 'Csv'], ['Export as Excel file', 'Xlsx']])('%s holds the whole view with the filter of the page', async (label, format) => {
   const name = `OP01.${format.toLowerCase()}`;
-  const api = server().on({ [EXPORT]: fileOf(name) });
+  const api = operationServer().on({ [EXPORT]: fileOf(name) });
   const { user } = await openApp('/reports/operations/OP01?from=2027-01-04&fromTime=08:00&status=Closed&page=2', api);
   await screen.findByRole('table', { name: 'Productivity' });
   await user.click(screen.getByRole('button', { name: label }));
@@ -34,7 +30,7 @@ test.each([['Export as CSV', 'Csv'], ['Export as Excel file', 'Xlsx']])('%s hold
 });
 
 test('the file can have another language than the page', async () => {
-  const api = server().on({ [EXPORT]: fileOf('OP01.csv') });
+  const api = operationServer().on({ [EXPORT]: fileOf('OP01.csv') });
   const { user } = await openApp('/reports/operations/OP01', api);
   await screen.findByRole('table', { name: 'Productivity' });
   const language = screen.getByRole('combobox', { name: /^Language of the file/ });
@@ -46,7 +42,7 @@ test('the file can have another language than the page', async () => {
 });
 
 test('a file with too many records is refused with the reason, and no file is saved', async () => {
-  const api = server().on({ [EXPORT]: () => problem(422, 'report.export_too_large') });
+  const api = operationServer().on({ [EXPORT]: () => problem(422, 'report.export_too_large') });
   const { user } = await openApp('/reports/operations/OP01', api);
   await screen.findByRole('table', { name: 'Productivity' });
   await user.click(screen.getByRole('button', { name: 'Export as Excel file' }));

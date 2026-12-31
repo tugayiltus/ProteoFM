@@ -1,24 +1,19 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { FakeApi } from '../../../test/fakeApi';
 import { SITE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
-import { MAINTENANCE_ANSWER, onOperationViews, OPERATION_ROUTE, PRODUCTIVITY_ANSWER } from '../../../test/operationViews';
-import { account } from '../../../test/people';
+import { MAINTENANCE_ANSWER, operationServer, OPERATION_ROUTE, PRODUCTIVITY_ANSWER } from '../../../test/operationViews';
 import { OPERATIONS } from '../../../test/teams';
 import { DRIP, PUMP_CHECK } from '../../../test/workOrders';
 
-const server = () => onOperationViews(new FakeApi({
-  'GET /me': account({ permissions: [{ permission: 'ViewReports', facilityIds: null }] }),
-}));
 /** What the cells of a table say, row by row, with ordinary spaces. */
 const cellsOf = (table: HTMLElement) => within(table).getAllByRole('row').slice(1)
   .map((row) => within(row).getAllByRole('cell').map(({ textContent }) => textContent.replaceAll(/\s/g, ' ')));
 const headersOf = (table: HTMLElement) => within(table).getAllByRole('columnheader').map(({ textContent }) => textContent);
 
 test('four works in two hours are two an hour, and a row without time says why it has no rate', async () => {
-  await openApp('/reports/operations/OP01', server());
+  await openApp('/reports/operations/OP01', operationServer());
   const table = await screen.findByRole('table', { name: 'Productivity' });
   expect(headersOf(table)).toEqual(['Site', 'Kind of work', 'Department', 'Team', 'Completed', 'Net labour', 'Works per hour', 'Without time']);
   const [withTime, withoutTime, elsewhere] = cellsOf(table);
@@ -28,14 +23,14 @@ test('four works in two hours are two an hour, and a row without time says why i
 });
 
 test('the totals stand for the whole selection, and a column without a total has none', async () => {
-  await openApp('/reports/operations/OP01', server());
+  await openApp('/reports/operations/OP01', operationServer());
   expect(await screen.findByRole('heading', { name: 'Totals' })).toBeInTheDocument();
   expect(screen.getByText('180 minutes')).toBeInTheDocument();
   expect(screen.queryByText('Nothing entered')).not.toBeInTheDocument();
 });
 
 test('amounts of two currencies stand beside each other and are not added', async () => {
-  await openApp('/reports/operations/OP11', server());
+  await openApp('/reports/operations/OP11', operationServer());
   const table = await screen.findByRole('table', { name: 'All tasks' });
   const [pump, drip] = cellsOf(table);
   expect(pump).toEqual([
@@ -50,7 +45,7 @@ test('amounts of two currencies stand beside each other and are not added', asyn
 });
 
 test('data about people that is left out is explained once above the table', async () => {
-  await openApp('/reports/operations/OP05', server());
+  await openApp('/reports/operations/OP05', operationServer());
   const table = await screen.findByRole('table', { name: 'Waiting maintenance' });
   const explained = screen.getAllByText(/^Data about people is left out/);
   expect(explained).toHaveLength(1);
@@ -63,7 +58,7 @@ test('data about people that is left out is explained once above the table', asy
 
 test('rows come by page, and the totals stay', async () => {
   const route = `GET ${OPERATION_ROUTE}/OP01`;
-  const api = server().on({ [route]: () => ({ ...PRODUCTIVITY_ANSWER, rows: { ...PRODUCTIVITY_ANSWER.rows, total: 40 } }) });
+  const api = operationServer().on({ [route]: () => ({ ...PRODUCTIVITY_ANSWER, rows: { ...PRODUCTIVITY_ANSWER.rows, total: 40 } }) });
   const { address, user } = await openApp('/reports/operations/OP01', api);
   await user.click(await screen.findByRole('button', { name: /next/i }));
   await waitFor(() => expect(new URLSearchParams(api.asked(route).at(-1)).get('page')).toBe('2'));
@@ -72,7 +67,7 @@ test('rows come by page, and the totals stay', async () => {
 });
 
 test('without work the page says so instead of showing an empty table', async () => {
-  await openApp('/reports/operations/OP04', server());
+  await openApp('/reports/operations/OP04', operationServer());
   expect(await screen.findByRole('heading', { name: 'No work matches this selection.' })).toBeInTheDocument();
   expect(screen.queryByRole('table')).not.toBeInTheDocument();
 });

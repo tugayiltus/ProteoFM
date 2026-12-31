@@ -1,9 +1,9 @@
 import type { components } from '../src/api/schema';
-import type { FakeApi } from './fakeApi';
-import { OTHER_SITE, SITE } from './locations';
-import { NORTH } from './people';
-import { NIGHT, OPERATIONS } from './teams';
-import { CLEANING, INSPECTION } from './workCatalog';
+import { FakeApi } from './fakeApi';
+import { OTHER_SITE, SITE, TREE } from './locations';
+import { account, NORTH } from './people';
+import { DEPARTMENTS, NIGHT, OPERATIONS, TEAMS } from './teams';
+import { CLEANING, INSPECTION, WORK_TYPES } from './workCatalog';
 import { CAN, DRIP, PUMP_CHECK } from './workOrders';
 
 type OperationViewItem = components['schemas']['OperationViewItem'];
@@ -188,3 +188,12 @@ export function onOperationViews(api: FakeApi): FakeApi {
 
   return api;
 }
+
+/** A server for one page of the operation views, with what its filters ask for. */
+export const operationServer = (...rights: components['schemas']['Permission'][]) => onOperationViews(new FakeApi({
+  'GET /me': account({ permissions: ['ViewReports' as const, ...rights].map((permission) => ({ permission, facilityIds: null })) }),
+  [`GET /orgs/${NORTH.id}/locations/tree`]: () => TREE,
+  [`GET /orgs/${NORTH.id}/teams`]: () => ({ items: TEAMS, total: TEAMS.length }),
+  [`GET /orgs/${NORTH.id}/departments`]: () => ({ items: DEPARTMENTS, total: DEPARTMENTS.length }),
+  [`GET /orgs/${NORTH.id}/work-types`]: () => ({ items: WORK_TYPES, total: WORK_TYPES.length }),
+}));

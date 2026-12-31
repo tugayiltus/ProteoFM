@@ -2,25 +2,16 @@
 import { screen, waitFor } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
-import { FakeApi, problem } from '../../../test/fakeApi';
-import { SITE, TREE } from '../../../test/locations';
+import { problem, type FakeApi } from '../../../test/fakeApi';
+import { SITE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
-import { onOperationViews, OPERATION_ROUTE } from '../../../test/operationViews';
-import { account, NORTH } from '../../../test/people';
+import { OPERATION_ROUTE, operationServer } from '../../../test/operationViews';
 import { chooseEntry } from '../../../test/queries';
-import { DEPARTMENTS, NIGHT, OPERATIONS, TEAMS } from '../../../test/teams';
-import { INSPECTION, WORK_TYPES } from '../../../test/workCatalog';
+import { NIGHT, OPERATIONS } from '../../../test/teams';
+import { INSPECTION } from '../../../test/workCatalog';
 
-const ORG = `/orgs/${NORTH.id}`;
-const READER = ['ViewReports', 'ViewLocations', 'ViewTeams', 'ViewWorkOrders'] as const;
 const PRODUCTIVITY = `GET ${OPERATION_ROUTE}/OP01`;
-const server = () => onOperationViews(new FakeApi({
-  'GET /me': account({ permissions: READER.map((permission) => ({ permission, facilityIds: null })) }),
-  [`GET ${ORG}/locations/tree`]: () => TREE,
-  [`GET ${ORG}/teams`]: () => ({ items: TEAMS, total: TEAMS.length }),
-  [`GET ${ORG}/departments`]: () => ({ items: DEPARTMENTS, total: DEPARTMENTS.length }),
-  [`GET ${ORG}/work-types`]: () => ({ items: WORK_TYPES, total: WORK_TYPES.length }),
-}));
+const server = () => operationServer('ViewLocations', 'ViewTeams', 'ViewWorkOrders');
 const asked = (api: FakeApi, route = PRODUCTIVITY) => Object.fromEntries(new URLSearchParams(api.asked(route).at(-1)));
 const pageOne = { page: '1', pageSize: '25' };
 
@@ -35,6 +26,7 @@ test('a reload asks the same question, with the days, the hours and every choice
   expect(await screen.findByText(/^Jan 4, 2027 8:00\sAM to Jan 5, 2027 4:30\sPM\. /)).toBeInTheDocument();
   expect(screen.getByText('The hours are those of each site. The time at the end no longer counts. At most 366 days.')).toBeInTheDocument();
   expect(screen.getByRole('heading', { level: 1, name: 'Productivity' })).toBeInTheDocument();
+  expect(screen.getByRole('combobox', { name: /^State/ })).toBeInTheDocument();
 });
 
 test('a day, its time and a site go into the address and to the server', async () => {
@@ -48,7 +40,7 @@ test('a day, its time and a site go into the address and to the server', async (
   await app.user.type(time, '8:00 AM');
   await app.user.tab();
   await waitFor(() => expect(asked(api)).toEqual({ ...pageOne, from: '2027-01-04', fromTime: '08:00' }));
-  await chooseEntry(app.user, screen.getByRole('combobox', { name: /^Site/ }), SITE.name);
+  await chooseEntry(app.user, screen.getByRole('button', { name: /^Site/ }), SITE.name);
   await waitFor(() => expect(asked(api)).toEqual({ ...pageOne, from: '2027-01-04', fromTime: '08:00', facilityId: SITE.id }));
   expect(app.address()).toContain('fromTime=08%3A00');
 });
@@ -63,7 +55,8 @@ test('a view about periods of a plan offers no state of work', async () => {
   const api = server();
   await openApp('/reports/operations/OP05?status=Closed', api);
   await waitFor(() => expect(asked(api, `GET ${OPERATION_ROUTE}/OP05`)).toEqual(pageOne));
-  expect(screen.queryByLabelText(/^State/)).not.toBeInTheDocument();
+  expect(await screen.findByRole('table', { name: 'Waiting maintenance' })).toBeInTheDocument();
+  expect(screen.queryByRole('combobox', { name: /^State/ })).not.toBeInTheDocument();
 });
 
 test('a refused filter is named and marked', async () => {

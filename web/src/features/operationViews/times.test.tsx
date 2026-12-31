@@ -1,15 +1,11 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { FakeApi } from '../../../test/fakeApi';
+import { type FakeApi } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
-import { onOperationViews, OPERATION_ROUTE, VIEWS } from '../../../test/operationViews';
-import { account } from '../../../test/people';
+import { operationServer, OPERATION_ROUTE, VIEWS } from '../../../test/operationViews';
 
 const ROUTE = `GET ${OPERATION_ROUTE}/OP03`;
-const server = () => onOperationViews(new FakeApi({
-  'GET /me': account({ permissions: [{ permission: 'ViewReports', facilityIds: null }] }),
-}));
 const asked = (api: FakeApi) => Object.fromEntries(new URLSearchParams(api.asked(ROUTE).at(-1)));
 const headersOf = (table: HTMLElement) => within(table).getAllByRole('columnheader').map(({ textContent }) => textContent);
 /** What stands in one column, from the first row to the last. */
@@ -17,7 +13,7 @@ const columnOf = (table: HTMLElement, header: string) => within(table).getAllByR
   .map((row) => within(row).getAllByRole('cell')[headersOf(table).indexOf(header)]?.textContent.replaceAll(/\s/g, ' '));
 
 test('labour, elapsed time, waiting, plan and service level stand apart and are explained', async () => {
-  await openApp('/reports/operations/OP03', server());
+  await openApp('/reports/operations/OP03', operationServer());
   const table = await screen.findByRole('table', { name: 'Performance' });
   expect(columnOf(table, 'Net labour')).toEqual(['40 minutes']);
   expect(columnOf(table, 'Elapsed time')).toEqual(['30 minutes']);
@@ -32,7 +28,7 @@ test('labour, elapsed time, waiting, plan and service level stand apart and are 
 });
 
 test('the split by person is off at first and stands in the address', async () => {
-  const api = server();
+  const api = operationServer();
   const { address, user } = await openApp('/reports/operations/OP03', api);
   const table = await screen.findByRole('table', { name: 'Performance' });
   const split = screen.getByRole('switch', { name: /^Split by person/ });
@@ -52,7 +48,7 @@ test('the split by person is off at first and stands in the address', async () =
 });
 
 test('who may not see persons is offered no split, also not through the address', async () => {
-  const api = server().on({ [`GET ${OPERATION_ROUTE}`]: () => VIEWS.map((view) => ({ ...view, canSplitByPerson: false })) });
+  const api = operationServer().on({ [`GET ${OPERATION_ROUTE}`]: () => VIEWS.map((view) => ({ ...view, canSplitByPerson: false })) });
   await openApp('/reports/operations/OP03?byPerson=true', api);
   expect(await screen.findByRole('table', { name: 'Performance' })).toBeInTheDocument();
   expect(screen.queryByRole('switch', { name: /^Split by person/ })).not.toBeInTheDocument();
@@ -60,7 +56,7 @@ test('who may not see persons is offered no split, also not through the address'
 });
 
 test('a view without these times explains nothing about them', async () => {
-  await openApp('/reports/operations/OP01', server());
+  await openApp('/reports/operations/OP01', operationServer());
   expect(await screen.findByRole('table', { name: 'Productivity' })).toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'How to read the times' })).not.toBeInTheDocument();
 });
