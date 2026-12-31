@@ -7806,7 +7806,9 @@
       "copy": "Kopyala",
       "copied": "Kopyalandı.",
       "notCopied": "Tarayıcı kopyalamaya izin vermedi. Metni alandan seçip elle kopyalayın.",
-      "done": "Kaydettim, kapat"
+      "done": "Kaydettim, kapat",
+      "webhookTitle": "Mesajların gizli anahtarı",
+      "webhook": "Gizli anahtar"
     },
     "details": "Bağlantının ayrıntıları",
     "created": "Açılış",
@@ -7817,6 +7819,74 @@
     "endHelp": "Kapatılan bir bağlantı yeniden açılamaz. Aynı sistem için sonra yeni bir bağlantı açabilirsiniz.",
     "close": "Bağlantıyı kapat",
     "closeQuestion": "Anahtar hemen geçersiz olur, artık kayıt alınmaz ve mesaj gönderilmez. Mesaj adresi ve gizli anahtarı silinir. Gelen kayıtlar kalır. Bu bağlantı yeniden açılamaz.",
-    "closed": "Bu bağlantı kapalı. Kayıtları burada kalır."
+    "closed": "Bu bağlantı kapalı. Kayıtları burada kalır.",
+    "events": {
+      "Test": "Deneme mesajı",
+      "OrderSent": "Sipariş gönderildi",
+      "OrderCancelled": "Sipariş iptal edildi"
+    },
+    "webhook": {
+      "title": "Dış sisteme mesajlar",
+      "help": "Burada olan bir şey, imzalı bir mesajla dış sistemin adresine bildirilir.",
+      "none": "Bu bağlantının mesaj adresi yok. Hiçbir şey gönderilmez.",
+      "address": "Adres",
+      "addressHelp": "https ile başlar ve bu kurulumun işletmecisi tarafından onaylanmış olmalıdır. Yeni bir adres her zaman yeni bir gizli anahtar alır.",
+      "events": "Bildirilen olaylar",
+      "set": "Adres ekle",
+      "change": "Mesajları değiştir",
+      "newSecret": "Yeni gizli anahtar oluştur",
+      "newSecretHelp": "Eski gizli anahtar hemen geçersiz olur. Dış sistem yenisini alana kadar imzaları doğrulayamaz.",
+      "stop": "Mesajları durdur",
+      "stopQuestion": "Adres ve gizli anahtarı silinir ve artık mesaj gönderilmez. Bekleyen mesajlar da gönderilmez.",
+      "test": "Deneme mesajı gönder",
+      "tested": "Deneme mesajı sırada. Birazdan gönderilir."
+    },
+    "sync": {
+      "title": "Kayıtları getirme",
+      "help": "Dış sistemin bütün kayıtlarını ister. Daha önce gelenler ikinci kez sayılmaz.",
+      "run": "Şimdi getir",
+      "done": "Bütün kayıtlar okundu.",
+      "applied": "İşlendi",
+      "repeated": "Daha önce gelmişti, bir şey değişmedi",
+      "outOfOrder": "Daha yeni bir sürümden sonra geldi, işlenmedi",
+      "failed": "Hatalı, karar bekliyor",
+      "skipped": "Bu bağlantının izinleri ya da tesisleri dışında"
+    },
+    "kinds": {
+      "Order": "Sipariş",
+      "Catalog": "Fiyat listesi",
+      "Stock": "Stok"
+    },
+    "inboxStates": {
+      "Applied": "İşlendi",
+      "OutOfOrder": "Sırası geçmiş",
+      "Failed": "Hatalı",
+      "Dismissed": "Kapatıldı"
+    },
+    "compare": {
+      "title": "Karşılaştırma",
+      "help": "Dış sistemdeki kayıtları burada olanlarla karşılaştırır. Hiçbir şeyi değiştirmez.",
+      "kind": "Kayıt türü",
+      "since": "Şu günden beri gelenler de",
+      "sinceHelp": "Gün seçilirse, burada olup dış sistemin bilmediği kayıtlar da listelenir.",
+      "run": "Karşılaştır",
+      "equal": "Fark yok.",
+      "compared_one": "Dış sistemde {{count}} kayıt karşılaştırıldı.",
+      "compared_other": "Dış sistemde {{count}} kayıt karşılaştırıldı.",
+      "cut": "Liste kesildi: daha fazla fark var. Daha yeni bir gün seçin.",
+      "list": "Farklar",
+      "record": "Kayıt",
+      "difference": "Fark",
+      "theirs": "Oradaki sürüm",
+      "ours": "Buradaki sürüm",
+      "noVersion": "Yok",
+      "kinds": {
+        "Missing": "Buraya hiç gelmedi",
+        "Older": "Burada yalnızca daha eski bir sürüm var",
+        "Newer": "Burada daha yeni bir sürüm var",
+        "NotApplied": "Geldi ama işlenmedi",
+        "Unknown": "Burada var, dış sistem bilmiyor"
+      }
+    }
   }
 }

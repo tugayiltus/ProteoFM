@@ -7908,12 +7908,14 @@
     "secret": {
       "keyTitle": "Clé de la connexion",
       "key": "Clé",
-      "once": "Elle ne revient pas",
-      "onceHelp": "Enregistrez-la maintenant dans le système externe. Après la fermeture de cette fenêtre, ni cette page ni le serveur ne pourront la montrer à nouveau.",
+      "once": "Ce texte ne revient pas",
+      "onceHelp": "Enregistrez ce texte maintenant dans le système externe. Après la fermeture de cette fenêtre, ni cette page ni le serveur ne pourront le montrer à nouveau.",
       "copy": "Copier",
       "copied": "Copié.",
       "notCopied": "Le navigateur n’a pas permis la copie. Sélectionnez le texte dans le champ et copiez-le à la main.",
-      "done": "Je l’ai enregistrée"
+      "done": "J’ai enregistré le texte",
+      "webhookTitle": "Secret des messages",
+      "webhook": "Secret"
     },
     "details": "Détails de la connexion",
     "created": "Ouverture",
@@ -7924,6 +7926,75 @@
     "endHelp": "Une connexion fermée ne peut pas être rouverte. Vous pourrez ensuite en créer une autre pour le même système.",
     "close": "Fermer la connexion",
     "closeQuestion": "La clé cesse aussitôt de fonctionner, aucune entrée n’est plus acceptée et aucun message n’est envoyé. L’adresse des messages et son secret sont supprimés. Ce qui est arrivé reste. Cette connexion ne peut pas être rouverte.",
-    "closed": "Cette connexion est fermée. Ses entrées restent ici."
+    "closed": "Cette connexion est fermée. Ses entrées restent ici.",
+    "events": {
+      "Test": "Message de test",
+      "OrderSent": "Une commande est partie",
+      "OrderCancelled": "Une commande a été annulée"
+    },
+    "webhook": {
+      "title": "Messages au système externe",
+      "help": "Quand un événement a lieu ici, un message signé en informe l’adresse du système externe.",
+      "none": "Cette connexion n’a pas d’adresse pour les messages. Rien n’est envoyé.",
+      "address": "Adresse du système",
+      "addressHelp": "Elle commence par https, et l’exploitant de cette installation doit approuver son hôte. Une nouvelle adresse reçoit toujours un nouveau secret.",
+      "events": "Événements annoncés",
+      "set": "Ajouter une adresse",
+      "change": "Modifier les messages",
+      "newSecret": "Créer un nouveau secret",
+      "newSecretHelp": "L’ancien secret cesse aussitôt de valoir. Le système externe ne peut pas vérifier les signatures avant d’avoir le nouveau.",
+      "stop": "Arrêter les messages",
+      "stopQuestion": "L’adresse et son secret sont supprimés, et aucun message n’est plus envoyé. Les messages en attente ne partent pas non plus.",
+      "test": "Envoyer un message de test",
+      "tested": "Le message de test est dans la file. Il part dans un instant."
+    },
+    "sync": {
+      "title": "Récupérer les données",
+      "help": "Cela demande au système externe toutes ses données. Ce qui est déjà arrivé ne compte pas deux fois.",
+      "run": "Récupérer maintenant",
+      "done": "Toutes les données ont été lues.",
+      "applied": "Appliquées",
+      "repeated": "Déjà arrivées, rien n’a changé",
+      "outOfOrder": "Arrivées après une version plus récente, pas appliquées",
+      "failed": "En erreur, une décision est nécessaire",
+      "skipped": "En dehors des droits ou des sites de la connexion"
+    },
+    "kinds": {
+      "Order": "Commande",
+      "Catalog": "Liste de prix",
+      "Stock": "Stock"
+    },
+    "inboxStates": {
+      "Applied": "Appliquée",
+      "OutOfOrder": "Hors séquence",
+      "Failed": "En erreur",
+      "Dismissed": "Écartée"
+    },
+    "compare": {
+      "title": "Comparaison",
+      "help": "Cela compare les données du système externe avec celles d’ici. Rien ne change.",
+      "kind": "Type de données",
+      "since": "Aussi ce qui est arrivé depuis le",
+      "sinceHelp": "Avec un jour, la liste nomme aussi les données présentes ici que le système externe ne connaît pas.",
+      "run": "Comparer",
+      "equal": "Il n’y a aucune différence.",
+      "compared_one": "{{count}} donnée du système externe a été comparée.",
+      "compared_many": "{{count}} de données du système externe ont été comparées.",
+      "compared_other": "{{count}} données du système externe ont été comparées.",
+      "cut": "La liste est coupée : il y a d’autres différences. Choisissez un jour plus récent.",
+      "list": "Différences",
+      "record": "Donnée",
+      "difference": "Différence",
+      "theirs": "Version là-bas",
+      "ours": "Version d’ici",
+      "noVersion": "Aucune",
+      "kinds": {
+        "Missing": "Jamais arrivée ici",
+        "Older": "Il n’y a ici qu’une version plus ancienne",
+        "Newer": "Il y a ici une version plus récente",
+        "NotApplied": "Arrivée, mais pas appliquée",
+        "Unknown": "Présente ici, le système externe ne la nomme pas"
+      }
+    }
   }
 }

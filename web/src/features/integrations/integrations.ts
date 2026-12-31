@@ -9,12 +9,24 @@ type Schemas = components['schemas'];
 export type ConnectorItem = Schemas['ConnectorItem'];
 export type IntegrationScope = Schemas['IntegrationScope'];
 export type IssuedKey = Schemas['IssuedKey'];
+export type InboxKind = Schemas['InboxKind'];
+export type InboxDifferences = Schemas['InboxDifferences'];
+export type InboxDifference = Schemas['InboxDifference'];
 
 export const INTEGRATIONS_ADDRESS = '/integrations';
 export const connectionAddress = (id: string) => `/integrations/${id}`;
 
 /** In the order of the form: what a system reads, then what it sends. */
 export const SCOPES: readonly IntegrationScope[] = ['ReadDatasets', 'ReadCosts', 'SendOrders', 'SendParts'];
+
+/** The records that a connection may send, by its scopes. */
+const SENT_KINDS: Readonly<Partial<Record<IntegrationScope, readonly InboxKind[]>>> = { SendOrders: ['Order'], SendParts: ['Catalog', 'Stock'] };
+export const kindsOf = (scopes: readonly IntegrationScope[]) => scopes.flatMap((scope) => SENT_KINDS[scope] ?? []);
+
+/** The events that a person can choose. The test message has a button of its own. */
+export const TOLD_EVENTS: readonly Schemas['WebhookEvent'][] = ['OrderSent', 'OrderCancelled'];
+
+export const SYNC_NUMBERS = ['applied', 'repeated', 'outOfOrder', 'failed', 'skipped'] as const satisfies readonly (keyof Schemas['SyncResult'])[];
 
 /** The server takes 1 to 366 days. There is no key without an end. */
 export const KEY_DAYS = [30, 90, 180, 365];
@@ -59,6 +71,13 @@ export function useCloseConnection() {
       await refresh();
     }
   };
+}
+
+/** Changes where the messages go. The answer can hold a new secret, so it goes back to the caller only. */
+export function useChangeWebhook() {
+  const orgId = useOrgId();
+  return (id: string, body: Schemas['WebhookChange']) =>
+    unwrap(api.PUT('/api/v1/orgs/{orgId}/integrations/connectors/{id}/webhook', { params: { path: { orgId, id } }, body }));
 }
 
 /** How many entries of a connection failed and wait for a decision. */

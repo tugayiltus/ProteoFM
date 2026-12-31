@@ -877,9 +877,14 @@ connection shows.
 - **Who:** as above.
 - **Shows:** state, system, sites and rights, which are fixed.
 - **Key:** "Replace the key" names the effect first: the old key stops at once. The new key is shown once.
+- **Messages:** the address as plain text and the events that are told. A new address always gets a new secret, which is shown once.
+  "Send a test message" puts one into the queue. "Stop the messages" deletes the address and its secret after a question.
+- **Records:** "Fetch now" answers with five numbers: applied, repeated, out of order, failed and skipped. The comparison names the kind of
+  each difference in words and says when its list is cut. Both only stand there while the connection may send something.
 - **Closing:** asks first and names what ends. A closed connection stays readable and offers nothing to change.
-- **API:** `GET /integrations/connectors/{id}`, `POST …/{id}/key`, `POST …/{id}/revoke`.
-- **Tests:** `connection.test.tsx`, `screens.spec.ts`.
+- **API:** `GET /integrations/connectors/{id}`, `POST …/{id}/key`, `PUT …/{id}/webhook`, `POST …/{id}/sync`,
+  `GET …/{id}/differences`, `POST …/{id}/revoke`, `POST /integrations/test`.
+- **Tests:** `connection.test.tsx`, `integrations.spec.ts`, `screens.spec.ts`.
 
 ## `/admin/closure-codes`
 

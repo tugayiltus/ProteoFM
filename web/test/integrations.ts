@@ -33,6 +33,25 @@ export const ALL_CONNECTIONS = [PURCHASING_LINK, STORE_LINK, CLOSED_LINK];
 /** Where the purchasing system itself is read and changed. */
 export const PURCHASING = `${CONNECTIONS}/${PURCHASING_LINK.id}`;
 
+export const SYNCED: Schemas['SyncResult'] = { applied: 12, repeated: 1240, outOfOrder: 2, failed: 3, skipped: 4 };
+export const DIFFERENCES: Schemas['InboxDifferences'] = {
+  compared: 40,
+  differences: [
+    { key: 'PO-1001', kind: 'Missing', theirs: 1, ours: null, state: null },
+    { key: 'PO-1002', kind: 'Older', theirs: 5, ours: 3, state: 'Applied' },
+    { key: 'PO-1003', kind: 'Newer', theirs: 6, ours: 8, state: 'Applied' },
+    { key: 'PO-1004', kind: 'NotApplied', theirs: 2, ours: 2, state: 'Failed' },
+    { key: 'PO-1005', kind: 'Unknown', theirs: null, ours: 9, state: 'Applied' },
+  ],
+  isCut: true,
+};
+export const TESTS = `/orgs/${NORTH.id}/integrations/test`;
+/** The test message that the server puts into its queue. */
+export const TEST_MESSAGE: Schemas['DeliveryItem'] = {
+  id: id('f201'), connectorId: PURCHASING_LINK.id, sourceSystem: PURCHASING_LINK.sourceSystem, eventType: 'Test', state: 'Waiting', attempts: 0,
+  nextTryAt: '2027-01-15T09:05:00Z', error: null, answerStatus: null, createdAt: '2027-01-15T09:05:00Z', sentAt: null, version: 1,
+};
+
 /** The integration centre for the browser tests. */
 export const onIntegrations = (api: FakeApi) => api.on({
   [`GET ${CONNECTIONS}`]: () => page(ALL_CONNECTIONS, 60),
@@ -42,5 +61,13 @@ export const onIntegrations = (api: FakeApi) => api.on({
   },
   ...Object.fromEntries(ALL_CONNECTIONS.map((item) => [`GET ${CONNECTIONS}/${item.id}`, item])),
   [`POST ${PURCHASING}/key`]: () => ({ connector: { ...PURCHASING_LINK, version: 4 }, key: SHOWN_ONCE }),
+  [`PUT ${PURCHASING}/webhook`]: (body) => {
+    const { address, events, newSecret } = body as Schemas['WebhookChange'];
+    const connector = { ...PURCHASING_LINK, webhookAddress: address, webhookEvents: events, version: 4 };
+    return { connector, secret: newSecret || (address !== null && address !== PURCHASING_LINK.webhookAddress) ? SHOWN_ONCE : null };
+  },
+  [`POST ${PURCHASING}/sync`]: () => SYNCED,
+  [`GET ${PURCHASING}/differences`]: () => DIFFERENCES,
+  [`POST ${TESTS}`]: () => TEST_MESSAGE,
   [`GET ${INBOX}`]: (_body, _path, query) => page([], query?.get('connectorId') === PURCHASING_LINK.id && query?.get('state') === 'Failed' ? 3 : 0),
 });

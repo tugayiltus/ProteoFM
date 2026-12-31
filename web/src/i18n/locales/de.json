@@ -7801,12 +7801,14 @@
     "secret": {
       "keyTitle": "Schlüssel der Verbindung",
       "key": "Schlüssel",
-      "once": "Er kommt nicht wieder",
-      "onceHelp": "Speichern Sie ihn jetzt im fremden System. Ist das Fenster geschlossen, können ihn weder diese Seite noch der Server wieder zeigen.",
+      "once": "Dieser Text kommt nicht wieder",
+      "onceHelp": "Speichern Sie den Text jetzt im fremden System. Ist das Fenster geschlossen, können ihn weder diese Seite noch der Server wieder zeigen.",
       "copy": "Kopieren",
       "copied": "Kopiert.",
       "notCopied": "Der Browser hat das Kopieren nicht erlaubt. Markieren Sie den Text im Feld und kopieren Sie ihn von Hand.",
-      "done": "Ich habe ihn gespeichert"
+      "done": "Ich habe den Text gespeichert",
+      "webhookTitle": "Geheimnis der Nachrichten",
+      "webhook": "Geheimnis"
     },
     "details": "Angaben zur Verbindung",
     "created": "Geöffnet am",
@@ -7817,6 +7819,74 @@
     "endHelp": "Eine geschlossene Verbindung lässt sich nicht wieder öffnen. Für dasselbe System können Sie später eine neue anlegen.",
     "close": "Verbindung schließen",
     "closeQuestion": "Der Schlüssel gilt sofort nicht mehr, es werden keine Einträge mehr angenommen und keine Nachrichten gesendet. Die Adresse für Nachrichten und ihr Geheimnis werden gelöscht. Was schon kam, bleibt. Diese Verbindung lässt sich nicht wieder öffnen.",
-    "closed": "Diese Verbindung ist geschlossen. Die Einträge bleiben hier."
+    "closed": "Diese Verbindung ist geschlossen. Die Einträge bleiben hier.",
+    "events": {
+      "Test": "Testnachricht",
+      "OrderSent": "Eine Bestellung ging hinaus",
+      "OrderCancelled": "Eine Bestellung wurde storniert"
+    },
+    "webhook": {
+      "title": "Nachrichten an das fremde System",
+      "help": "Geschieht hier etwas, meldet es eine signierte Nachricht an die Adresse des fremden Systems.",
+      "none": "Diese Verbindung hat keine Adresse für Nachrichten. Es wird nichts gesendet.",
+      "address": "Adresse",
+      "addressHelp": "Sie beginnt mit https, und der Betreiber dieser Installation muss den Host freigeben. Eine neue Adresse bekommt immer ein neues Geheimnis.",
+      "events": "Gemeldete Ereignisse",
+      "set": "Adresse hinzufügen",
+      "change": "Nachrichten ändern",
+      "newSecret": "Neues Geheimnis erzeugen",
+      "newSecretHelp": "Das alte Geheimnis gilt sofort nicht mehr. Bis das fremde System das neue hat, kann es die Signaturen nicht prüfen.",
+      "stop": "Nachrichten beenden",
+      "stopQuestion": "Die Adresse und ihr Geheimnis werden gelöscht, und es wird keine Nachricht mehr gesendet. Auch wartende Nachrichten gehen nicht hinaus.",
+      "test": "Testnachricht senden",
+      "tested": "Die Testnachricht ist in der Warteschlange. Sie geht gleich hinaus."
+    },
+    "sync": {
+      "title": "Einträge holen",
+      "help": "Das fragt das fremde System nach allen Einträgen. Was schon kam, zählt nicht doppelt.",
+      "run": "Jetzt holen",
+      "done": "Alle Einträge wurden gelesen.",
+      "applied": "Übernommen",
+      "repeated": "Schon da gewesen, nichts geändert",
+      "outOfOrder": "Nach einer neueren Fassung gekommen, nicht übernommen",
+      "failed": "Fehlerhaft, Entscheidung nötig",
+      "skipped": "Außerhalb der Rechte oder Standorte"
+    },
+    "kinds": {
+      "Order": "Bestellung",
+      "Catalog": "Preisliste",
+      "Stock": "Bestand"
+    },
+    "inboxStates": {
+      "Applied": "Übernommen",
+      "OutOfOrder": "Überholt",
+      "Failed": "Fehlerhaft",
+      "Dismissed": "Verworfen"
+    },
+    "compare": {
+      "title": "Vergleich",
+      "help": "Das vergleicht die Einträge des fremden Systems mit denen hier. Es ändert nichts.",
+      "kind": "Art der Einträge",
+      "since": "Auch was seither kam",
+      "sinceHelp": "Mit einem Tag nennt die Liste auch Einträge, die hier sind und die das fremde System nicht kennt.",
+      "run": "Vergleichen",
+      "equal": "Es gibt keinen Unterschied.",
+      "compared_one": "{{count}} Eintrag des fremden Systems wurde verglichen.",
+      "compared_other": "{{count}} Einträge des fremden Systems wurden verglichen.",
+      "cut": "Die Liste ist gekürzt: Es gibt mehr Unterschiede. Wählen Sie einen späteren Tag.",
+      "list": "Unterschiede",
+      "record": "Eintrag",
+      "difference": "Unterschied",
+      "theirs": "Fassung dort",
+      "ours": "Fassung hier",
+      "noVersion": "Keine",
+      "kinds": {
+        "Missing": "Hier nie angekommen",
+        "Older": "Hier ist nur eine ältere Fassung",
+        "Newer": "Hier ist eine neuere Fassung",
+        "NotApplied": "Angekommen, aber nicht übernommen",
+        "Unknown": "Hier vorhanden, das fremde System nennt ihn nicht"
+      }
+    }
   }
 }

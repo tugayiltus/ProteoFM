@@ -7908,12 +7908,14 @@
     "secret": {
       "keyTitle": "Clave de la conexión",
       "key": "Clave",
-      "once": "No vuelve a mostrarse",
-      "onceHelp": "Guárdela ahora en el sistema externo. Cuando cierre esta ventana, ni esta página ni el servidor podrán mostrarla de nuevo.",
+      "once": "Este texto no vuelve a mostrarse",
+      "onceHelp": "Guarde este texto ahora en el sistema externo. Cuando cierre esta ventana, ni esta página ni el servidor podrán mostrarlo de nuevo.",
       "copy": "Copiar",
       "copied": "Copiado.",
       "notCopied": "El navegador no permitió la copia. Seleccione el texto en el campo y cópielo a mano.",
-      "done": "La he guardado"
+      "done": "He guardado el texto",
+      "webhookTitle": "Secreto de los mensajes",
+      "webhook": "Secreto"
     },
     "details": "Datos de la conexión",
     "created": "Apertura",
@@ -7924,6 +7926,75 @@
     "endHelp": "Una conexión cerrada no se puede volver a abrir. Después puede crear otra para el mismo sistema.",
     "close": "Cerrar la conexión",
     "closeQuestion": "La clave deja de valer en el acto, no se acepta ninguna entrada más y no se envía ningún mensaje. Se borran la dirección de los mensajes y su secreto. Lo que ya llegó se conserva. Esta conexión no se puede volver a abrir.",
-    "closed": "Esta conexión está cerrada. Sus entradas se conservan aquí."
+    "closed": "Esta conexión está cerrada. Sus entradas se conservan aquí.",
+    "events": {
+      "Test": "Mensaje de prueba",
+      "OrderSent": "Se envió un pedido",
+      "OrderCancelled": "Se canceló un pedido"
+    },
+    "webhook": {
+      "title": "Mensajes al sistema externo",
+      "help": "Cuando ocurre algo aquí, un mensaje firmado avisa a la dirección del sistema externo.",
+      "none": "Esta conexión no tiene dirección para los mensajes. No se envía nada.",
+      "address": "Dirección",
+      "addressHelp": "Empieza por https, y el operador de esta instalación tiene que aprobar su host. Una dirección nueva recibe siempre un secreto nuevo.",
+      "events": "Sucesos que se comunican",
+      "set": "Añadir una dirección",
+      "change": "Cambiar los mensajes",
+      "newSecret": "Crear un secreto nuevo",
+      "newSecretHelp": "El secreto anterior deja de valer en el acto. El sistema externo no puede comprobar las firmas hasta que tenga el nuevo.",
+      "stop": "Detener los mensajes",
+      "stopQuestion": "Se borran la dirección y su secreto, y no se envía ningún mensaje más. Tampoco salen los mensajes que esperan.",
+      "test": "Enviar un mensaje de prueba",
+      "tested": "El mensaje de prueba está en la cola. Sale en un momento."
+    },
+    "sync": {
+      "title": "Traer los registros",
+      "help": "Esto pide al sistema externo todos sus registros. Lo que ya llegó no cuenta dos veces.",
+      "run": "Traer ahora",
+      "done": "Se leyeron todos los registros.",
+      "applied": "Aplicados",
+      "repeated": "Ya habían llegado, nada cambió",
+      "outOfOrder": "Llegaron después de una versión más nueva, no aplicados",
+      "failed": "Con error, hace falta una decisión",
+      "skipped": "Fuera de los permisos o las sedes de la conexión"
+    },
+    "kinds": {
+      "Order": "Pedido",
+      "Catalog": "Lista de precios",
+      "Stock": "Existencias"
+    },
+    "inboxStates": {
+      "Applied": "Aplicada",
+      "OutOfOrder": "Fuera de orden",
+      "Failed": "Con error",
+      "Dismissed": "Descartada"
+    },
+    "compare": {
+      "title": "Comparación",
+      "help": "Esto compara los registros del sistema externo con los de aquí. No cambia nada.",
+      "kind": "Clase de registro",
+      "since": "También lo que llegó desde el",
+      "sinceHelp": "Con un día, la lista nombra también los registros que están aquí y que el sistema externo no conoce.",
+      "run": "Comparar",
+      "equal": "No hay ninguna diferencia.",
+      "compared_one": "Se comparó {{count}} registro del sistema externo.",
+      "compared_many": "Se compararon {{count}} de registros del sistema externo.",
+      "compared_other": "Se compararon {{count}} registros del sistema externo.",
+      "cut": "La lista está cortada: hay más diferencias. Elija un día posterior.",
+      "list": "Diferencias",
+      "record": "Registro",
+      "difference": "Diferencia",
+      "theirs": "Versión de allí",
+      "ours": "Versión de aquí",
+      "noVersion": "Ninguna",
+      "kinds": {
+        "Missing": "Nunca llegó aquí",
+        "Older": "Aquí solo hay una versión más antigua",
+        "Newer": "Aquí hay una versión más nueva",
+        "NotApplied": "Llegó, pero no se aplicó",
+        "Unknown": "Está aquí, el sistema externo no lo nombra"
+      }
+    }
   }
 }

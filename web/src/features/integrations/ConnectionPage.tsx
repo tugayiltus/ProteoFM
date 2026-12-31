@@ -13,11 +13,14 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
+import { CompareGroup } from './CompareGroup';
 import { ConnectionState } from './ConnectionState';
 import { FailedCount } from './FailedCount';
 import { ReplaceKeyDialog } from './ReplaceKeyDialog';
 import { SecretDialog } from './SecretDialog';
-import { useCloseConnection, useConnection, type ConnectorItem } from './integrations';
+import { SyncGroup } from './SyncGroup';
+import { WebhookGroup } from './WebhookGroup';
+import { kindsOf, useCloseConnection, useConnection, type ConnectorItem } from './integrations';
 import { useSiteNames } from './useSiteNames';
 
 function Details({ connection }: { connection: ConnectorItem }) {
@@ -89,12 +92,14 @@ function CloseGroup({ connection }: { connection: ConnectorItem }) {
   );
 }
 
-/** One outside system: what it may do, its key, and the end of the connection. */
+/** One outside system: what it may do, its key, its messages, its records, and the end of the connection. */
 export default function ConnectionPage() {
   const { t } = useTranslation();
   const { connectorId = '' } = useParams();
   const { data: connection, error } = useConnection(connectorId);
   const isClosed = connection?.status === 'Revoked';
+  // Without the right to send anything there is nothing to fetch and to compare.
+  const isSending = connection?.status === 'Active' && kindsOf(connection.scopes).length > 0;
   // Closing takes its own button away.
   useFocusAfter(connection !== undefined && !isClosed);
   return (
@@ -106,6 +111,9 @@ export default function ConnectionPage() {
           {isClosed && <Banner status="info" container="card" title={t('integrations.closed')} />}
           <Details connection={connection} />
           {!isClosed && <KeyGroup connection={connection} />}
+          {!isClosed && <WebhookGroup connection={connection} />}
+          {isSending && <SyncGroup connectionId={connection.id} />}
+          {isSending && <CompareGroup connection={connection} />}
           {!isClosed && <CloseGroup connection={connection} />}
         </VStack>
       )}

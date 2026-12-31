@@ -7806,7 +7806,9 @@
       "copy": "Copy",
       "copied": "Copied.",
       "notCopied": "The browser did not allow the copy. Select the text in the field and copy it by hand.",
-      "done": "I have stored it"
+      "done": "I have stored it",
+      "webhookTitle": "Secret of the messages",
+      "webhook": "Secret"
     },
     "details": "Details of the connection",
     "created": "Opened",
@@ -7817,6 +7819,74 @@
     "endHelp": "A closed connection cannot be opened again. You can make a new one for the same system later.",
     "close": "Close the connection",
     "closeQuestion": "The key stops at once, no entry is taken any more and no message is sent. The address for messages and its secret are deleted. What came in stays. This connection cannot be opened again.",
-    "closed": "This connection is closed. Its entries stay here."
+    "closed": "This connection is closed. Its entries stay here.",
+    "events": {
+      "Test": "Test message",
+      "OrderSent": "An order was sent",
+      "OrderCancelled": "An order was cancelled"
+    },
+    "webhook": {
+      "title": "Messages to the outside system",
+      "help": "When something happens here, a signed message tells the address of the outside system.",
+      "none": "This connection has no address for messages. Nothing is sent.",
+      "address": "Address",
+      "addressHelp": "It starts with https, and the operator of this installation has to approve its host. A new address always gets a new secret.",
+      "events": "Events that are told",
+      "set": "Add an address",
+      "change": "Change the messages",
+      "newSecret": "Make a new secret",
+      "newSecretHelp": "The old secret stops at once. The outside system cannot check the signatures until it has the new one.",
+      "stop": "Stop the messages",
+      "stopQuestion": "The address and its secret are deleted and no message is sent any more. Messages that wait are not sent either.",
+      "test": "Send a test message",
+      "tested": "The test message is in the queue. It goes out in a moment."
+    },
+    "sync": {
+      "title": "Fetching the records",
+      "help": "This asks the outside system for all its records. What came before does not count twice.",
+      "run": "Fetch now",
+      "done": "All records were read.",
+      "applied": "Applied",
+      "repeated": "Came before, nothing changed",
+      "outOfOrder": "Came after a newer version, not applied",
+      "failed": "Failed, a decision is needed",
+      "skipped": "Outside the rights or sites of this connection"
+    },
+    "kinds": {
+      "Order": "Order",
+      "Catalog": "Price list",
+      "Stock": "Stock"
+    },
+    "inboxStates": {
+      "Applied": "Applied",
+      "OutOfOrder": "Out of order",
+      "Failed": "Failed",
+      "Dismissed": "Dismissed"
+    },
+    "compare": {
+      "title": "Comparison",
+      "help": "This compares the records of the outside system with those here. It changes nothing.",
+      "kind": "Kind of record",
+      "since": "Also what came since",
+      "sinceHelp": "With a day, the list also names records that are here and that the outside system does not know.",
+      "run": "Compare",
+      "equal": "There is no difference.",
+      "compared_one": "{{count}} record of the outside system was compared.",
+      "compared_other": "{{count}} records of the outside system were compared.",
+      "cut": "The list is cut: there are more differences. Choose a later day.",
+      "list": "Differences",
+      "record": "Record",
+      "difference": "Difference",
+      "theirs": "Version there",
+      "ours": "Version here",
+      "noVersion": "None",
+      "kinds": {
+        "Missing": "It never came here",
+        "Older": "Only an older version is here",
+        "Newer": "A newer version is here",
+        "NotApplied": "It came but was not applied",
+        "Unknown": "It is here, but the outside system does not name it"
+      }
+    }
   }
 }
