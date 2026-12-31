@@ -47,11 +47,11 @@ public sealed class SuggestionApproval(
             throw FieldChecks.NotSupported("assignment.assigneeId");
         }
 
-        if (await PrepareAsync(active, id, consent, key, collection, cancellationToken) is { } order)
+        if (await PrepareAsync(active, id, consent, key, collection, cancellationToken) is { } plan)
         {
             try
             {
-                await MakeAsync(active, id, consent, order, key, collection, cancellationToken);
+                await MakeAsync(active, id, consent, plan, key, collection, cancellationToken);
             }
             catch (RejectedException error) when (error.Code == SuggestionService.WorkExistsCode)
             {
@@ -91,8 +91,8 @@ public sealed class SuggestionApproval(
     }
 
     /// <summary>Checks the suggestion, or ends it at the work that is there already.</summary>
-    /// <returns>The order for new work, or null when the decision is made.</returns>
-    private Task<NewWorkOrder?> PrepareAsync(
+    /// <returns>What to make, or null when the decision is made.</returns>
+    private Task<Plan?> PrepareAsync(
         ActiveSession active, Guid id, SuggestionConsent consent, WriteKey? key, string collection,
         CancellationToken cancellationToken) => access.ExecuteForMemberAsync(active, async (_, token) =>
         {
@@ -105,7 +105,8 @@ public sealed class SuggestionApproval(
                     throw SuggestionService.WorkExists();
                 }
 
-                Approve(row, active.UserId, workId, isExisting: true);
+                var shown = await reader.ViewAsync(row, token);
+                Approve(row, shown.Fields, active.UserId, workId, isExisting: true);
                 idempotency.Complete(key, $"{collection}/{workId}");
                 await context.SaveOrRejectAsync("version.conflict", token);
                 return null;
@@ -118,17 +119,17 @@ public sealed class SuggestionApproval(
                 throw new RejectedException(RejectionKind.Conflict, "suggestion.choice_needed");
             }
 
-            return OrderOf(row, view, consent);
+            return new Plan(OrderOf(row, view, consent), view.Fields);
         }, cancellationToken);
 
     private async Task MakeAsync(
-        ActiveSession active, Guid id, SuggestionConsent consent, NewWorkOrder order, WriteKey? key, string collection,
+        ActiveSession active, Guid id, SuggestionConsent consent, Plan plan, WriteKey? key, string collection,
         CancellationToken cancellationToken)
     {
         context.ChangeTracker.Clear();
         Suggestion row = null!;
         await works.CreateAsync(
-            active, order, key, collection,
+            active, plan.Order, key, collection,
             async (work, token) =>
             {
                 // The booking and the source name the work, so it has to be there first.
@@ -141,7 +142,7 @@ public sealed class SuggestionApproval(
                 }
 
                 await sources.TieAsync(row, work.Id, active.UserId, token);
-                Approve(row, active.UserId, work.Id, isExisting: false);
+                Approve(row, plan.Fields, active.UserId, work.Id, isExisting: false);
             },
             cancellationToken,
             async token =>
@@ -206,8 +207,11 @@ public sealed class SuggestionApproval(
             consent.Assignment ?? new Assignment(null, null, fields.IdOf(SuggestionFields.Department)), Proof: consent.Proof);
     }
 
-    private void Approve(Suggestion row, Guid userId, Guid workOrderId, bool isExisting)
+    /// <summary>The asset that the words named is written down, because nobody looks for it after the decision.</summary>
+    private void Approve(
+        Suggestion row, IReadOnlyList<SuggestedField> shown, Guid userId, Guid workOrderId, bool isExisting)
     {
+        row.Fields = [.. shown];
         Decide(row, userId, workOrderId, isExisting, reason: null);
         events.Audit("suggestion.approved", Suggestion.Subject, row.Id, userId, new { workOrderId });
     }
@@ -229,4 +233,7 @@ public sealed class SuggestionApproval(
             DecidedAt = clock.GetUtcNow(),
         });
     }
+
+    /// <param name="Fields">What the order was made from.</param>
+    private sealed record Plan(NewWorkOrder Order, IReadOnlyList<SuggestedField> Fields);
 }

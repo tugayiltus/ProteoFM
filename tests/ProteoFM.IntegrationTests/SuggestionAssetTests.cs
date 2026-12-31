@@ -53,6 +53,28 @@ public sealed class SuggestionAssetTests(DatabaseFixture database, StorageFixtur
     }
 
     [Fact]
+    public async Task AnApprovedSuggestionStillShowsTheAssetThatTheWordsNamed()
+    {
+        var asset = await AddAssetAsync("PR-100", Press);
+        await SolvedAsync(asset, "Replaced the seal.");
+        var id = await SuggestAsync(Words);
+        await CompleteAsync(id);
+        var before = FieldOf(await ReadAsync(id), SuggestionFields.Asset).GetRawText();
+
+        var work = WorkOf(await ApproveAsync(id));
+
+        var read = await ReadAsync(id);
+        Assert.Equal("Approved", TextOf(read, "state"));
+        Assert.Equal(asset, await AssetOfAsync(work));
+        Assert.Equal($"{asset}", ValueOf(read, SuggestionFields.Asset));
+        Assert.Equal(before, FieldOf(read, SuggestionFields.Asset).GetRawText());
+        Assert.Equal("Replaced the seal.", TextOf(Assert.Single(read.GetProperty("grounds").EnumerateArray()), "text"));
+        Assert.DoesNotContain(
+            SuggestionFields.Asset,
+            read.GetProperty("decision").GetProperty("changes").EnumerateArray().Select(name => name.GetString()));
+    }
+
+    [Fact]
     public async Task ALowConfidenceNeedsAChoiceAlsoWhenThereIsOnlyOne()
     {
         await AddAssetAsync("PR-100", "Press for bearings");
