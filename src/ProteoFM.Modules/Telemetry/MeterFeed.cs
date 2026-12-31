@@ -147,9 +147,11 @@ public sealed class MeterFeed(
             if (rule.Condition is not MeterCondition.EveryUse)
             {
                 levels.Add((rule, known.Exists(row => row.EndedAt is null)));
+                continue;
             }
-            else if (await context.ReadTargetAsync(meter, rule, use, known, cancellationToken) is
-                { Progress.Open: null } target)
+
+            var target = await context.ReadTargetAsync(meter, rule, use, known, cancellationToken);
+            if (target is { Progress.Open: null })
             {
                 targets.Add(use.ShownAt(meter.Epoch, target.Total));
             }
