@@ -12,12 +12,14 @@ const server = (more: Record<string, Handler | Reply> = {}) => new FakeApi({
 });
 const save = () => screen.getByRole('button', { name: 'Save' });
 
-test('a new organization reads that both kinds of help are off and what could leave the installation', async () => {
+test('a new organization reads that every kind of help is off and what could leave the installation', async () => {
   await openApp(PATH, server({ [`GET ${ASSISTANCE}`]: () => ASSISTANCE_OFF }));
 
   expect(await screen.findByText(/^No recording leaves this installation\. This is the state at the start/)).toBeInTheDocument();
-  expect(screen.getByText(/^No text and no picture leaves this installation\. This is the state at the start/)).toBeInTheDocument();
-  expect(screen.getAllByText('Off')).toHaveLength(2);
+  expect(screen.getByText(/^No text and no picture leaves this installation for drafts of work\. This is the state at the start/)).toBeInTheDocument();
+  expect(screen.getAllByText('Off')).toHaveLength(3);
+  expect(screen.getByText('No steps are suggested, and no manual leaves this installation. Manuals can still be kept and opened.')).toBeInTheDocument();
+  expect(screen.getByRole('checkbox', { name: 'Suggest steps from manuals' })).not.toBeChecked();
   expect(screen.getByRole('checkbox', { name: 'Write down recordings' })).not.toBeChecked();
   expect(screen.getByRole('checkbox', { name: 'Draft suggestions of work' })).not.toBeChecked();
   expect(screen.getByRole('checkbox', { name: 'Send sensitive content as well' })).not.toBeChecked();
@@ -42,7 +44,7 @@ test('one kind is turned on without the other', async () => {
 
   expect(await screen.findByText('Your changes are saved.')).toBeInTheDocument();
   expect(api.sent(`PUT ${ASSISTANCE}`)).toEqual([{
-    version: 0, sendsSensitive: false,
+    version: 0, suggestsSteps: false, sendsSensitive: false,
     transcription: { isOn: true, address: 'https://speech.north.test', key: 'synthetic-key' },
     drafting: { isOn: false, address: null, key: null },
   }]);
@@ -61,6 +63,35 @@ test('no kind is turned on without an address', async () => {
   expect(screen.getByLabelText(/^Address of the server for drafts/)).toBeInvalid();
   expect(screen.getByLabelText(/^Address of the server for recordings/)).toBeValid();
   expect(api.sent(`PUT ${ASSISTANCE}`)).toEqual([]);
+});
+
+test('steps from manuals have a switch of their own and need only the server for drafts', async () => {
+  let stored = ASSISTANCE_OFF;
+  const api = server({
+    [`GET ${ASSISTANCE}`]: () => stored,
+    [`PUT ${ASSISTANCE}`]: () => {
+      stored = { ...ASSISTANCE_OFF, drafting: { ...ASSISTANCE_ON.drafting, isOn: false }, suggestsSteps: true, version: 1 };
+      return stored;
+    },
+  });
+  const { user } = await openApp(PATH, api);
+
+  await user.click(await screen.findByRole('checkbox', { name: 'Suggest steps from manuals' }));
+  await user.click(save());
+  expect(screen.getByLabelText(/^Address of the server for drafts/)).toBeInvalid();
+  expect(api.sent(`PUT ${ASSISTANCE}`)).toEqual([]);
+
+  await user.type(screen.getByLabelText(/^Address of the server for drafts/), 'https://drafts.north.test');
+  await user.click(save());
+  expect(await screen.findByText('A person can ask for steps. The manual then goes to the server for drafts.')).toBeInTheDocument();
+  expect(api.sent(`PUT ${ASSISTANCE}`)).toEqual([{
+    version: 0, suggestsSteps: true, sendsSensitive: false,
+    transcription: { isOn: false, address: null, key: null },
+    drafting: { isOn: false, address: 'https://drafts.north.test', key: null },
+  }]);
+  // The server for drafts gets manuals now, and still no work.
+  expect(screen.getByText(/^No text and no picture leaves this installation/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'All manuals' })).toHaveAttribute('href', '/manuals');
 });
 
 test('a stored key is never shown, and is kept or removed on purpose', async () => {

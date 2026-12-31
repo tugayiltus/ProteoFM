@@ -814,6 +814,8 @@ connection shows.
 - **Settings:** writing down recordings and drafting work are turned on apart. Each has its own server and key, and both are off at
   first, which the page says. A stored key is never shown, only that there is one. An address that the operator has not approved is
   refused beside its field (ADR-0080).
+- **Steps from manuals:** a switch of their own, off at first. It uses the server for drafts and needs only its address. While it is
+  off, the page says that no steps are suggested and that manuals can still be kept and opened (ADR-0086).
 - **What may leave the installation:** the page names what each server gets. Content in a sensitive category, or without a category,
   stays here until the organization allows it.
 - **API:** `GET` and `PUT /orgs/{orgId}/settings/assistance`.

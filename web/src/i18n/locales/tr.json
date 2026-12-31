@@ -6842,7 +6842,7 @@
       "title": "İş taslağı hazırlama",
       "help": "Planlamacı için bir iş önerisini doldurur. Sunucu yoksa öneriyi planlamacı kendisi doldurur.",
       "isOn": "Önerilerin kaynakları aşağıdaki sunucuya gider.",
-      "isOff": "Hiçbir metin ve resim bu kurulumun dışına çıkmaz. Başlangıçtaki durum budur.",
+      "isOff": "İş taslakları için hiçbir metin ve resim bu kurulumun dışına çıkmaz. Başlangıçtaki durum budur.",
       "turnOn": "İş önerisi taslağı hazırla",
       "address": "Taslaklar için sunucu adresi",
       "key": "Taslaklar için erişim anahtarı",
@@ -6853,7 +6853,15 @@
     "leavesRecording": "Ses kayıtları için: ses ve dili.",
     "leavesDraft": "Taslaklar için: kaynağın metni veya resmi, iş türlerinin, kategorilerin ve departmanların adları ile aynı varlığa ait önceki çözümler ve prosedürler. Kişi adları eklenmez.",
     "sendsSensitive": "Hassas içerikleri de gönder",
-    "sendsSensitiveHelp": "O zaman hassas kategorideki veya kategorisi olmayan ses kayıtları ve kaynaklar da bu kurulumun dışına çıkar. Seçilmezse burada kalırlar ve metni bir insan yazar."
+    "sendsSensitiveHelp": "O zaman hassas kategorideki veya kategorisi olmayan ses kayıtları ve kaynaklar da bu kurulumun dışına çıkar. Seçilmezse burada kalırlar ve metni bir insan yazar.",
+    "leavesManual": "Kılavuzlardan adımlar için: tek bir kılavuzun PDF dosyası ile başlığı, markası, modeli ve baskısı. Varlığınız veya kişileriniz hakkında hiçbir şey gitmez.",
+    "steps": {
+      "title": "Kılavuzlardan adımlar",
+      "help": "Bir prosedür için, her biri sayfası ve alıntısıyla birlikte adımlar önerir. Taslağa girecek adımları bir insan seçer.",
+      "isOn": "Bir kişi adım isteyebilir. Kılavuz o zaman taslaklar için olan sunucuya gider.",
+      "isOff": "Adım önerilmez ve hiçbir kılavuz bu kurulumun dışına çıkmaz. Kılavuzlar yine saklanabilir ve açılabilir.",
+      "turnOn": "Kılavuzlardan adım öner"
+    }
   },
   "recording": {
     "title": "Yazmak yerine söyle",

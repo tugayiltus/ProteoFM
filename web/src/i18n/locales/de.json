@@ -6842,7 +6842,7 @@
       "title": "Arbeiten entwerfen",
       "help": "Füllt einen Arbeitsvorschlag für die Planung aus. Ohne Server füllt die Planung ihn selbst aus.",
       "isOn": "Quellen von Vorschlägen gehen an den Server unten.",
-      "isOff": "Kein Text und kein Bild verlässt diese Installation. Das ist der Zustand am Anfang.",
+      "isOff": "Für Entwürfe von Arbeiten verlässt kein Text und kein Bild diese Installation. Das ist der Zustand am Anfang.",
       "turnOn": "Arbeitsvorschläge entwerfen lassen",
       "address": "Adresse des Servers für Entwürfe",
       "key": "Zugangsschlüssel für Entwürfe",
@@ -6853,7 +6853,15 @@
     "leavesRecording": "Für Aufnahmen: der Ton und seine Sprache.",
     "leavesDraft": "Für Entwürfe: der Text oder das Bild der Quelle, die Namen von Arbeitsarten, Kategorien und Abteilungen sowie frühere Lösungen und Verfahren derselben Anlage. Namen von Personen werden nicht hinzugefügt.",
     "sendsSensitive": "Auch sensible Inhalte senden",
-    "sendsSensitiveHelp": "Dann verlassen auch Aufnahmen und Quellen in einer sensiblen Kategorie oder ohne Kategorie diese Installation. Sonst bleiben sie hier und ein Mensch schreibt den Text."
+    "sendsSensitiveHelp": "Dann verlassen auch Aufnahmen und Quellen in einer sensiblen Kategorie oder ohne Kategorie diese Installation. Sonst bleiben sie hier und ein Mensch schreibt den Text.",
+    "leavesManual": "Für Schritte aus Handbüchern: das PDF eines Handbuchs mit Titel, Marke, Modell und Ausgabe. Nichts über Ihre Anlage oder Ihre Leute.",
+    "steps": {
+      "title": "Schritte aus Handbüchern",
+      "help": "Schlägt Schritte für ein Verfahren vor, jeden mit Seite und Zitat. Ein Mensch wählt die Schritte für einen Entwurf aus.",
+      "isOn": "Schritte können angefordert werden. Das Handbuch geht dann an den Server für Entwürfe.",
+      "isOff": "Es werden keine Schritte vorgeschlagen, und kein Handbuch verlässt diese Installation. Handbücher können weiter aufbewahrt und geöffnet werden.",
+      "turnOn": "Schritte aus Handbüchern vorschlagen"
+    }
   },
   "recording": {
     "title": "Sprechen statt tippen",

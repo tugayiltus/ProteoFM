@@ -1,6 +1,7 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import { Link } from '@astryxdesign/core/Link';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
@@ -19,6 +20,7 @@ import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 import { useOrgId } from '../assets/assets';
+import { MANUALS_ADDRESS } from '../manuals/manuals';
 import { limited } from '../procedures/textLimits';
 import { LONGEST, SERVERS, settingsKey, useAssistanceSettings, type AssistanceSettings, type ServerName } from './assistance';
 
@@ -26,7 +28,7 @@ import { LONGEST, SERVERS, settingsKey, useAssistanceSettings, type AssistanceSe
 const YES = 'true';
 const written = (value: boolean) => String(value);
 
-const valuesOf = ({ transcription, drafting, sendsSensitive }: AssistanceSettings) => ({
+const valuesOf = ({ transcription, drafting, suggestsSteps, sendsSensitive }: AssistanceSettings) => ({
   'transcription.isOn': written(transcription.isOn),
   'transcription.address': transcription.address ?? '',
   'transcription.key': '',
@@ -35,11 +37,12 @@ const valuesOf = ({ transcription, drafting, sendsSensitive }: AssistanceSetting
   'drafting.address': drafting.address ?? '',
   'drafting.key': '',
   'drafting.removesKey': written(false),
+  suggestsSteps: written(suggestsSteps),
   sendsSensitive: written(sendsSensitive),
 });
 
 type Values = ReturnType<typeof valuesOf>;
-type SwitchName = 'sendsSensitive' | `${ServerName}.${'isOn' | 'removesKey'}`;
+type SwitchName = 'suggestsSteps' | 'sendsSensitive' | `${ServerName}.${'isOn' | 'removesKey'}`;
 
 /** No key keeps the stored one, an empty key removes it. */
 const serverOf = (values: Values, server: ServerName) => ({
@@ -48,9 +51,24 @@ const serverOf = (values: Values, server: ServerName) => ({
   key: values[`${server}.removesKey`] === YES ? '' : values[`${server}.key`] || null,
 });
 
-const mandatory = (values: Values) => (
-  SERVERS.filter((server) => values[`${server}.isOn`] === YES).map((server) => `${server}.address` as const)
+/** Steps from manuals come from the server for drafts, also while that one drafts no work. */
+const isNeeded = (values: Values, server: ServerName) => (
+  values[`${server}.isOn`] === YES || (server === 'drafting' && values.suggestsSteps === YES)
 );
+const mandatory = (values: Values) => (
+  SERVERS.filter((server) => isNeeded(values, server)).map((server) => `${server}.address` as const)
+);
+
+/** Says in words whether a kind of help is on, and what that means for the data. */
+function Status({ isOn, text }: { isOn: boolean; text: string }) {
+  const { t } = useTranslation();
+  return (
+    <HStack gap={2} vAlign="center" wrap="wrap">
+      <Badge variant={isOn ? 'success' : 'neutral'} label={t(isOn ? 'assistance.on' : 'assistance.off')} />
+      <Text>{text}</Text>
+    </HStack>
+  );
+}
 
 function SettingsForm({ settings, onSaved }: { settings: AssistanceSettings; onSaved: () => void }) {
   const { t } = useTranslation();
@@ -65,6 +83,7 @@ function SettingsForm({ settings, onSaved }: { settings: AssistanceSettings; onS
         version: settings.version,
         transcription: serverOf(values, 'transcription'),
         drafting: serverOf(values, 'drafting'),
+        suggestsSteps: values.suggestsSteps === YES,
         sendsSensitive: values.sendsSensitive === YES,
       };
       await sendOnce(['assistance settings', orgId, body], (headers) => (
@@ -91,10 +110,7 @@ function SettingsForm({ settings, onSaved }: { settings: AssistanceSettings; onS
           const { isOn, hasKey } = settings[server];
           return (
             <SettingsGroup key={server} title={t(`assistance.${server}.title`)} help={t(`assistance.${server}.help`)}>
-              <HStack gap={2} vAlign="center" wrap="wrap">
-                <Badge variant={isOn ? 'success' : 'neutral'} label={t(isOn ? 'assistance.on' : 'assistance.off')} />
-                <Text>{t(`assistance.${server}.${isOn ? 'isOn' : 'isOff'}`)}</Text>
-              </HStack>
+              <Status isOn={isOn} text={t(`assistance.${server}.${isOn ? 'isOn' : 'isOff'}`)} />
               <CheckboxInput {...box(`${server}.isOn`)} label={t(`assistance.${server}.turnOn`)} />
               <TextInput
                 {...limited(field(`${server}.address`), LONGEST.address)}
@@ -111,9 +127,15 @@ function SettingsForm({ settings, onSaved }: { settings: AssistanceSettings; onS
             </SettingsGroup>
           );
         })}
+        <SettingsGroup title={t('assistance.steps.title')} help={t('assistance.steps.help')}>
+          <Status isOn={settings.suggestsSteps} text={t(settings.suggestsSteps ? 'assistance.steps.isOn' : 'assistance.steps.isOff')} />
+          <CheckboxInput {...box('suggestsSteps')} label={t('assistance.steps.turnOn')} />
+          <Link href={MANUALS_ADDRESS}>{t('manuals.all')}</Link>
+        </SettingsGroup>
         <SettingsGroup title={t('assistance.leaves')} help={t('assistance.leavesHelp')}>
           <Text>{t('assistance.leavesRecording')}</Text>
           <Text>{t('assistance.leavesDraft')}</Text>
+          <Text>{t('assistance.leavesManual')}</Text>
           <CheckboxInput {...box('sendsSensitive')} label={t('assistance.sendsSensitive')} description={t('assistance.sendsSensitiveHelp')} />
         </SettingsGroup>
         <HStack><Button label={t('common.save')} type="submit" variant="primary" isLoading={form.isPending} /></HStack>
