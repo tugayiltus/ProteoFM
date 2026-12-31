@@ -108,7 +108,7 @@ test('each open commitment leads to its order, page by page and by month', async
   const month = screen.getByRole('combobox', { name: 'Month' });
   await app.user.click(month);
   await app.user.click(await listOf(month).findByRole('option', { name: 'March', hidden: true }));
-  await waitFor(() => expect(server.asked(route).at(-1)).toMatchObject({ month: '3', facilityId: SITE.id, page: '1' }));
+  await waitFor(() => expect(Object.fromEntries(new URLSearchParams(server.asked(route).at(-1)))).toMatchObject({ month: '3', facilityId: SITE.id, page: '1' }));
   await app.user.click(screen.getByRole('button', { name: /next/i }));
-  await waitFor(() => expect(server.asked(route).at(-1)).toMatchObject({ month: '3', page: '2' }));
+  await waitFor(() => expect(Object.fromEntries(new URLSearchParams(server.asked(route).at(-1)))).toMatchObject({ month: '3', page: '2' }));
 });
