@@ -44,7 +44,7 @@ public sealed class ScannedPartTests(DatabaseFixture database) : MaterialTestBas
             TryTakeAsync(first, 1, serials: ["SN-7"]), TryTakeAsync(second, 1, serials: ["SN-7"]));
 
         Assert.Single(answers, answer => answer.Status == HttpStatusCode.OK);
-        Assert.Single(answers, answer => answer.Refusal == InUse);
+        Assert.Equal(InUse, Assert.Single(answers, answer => answer.Status != HttpStatusCode.OK).Refusal);
         Assert.Equal(4, await StockAsync());
     }
 

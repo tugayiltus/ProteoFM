@@ -77,7 +77,7 @@ export function TimeDialog({ workOrder: { id, title, timeZone }, onClose }: { wo
     // The button for other time is gone with its message. The focus goes on to the first field, which is free now.
     if (sent === null && isGivenUp.current) {
       isGivenUp.current = false;
-      document.getElementById(formId)?.querySelector('input')?.focus();
+      document.getElementById(formId)?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
     }
   }, [sent, formId]);
   const giveUp = () => {

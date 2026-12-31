@@ -214,7 +214,7 @@ public sealed class CostTests(DatabaseFixture database) : CostTestBase(database)
     }
 
     private async Task<long> PeopleAsync() => (long)(await Organization.ExecuteAsync(
-        "SELECT count(*) FROM org.memberships WHERE tenant_id = $1", Organization.Id))!;
+        "SELECT count(*) FROM identity.memberships WHERE tenant_id = $1", Organization.Id))!;
 
     /// <summary>A wrong line is taken back by a second one. Counted lines follow only their own source.</summary>
     [Fact]

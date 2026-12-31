@@ -48,7 +48,9 @@ test('the expected cost is named an estimate, the document opens and the vendor 
   await openApp(PAGE, work());
   await table();
   expect(screen.getByText(/TRY\s450\.00\. This is no real cost and counts in no total\./)).toBeVisible();
-  expect(screen.getByRole('link', { name: MANUAL.name })).toHaveAttribute('href', expect.stringContaining(MANUAL.id));
+  // The files of the work can name the same document again.
+  const document = screen.getByRole('definition', { name: (_name, element) => element.textContent === MANUAL.name });
+  expect(within(document).getByRole('link', { name: MANUAL.name })).toHaveAttribute('href', expect.stringContaining(MANUAL.id));
   expect(screen.getByText('Usual vendor')).toBeVisible();
 });
 

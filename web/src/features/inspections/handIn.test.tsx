@@ -64,7 +64,7 @@ test('a step with a manual asks for a confirmation, which says that it proves no
   expect(await pressure.findByText(/^Looked at by Can Demir, /)).toBeInTheDocument();
   expect(api.sent(`PUT ${ONE}/reviews/${PRESSURE}`)).toEqual([{ documentId: MANUAL.id, videoId: null }]);
   expect(pressure.queryByRole('button', { name: 'I have looked at it' })).not.toBeInTheDocument();
-  await waitFor(() => expect(screen.getByRole('group', { name: 'Pressure' })).toHaveFocus());
+  await waitFor(() => expect(pressure.getByRole('spinbutton')).toHaveFocus());
   await user.click(screen.getByRole('button', { name: 'Hand in the inspection' }));
   expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
 });

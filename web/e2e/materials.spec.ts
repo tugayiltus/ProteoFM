@@ -6,7 +6,7 @@ import { SEAL_CHANGE, WORK_MATERIALS } from '../test/materials';
 import { SERIAL_OUT, SMALL_SEAL, STOCK } from '../test/parts';
 import { administrator, NORTH } from '../test/people';
 import { procedureServer } from '../test/procedures';
-import { REQUESTS, SHORTAGE } from '../test/purchasing';
+import { ASKING, onPurchases, REQUESTS, SHORTAGE } from '../test/purchasing';
 import { PUMP_CARE, SUBMITTED } from '../test/vendors';
 import { MEASURED, PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, NARROW_SCREEN, open, server } from './app';
@@ -46,7 +46,8 @@ test('a template says on a phone what new work needs', async ({ page }) => {
 });
 
 test('work says on a phone what is missing and leads to a request that is filled in', async ({ page }) => {
-  const api = server().on({
+  const api = onPurchases(server()).on({
+    'GET /me': administrator({ permissions: ASKING }),
     [`GET ${WORK}/materials`]: () => WORK_MATERIALS,
     [`GET ${WORK}/purchase-needs`]: () => [SHORTAGE],
   });
