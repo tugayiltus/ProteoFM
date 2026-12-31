@@ -16,14 +16,23 @@ internal static class CleaningQueries
             $"SELECT 1 FROM org.cleaning_rounds WHERE round_id = {roundId} FOR UPDATE", cancellationToken);
 
     /// <summary>The program of the cleaning round to which an inspection belongs, or null for every other inspection.</summary>
-    public static Task<Guid?> CleaningProgramOfAsync(
-        this ProteoDbContext context, Guid? inspectionId, CancellationToken cancellationToken) => (
-        from inspection in context.Inspections
-        where inspection.Id == inspectionId
-        join checkpoint in context.InspectionRoundCheckpoints on inspection.RoundCheckpointId equals checkpoint.Id
-        join round in context.InspectionRounds on checkpoint.RoundId equals round.Id
-        where context.CleaningRounds.Any(cleaning => cleaning.RoundId == round.Id)
-        select (Guid?)round.ProgramId).SingleOrDefaultAsync(cancellationToken);
+    public static async Task<Guid?> CleaningProgramOfAsync(
+        this ProteoDbContext context, Guid? inspectionId, CancellationToken cancellationToken)
+    {
+        // The worker opens findings without an inspection, and it may not look for one.
+        if (inspectionId is null)
+        {
+            return null;
+        }
+
+        return await (
+            from inspection in context.Inspections
+            where inspection.Id == inspectionId
+            join checkpoint in context.InspectionRoundCheckpoints on inspection.RoundCheckpointId equals checkpoint.Id
+            join round in context.InspectionRounds on checkpoint.RoundId equals round.Id
+            where context.CleaningRounds.Any(cleaning => cleaning.RoundId == round.Id)
+            select (Guid?)round.ProgramId).SingleOrDefaultAsync(cancellationToken);
+    }
 
     /// <summary>Whether the work of a follow-up still goes on.</summary>
     public static Task<bool> IsWorkOpenAsync(

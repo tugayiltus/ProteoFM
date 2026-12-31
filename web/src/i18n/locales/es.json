@@ -7014,6 +7014,7 @@
     "record": "Registro",
     "openRecord": "Abrir el registro del {{day}}",
     "startRecord": "Introducir el registro del {{day}}",
+    "startRecordShort": "Introducir el registro",
     "breaches": "Incumplimientos",
     "breachesHelp": "Cada incumplimiento abre un solo caso, que se trabaja con los hallazgos.",
     "noBreaches": "No hay incumplimientos.",

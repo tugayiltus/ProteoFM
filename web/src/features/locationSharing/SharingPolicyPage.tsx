@@ -111,15 +111,18 @@ export default function SharingPolicyPage() {
   // The button that withdrew the decision is gone with it.
   useFocusAfter(isOn);
   const refresh = () => client.invalidateQueries({ queryKey: sharingPolicyKey(orgId) });
-  const decided = async (decision: Decision) => {
-    setLast(decision);
+  const published = async () => {
+    setLast('published');
     await refresh();
   };
   const withdraw = async () => {
     await unwrap(api.DELETE('/api/v1/orgs/{orgId}/location-sharing-policy', {
       params: { path: { orgId }, query: { number: data?.number ?? 0 } },
     }));
-    await decided('withdrawn');
+    setLast('withdrawn');
+    // Not awaited: the question closes first and gives the focus back to its button. If both went at once, the focus
+    // would fall to the start of the page instead of the title.
+    void refresh();
   };
   return (
     <Page title={t('nav.sharingPolicy')}>
@@ -137,7 +140,7 @@ export default function SharingPolicyPage() {
       )}
       <Text>{t('sharing.policyHelp')}</Text>
       {/* The form starts again with the decision that counts, also after somebody else has made a new one. */}
-      {data && <PolicyForm key={data.number} policy={data} onPublished={() => decided('published')} onReload={() => void refresh()} />}
+      {data && <PolicyForm key={data.number} policy={data} onPublished={published} onReload={() => void refresh()} />}
       {isOn && (
         <SettingsGroup title={t('sharing.withdraw')} help={t('sharing.withdrawHelp')}>
           <HStack>

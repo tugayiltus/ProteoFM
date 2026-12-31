@@ -6918,6 +6918,7 @@
     "record": "Record",
     "openRecord": "Open the record of {{day}}",
     "startRecord": "Enter the record of {{day}}",
+    "startRecordShort": "Enter the record",
     "breaches": "Breaches",
     "breachesHelp": "Each breach opens one case, which is worked on with the findings.",
     "noBreaches": "There are no breaches.",
