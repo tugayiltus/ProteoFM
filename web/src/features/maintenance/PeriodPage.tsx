@@ -96,7 +96,7 @@ export default function PeriodPage() {
       title={period ? t('maintenance.periodOf', { name: period.title, day: day(period.periodOn) }) : t('maintenance.period')}
       actions={(
         <>
-          {period && canMove(period.status) && <Button label={t('maintenance.move')} variant="primary" onClick={() => setIsMoving(true)} />}
+          {period?.status && canMove(period.status) && <Button label={t('maintenance.move')} variant="primary" onClick={() => setIsMoving(true)} />}
           <Link href={planAddress(id)}>{t('maintenance.back')}</Link>
           <Link href={CALENDAR_ADDRESS}>{t('maintenance.calendar')}</Link>
         </>
