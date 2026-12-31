@@ -414,7 +414,7 @@ connection shows.
 - **Effectiveness:** availability, performance, quality and their product for chosen days. When one part is missing no figure is shown and the part
   is named. A performance above 100 % stays as it is, with a hint to check the ideal rate.
 - **Records:** time, planned time, amounts and ideal rate. An unknown amount is called unknown, never zero. A withdrawn record stays with its reason.
-- **Tests:** `production.test.tsx`, `screens.spec.ts`.
+- **Tests:** `production.test.tsx`, `intervals.spec.ts`, `screens.spec.ts`.
 
 ## `/assets/:id/signals` Signals of one asset
 
