@@ -7,11 +7,12 @@ import { FakeApi, problem } from '../../../test/fakeApi';
 import { OTHER_SITE, TREE } from '../../../test/locations';
 import { COLD_STORE, onMeasurements } from '../../../test/measurements';
 import { BORA } from '../../../test/members';
-import { CYCLES, onMeters } from '../../../test/meters';
+import { CYCLES, METERS, onMeters } from '../../../test/meters';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry, listOf, rowOf } from '../../../test/queries';
 import en from '../../i18n/locales/en.json';
+import { LARGEST_ANSWER } from '../assets/RecordPicker';
 import type { SampleResult } from './channels';
 
 const PLANNER = ['ViewLocations', 'ViewTeams', 'ViewAssets', 'ViewWorkOrders', 'ManageWorkOrders'] as const;
@@ -65,6 +66,15 @@ test('the site in the address limits the list, and an empty list says so', async
 test('a person without the right to see assets does not get the pages', async () => {
   await openApp('/channels', serverFor(['ViewLocations']).on({ [`GET ${CHANNELS}`]: () => problem(403, 'forbidden') }));
   await expectAlert('You are not allowed to do this.');
+});
+
+test('a page full of meters still leaves room for the measurements', async () => {
+  const items = Array.from({ length: LARGEST_ANSWER }, (_, index) => ({ ...CYCLES.meter, id: `meter-${index}`, name: `Counter ${index + 1}` }));
+  const server = serverFor(PLANNER).on({ [`GET ${METERS}`]: () => ({ items, total: items.length }) });
+  const app = await openApp('/channels/new', server);
+  await app.user.click(await screen.findByRole('combobox', { name: /^Meter/ }));
+  expect(await screen.findByRole('option', { name: 'Counter 1, cycles', hidden: true })).toBeInTheDocument();
+  expect(screen.getByRole('option', { name: 'Cold store temperature, °C', hidden: true })).toBeInTheDocument();
 });
 
 test('a planner connects a machine to a meter', async () => {
