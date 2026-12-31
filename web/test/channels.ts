@@ -141,6 +141,9 @@ export const COLD_SERIES: Schemas['Series'] = {
   ],
 };
 
+/** Nobody measured the heat of the motor in this time. */
+const HEAT_SERIES: Schemas['Series'] = { ...COLD_SERIES, meter: meterOf(HEAT), parts: [] };
+
 /** A submeter of the pump, and a second site whose values are incomplete. */
 export const ENERGY: Schemas['EnergyReport'] = {
   from: '2026-12-01', to: '2026-12-07', unit: 'kWh',
@@ -168,6 +171,7 @@ export function onChannels(api: FakeApi) {
     [`GET /orgs/${NORTH.id}/energy`]: () => ENERGY,
     [`GET ${METERS}/${CYCLES.meter.id}/series`]: () => CYCLES_SERIES,
     [`GET ${METERS}/${COLD_STORE.measurement.id}/series`]: () => COLD_SERIES,
+    [`GET ${METERS}/${HEAT.meter.id}/series`]: () => HEAT_SERIES,
   });
   for (const one of ALL_CHANNELS) {
     api.on({
