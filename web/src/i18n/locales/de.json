@@ -264,7 +264,8 @@
     "assistance": "Maschinelle Hilfe",
     "suggestions": "Vorschläge",
     "risks": "Risiken",
-    "intervals": "Vorschläge für Intervalle"
+    "intervals": "Vorschläge für Intervalle",
+    "analyses": "Fehleranalysen"
   },
   "home": {
     "title": "Übersicht",
@@ -2952,6 +2953,38 @@
     "criticalHelp": "Ohne gewählten Zeitraum gelten die Zahlen für die letzten 30 Tage.",
     "days_one": "{{count}} Tag",
     "days_other": "{{count}} Tage"
+  },
+  "analyses": {
+    "title": "Fehleranalysen",
+    "help": "Jeder Eintrag sagt, wie eine Anlage ausfallen kann, was daraus folgt und was dagegen getan wird. Drei Bewertungen von 1 bis 10 werden multipliziert. Das Produkt ordnet nur die Einträge und ist keine Wahrscheinlichkeit.",
+    "add": "Analyse hinzufügen",
+    "changeTitle": "Analyse ändern: {{name}}",
+    "none": "Keine Analyse passt zu diesen Filtern.",
+    "wholeCategory": "Alle der Kategorie {{name}}",
+    "target": "Gilt für",
+    "oneAsset": "Eine Anlage",
+    "oneCategory": "Alle Anlagen einer Kategorie",
+    "effect": "Folge",
+    "cause": "Ursache",
+    "control": "Maßnahme",
+    "controlHelp": "Was den Ausfall heute verhindert oder entdeckt. Leer lassen, wenn es nichts gibt.",
+    "noControl": "Keine Maßnahme",
+    "severity": "Schwere",
+    "severityHelp": "1: kaum bemerkt. 10: gefährlich.",
+    "occurrence": "Auftreten",
+    "occurrenceHelp": "1: fast nie. 10: immer wieder.",
+    "detection": "Entdeckung",
+    "detectionHelp": "1: sicher rechtzeitig bemerkt. 10: vorher nicht zu bemerken.",
+    "product": "Rang",
+    "ratings": "Schwere {{severity}}, Auftreten {{occurrence}}, Entdeckung {{detection}}",
+    "state": "Stand",
+    "reason": "Grund der Änderung",
+    "history": "Verlauf",
+    "historyTitle": "Verlauf: {{name}}",
+    "now": "Jetzt",
+    "until": "Bis {{time}}",
+    "changedBy": "Geändert von {{name}}: {{reason}}",
+    "unchanged": "Diese Analyse wurde noch nicht geändert."
   },
   "intervals": {
     "title": "Vorschläge für Intervalle",

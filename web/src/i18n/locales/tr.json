@@ -264,7 +264,8 @@
     "assistance": "Makine yardımı",
     "suggestions": "Öneriler",
     "risks": "Riskler",
-    "intervals": "Aralık önerileri"
+    "intervals": "Aralık önerileri",
+    "analyses": "Arıza analizleri"
   },
   "home": {
     "title": "Genel bakış",
@@ -2952,6 +2953,38 @@
     "criticalHelp": "Dönem seçilmezse sayılar son 30 günü kapsar.",
     "days_one": "{{count}} gün",
     "days_other": "{{count}} gün"
+  },
+  "analyses": {
+    "title": "Arıza analizleri",
+    "help": "Her kayıt bir varlığın nasıl arızalanabileceğini, sonucunu ve buna karşı ne yapıldığını söyler. 1 ile 10 arası üç puan çarpılır. Çarpım yalnızca kayıtları sıralar, bir olasılık değildir.",
+    "add": "Analiz ekle",
+    "changeTitle": "Analizi değiştir: {{name}}",
+    "none": "Bu filtrelere uyan analiz yok.",
+    "wholeCategory": "{{name}} kategorisinin tümü",
+    "target": "Kapsamı",
+    "oneAsset": "Bir varlık",
+    "oneCategory": "Bir kategorinin tüm varlıkları",
+    "effect": "Etki",
+    "cause": "Sebep",
+    "control": "Önlem",
+    "controlHelp": "Bugün arızayı önleyen veya bulan şey. Yoksa boş bırakın.",
+    "noControl": "Önlem yok",
+    "severity": "Ağırlık",
+    "severityHelp": "1: neredeyse fark edilmez. 10: tehlikeli.",
+    "occurrence": "Sıklık",
+    "occurrenceHelp": "1: neredeyse hiç. 10: sürekli tekrar eder.",
+    "detection": "Fark edilme",
+    "detectionHelp": "1: zamanında kesin fark edilir. 10: olmadan önce fark edilmez.",
+    "product": "Sıra değeri",
+    "ratings": "Ağırlık {{severity}}, sıklık {{occurrence}}, fark edilme {{detection}}",
+    "state": "Durum",
+    "reason": "Değişiklik nedeni",
+    "history": "Geçmiş",
+    "historyTitle": "Geçmiş: {{name}}",
+    "now": "Şimdi",
+    "until": "{{time}} tarihine kadar",
+    "changedBy": "Değiştiren {{name}}: {{reason}}",
+    "unchanged": "Bu analiz henüz değiştirilmedi."
   },
   "intervals": {
     "title": "Aralık önerileri",

@@ -2277,6 +2277,15 @@ connection shows.
   reject this proposal and to ask for a new one, and it leaves out the button.
 - **Tests:** `intervals.test.tsx`, `intervals.spec.ts`, `screens.spec.ts`.
 
+## `/reliability/analyses` Failure analyses
+
+- **Who:** `ViewAssets`. Adding and changing need `ManageAssets` in the site of the asset, and for the whole organization when the analysis is
+  about a category.
+- **Shows:** kind of failure, asset or category, effect, cause, control and three ratings. Their product orders the list and is no probability.
+- **Filters:** site, asset, category and state. With an asset the list also holds what is said about its category.
+- **Dialogs:** a new analysis, a change with its reason, and the history with the values before each change.
+- **Tests:** `analyses.test.tsx`, `screens.spec.ts`.
+
 ## `/machine-codes` Codes of machines
 
 - **Shows:** code with its system, meaning, what it opens, work type, category and priority. "Without a meaning" is a word. The page says

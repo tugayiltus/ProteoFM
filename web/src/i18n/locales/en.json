@@ -264,7 +264,8 @@
     "assistance": "Machine help",
     "suggestions": "Suggestions",
     "risks": "Risks",
-    "intervals": "Interval proposals"
+    "intervals": "Interval proposals",
+    "analyses": "Failure analyses"
   },
   "home": {
     "title": "Overview",
@@ -2952,6 +2953,38 @@
     "criticalHelp": "Without a chosen period the figures cover the last 30 days.",
     "days_one": "{{count}} day",
     "days_other": "{{count}} days"
+  },
+  "analyses": {
+    "title": "Failure analyses",
+    "help": "Each entry says how an asset can fail, what follows and what is done about it. Three ratings from 1 to 10 are multiplied. The product only puts the entries in order and is no probability.",
+    "add": "Add an analysis",
+    "changeTitle": "Change the analysis: {{name}}",
+    "none": "No analysis matches these filters.",
+    "wholeCategory": "All of the category {{name}}",
+    "target": "Applies to",
+    "oneAsset": "One asset",
+    "oneCategory": "All assets of a category",
+    "effect": "Effect",
+    "cause": "Cause",
+    "control": "Control",
+    "controlHelp": "What prevents or finds the failure today. Leave it empty when nothing does.",
+    "noControl": "No control",
+    "severity": "Severity",
+    "severityHelp": "1: hardly noticed. 10: dangerous.",
+    "occurrence": "Occurrence",
+    "occurrenceHelp": "1: almost never. 10: again and again.",
+    "detection": "Detection",
+    "detectionHelp": "1: noticed in time for sure. 10: not noticed before it happens.",
+    "product": "Order",
+    "ratings": "Severity {{severity}}, occurrence {{occurrence}}, detection {{detection}}",
+    "state": "State",
+    "reason": "Reason for the change",
+    "history": "History",
+    "historyTitle": "History: {{name}}",
+    "now": "Now",
+    "until": "Until {{time}}",
+    "changedBy": "Changed by {{name}}: {{reason}}",
+    "unchanged": "This analysis has not been changed yet."
   },
   "intervals": {
     "title": "Interval proposals",

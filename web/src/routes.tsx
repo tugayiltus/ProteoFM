@@ -201,6 +201,7 @@ export const routes: RouteObject[] = [
           { path: '/reliability/risks/:id', lazy: page(() => import('./features/reliability/RiskPage')) },
           { path: '/reliability/intervals', lazy: page(() => import('./features/reliability/ProposalsPage')) },
           { path: '/reliability/intervals/:id', lazy: page(() => import('./features/reliability/ProposalPage')) },
+          { path: '/reliability/analyses', lazy: page(() => import('./features/reliability/AnalysesPage')) },
           { path: '/machine-codes', lazy: page(() => import('./features/machines/MachineCodesPage')) },
           { path: '/machine-devices', lazy: page(() => import('./features/machines/MachineDevicesPage')) },
           { path: '/machine-events', lazy: page(() => import('./features/machines/MachineEventsPage')) },

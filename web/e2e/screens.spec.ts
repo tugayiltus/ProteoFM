@@ -133,6 +133,7 @@ const PRIVATE = [
   '/machine-events', '/machine-events?review=open',
   '/reliability', '/reliability?kind=FailureTrend&confidence=Low&state=ended&page=2', ...ALL_RISKS.map(({ id }) => `/reliability/risks/${id}`),
   '/reliability/intervals', '/reliability/intervals?state=Rejected&page=2', ...ALL_PROPOSALS.map(({ id }) => `/reliability/intervals/${id}`),
+  '/reliability/analyses', '/reliability/analyses?state=inactive&page=2',
   '/energy', '/channels', '/channels/new', ...[COUNTING, BY_HAND, SILENT].map(({ channel }) => `/channels/${channel.id}`),
   `/channels/${COUNTING.channel.id}/edit`,
   '/measurements', '/measurements?search=cold&alarm=yes&from=2026-12-01', '/measurements/new', `/measurements/new?location=${BUILDING.id}`,

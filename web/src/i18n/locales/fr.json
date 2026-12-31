@@ -264,7 +264,8 @@
     "assistance": "Aide automatique",
     "suggestions": "Propositions",
     "risks": "Risques",
-    "intervals": "Propositions d’intervalle"
+    "intervals": "Propositions d’intervalle",
+    "analyses": "Analyses des défaillances"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -2980,6 +2981,38 @@
     "days_one": "{{count}} jour",
     "days_other": "{{count}} jours",
     "days_many": "{{count}} jours"
+  },
+  "analyses": {
+    "title": "Analyses des défaillances",
+    "help": "Chaque entrée dit comment un équipement peut tomber en panne, ce qui s’ensuit et ce qui est fait contre cela. Trois notes de 1 à 10 sont multipliées. Le produit sert seulement à classer les entrées, ce n’est pas une probabilité.",
+    "add": "Ajouter une analyse",
+    "changeTitle": "Modifier l’analyse : {{name}}",
+    "none": "Aucune analyse ne correspond à ces filtres.",
+    "wholeCategory": "Tous ceux de la catégorie {{name}}",
+    "target": "S’applique à",
+    "oneAsset": "Un équipement",
+    "oneCategory": "Tous les équipements d’une catégorie",
+    "effect": "Effet",
+    "cause": "Cause",
+    "control": "Contrôle",
+    "controlHelp": "Ce qui évite ou détecte la panne aujourd’hui. Laissez vide s’il n’y a rien.",
+    "noControl": "Aucun contrôle",
+    "severity": "Gravité",
+    "severityHelp": "1 : à peine remarqué. 10 : dangereux.",
+    "occurrence": "Fréquence",
+    "occurrenceHelp": "1 : presque jamais. 10 : sans cesse.",
+    "detection": "Détection",
+    "detectionHelp": "1 : remarqué à temps à coup sûr. 10 : impossible à remarquer avant.",
+    "product": "Rang",
+    "ratings": "Gravité {{severity}}, fréquence {{occurrence}}, détection {{detection}}",
+    "state": "État",
+    "reason": "Raison de la modification",
+    "history": "Historique",
+    "historyTitle": "Historique : {{name}}",
+    "now": "Maintenant",
+    "until": "Jusqu’au {{time}}",
+    "changedBy": "Modifié par {{name}} : {{reason}}",
+    "unchanged": "Cette analyse n’a pas encore été modifiée."
   },
   "intervals": {
     "title": "Propositions d’intervalle",

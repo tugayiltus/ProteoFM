@@ -46,7 +46,7 @@ const PAGES = [
   '/purchasing/orders', '/purchasing/orders/0199b3a0-0000-7000-8000-00000000c501', '/purchasing/orders/0199b3a0-0000-7000-8000-00000000c501/edit',
   '/meters', '/meters/new', `/meters/${CYCLES.meter.id}`, `/meters/${CYCLES.meter.id}/edit`,
   '/machine-codes', '/machine-devices', '/machine-events',
-  '/reliability', `/reliability/risks/${WARM.id}`, '/reliability/intervals', `/reliability/intervals/${PROPOSED.id}`,
+  '/reliability', `/reliability/risks/${WARM.id}`, '/reliability/intervals', `/reliability/intervals/${PROPOSED.id}`, '/reliability/analyses',
   '/energy', '/channels', '/channels/new', `/channels/${COUNTING.channel.id}`, `/channels/${COUNTING.channel.id}/edit`,
   '/measurements', '/measurements/new', `/measurements/${COLD_STORE.measurement.id}`, `/measurements/${COLD_STORE.measurement.id}/edit`,
   '/security/patrols', `/security/patrols/${WAITING_PATROL.id}`, '/security/routes', '/security/routes/new', `/security/routes/${NIGHT_ROUTE.id}`,

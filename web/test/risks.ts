@@ -1,10 +1,11 @@
 import type { components } from '../src/api/schema';
 import { BOOSTER, MOTOR } from './assets';
+import { PUMP } from './categories';
 import { COUNTING } from './channels';
 import type { Handler } from './fakeApi';
 import { ACTIVE_PLAN } from './maintenance';
 import { NORTH } from './people';
-import { STANDING } from './reliability';
+import { BLOCKED, SEAL_LEAK, STANDING } from './reliability';
 import { PUMP_CHECK } from './workOrders';
 
 type Schemas = components['schemas'];
@@ -112,6 +113,25 @@ export const REJECTED: Proposal = {
 export const ALL_PROPOSALS = [PROPOSED, REJECTED];
 export const PROPOSALS = `${ORG}/interval-proposals`;
 
+type Analysis = Schemas['FailureAnalysisItem'];
+
+export const LEAK_OF_PUMP: Analysis = {
+  id: id('f301'), asset: WARM.asset, categoryId: null, categoryName: null, failureModeId: SEAL_LEAK.id, failureMode: SEAL_LEAK.name,
+  rating: { effect: 'Water on the floor', cause: 'The seal is worn', control: 'Look at the seal each month', severity: 6, occurrence: 5, detection: 4 },
+  productOfRatings: 120, isActive: true, createdBy: 'Ada Yılmaz', createdAt: '2026-12-01T09:00:00Z', version: 3,
+};
+/** What is said about a whole category, by a person who has left. Nothing is done about it yet. */
+export const BLOCK_OF_PUMPS: Analysis = {
+  id: id('f302'), asset: null, categoryId: PUMP.id, categoryName: PUMP.name, failureModeId: BLOCKED.id, failureMode: BLOCKED.name,
+  rating: { effect: 'No water', cause: 'Leaves in the inlet', control: null, severity: 8, occurrence: 2, detection: 3 },
+  productOfRatings: 48, isActive: false, createdBy: null, createdAt: '2026-11-01T09:00:00Z', version: 1,
+};
+export const ANALYSES = `${ORG}/failure-analyses`;
+export const LEAK_CHANGE: Schemas['FailureAnalysisChangeItem'] = {
+  id: id('f311'), rating: { ...LEAK_OF_PUMP.rating, control: null, detection: 9 }, productOfRatings: 270, isActive: true,
+  reason: 'A monthly look was agreed', changedBy: null, changedAt: '2026-12-10T09:00:00Z',
+};
+
 export function riskAnswers(): Record<string, Handler> {
   return {
     [`GET ${RISKS}`]: () => ({ items: ALL_RISKS, total: 60 }),
@@ -119,6 +139,8 @@ export function riskAnswers(): Record<string, Handler> {
     [healthRoute(MOTOR.id)]: () => HEALTH_OF_MOTOR,
     [reviewRoute(BOOSTER.id)]: () => REVIEW,
     [reviewRoute(MOTOR.id)]: () => ({ ...REVIEW, asset: NOISY.asset }),
+    [`GET ${ANALYSES}`]: () => ({ items: [LEAK_OF_PUMP, BLOCK_OF_PUMPS], total: 60 }),
+    [`GET ${ANALYSES}/${LEAK_OF_PUMP.id}/history`]: () => ({ items: [LEAK_CHANGE], total: 1 }),
     [`GET ${PROPOSALS}`]: () => ({ items: ALL_PROPOSALS, total: 60 }),
     ...Object.fromEntries(ALL_PROPOSALS.map((proposal) => [`GET ${PROPOSALS}/${proposal.id}`, () => proposal])),
     ...Object.fromEntries(ALL_RISKS.map((risk) => [`GET ${RISKS}/${risk.id}`, () => risk])),

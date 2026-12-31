@@ -264,7 +264,8 @@
     "assistance": "Ayuda automática",
     "suggestions": "Propuestas",
     "risks": "Riesgos",
-    "intervals": "Propuestas de intervalo"
+    "intervals": "Propuestas de intervalo",
+    "analyses": "Análisis de fallos"
   },
   "home": {
     "title": "Resumen",
@@ -2980,6 +2981,38 @@
     "days_one": "{{count}} día",
     "days_other": "{{count}} días",
     "days_many": "{{count}} días"
+  },
+  "analyses": {
+    "title": "Análisis de fallos",
+    "help": "Cada entrada dice cómo puede fallar un activo, qué ocurre después y qué se hace contra ello. Se multiplican tres valoraciones de 1 a 10. El producto solo ordena las entradas y no es una probabilidad.",
+    "add": "Añadir un análisis",
+    "changeTitle": "Cambiar el análisis: {{name}}",
+    "none": "Ningún análisis coincide con estos filtros.",
+    "wholeCategory": "Todos los de la categoría {{name}}",
+    "target": "Se aplica a",
+    "oneAsset": "Un activo",
+    "oneCategory": "Todos los activos de una categoría",
+    "effect": "Efecto",
+    "cause": "Causa",
+    "control": "Control",
+    "controlHelp": "Lo que hoy evita o detecta el fallo. Déjelo vacío si no hay nada.",
+    "noControl": "Sin control",
+    "severity": "Gravedad",
+    "severityHelp": "1: apenas se nota. 10: peligroso.",
+    "occurrence": "Frecuencia",
+    "occurrenceHelp": "1: casi nunca. 10: una y otra vez.",
+    "detection": "Detección",
+    "detectionHelp": "1: se nota a tiempo con seguridad. 10: no se nota antes de que ocurra.",
+    "product": "Orden",
+    "ratings": "Gravedad {{severity}}, frecuencia {{occurrence}}, detección {{detection}}",
+    "state": "Estado",
+    "reason": "Motivo del cambio",
+    "history": "Historial",
+    "historyTitle": "Historial: {{name}}",
+    "now": "Ahora",
+    "until": "Hasta {{time}}",
+    "changedBy": "Cambiado por {{name}}: {{reason}}",
+    "unchanged": "Este análisis todavía no se ha cambiado."
   },
   "intervals": {
     "title": "Propuestas de intervalo",

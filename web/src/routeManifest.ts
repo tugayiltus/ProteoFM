@@ -170,6 +170,7 @@ export const routePaths = [
   '/reliability/risks/:id',
   '/reliability/intervals',
   '/reliability/intervals/:id',
+  '/reliability/analyses',
   '/machine-codes',
   '/machine-devices',
   '/machine-events',

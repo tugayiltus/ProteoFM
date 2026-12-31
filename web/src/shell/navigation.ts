@@ -89,6 +89,7 @@ import { PARTS_ADDRESS, QUICK_PARTS_ADDRESS, WAREHOUSES_ADDRESS } from '../featu
 import { canReadProcedures, FORMS_ADDRESS, PROCEDURES_ADDRESS } from '../features/procedures/procedures';
 import { canSeeRequests, ORDERS_ADDRESS, PURCHASING_ADDRESS } from '../features/purchasing/purchasing';
 import { HOLDS_ADDRESS } from '../features/quality/holds';
+import { ANALYSES_ADDRESS } from '../features/reliability/analyses';
 import { PROPOSALS_ADDRESS } from '../features/reliability/proposals';
 import { RISKS_ADDRESS } from '../features/reliability/risks';
 import { CATALOGUE_ADDRESS } from '../features/reportCatalogue/catalogue';
@@ -238,6 +239,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     groups[0]?.items.push({ href: '/machine-events', text: 'machineEvents', icon: SignalIcon });
     groups[0]?.items.push({ href: '/energy', text: 'energy', icon: LightBulbIcon });
     groups[0]?.items.push({ href: RISKS_ADDRESS, text: 'risks', icon: ExclamationTriangleIcon });
+    groups[0]?.items.push({ href: ANALYSES_ADDRESS, text: 'analyses', icon: ExclamationTriangleIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ViewAssets')) {
