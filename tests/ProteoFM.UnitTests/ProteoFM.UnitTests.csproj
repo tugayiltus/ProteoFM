@@ -4,6 +4,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../out-of-scope.json" Link="out-of-scope.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../openapi-baseline.json" Link="openapi-baseline.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/src/api/openapi.json" Link="openapi.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
