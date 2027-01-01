@@ -20,8 +20,8 @@ namespace ProteoFM.IntegrationTests;
 /// the stock and the planned reports of every organization.
 /// </summary>
 [Collection(nameof(RunsAlone))]
-public sealed class SupplyStoryTests(DatabaseFixture database, MailFixture mail)
-    : AnnualBudgetTestBase(database), IClassFixture<MailFixture>
+public sealed class SupplyStoryTests(DatabaseFixture database, MailFixture mail, StorageFixture storage)
+    : AnnualBudgetTestBase(database), IClassFixture<MailFixture>, IClassFixture<StorageFixture>
 {
     private const string Schedules = "report-schedules";
     private const string Runs = "report-runs";
@@ -38,7 +38,7 @@ public sealed class SupplyStoryTests(DatabaseFixture database, MailFixture mail)
     private Person reader = null!;
 
     protected override IReadOnlyDictionary<string, string?> Settings =>
-        new Dictionary<string, string?> { ["Federation:ApprovedHosts:30"] = TranslationHost };
+        new Dictionary<string, string?>(storage.Settings) { ["Federation:ApprovedHosts:30"] = TranslationHost };
 
     public override async ValueTask InitializeAsync()
     {
@@ -372,12 +372,16 @@ public sealed class SupplyStoryTests(DatabaseFixture database, MailFixture mail)
         return [.. told.Order()];
     }
 
-    /// <summary>Everything that the worker does for this story: it compares the stock, starts what is planned and delivers.</summary>
+    /// <summary>
+    /// Everything that the worker does for this story: it compares the stock, starts what is planned and delivers. The record of
+    /// the closed work goes into the file store.
+    /// </summary>
     private async Task WorkAsync()
     {
         var services = new ServiceCollection()
             .AddSingleton<IConfiguration>(new ConfigurationBuilder()
-                .AddInMemoryCollection(Database.WorkerSettings).AddInMemoryCollection(mail.Settings).Build())
+                .AddInMemoryCollection(Database.WorkerSettings).AddInMemoryCollection(mail.Settings)
+                .AddInMemoryCollection(storage.Settings).Build())
             .AddLogging()
             .AddSingleton<TimeProvider>(Api.Clock)
             .AddProteoModules()

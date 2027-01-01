@@ -4397,7 +4397,7 @@ internal static class RowLevelSecurity
             USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
         GRANT SELECT, INSERT, UPDATE (ends_on, file_id, replaced_by_id, withdrawn_at, withdrawal_reason, version)
             ON org.manuals TO proteofm_api;
-        GRANT SELECT ON org.manuals TO proteofm_worker;
+        GRANT SELECT, UPDATE (file_id) ON org.manuals TO proteofm_worker;
 
         ALTER TABLE org.manual_suggestions ENABLE ROW LEVEL SECURITY;
         ALTER TABLE org.manual_suggestions FORCE ROW LEVEL SECURITY;

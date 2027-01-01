@@ -21,7 +21,7 @@ const WITHOUT_RULES: readonly [RegExp, Reply][] = [
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/field-conditions$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/last-controls$/, []],
   // Hardly any work begins with a recording.
-  [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/transcript$/, problem(404, 'not_found')],
+  [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/transcript$/, undefined],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/support-requests$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/vendor-jobs$/, []],
   [
@@ -113,8 +113,8 @@ export class FakeApi {
     const isFile = type !== null && type !== 'application/json';
     const body: unknown = isFile ? { type, text } : text === '' ? undefined : JSON.parse(text);
     this.calls.push({ route, query: url.search.slice(1), body, headers: request.headers });
-    const usual = WITHOUT_RULES.find(([pattern]) => pattern.test(route))?.[1];
-    const handler = this.routes.get(route) ?? (usual && (() => usual));
+    const usual = WITHOUT_RULES.find(([pattern]) => pattern.test(route));
+    const handler = this.routes.get(route) ?? (usual && (() => usual[1]));
     if (!handler) {
       throw new Error(`The test has no answer for ${route}`);
     }

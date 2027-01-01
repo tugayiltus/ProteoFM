@@ -169,11 +169,14 @@ public sealed class MachineDataStoryTests(DatabaseFixture database) : MachineTes
         Assert.Equal((1, 1), (await CountDowntimesAsync(), await CountWorkAsync()));
     }
 
-    /// <summary>The samples are over by now. Only their sums stay.</summary>
+    /// <summary>The samples are over by now. Only their sums stay. A run sums one day of a channel.</summary>
     private async Task SumOldSamplesAsync()
     {
         await using var worker = CreateWorker();
-        await worker.GetRequiredService<SampleSweep>().RunAsync(Token);
+        while (await worker.GetRequiredService<SampleSweep>().RunAsync(Token) > 0)
+        {
+        }
+
         Assert.Equal(0, await CountSamplesAsync());
     }
 

@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Integrations;
 using ProteoFM.Modules.Platform;
 
@@ -21,7 +22,8 @@ public sealed class WebhookTests(DatabaseFixture database) : WebhookTestBase(dat
         var connection = await ConnectAsync();
         var secret = await ListenAsync(connection, "OrderSent", "OrderCancelled");
         var order = IdOf((await SucceedAsync(SendEventAsync(connection, OrderEvent("PO-1")))).Body, "purchaseOrderId");
-        await SendAsync(order);
+        // An order of a connection belongs to whoever made the connection, so the administrator may not approve it.
+        await SendAsync(order, (await SignInAsync("chief", Role.FacilityAdmin)).Client);
 
         await DeliverAsync();
 
@@ -313,8 +315,8 @@ public sealed class WebhookTests(DatabaseFixture database) : WebhookTestBase(dat
         var inside = Guid.CreateVersion7();
         await Organization.ExecuteAsync(
             "INSERT INTO platform.outbox (id, tenant_id, type, payload, deduplication_key, occurred_at, available_at, "
-            + "attempts) VALUES ($1, $2, 'webhook_test.inside', '{}', $3, $4, $4, 0)",
-            inside, Organization.Id, $"{inside}", Api.Clock.GetUtcNow());
+            + "attempts) VALUES ($1, $2, $3, '{}', $4, $5, $5, 0)",
+            inside, Organization.Id, InsideConsumer.Type, $"{inside}", Api.Clock.GetUtcNow());
         Receiver.SlowPath = Slow;
         await using var worker = CreateWorker(isFake: true);
         var processor = worker.GetRequiredService<OutboxProcessor>();
