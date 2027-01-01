@@ -22,10 +22,22 @@ public sealed class OperationActionTests(DatabaseFixture database) : OperationTe
         await ActAsync(Admin, postponed, "postpone", version => new { version, until = Now.AddDays(1) });
         var closed = await AddClosedAsync();
 
-        foreach (var reader in new[] { Admin, planner, person.Client })
+        Guid[] all = [open, held, postponed, closed];
+        await AssertSameStepsAsync(Admin, all);
+        await AssertSameStepsAsync(planner, all);
+        Assert.Equal(["canAssign", "canPostpone", "canCancel"], await OfferedAsync(planner, open));
+        Assert.Equal(["canAssign", "canCancel"], await OfferedAsync(planner, held));
+        Assert.Equal(["canCancel"], await OfferedAsync(planner, postponed));
+        Assert.Empty(await OfferedAsync(planner, closed));
+
+        await GiveWorkAsync(person.Member, all);
+        await AssertSameStepsAsync(person.Client, all);
+        Assert.Empty(await OfferedAsync(person.Client, open));
+
+        static async Task AssertSameStepsAsync(OrganizationClient reader, Guid[] expected)
         {
             var works = ItemsOf((await SucceedAsync(reader.TryWorksAsync("OP09", "Works"))).Body);
-            Assert.Equal(new[] { open, held, postponed, closed }.Order(), works.Select(IdOf).Order());
+            Assert.Equal(expected.Order(), works.Select(IdOf).Order());
             foreach (var work in works)
             {
                 var (details, actions) = (
@@ -35,12 +47,6 @@ public sealed class OperationActionTests(DatabaseFixture database) : OperationTe
                     details.GetProperty(name).GetBoolean(), actions.GetProperty(name).GetBoolean()));
             }
         }
-
-        Assert.Equal(["canAssign", "canPostpone", "canCancel"], await OfferedAsync(planner, open));
-        Assert.Equal(["canAssign", "canCancel"], await OfferedAsync(planner, held));
-        Assert.Equal(["canCancel"], await OfferedAsync(planner, postponed));
-        Assert.Empty(await OfferedAsync(planner, closed));
-        Assert.Empty(await OfferedAsync(person.Client, open));
     }
 
     [Fact]
