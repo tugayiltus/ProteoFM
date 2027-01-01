@@ -16,7 +16,7 @@ export const INSIGHTS = `/orgs/${NORTH.id}/insights`;
 export const INSIGHT_PREVIEW = `POST ${INSIGHTS}/preview`;
 export const INSIGHT_START = `POST ${INSIGHTS}`;
 /** The question by which a page finds out whether explanations are on. */
-export const INSIGHT_SWITCH = `GET ${INSIGHTS}/00000000-0000-0000-0000-000000000000`;
+export const INSIGHT_SWITCH = `GET ${INSIGHTS}/offer`;
 
 const READ_AT = '2026-12-31T08:00:00Z';
 const fact = (key: string, text: string, more: Partial<Fact> = {}): Fact => ({ key, text, number: null, unit: null, subject: null, ...more });
@@ -114,7 +114,7 @@ export const runRoute = ({ id }: Run) => `GET ${INSIGHTS}/${id}`;
 /** An organization that has explanations turned on. */
 export function onInsights(api: FakeApi): FakeApi {
   return api.on({
-    [INSIGHT_SWITCH]: () => problem(404, 'not_found'),
+    [INSIGHT_SWITCH]: () => ({ isOffered: true }),
     [INSIGHT_PREVIEW]: (body) => PREVIEWS[(body as Schemas['InsightOrder']).kind],
     ...Object.fromEntries(RUNS.map((run) => [runRoute(run), () => run])),
   });

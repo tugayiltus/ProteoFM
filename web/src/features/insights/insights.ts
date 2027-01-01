@@ -35,8 +35,6 @@ export const knownFacts = (facts: readonly InsightFact[]) => facts.filter(({ key
 
 export const insightRoot = (orgId: string) => ['orgs', orgId, 'insights'] as const;
 
-/** A run that never exists. */
-const NO_RUN = '00000000-0000-0000-0000-000000000000';
 /** The switch changes seldom, so one answer serves all pages that a person visits after each other. */
 const SWITCH_FRESH_MS = 300_000;
 
@@ -45,32 +43,16 @@ const REPLAYED = 'idempotency.replayed';
 
 const codeOf = (error: unknown) => (error instanceof ApiError ? error.code : null);
 
-/**
- * Whether the organization offers explanations. Only an administrator can read the switch itself. Every other person learns it from the
- * answer about a run that never exists: the server looks at the switch before it looks for the run.
- */
+/** Whether the organization offers explanations. Only an administrator can read the settings, so the server tells every member this much. */
 export function useOffersInsights(isAllowed: boolean) {
   const orgId = useOrgId();
-  const { data = false } = useQuery({
+  const { data } = useQuery({
     queryKey: [...insightRoot(orgId), 'switch'],
-    queryFn: async ({ signal }) => {
-      try {
-        await unwrap(api.GET('/api/v1/orgs/{orgId}/insights/{id}', { params: { path: { orgId, id: NO_RUN } }, signal }));
-      } catch (error) {
-        const code = codeOf(error);
-        if (code !== 'not_found' && code !== 'insight.off') {
-          throw error;
-        }
-
-        return code === 'not_found';
-      }
-
-      return true;
-    },
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/insights/offer', { params: { path: { orgId } }, signal })),
     enabled: isAllowed,
     staleTime: SWITCH_FRESH_MS,
   });
-  return isAllowed && data;
+  return isAllowed && data?.isOffered === true;
 }
 
 /** A run takes a while. The page asks this often until it has an answer. */

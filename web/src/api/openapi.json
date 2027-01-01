@@ -19560,6 +19560,37 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/insights/offer": {
+      "get": {
+        "tags": [
+          "InsightEndpoints"
+        ],
+        "operationId": "GetInsightOffer",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightOffer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/insights/notes": {
       "get": {
         "tags": [
@@ -59650,6 +59681,17 @@
           "writtenAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "InsightOffer": {
+        "required": [
+          "isOffered"
+        ],
+        "type": "object",
+        "properties": {
+          "isOffered": {
+            "type": "boolean"
           }
         }
       },
