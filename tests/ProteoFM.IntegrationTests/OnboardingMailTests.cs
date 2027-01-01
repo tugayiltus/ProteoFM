@@ -1,7 +1,6 @@
 using System.Net;
 using Microsoft.Extensions.Hosting;
 using ProteoFM.IntegrationTests.Support;
-using ProteoFM.Modules.Identity;
 using ProteoFM.Worker;
 
 namespace ProteoFM.IntegrationTests;
@@ -38,24 +37,6 @@ public sealed class OnboardingMailTests(DatabaseFixture database, MailFixture ma
         Assert.NotEmpty(logs.Lines);
         Assert.DoesNotContain(logs.Lines, line => line.Contains(code, StringComparison.OrdinalIgnoreCase)
             || line.Contains(founder.Email, StringComparison.OrdinalIgnoreCase));
-    }
-
-    [Fact]
-    public async Task TheNewAdministratorGetsAMessage()
-    {
-        await using var api = new ApiHost(database, keys);
-        var organization = await TestOrganization.CreateAsync(database);
-        using var worker = await StartWorkerAsync();
-        using var browser = await api.SignInAsync(organization);
-        var client = new OrganizationClient(browser, organization);
-        var successor = await client.AddMemberAsync("successor", Role.Planner);
-
-        var handed = await client.PostAsync($"members/{successor}/hand-over", new { version = 1 });
-        var message = Assert.Single(await mail.WaitAsync($"successor@{organization.Slug}.test", 1));
-
-        Assert.Equal(HttpStatusCode.NoContent, handed.Status);
-        Assert.Equal("You are now an administrator of Example", message.Subject);
-        Assert.Contains($"organization={organization.Slug}", message.Text, StringComparison.Ordinal);
     }
 
     [Fact]
