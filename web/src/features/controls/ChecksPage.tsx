@@ -42,7 +42,7 @@ export default function ChecksPage() {
   const calibrations = useCalibrations({ ...where, isOutside, isAsked: view === 'measurements' });
   const lastControls = useLastControls({ ...where, isAsked: view === 'lastControls' });
   const { data, error } = { controls, certificates, measurements: calibrations, lastControls }[view];
-  const { data: tree } = useLocationTree();
+  const { data: tree, error: treeError } = useLocationTree();
   const sites = (tree ?? []).filter(({ id, kind }) => (
     kind === 'Facility' && isAllowedIn(account, view === 'lastControls' ? 'ManageWorkOrders' : 'ViewAssets', id)
   ));
@@ -115,7 +115,7 @@ export default function ChecksPage() {
           </>
         )}
         none={t(`checks.none.${view}`)}
-        error={error}
+        error={error ?? treeError}
         data={data}
       >
         {view === 'controls' && <ControlTable label={label} items={controls.data?.items ?? []} />}

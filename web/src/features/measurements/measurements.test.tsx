@@ -35,7 +35,7 @@ const measurements = (more: Record<string, Handler | Reply> = {}) => onMeasureme
 type App = Awaited<ReturnType<typeof openApp>>;
 const press = async ({ user }: App, name: string | RegExp) => user.click(await screen.findByRole('button', { name }));
 const pageOf = ({ measurement }: { measurement: { id: string } }) => `/measurements/${measurement.id}`;
-const save = async ({ user }: App) => user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save' }));
+const save = async ({ user }: App, name = 'Save') => user.click(within(screen.getByRole('dialog')).getByRole('button', { name }));
 const closed = () => waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 const choose = async ({ user }: App, field: HTMLElement, option: string) => {
   await user.click(field);
@@ -201,11 +201,11 @@ test.each([['Accept', true], ['Refuse', false]])('a planner decides about a read
   });
   const app = await openApp(pageOf(COLD_STORE), server);
   await press(app, new RegExp(`^${word} 3 °C, read `));
-  await save(app);
+  await save(app, `${word} the reading`);
   expect(server.sent(route)).toHaveLength(0);
 
   await app.user.type(screen.getByRole('textbox', { name: /^Reason/ }), ' Compared with a second device. ');
-  await save(app);
+  await save(app, `${word} the reading`);
   await closed();
   expect(server.sent(route)).toEqual([{ isAccepted, reason: 'Compared with a second device.' }]);
   // The buttons are gone, so a keyboard goes on at the title.

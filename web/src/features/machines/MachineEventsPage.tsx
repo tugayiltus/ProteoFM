@@ -83,6 +83,7 @@ export default function MachineEventsPage() {
   return (
     <Page title={t('nav.machineEvents')}>
       {tree && <Text>{t('machines.siteTimes')}</Text>}
+      {!tree && treeError && <Text>{t('workOrders.dueHelp', { zone: timeZone })}</Text>}
       <ListFrame
         address={address}
         filters={(
@@ -99,7 +100,7 @@ export default function MachineEventsPage() {
           </>
         )}
         none={t('machines.noEvents')}
-        error={error}
+        error={error ?? treeError}
         // A time in the wrong time zone would only be right a moment later.
         data={tree || treeError ? data : undefined}
       >

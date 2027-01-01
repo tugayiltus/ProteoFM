@@ -87,10 +87,10 @@ test('a planner removes a sensor with a reason, after reading what happens to th
   const app = await openApp(addressOf(COUNTING), server);
   const dialog = await openRemoval(app);
   expect(dialog.getByText(/^The values until this moment stay with Booster pump\. Later values are refused/)).toBeInTheDocument();
-  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Remove the sensor' }));
   expect(server.sent(REMOVE)).toEqual([]);
   await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'The pump is sold');
-  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Remove the sensor' }));
 
   await waitFor(() => expect(server.sent(REMOVE)).toEqual([
     { version: 5, removedAt: expect.stringMatching(/Z$/) as string, reason: 'The pump is sold' },
@@ -105,7 +105,7 @@ test('a sensor is not removed while the time cannot be read', async () => {
   const dialog = await openRemoval(app);
   await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'The pump is sold');
   await enterNoTime(app.user, dialog.getByRole('textbox', { name: /^Removed at/ }));
-  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Remove the sensor' }));
 
   await expectUnreadRefused();
   expect(server.sent(REMOVE)).toEqual([]);
@@ -115,7 +115,7 @@ test('a sensor that somebody else removed first is explained in the dialog', asy
   const app = await openApp(addressOf(COUNTING), serverFor(PLANNER).on({ [REMOVE]: () => problem(409, 'channel.removed') }));
   const dialog = await openRemoval(app);
   await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'The pump is sold');
-  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Remove the sensor' }));
 
   await expectAlert(en.problem.channel_removed);
 });

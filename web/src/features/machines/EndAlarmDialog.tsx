@@ -28,6 +28,7 @@ export function EndAlarmDialog({ alarm, onClose }: { alarm: MachineAlarmItem; on
       error={form.error}
       isUnsaved={form.isUnsaved}
       isSaving={form.isPending}
+      saveLabel={t('machines.endAlarm')}
       form={formId}
       onReload={() => void refresh()}
       onClose={onClose}

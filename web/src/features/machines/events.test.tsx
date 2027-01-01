@@ -82,6 +82,12 @@ test('the filters stand in the address and in the question', async () => {
   await waitFor(() => expect(server.asked(`GET ${EVENTS}`).at(-1)).toContain(`facilityId=${OTHER_SITE.id}`));
 });
 
+test('the times name their zone when the clocks of the sites cannot be read', async () => {
+  await openApp(PAGE, serverFor(PLANNER, { [`GET /orgs/${NORTH.id}/locations/tree`]: () => problem(403, 'auth.forbidden') }));
+  expect(await screen.findByText(/^The clocks of the site count: /)).toBeInTheDocument();
+  await expectAlert('You are not allowed to do this.');
+});
+
 test('a list without messages says so', async () => {
   await openApp(PAGE, serverFor(PLANNER, { [`GET ${EVENTS}`]: () => ({ items: [], total: 0 }) }));
   expect(await screen.findByRole('heading', { name: 'No messages found' })).toBeInTheDocument();
@@ -99,11 +105,11 @@ test('a message is checked with a note, and leaves the list of those that need a
   const app = await openApp(`${PAGE}?review=open`, server);
   const dialog = await openReview(app);
   expect(dialog.getByText(/It changes neither the alarm nor the downtime\./)).toBeInTheDocument();
-  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Mark as checked' }));
   await waitFor(() => expect(dialog.getByRole('textbox', { name: /^Note/ })).toBeInvalid());
   expect(server.sent(REVIEW)).toEqual([]);
   await app.user.type(dialog.getByRole('textbox', { name: /^Note/ }), 'It ran the whole time');
-  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Mark as checked' }));
   await waitFor(() => expect(server.sent(REVIEW)).toEqual([{ version: 2, note: 'It ran the whole time' }]));
   expect(await screen.findByRole('heading', { name: 'No messages found' })).toBeInTheDocument();
   await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Machine messages' })).toHaveFocus());
@@ -114,7 +120,7 @@ test('when somebody else was first, the dialog says so and offers the current li
   const app = await openApp(PAGE, server);
   const dialog = await openReview(app);
   await app.user.type(dialog.getByRole('textbox', { name: /^Note/ }), 'It ran the whole time');
-  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Mark as checked' }));
   await expectAlert('Nobody has to look at this message, or somebody did already.');
   const asked = server.asked(`GET ${EVENTS}`).length;
   await app.user.click(dialog.getByRole('button', { name: 'Load the current version' }));

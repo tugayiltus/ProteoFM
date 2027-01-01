@@ -378,6 +378,13 @@ test('a list that cannot be read says why', async () => {
   await expectAlert('You are not allowed to do this.');
 });
 
+test('the list stays and says why when its filter cannot be read', async () => {
+  await openApp('/meters', meters({ [`GET ${ORG}/locations/tree`]: () => problem(403, 'auth.forbidden') }));
+  await rowOf(CYCLES.meter.name);
+
+  await expectAlert('You are not allowed to do this.');
+});
+
 test('the asset leads to its meters', async () => {
   await openApp(`/assets/${BOOSTER.id}?tab=maintenance`, meters({
     [`GET ${ORG}/assets/${BOOSTER.id}/maintenance`]: () => ({ lastDoneAt: null, nextDueAt: null, plans: [] }),

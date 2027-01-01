@@ -37,6 +37,7 @@ export function AssignControlDialog({ item, onClose }: { item: LastControlItem; 
       error={form.error}
       isUnsaved={form.isUnsaved}
       isSaving={form.isPending}
+      saveLabel={t('checks.assign')}
       form={formId}
       onReload={() => void refresh()}
       onClose={onClose}

@@ -35,7 +35,7 @@ export default function MetersPage() {
   const asset = address.id('asset');
   const isOverdue = address.text('overdue') === 'yes';
   const { data, error } = useMeters({ search: useDebounced(address.search), site, asset, isOverdue, page: address.page });
-  const { data: tree } = useLocationTree();
+  const { data: tree, error: treeError } = useLocationTree();
   const sites = (tree ?? []).filter(({ id, kind }) => kind === 'Facility' && isAllowedIn(account, 'ViewAssets', id));
   return (
     <Page
@@ -67,7 +67,7 @@ export default function MetersPage() {
           </>
         )}
         none={t('meters.none')}
-        error={error}
+        error={error ?? treeError}
         data={data}
       >
         <Table<MeterItem & Record<string, unknown>>
