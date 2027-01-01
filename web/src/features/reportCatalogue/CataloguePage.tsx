@@ -65,7 +65,7 @@ export default function CataloguePage() {
           </Group>
         );
       })}
-      {reports && ownPages.length > 0 && (
+      {(reports ?? error) && ownPages.length > 0 && (
         <Group title={t('reportCatalogue.ownPages')}>
           {ownPages.map(({ href, name, description }) => (
             <ListItem key={href} label={<Link href={href}>{name}</Link>} description={description} />

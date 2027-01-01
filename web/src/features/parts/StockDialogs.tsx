@@ -1,3 +1,4 @@
+import { Spinner } from '@astryxdesign/core/Spinner';
 import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { useState } from 'react';
@@ -149,7 +150,7 @@ export function ReturnDialog({ issue, onClose }: { issue: MovementItem; onClose:
   const { amount } = useAmounts();
   const numbers = useNumbers();
   const { giveBack } = useStockChanges();
-  const { data: serialsOut = [], error: serialsError } = useSerialsOut(issue);
+  const { data: serialsOut = [], error: serialsError, isLoading } = useSerialsOut(issue);
   const needsSerial = serialsOut.length > 0;
   const form = useForm({
     initial: { warehouseId: issue.warehouseId, binId: issue.binId, code: '', quantity: '', serials: '', reason: '' },
@@ -168,6 +169,7 @@ export function ReturnDialog({ issue, onClose }: { issue: MovementItem; onClose:
       <BinFields permission="IssueStock" warehouse={form.field('warehouseId')} bin={form.field('binId')} />
       <NumberField label={t('stock.quantity')} field={form.field('quantity')} numbers={numbers} units={t(`parts.unitShort.${issue.unit}`)} />
       <ProblemBanner error={serialsError} />
+      {isLoading && <Spinner label={t('common.loading')} />}
       <SerialFields form={form} unit={issue.unit} isNeeded={needsSerial} out={serialsOut} />
       <TextArea {...form.field('reason')} label={t('approvals.reason')} />
     </StockDialog>

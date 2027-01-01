@@ -59,7 +59,7 @@ function AccessDialog({ vendorId, edited, onClose }: { vendorId: string; edited:
   });
   return (
     <VendorDialog
-      title={t(edited ? 'vendors.changeAccess' : 'vendors.invite')}
+      title={edited?.state === 'Ended' ? t('vendors.reopenOne', { name: nameOf(edited) }) : t(edited ? 'vendors.changeAccess' : 'vendors.invite')}
       subtitle={edited ? nameOf(edited) : undefined}
       {...(!edited && { saveLabel: t('vendors.invite') })}
       form={form}

@@ -10,6 +10,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
+import { Done } from '../../shell/Done';
 import { ListFrame } from '../../shell/ListFrame';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
@@ -96,6 +97,7 @@ export function DeliveriesTab({ address }: { address: ReturnType<typeof useAddre
       )}
       <ProblemBanner error={failure} />
       <Unconfirmed error={failure} />
+      {retry.isSuccess && <Done text={t('reportSchedules.sentAgain')} />}
       <ListFrame address={address} none={t('reportSchedules.noDeliveries')} error={error} data={data}>
         <Table<Row>
           aria-label={t('reportSchedules.deliveries')}

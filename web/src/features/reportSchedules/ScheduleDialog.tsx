@@ -141,7 +141,7 @@ export function ScheduleDialog({ schedule, reports, onClose }: Props) {
   });
   const { values, field } = form;
   const report = find(values.reportId);
-  const { data: people, error: peopleError } = useRecipients(values.reportId, values.site);
+  const { data: people, error: peopleError, isLoading: isLoadingPeople } = useRecipients(values.reportId, values.site);
   const canSeeTeams = Boolean(report?.hasTeam) && isAllowedSomewhere(account, 'ViewTeams');
   const canSeeAssets = Boolean(report?.hasAsset) && isAllowedSomewhere(account, 'ViewAssets');
   const { data: teams, error: teamsError } = useAllTeams(canSeeTeams);
@@ -274,6 +274,7 @@ export function ScheduleDialog({ schedule, reports, onClose }: Props) {
               onChange={(next) => changeRecipients(joined(next))}
               triggerDisplay="labels"
               hasSearch
+              isLoading={isLoadingPeople}
             />
           )}
           <Selector

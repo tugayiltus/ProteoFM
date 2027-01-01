@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { FakeApi } from '../../../test/fakeApi';
+import { expectAlert } from '../../../test/alerts';
+import { FakeApi, problem } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
 import { account } from '../../../test/people';
-import { COMPLETED_WORK, HEALTH, onReportCatalogue, ON_TIME, USED_PARTS } from '../../../test/reportCatalogue';
+import { CATALOGUE, COMPLETED_WORK, HEALTH, onReportCatalogue, ON_TIME, USED_PARTS } from '../../../test/reportCatalogue';
 import type { Permission } from '../../api/session';
 
 const may = (...permissions: Permission[]) => account({ permissions: permissions.map((permission) => ({ permission, facilityIds: null })) });
@@ -55,4 +56,11 @@ test('the reports with their own page stay reachable, each for those who may ope
   expect(all).toEqual([
     '/reports/operations', '/reports/work-orders', '/reports/critical-assets', '/reports/cleaning', '/reports/inspections', '/reports/patrols', '/reports/incidents',
   ]);
+});
+
+test('the reports with their own page stay reachable when the others cannot be read', async () => {
+  await openApp('/reports', catalogue().on({ [`GET ${CATALOGUE}`]: () => problem(403, 'auth.forbidden') }));
+  const pages = await group('Reports with their own page');
+  expect(pages.getByRole('link', { name: 'Work order report' })).toBeVisible();
+  await expectAlert('You are not allowed to do this.');
 });

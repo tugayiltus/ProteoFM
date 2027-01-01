@@ -74,6 +74,7 @@ test('a waiting run looks again by itself until the answer is there', async () =
   current = { ...COLD_RUN, id: WAITING_RUN.id };
   expect(await screen.findByText(NOTICE, undefined, LATER)).toBeInTheDocument();
   expect(screen.queryByText(/^The explanation is being written/)).not.toBeInTheDocument();
+  await waitFor(() => expect(document.querySelector('[data-astryx-live-region][aria-live="polite"]')).toHaveTextContent('The explanation is ready.'));
 }, 10_000);
 
 test.each([

@@ -1,3 +1,4 @@
+import { Spinner } from '@astryxdesign/core/Spinner';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -13,7 +14,7 @@ function ForWork({ workOrderId, facilityId, partId, quantity, onClose }: Prepare
   const { data, error } = usePurchaseNeeds(workOrderId);
   const need = data?.find((one) => one.partId === partId);
   if (!data) {
-    return <ProblemBanner error={error} />;
+    return error ? <ProblemBanner error={error} /> : <Spinner label={t('common.loading')} />;
   }
 
   return need && need.missing > 0
@@ -22,10 +23,13 @@ function ForWork({ workOrderId, facilityId, partId, quantity, onClose }: Prepare
 }
 
 function ForSite({ facilityId, partId, quantity, onClose }: Prepared) {
+  const { t } = useTranslation();
   const { data, error } = usePart(partId);
-  return data
-    ? <RequestDialog start={{ part: partEntry(data.part), facilityId, quantity: quantity?.toString() ?? '' }} onClose={onClose} />
-    : <ProblemBanner error={error} />;
+  if (!data) {
+    return error ? <ProblemBanner error={error} /> : <Spinner label={t('common.loading')} />;
+  }
+
+  return <RequestDialog start={{ part: partEntry(data.part), facilityId, quantity: quantity?.toString() ?? '' }} onClose={onClose} />;
 }
 
 /** A request that a link has prepared, for one work order or for a site. */

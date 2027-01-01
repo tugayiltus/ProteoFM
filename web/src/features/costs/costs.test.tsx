@@ -4,7 +4,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { BOOSTER } from '../../../test/assets';
 import {
-  COST_LINES, COST_SUMMARY, COSTS, CRANE, MANAGING_COSTS, onCosts, READING_COSTS, SUMMARY, SUMMARY_WITHOUT_LABOUR,
+  COST_LINES, COST_SUMMARY, COSTS, CRANE, LABOUR, MANAGING_COSTS, onCosts, READING_COSTS, SUMMARY, SUMMARY_WITHOUT_LABOUR,
 } from '../../../test/costs';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { SITE, TREE } from '../../../test/locations';
@@ -64,6 +64,11 @@ test('the sums stand apart for each currency, as the server has counted them', a
   expect(table.getAllByText('€0.00').length).toBeGreaterThan(0);
   expect(table.getByRole('columnheader', { name: 'Total' })).toBeVisible();
   expect(screen.queryByText('Labour is left out')).toBeNull();
+});
+
+test('a long time is written with its separator', async () => {
+  await openApp('/costs', costs({ [`GET ${COSTS}`]: () => ({ items: [{ ...LABOUR, minutes: 1200, unitPrice: 300, amount: 6000 }], total: 1, isWithoutLabour: false }) }));
+  expect((await lines()).getByText('1,200 min at TRY 300.00 an hour')).toBeVisible();
 });
 
 test('without the right to the rates the page says that labour is left out and shows neither a zero nor a full total', async () => {

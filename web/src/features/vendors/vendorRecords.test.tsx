@@ -254,6 +254,12 @@ test('after a lost connection the file stays chosen and can be sent again', asyn
   expect(server.asked(UPLOAD)).toEqual(['name=welding.pdf', 'name=welding.pdf']);
 });
 
+test('an access that has ended is given again under its own title', async () => {
+  const app = await openApp(ACCESSES, vendors({ [`GET ${ONE}/accesses`]: () => ({ items: [{ ...LEO, state: 'Ended' }], total: 1 }) }));
+  await press(app, 'Give Leo Brandt access again');
+  expect(await screen.findByRole('dialog', { name: 'Give Leo Brandt access again' })).toBeInTheDocument();
+});
+
 test('an access gets another end', async () => {
   const change = `PUT ${ONE}/accesses/${LEO.id}`;
   const server = vendors({ [change]: () => undefined });

@@ -228,6 +228,7 @@ test('a failed delivery is tried again with its version', async () => {
   await chooseAction(user, FAILED_RUN.name, 'Try again');
   await waitFor(() => expect(server.sent(retry)).toEqual([{ version: FAILED_RUN.version }]));
   await waitFor(() => expect(server.asked(`GET ${RUNS}`)).toHaveLength(2));
+  expect(await screen.findByText('The delivery is tried again. The list shows what becomes of it.')).toBeVisible();
   expect(alertText()).toBe('');
 });
 

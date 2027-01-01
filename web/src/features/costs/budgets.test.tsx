@@ -22,6 +22,11 @@ const press = async ({ user }: App, name: string) => user.click(await screen.fin
 const dialogOf = async (name: string) => within(await screen.findByRole('dialog', { name }));
 const closed = () => waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
+test('a rate shows every digit that was entered', async () => {
+  await openApp('/costs/rates', costs({ [`GET ${RATES}`]: () => ({ items: [{ ...SITE_RATE, hourlyRate: 12.3456 }], total: 1 }) }));
+  expect(within(await screen.findByRole('table', { name: 'Hourly rates' })).getByText('TRY 12.3456')).toBeVisible();
+});
+
 test('the list of rates keeps the old ones and marks the one that counts today', async () => {
   await openApp('/costs/rates', costs());
   const table = within(await screen.findByRole('table', { name: 'Hourly rates' }));

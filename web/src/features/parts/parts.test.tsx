@@ -222,6 +222,13 @@ test('the same property twice is refused before anything is sent', async () => {
   expect(changes(server)).toEqual([]);
 });
 
+test('taking a property away leaves the focus at the button that adds one', async () => {
+  const app = await openApp(`${PAGE}/edit`, catalog());
+  await press(app, 'Remove property 1');
+  expect(screen.queryByRole('textbox', { name: /^Property 1/ })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Add a property' })).toHaveFocus();
+});
+
 test('the change of a part sends the version that the person has seen, and says that somebody else was faster', async () => {
   const route = `PUT ${ONE}`;
   const server = catalog({ [route]: () => problem(409, 'version.conflict') });

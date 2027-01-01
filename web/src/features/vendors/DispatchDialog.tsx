@@ -76,6 +76,7 @@ export function DispatchDialog({ workOrder, onClose }: { workOrder: WorkOrderDet
         label={t('vendors.contract')}
         placeholder={t('common.choose')}
         isDisabled={open.length === 0}
+        isLoading={contracts.isLoading}
         options={open.map(({ id, name, endsOn }) => ({ value: id, label: `${name} (${t('vendorJobs.until', { day: day(endsOn) })})` }))}
       />
       <TextArea {...form.field('instructions')} label={t('vendorJobs.instructions')} description={t('vendorJobs.instructionsHelp')} />
@@ -86,6 +87,7 @@ export function DispatchDialog({ workOrder, onClose }: { workOrder: WorkOrderDet
         placeholder={t('common.choose')}
         options={people.map(({ id, name, email }) => ({ value: id, label: name ?? email ?? '–' }))}
         field={form.field('accessIds')}
+        isLoading={accesses.isLoading}
       />
     </VendorDialog>
   );

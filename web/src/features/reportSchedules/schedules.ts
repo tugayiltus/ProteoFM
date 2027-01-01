@@ -86,5 +86,6 @@ export function useRuns(scheduleId: string | null, page: number) {
   return useQuery({
     queryKey: [...scheduleRoot(orgId), 'runs', i18n.language, query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/report-runs', { params: { path: { orgId }, query }, signal })),
+    placeholderData: (previous) => previous,
   });
 }

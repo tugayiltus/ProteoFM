@@ -181,7 +181,9 @@ function Origin({ supply: { vendors, lastPurchase, seesPurchases }, part }: { su
             <MetadataListItem label={t('partSupply.order')}>
               <Link href={orderAddress(lastPurchase.orderId)}>{lastPurchase.orderNumber}</Link>
             </MetadataListItem>
-            <MetadataListItem label={t('partSupply.vendor')}>{lastPurchase.vendor.name}</MetadataListItem>
+            <MetadataListItem label={t('partSupply.vendor')}>
+              {vendors === null ? lastPurchase.vendor.name : <Link href={vendorAddress(lastPurchase.vendor.id)}>{lastPurchase.vendor.name}</Link>}
+            </MetadataListItem>
             <MetadataListItem label={t('partSupply.arrived')}>{day(lastPurchase.receivedAt)}</MetadataListItem>
             <MetadataListItem label={t('stock.quantity')}>{amount(lastPurchase.quantity, part.unit)}</MetadataListItem>
             <MetadataListItem label={t('partSupply.price')}>
@@ -257,10 +259,12 @@ export function PartSupplyTab({ part }: { part: PartItem }) {
           options={(warehouses.data ?? []).filter(({ id, isActive }) => isActive || id === store).map(warehouseOption)}
           onChange={(id) => address.change('store', id)}
           hasClear
+          hasSearch
         />
         <NumberInput
           label={t('partSupply.quantity')}
           value={quantity}
+          units={t(`parts.unitShort.${part.unit}`)}
           onChange={(next: number | null | undefined) => address.change('quantity', next?.toString() ?? null)}
           isOptional
           hasClear

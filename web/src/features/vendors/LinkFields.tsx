@@ -13,8 +13,9 @@ import { joined, listOf } from './choices';
 type Field = ReturnType<Form<string>['field']>;
 
 /** Several choices out of a short list. */
-export function ChoicesField({ label, description, placeholder, options, field }: {
+export function ChoicesField({ label, description, placeholder, options, field, isLoading = false }: {
   label: string; description?: string; placeholder: string; options: { value: string; label: string }[]; field: Field;
+  isLoading?: boolean;
 }) {
   return (
     <MultiSelector
@@ -26,6 +27,7 @@ export function ChoicesField({ label, description, placeholder, options, field }
       onChange={(ids) => field.onChange(joined(ids))}
       triggerDisplay="labels"
       hasSearch
+      isLoading={isLoading}
       isRequired={field.isRequired}
       {...(field.status && { status: field.status })}
     />
