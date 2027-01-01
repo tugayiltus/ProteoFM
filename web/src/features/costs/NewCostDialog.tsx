@@ -1,6 +1,5 @@
 import { Selector } from '@astryxdesign/core/Selector';
 import { TextArea } from '@astryxdesign/core/TextArea';
-import { TextInput } from '@astryxdesign/core/TextInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowedIn, isAllowedSomewhere } from '../../api/session';
@@ -9,6 +8,7 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { DayInput } from '../assets/DayInput';
 import { AssetPicker, DepartmentPicker } from '../assets/RecordPicker';
 import type { Entry } from '../assets/assets';
+import { CurrencyField } from '../parts/CurrencyField';
 import { NumberField } from '../parts/StockFields';
 import { useNumbers } from '../parts/useNumbers';
 import { OrderPicker } from '../purchasing/OrderPicker';
@@ -92,7 +92,7 @@ export function NewCostDialog({ onClose }: { onClose: () => void }) {
       />
       <DayInput label={t('costs.day')} input={form.field('costOn')} onEntryErrorChange={numbers.watch('costOn')} />
       <NumberField label={t('costs.amount')} field={form.field('amount')} numbers={numbers} />
-      <TextInput {...form.field('currency')} label={t('parts.currency')} description={t('parts.currencyHelp')} />
+      <CurrencyField field={form.field('currency')} />
       <TextArea {...form.field('description')} label={t('costs.description')} />
       {kind === OUTSIDE && isAllowedSomewhere(account, 'ViewVendors') && (
         <VendorPicker value={vendor} onChange={chooseVendor} status={form.field('vendorId').status} />

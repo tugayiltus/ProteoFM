@@ -205,7 +205,7 @@ test('each delivery tells what became of it', async () => {
   await openApp(DELIVERIES, planning());
   const failed = await rowOf(FAILED_RUN.name);
   expect(failed.getByText('Failed')).toBeInTheDocument();
-  expect(failed.getByText('The mail could not be sent. Last error: SmtpProtocolException')).toBeInTheDocument();
+  expect(failed.getByText('The mail server could not be reached. Try again later.')).toBeInTheDocument();
   expect(failed.getByText('Attempts: 5')).toBeInTheDocument();
   expect((await rowOf(HOMELESS_RUN.name)).getByText(/^The recipient has no email address/)).toBeInTheDocument();
   expect((await rowOf(REFUSED_RUN.name)).getByText(/^The recipient could not open this report any more/)).toBeInTheDocument();

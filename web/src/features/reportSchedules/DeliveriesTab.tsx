@@ -26,6 +26,17 @@ const TONES: Readonly<Record<ReportRunState, BadgeProps['variant']>> = {
   Waiting: 'info', Sent: 'success', Refused: 'warning', Failed: 'error', Cancelled: 'neutral',
 };
 
+/** The server keeps only the name of the fault, which says nothing to most people. */
+const MAIL_FAULTS: Readonly<Partial<Record<string, 'noAddress' | 'mailUnreachable' | 'mailRefused' | 'mailSignIn'>>> = {
+  [NO_ADDRESS]: 'noAddress',
+  SocketException: 'mailUnreachable',
+  TimeoutException: 'mailUnreachable',
+  IOException: 'mailUnreachable',
+  SmtpProtocolException: 'mailUnreachable',
+  SmtpCommandException: 'mailRefused',
+  AuthenticationException: 'mailSignIn',
+};
+
 type Row = ReportRunItem & Record<string, unknown>;
 
 /** What became of each delivery. Who planned it can try it again or cancel it. */
@@ -68,7 +79,7 @@ export function DeliveriesTab({ address }: { address: ReturnType<typeof useAddre
       return null;
     }
 
-    return lastError === NO_ADDRESS ? t('reportSchedules.noAddress') : t('reportSchedules.lastError', { error: lastError });
+    return t(`reportSchedules.${MAIL_FAULTS[lastError] ?? 'mailUnknown'}`);
   };
   const times = ({ sentAt, expiresAt, downloadedAt, nextTryAt, attempts, state }: ReportRunItem) => [
     ...(attempts > 1 ? [t('reportSchedules.attempts', { number: attempts })] : []),

@@ -4,7 +4,6 @@ import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowedSomewhere } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
@@ -13,13 +12,14 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
-import { oneOf, type Entry } from '../assets/assets';
+import { oneOf } from '../assets/assets';
 import { PurchasingLinks } from './PurchasingLinks';
 import { VendorPicker } from './VendorPicker';
 import {
   NEW_ORDER_ADDRESS, ORDER_COLORS, ORDER_STATES, orderAddress, useOrders, usePurchaseQueues, type Order,
 } from './purchasing';
 import { useMoney } from './useMoney';
+import { useVendorFilter } from './useVendorFilter';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 200;
@@ -33,7 +33,7 @@ export default function OrdersPage() {
   const { money } = useMoney();
   const address = useAddressFilter();
   const queues = usePurchaseQueues();
-  const [vendor, setVendor] = useState<Entry | null>(null);
+  const vendor = useVendorFilter(address);
   const state = oneOf(ORDER_STATES, address.text('state'));
   const queueId = address.id('queue');
   const { data, error } = useOrders({ state, queueId, vendorId: address.id('vendor'), facilityId: null }, address.page);
@@ -64,13 +64,7 @@ export default function OrdersPage() {
               hasSearch
             />
             {isAllowedSomewhere(account, 'ViewVendors') && (
-              <VendorPicker
-                value={vendor}
-                onChange={(next) => {
-                  setVendor(next);
-                  address.change('vendor', next?.id ?? null);
-                }}
-              />
+              <VendorPicker {...vendor} />
             )}
           </>
         )}

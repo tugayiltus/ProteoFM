@@ -1,10 +1,10 @@
-import { TextInput } from '@astryxdesign/core/TextInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useForm } from '../../shell/useForm';
 import { DayInput } from '../assets/DayInput';
 import { DepartmentPicker } from '../assets/RecordPicker';
 import type { Entry } from '../assets/assets';
+import { CurrencyField } from '../parts/CurrencyField';
 import { NumberField } from '../parts/StockFields';
 import { useNumbers } from '../parts/useNumbers';
 import { SiteSelector } from '../purchasing/SiteSelector';
@@ -49,7 +49,7 @@ export function NewBudgetDialog({ onClose }: { onClose: () => void }) {
       <DayInput label={t('period.from')} input={form.field('startsOn')} onEntryErrorChange={numbers.watch('startsOn')} />
       <DayInput label={t('period.to')} input={form.field('endsOn')} onEntryErrorChange={numbers.watch('endsOn')} />
       <NumberField label={t('budgets.planned')} field={form.field('amount')} numbers={numbers} />
-      <TextInput {...form.field('currency')} label={t('parts.currency')} description={t('parts.currencyHelp')} />
+      <CurrencyField field={form.field('currency')} />
     </CostDialog>
   );
 }

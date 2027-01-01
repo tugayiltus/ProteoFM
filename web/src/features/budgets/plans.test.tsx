@@ -35,7 +35,7 @@ async function fillLine(app: App, line: number, kind: string, amount: string) {
 
 async function fillHead(app: App) {
   await app.user.type(await screen.findByRole('spinbutton', { name: /^Year/ }), '2028');
-  await app.user.type(screen.getByRole('textbox', { name: /^Currency/ }), 'try');
+  await chooseEntry(app.user, screen.getByRole('button', { name: /^Currency/ }), 'TRY · Turkish Lira');
 }
 
 test('the budgets of the departments stay the first thing, and the annual plans stand beside them', async () => {

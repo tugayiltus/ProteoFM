@@ -41,7 +41,7 @@ async function describeCrane({ user }: App, dialog: Awaited<ReturnType<typeof di
   await user.click(await listOf(kind).findByRole('option', { name: 'Other cost', hidden: true }));
   await user.type(dialog.getByLabelText(/^Day/), '2026-12-26{Enter}');
   await user.type(dialog.getByRole('spinbutton', { name: /^Amount/ }), amount);
-  await user.type(dialog.getByRole('textbox', { name: /^Currency/ }), 'try');
+  await chooseEntry(user, dialog.getByRole('button', { name: /^Currency/ }), 'TRY · Turkish Lira');
   await user.type(dialog.getByRole('textbox', { name: /^What was it for/ }), ' Crane for one day ');
 }
 
@@ -242,4 +242,15 @@ test('a cost of an order that is already counted is refused, and the entries sta
   expect(server.sent(add)).toEqual([expect.objectContaining({ purchaseOrderId: DRAFT.id, amount: 250 })]);
   expect(dialog.getByRole('spinbutton', { name: /^Amount/ })).toHaveValue('250');
   expect(new URLSearchParams(server.asked(`GET ${ORDERS}`)[0]).get('facilityId')).toBe(SITE.id);
+});
+
+test('the department of an address has its name after a reload', async () => {
+  const [, electric] = DEPARTMENTS;
+  await openApp(`/costs?department=${electric?.id}`, costs());
+  expect(await screen.findByRole('button', { name: /Operations › Electric/ })).toBeInTheDocument();
+});
+
+test('a department that is not there any more says so', async () => {
+  await openApp(`/costs?department=${SITE.id}`, costs());
+  expect(await screen.findByRole('button', { name: /Chosen, but you cannot see its name/ })).toBeInTheDocument();
 });

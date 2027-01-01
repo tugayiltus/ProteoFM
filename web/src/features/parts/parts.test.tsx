@@ -262,3 +262,9 @@ test('warehouses that cannot be read for the filter are an error, and the parts 
   await expectAlert('You are not allowed to do this.');
   expect(await rowOf(SMALL_SEAL.sku)).toBeDefined();
 });
+
+test('a price of less than a cent keeps its digits', async () => {
+  const items = [{ ...SMALL_SEAL, unitCost: 0.0125, currency: 'TRY' }];
+  await openApp('/parts', catalog({ [`GET ${PARTS}`]: () => ({ items, total: 1 }) }));
+  expect((await rowOf(SMALL_SEAL.sku)).getByText('TRY 0.0125')).toBeVisible();
+});

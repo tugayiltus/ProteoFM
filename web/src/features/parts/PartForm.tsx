@@ -12,6 +12,7 @@ import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 import { oneOf } from '../assets/assets';
+import { CurrencyField } from './CurrencyField';
 import { NumberField } from './StockFields';
 import { PART_UNITS, type PartContent, type PartItem } from './parts';
 import { refused, useNumbers } from './useNumbers';
@@ -135,7 +136,7 @@ export function PartForm({ edited, onSave, onReload }: {
             <TextInput {...form.field('supplierCode')} label={t('parts.supplierCode')} />
             <NumberField label={t('parts.leadTime')} field={form.field('leadTimeDays')} numbers={numbers} units={t('join.days')} isInteger />
             <NumberField label={t('parts.unitCost')} field={form.field('unitCost')} numbers={numbers} />
-            <TextInput {...form.field('currency')} label={t('parts.currency')} description={t('parts.currencyHelp')} />
+            <CurrencyField field={form.field('currency')} />
           </SettingsGroup>
           <SettingsGroup title={t('parts.levels')} help={t('parts.levelsHelp')}>
             {AMOUNTS.map((name) => (
