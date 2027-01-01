@@ -1093,7 +1093,7 @@
     "work_order_closure_code_required": "Wählen Sie zuerst einen Abschlusscode.",
     "work_order_time_required": "Es ist weniger Zeit erfasst, als diese Kategorie verlangt. Tragen Sie die fehlende Zeit nach.",
     "work_order_too_many_files": "Dieser Auftrag hat bereits 100 Dateien.",
-    "work_order_timer_running": "Ihre Zeitmessung läuft bereits für eine andere Arbeit. Unterbrechen Sie diese zuerst.",
+    "work_order_timer_running": "Ihre Zeitmessung läuft bereits für eine andere Arbeit. Halten Sie diese zuerst an.",
     "work_order_parts_missing": "Für diese Arbeit fehlen Teile. Reservieren Sie sie zuerst, oder ändern Sie den Bedarf der Arbeit.",
     "work_order_time_overlap": "Einen Teil dieser Zeit hat die Zeitmessung schon erfasst. Tragen Sie nur Zeit ein, die nicht gemessen wurde.",
     "work_order_inspection_open": "Die Prüfung dieser Arbeit ist noch offen. Geben Sie sie zuerst ab.",
