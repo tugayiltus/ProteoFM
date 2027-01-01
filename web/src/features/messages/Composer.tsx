@@ -41,15 +41,28 @@ function WorkPicker({ value, onChange }: { value: Entry | null; onChange: (work:
   );
 }
 
-function Files({ files, onChange }: { files: Draft['files']; onChange: (change: (files: Draft['files']) => Draft['files']) => void }) {
+interface FilesProps {
+  files: Draft['files'];
+  onChange: (change: (files: Draft['files']) => Draft['files']) => void;
+  /** Counts the files on their way to the server. */
+  onLoading: (change: (count: number) => number) => void;
+  onRecording: (isWaiting: boolean) => void;
+}
+
+function Files({ files, onChange, onLoading, onRecording }: FilesProps) {
   const { t } = useTranslation();
   const writeSize = useFileSize();
   const adding = useAddFile();
   const removing = useRemoveFile();
   useFocusAfter(removing.isPending);
   const add = async (file: File) => {
-    const added = await adding.mutateAsync(file);
-    onChange((now) => [...now, added]);
+    onLoading((count) => count + 1);
+    try {
+      const added = await adding.mutateAsync(file);
+      onChange((now) => [...now, added]);
+    } finally {
+      onLoading((count) => count - 1);
+    }
   };
   const isRoom = files.length < MOST_FILES;
   return (
@@ -83,7 +96,7 @@ function Files({ files, onChange }: { files: Draft['files']; onChange: (change: 
         send={add}
         isOffered={isRoom}
       />
-      {isRoom && <SoundDraft add={add} />}
+      {isRoom && <SoundDraft add={add} onWaiting={onRecording} />}
     </VStack>
   );
 }
@@ -94,8 +107,12 @@ export function Composer({ conversationId, onSend, field }: { conversationId: st
   const [draft, change] = useDraft(conversationId);
   const [isEmpty, setIsEmpty] = useState(false);
   const [isNaming, setIsNaming] = useState(false);
+  const [loading, setLoading] = useState(0);
+  const [isRecording, setIsRecording] = useState(false);
   const { text, people, files, work } = draft;
   const isTooLong = text.trim().length > LONGEST_TEXT;
+  /** What the message would leave behind if it went now. */
+  const missing = loading > 0 ? t('messages.fileLoading') : isRecording ? t('messages.recordingWaits') : null;
   const set = (part: Partial<Draft>) => {
     setIsEmpty(false);
     change((now) => ({ ...now, ...part }));
@@ -103,6 +120,10 @@ export function Composer({ conversationId, onSend, field }: { conversationId: st
   const submit = (event: FormEvent) => {
     event.preventDefault();
     field.current?.focus();
+    if (missing) {
+      return;
+    }
+
     if (text.trim() === '' && files.length === 0) {
       setIsEmpty(true);
     } else if (!isTooLong) {
@@ -122,7 +143,8 @@ export function Composer({ conversationId, onSend, field }: { conversationId: st
             onChange={(next) => set({ text: next })}
             {...(problem && { status: { type: 'error', message: problem } })}
           />
-          <HStack hAlign="end"><Button type="submit" variant="primary" label={t('messages.send')} /></HStack>
+          {missing && <Text role="status">{missing}</Text>}
+          <HStack hAlign="end"><Button type="submit" variant="primary" label={t('messages.send')} isDisabled={missing !== null} /></HStack>
         </VStack>
       </form>
       <Collapsible trigger={files.length > 0 ? t('messages.addedFiles', { count: files.length }) : t('messages.addFiles')} defaultIsOpen={false}>
@@ -132,6 +154,8 @@ export function Composer({ conversationId, onSend, field }: { conversationId: st
             setIsEmpty(false);
             change((now) => ({ ...now, files: next(now.files) }));
           }}
+          onLoading={setLoading}
+          onRecording={setIsRecording}
         />
       </Collapsible>
       <Collapsible

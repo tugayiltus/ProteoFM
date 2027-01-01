@@ -30,13 +30,18 @@ export default function MessagesPage() {
     ...(isMuted ? [t('messages.muted')] : []),
   ].join(' · ');
   return (
-    <Page title={t('messages.title')} actions={<Button label={t('messages.start')} onClick={() => setIsStarting(true)} />}>
+    <Page title={t('messages.title')} actions={<Button label={t('messages.start')} variant="primary" onClick={() => setIsStarting(true)} />}>
       <ConnectionNotice />
       <ListSearch label={t('messages.search')} value={search} onChange={(value) => change('search', value)} />
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.items.length === 0 && (
-        <EmptyState headingLevel={2} title={t(search ? 'messages.notFound' : 'messages.noConversations')} description={t('messages.noConversationsHelp')} />
+        <EmptyState
+          headingLevel={2}
+          {...(search
+            ? { title: t('messages.notFound'), actions: <Button label={t('messages.clearSearch')} onClick={() => change('search', null)} /> }
+            : { title: t('messages.noConversations'), description: t('messages.noConversationsHelp') })}
+        />
       )}
       {data && data.items.length > 0 && (
         <List aria-label={t('messages.title')} hasDividers>
