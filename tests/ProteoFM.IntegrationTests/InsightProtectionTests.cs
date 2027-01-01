@@ -6,6 +6,7 @@ using ProteoFM.Modules.Identity;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>What never reaches the model, and what goes on without it (ADR-0085).</summary>
+[Collection(nameof(RunsAlone))]
 public sealed class InsightProtectionTests(DatabaseFixture database, StorageFixture storage, MailFixture mail)
     : InsightTestBase(database, storage, mail), IClassFixture<StorageFixture>, IClassFixture<MailFixture>
 {
@@ -227,6 +228,26 @@ public sealed class InsightProtectionTests(DatabaseFixture database, StorageFixt
             "Closed", await Organization.ExecuteAsync("SELECT status FROM org.work_orders WHERE id = $1", work));
         Assert.Equal(works, await CountAsync(Works));
         Assert.Contains(Order, Assert.Single(Drafter.Calls).Question.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task EveryMemberLearnsWhetherExplanationsAreOffered()
+    {
+        Assert.False(await IsOfferedToAsync(Technician));
+
+        await AllowAsync();
+        Assert.True(await IsOfferedToAsync(Technician));
+        Assert.True(await IsOfferedToAsync(Planner));
+
+        await TurnOnAsync(("explains", false));
+        Assert.False(await IsOfferedToAsync(Technician));
+    }
+
+    private static async Task<bool> IsOfferedToAsync(Person person)
+    {
+        var answer = await person.Client.GetAsync($"{Insights}/offer");
+        Assert.Equal(HttpStatusCode.OK, answer.Status);
+        return answer.Body.GetProperty("isOffered").GetBoolean();
     }
 
     [Fact]

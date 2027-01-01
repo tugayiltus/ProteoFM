@@ -7,6 +7,7 @@ using ProteoFM.Modules.Identity;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>Only the decision of a person makes work out of a suggestion (I3-T, ADR-0080).</summary>
+[Collection(nameof(RunsAlone))]
 public sealed class SuggestionTests(DatabaseFixture database, StorageFixture storage, MailFixture mail)
     : SuggestionTestBase(database, storage, mail), IClassFixture<StorageFixture>, IClassFixture<MailFixture>
 {
