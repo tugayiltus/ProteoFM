@@ -5,6 +5,7 @@ using ProteoFM.Modules.Assistance;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>Work can become sensitive at any moment. What came from it stays inside then, and it is never a ground.</summary>
+[Collection(nameof(RunsAlone))]
 public sealed class SuggestionOriginTests(DatabaseFixture database, StorageFixture storage, MailFixture mail)
     : SuggestionTestBase(database, storage, mail), IClassFixture<StorageFixture>, IClassFixture<MailFixture>
 {

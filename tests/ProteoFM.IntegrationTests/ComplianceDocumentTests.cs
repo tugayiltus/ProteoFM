@@ -12,6 +12,7 @@ using UglyToad.PdfPig.DocumentLayoutAnalysis.TextExtractor;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>The records of closed maintenance work and of handed-in inspections, up to the file that somebody opens.</summary>
+[Collection(nameof(RunsAlone))]
 public sealed class ComplianceDocumentTests(DatabaseFixture database, StorageFixture storage)
     : FindingTestBase(database), IClassFixture<StorageFixture>
 {
