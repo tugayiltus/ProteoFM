@@ -29,8 +29,11 @@ function folded<T extends Row>([first, ...others]: TableColumn<T>[]): TableColum
   }];
 }
 
-/** A table of records. On a narrow screen nothing of a record stands outside the screen, because its cells stand below each other. */
-export function RecordTable<T extends Row>({ columns, ...table }: TableProps<T> & { columns: TableColumn<T>[] }) {
+/**
+ * A table of records. On a narrow screen, or in a narrow part of a page, nothing of a record stands outside, because its cells stand
+ * below each other.
+ */
+export function RecordTable<T extends Row>({ columns, isFolded = false, ...table }: TableProps<T> & { columns: TableColumn<T>[]; isFolded?: boolean }) {
   const isNarrow = useNarrowScreen();
-  return <Table<T> {...table} columns={isNarrow ? folded(columns) : columns} />;
+  return <Table<T> {...table} columns={isNarrow || isFolded ? folded(columns) : columns} />;
 }

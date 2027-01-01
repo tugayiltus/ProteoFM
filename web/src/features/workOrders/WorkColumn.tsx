@@ -30,12 +30,11 @@ export function WorkCard({ item, onHold, children }: {
   const statusName = useStatusName();
   const { lasting } = useAmounts();
   const { title, number, status, priority, place, asset, assigneeName, queueName, createdByName, estimateMinutes, remainingMinutes, isSample } = item;
+  const responsible = assigneeName ?? queueName;
   const facts = [
     [t('requestCategories.priority'), t(`priority.${priority}`)],
-    [t('requests.place'), placeName(place)],
-    ...(asset ? [[t('requests.asset'), sampleName(t, asset)]] : []),
-    [t('workOrders.responsible'), assigneeName ?? queueName ?? '–'],
-    [t('workOrders.enteredBy'), createdByName ?? '–'],
+    ...(responsible ? [[t('workOrders.responsible'), responsible]] : []),
+    ...(createdByName ? [[t('workOrders.enteredBy'), createdByName]] : []),
     ...(estimateMinutes === null ? [] : [[t('workOrders.estimate'), lasting(estimateMinutes)]]),
   ];
   const drag = onHold && {
@@ -60,6 +59,8 @@ export function WorkCard({ item, onHold, children }: {
           {isSample && <SampleMark />}
         </HStack>
         <VStack gap={0}>
+          <Text type="supporting">{placeName(place)}</Text>
+          {asset && <Text type="supporting">{sampleName(t, asset)}</Text>}
           {facts.map(([name, value]) => <Text key={name} type="supporting">{`${name}: ${value}`}</Text>)}
         </VStack>
         <HStack gap={2} wrap="wrap">{children}</HStack>

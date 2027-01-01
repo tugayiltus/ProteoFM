@@ -4,6 +4,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { useTranslation } from 'react-i18next';
 import { isAllowedSomewhere } from '../../api/session';
 import { Done } from '../../shell/Done';
+import { FoldedFilters } from '../../shell/FoldedFilters';
 import { ListFrame } from '../../shell/ListFrame';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
@@ -26,6 +27,9 @@ import { CALL_SOURCES, useCallExport, useCalls } from './fieldService';
 const CALL_RIGHTS = ['ManageWorkOrders'] as const;
 /** Everything that narrows the list. The part of the page is no filter. */
 const FILTERS = ['search', 'site', 'source', 'status', 'priority', 'team', 'callerDepartment', 'type', 'measure', 'today', 'from', 'to'] as const;
+
+/** Those that a person needs less often. */
+const FOLDED = ['priority', 'type', 'measure', 'team', 'callerDepartment'] as const;
 
 /** Every call and request that the call centre looks after, with the filters in the address. */
 export function CallsTab({ address }: { address: ReturnType<typeof useAddressFilter> }) {
@@ -78,10 +82,12 @@ export function CallsTab({ address }: { address: ReturnType<typeof useAddressFil
       <HStack gap={2} wrap="wrap">
         {exportAs('Csv', t('reports.csv'))}
         {exportAs('Xlsx', t('reports.xlsx'))}
-        <Button
-          label={t('fieldService.clearFilter')}
-          onClick={() => address.changeAll(Object.fromEntries(FILTERS.map((name) => [name, null])))}
-        />
+        {FILTERS.some((name) => address.text(name)) && (
+          <Button
+            label={t('fieldService.clearFilter')}
+            onClick={() => address.changeAll(Object.fromEntries(FILTERS.map((name) => [name, null])))}
+          />
+        )}
       </HStack>
       <ListFrame
         address={address}
@@ -92,15 +98,21 @@ export function CallsTab({ address }: { address: ReturnType<typeof useAddressFil
             <SiteFilter address={address} rights={CALL_RIGHTS} />
             {choice('source', t('fieldService.source'), t('fieldService.anySource'), filter.source, CALL_SOURCES.map((value) => ({ value, label: t(`fieldService.sources.${value}`) })))}
             {choice('status', t('requests.status'), t('workOrders.anyStatus'), filter.status, WORK_STATUSES.map((value) => ({ value, label: statusName(value) })))}
-            {choice('priority', t('requestCategories.priority'), t('workOrders.anyPriority'), filter.priority, PRIORITIES.map((value) => ({ value, label: t(`priority.${value}`) })))}
-            {choice('type', t('approvals.workType'), t('reports.anyType'), filter.type, types, true)}
-            {choice('measure', t('reports.measure'), t('reports.anyMeasure'), filter.measure, MEASURES.map((value) => ({ value, label: t(`workMeasure.${value}`) })))}
-            {canSeeTeams && choice('team', t('approvals.team'), t('workOrders.anyTeam'), filter.team, (teams ?? []).map(({ id, name }) => ({ value: id, label: name })), true)}
-            {canSeeTeams && choice(
-              'callerDepartment', t('fieldService.callerDepartment'), t('schedule.anyDepartment'), filter.callerDepartment,
-              (departments ?? []).map(({ id, path, name }) => ({ value: id, label: fullName(path, name) })), true,
-            )}
           </>
+        )}
+        moreFilters={(
+          <FoldedFilters number={FOLDED.filter((name) => filter[name] !== null).length}>
+            <HStack gap={3} wrap="wrap" vAlign="end">
+              {choice('priority', t('requestCategories.priority'), t('workOrders.anyPriority'), filter.priority, PRIORITIES.map((value) => ({ value, label: t(`priority.${value}`) })))}
+              {choice('type', t('approvals.workType'), t('reports.anyType'), filter.type, types, true)}
+              {choice('measure', t('reports.measure'), t('reports.anyMeasure'), filter.measure, MEASURES.map((value) => ({ value, label: t(`workMeasure.${value}`) })))}
+              {canSeeTeams && choice('team', t('approvals.team'), t('workOrders.anyTeam'), filter.team, (teams ?? []).map(({ id, name }) => ({ value: id, label: name })), true)}
+              {canSeeTeams && choice(
+                'callerDepartment', t('fieldService.callerDepartment'), t('schedule.anyDepartment'), filter.callerDepartment,
+                (departments ?? []).map(({ id, path, name }) => ({ value: id, label: fullName(path, name) })), true,
+              )}
+            </HStack>
+          </FoldedFilters>
         )}
         none={t('fieldService.noCalls')}
         error={error}

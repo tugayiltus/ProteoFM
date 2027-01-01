@@ -5,8 +5,9 @@ import { Pagination } from '@astryxdesign/core/Pagination';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
-import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { HStack, Stack, StackItem, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
+import { useMediaQuery } from '@astryxdesign/core/hooks';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Done } from '../../shell/Done';
@@ -37,6 +38,12 @@ import type { Held, Place, ScheduleActions } from './scheduleActions';
 import { useAllPeopleOfSite, type PlannedSite } from './workforce';
 
 const GROUPS = ['person', 'status'] as const;
+/** From here on the open work fits beside two people. */
+const WIDE_SCREEN = '(min-width: 80rem)';
+const POOL_STYLE = { flexShrink: 0, width: 320 };
+const FULL_WIDTH = { width: '100%' };
+/** Without it a board of many people pushes the page sideways in place of scrolling. */
+const SHRINKS = { minWidth: 0 };
 
 type Asked =
   | { what: 'book'; item: PoolItem; target: Target }
@@ -55,6 +62,8 @@ export function SchedulePanel({ sites, site: { id: site, timeZone: siteZone }, a
   const kind = oneOf(POOL_KINDS, address.text('kind')) ?? 'Unassigned';
   const day = dayOf(address.text('day')) ?? today;
   const { from, days, to } = daysOf(view, day, useFirstDay());
+  // The seven columns of a month need the whole width.
+  const isBeside = useMediaQuery(WIDE_SCREEN) && !(view === 'month' && by === 'person');
   const filter: ScheduleFilter = { site, team: address.id('team'), department: address.id('department') };
   const workType = address.id('type');
   const person = address.id('person');
@@ -109,63 +118,70 @@ export function SchedulePanel({ sites, site: { id: site, timeZone: siteZone }, a
         <SitePicker sites={sites} value={site} onChange={(next) => change({ site: next })} />
         <QueueFilters address={address} />
       </HStack>
-      <VStack gap={3}>
-        <Heading level={3} accessibilityLevel={2}>{t('schedule.pool')}</Heading>
-        <Pool
-          key={[filter.team, filter.department, workType, kind].join(' ')}
-          filter={filter}
-          timeZone={timeZone}
-          workType={workType}
-          kind={kind}
-          onKind={(next) => change({ kind: next })}
-          hold={hold}
-          onPlan={(item) => plan(item, { day })}
-          onPropose={(workOrderIds) => open({ what: 'dispatch', workOrderIds })}
-        />
-      </VStack>
-      <VStack gap={3}>
-        <Heading level={3} accessibilityLevel={2}>
-          {view === 'day' ? write(from) : t('maintenance.range', { from: write(from), to: write(to) })}
-        </Heading>
-        <HStack gap={3} wrap="wrap" vAlign="center">
-          <SegmentedControl label={t('maintenance.view')} value={view} onChange={(next) => change({ view: next, day })}>
-            {SCHEDULE_VIEWS.map((one) => <SegmentedControlItem key={one} value={one} label={t(`schedule.views.${one}`)} />)}
-          </SegmentedControl>
-          <SegmentedControl label={t('schedule.by')} value={by} onChange={(next) => change({ by: next })}>
-            {GROUPS.map((one) => <SegmentedControlItem key={one} value={one} label={t(`schedule.groups.${one}`)} />)}
-          </SegmentedControl>
-          <HStack gap={2} wrap="wrap">
-            <Button label={t('maintenance.earlier')} onClick={() => change({ day: stepFrom(view, day, -1) })} />
-            <Button label={t('maintenance.today')} onClick={() => change({ day: null })} />
-            <Button label={t('maintenance.later')} onClick={() => change({ day: stepFrom(view, day, 1) })} />
-          </HStack>
-        </HStack>
-        <HStack gap={3} wrap="wrap" vAlign="end">
-          <Selector
-            label={t('schedule.person')}
-            value={person}
-            placeholder={t('schedule.everybody')}
-            options={(everybody ?? []).map(({ id, name }) => ({ value: id, label: name }))}
-            onChange={(next) => address.change('person', next)}
-            hasClear
-            hasSearch
-          />
-          <ListSearch label={t('people.search')} value={address.search} onChange={(text) => address.change('search', text)} />
-        </HStack>
-        <Text color="secondary">{t('schedule.plannedAndActual')}</Text>
-        <ProblemBanner error={error ?? peopleError} />
-        {!data && !error && <Spinner label={t('common.loading')} />}
-        {data?.total === 0 && <EmptyState title={t('workforce.nobody')} />}
-        {data && people.length > 0 && by === 'status' && <StatusBoard people={people} timeZone={timeZone} actions={actions} />}
-        {data && people.length > 0 && by === 'person' && view === 'day' && <DayBoard people={people} day={day} timeZone={timeZone} actions={actions} />}
-        {data && people.length > 0 && by === 'person' && view === 'week' && <WeekBoard people={people} day={from} timeZone={timeZone} actions={actions} />}
-        {data && people.length > 0 && by === 'person' && view === 'month' && (
-          <MonthBoard people={people} day={day} timeZone={timeZone} actions={actions} dayLink={(one) => address.linkWith({ view: 'day', day: one })} />
-        )}
-        {data && data.total > PAGE_SIZE && (
-          <Pagination page={address.page} onChange={(page) => change({ page: String(page) })} totalItems={data.total} pageSize={PAGE_SIZE} />
-        )}
-      </VStack>
+      <Stack direction={isBeside ? 'horizontal' : 'vertical'} gap={6} align="start">
+        <StackItem style={isBeside ? POOL_STYLE : FULL_WIDTH}>
+          <VStack gap={3}>
+            <Heading level={3} accessibilityLevel={2}>{t('schedule.pool')}</Heading>
+            <Pool
+              key={[filter.team, filter.department, workType, kind].join(' ')}
+              filter={filter}
+              timeZone={timeZone}
+              workType={workType}
+              kind={kind}
+              onKind={(next) => change({ kind: next })}
+              hold={hold}
+              isBeside={isBeside}
+              onPlan={(item) => plan(item, { day })}
+              onPropose={(workOrderIds) => open({ what: 'dispatch', workOrderIds })}
+            />
+          </VStack>
+        </StackItem>
+        <StackItem size="fill" style={isBeside ? SHRINKS : FULL_WIDTH}>
+          <VStack gap={3}>
+            <Heading level={3} accessibilityLevel={2}>
+              {view === 'day' ? write(from) : t('maintenance.range', { from: write(from), to: write(to) })}
+            </Heading>
+            <HStack gap={3} wrap="wrap" vAlign="center">
+              <SegmentedControl label={t('maintenance.view')} value={view} onChange={(next) => change({ view: next, day })}>
+                {SCHEDULE_VIEWS.map((one) => <SegmentedControlItem key={one} value={one} label={t(`schedule.views.${one}`)} />)}
+              </SegmentedControl>
+              <SegmentedControl label={t('schedule.by')} value={by} onChange={(next) => change({ by: next })}>
+                {GROUPS.map((one) => <SegmentedControlItem key={one} value={one} label={t(`schedule.groups.${one}`)} />)}
+              </SegmentedControl>
+              <HStack gap={2} wrap="wrap">
+                <Button label={t('maintenance.earlier')} onClick={() => change({ day: stepFrom(view, day, -1) })} />
+                <Button label={t('maintenance.today')} onClick={() => change({ day: null })} />
+                <Button label={t('maintenance.later')} onClick={() => change({ day: stepFrom(view, day, 1) })} />
+              </HStack>
+            </HStack>
+            <HStack gap={3} wrap="wrap" vAlign="end">
+              <Selector
+                label={t('schedule.person')}
+                value={person}
+                placeholder={t('schedule.everybody')}
+                options={(everybody ?? []).map(({ id, name }) => ({ value: id, label: name }))}
+                onChange={(next) => address.change('person', next)}
+                hasClear
+                hasSearch
+              />
+              <ListSearch label={t('people.search')} value={address.search} onChange={(text) => address.change('search', text)} />
+            </HStack>
+            <Text color="secondary">{t('schedule.plannedAndActual')}</Text>
+            <ProblemBanner error={error ?? peopleError} />
+            {!data && !error && <Spinner label={t('common.loading')} />}
+            {data?.total === 0 && <EmptyState title={t('workforce.nobody')} />}
+            {data && people.length > 0 && by === 'status' && <StatusBoard people={people} timeZone={timeZone} actions={actions} />}
+            {data && people.length > 0 && by === 'person' && view === 'day' && <DayBoard people={people} day={day} timeZone={timeZone} actions={actions} />}
+            {data && people.length > 0 && by === 'person' && view === 'week' && <WeekBoard people={people} day={from} timeZone={timeZone} actions={actions} />}
+            {data && people.length > 0 && by === 'person' && view === 'month' && (
+              <MonthBoard people={people} day={day} timeZone={timeZone} actions={actions} dayLink={(one) => address.linkWith({ view: 'day', day: one })} />
+            )}
+            {data && data.total > PAGE_SIZE && (
+              <Pagination page={address.page} onChange={(page) => change({ page: String(page) })} totalItems={data.total} pageSize={PAGE_SIZE} />
+            )}
+          </VStack>
+        </StackItem>
+      </Stack>
       {asked?.what === 'book' && <BookingDialog {...dialog} subject={asked} target={asked.target} />}
       {asked?.what === 'move' && <BookingDialog {...dialog} subject={asked} target={asked.target} />}
       {asked?.what === 'handover' && <HandoverDialog {...dialog} booking={asked.booking} target={asked.target} />}

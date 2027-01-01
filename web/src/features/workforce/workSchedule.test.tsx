@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { SITE, TREE } from '../../../test/locations';
@@ -161,6 +161,17 @@ test('the open work shows what it needs and warns when nobody fits', async () =>
   const table = within(await screen.findByRole('table', { name: 'Open work' }));
   expect(table.getByText('Electrical work')).toBeInTheDocument();
   expect(table.getByText('Nobody who fits has enough free time in the next two weeks.')).toBeInTheDocument();
+});
+
+test('on a wide screen the open work stands beside the board in one column, except beside a month', async () => {
+  const wide = window.matchMedia('print');
+  vi.spyOn(window, 'matchMedia').mockImplementation((media) => ({ ...wide, media, matches: media === '(min-width: 80rem)' }));
+  const columns = async () => within(await screen.findByRole('table', { name: 'Open work' })).getAllByRole('columnheader').length;
+  const app = await openApp(WEEK, schedule());
+  expect(await columns()).toBe(1);
+  await app.user.click(screen.getByRole('radio', { name: 'Month' }));
+  await board('Days of the month');
+  expect(await columns()).toBe(4);
 });
 
 test('the keyboard moves work to another person and date and shows the load before', async () => {

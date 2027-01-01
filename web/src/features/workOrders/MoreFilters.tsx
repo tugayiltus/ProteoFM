@@ -1,9 +1,8 @@
-import { Collapsible } from '@astryxdesign/core/Collapsible';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowed, isAllowedSomewhere } from '../../api/session';
+import { FoldedFilters } from '../../shell/FoldedFilters';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -82,18 +81,7 @@ function Choices({ address, filter }: Props) {
 
 const FOLDED = ['team', 'stage', 'source', 'type', 'category', 'department', 'asset', 'dueFrom', 'dueUntil', 'person'] as const;
 
-/** The filters that a person needs less often. Their lists are read when somebody opens them. The button counts those that are set. */
+/** The filters that a person needs less often. */
 export function MoreFilters(props: Props) {
-  const { t } = useTranslation();
-  const [isOpen, setIsOpen] = useState(false);
-  const number = FOLDED.filter((name) => props.filter[name] !== null).length;
-  return (
-    <Collapsible
-      trigger={number > 0 ? t('workOrders.moreFiltersSet', { number }) : t('workOrders.moreFilters')}
-      isOpen={isOpen}
-      onOpenChange={setIsOpen}
-    >
-      {isOpen && <Choices {...props} />}
-    </Collapsible>
-  );
+  return <FoldedFilters number={FOLDED.filter((name) => props.filter[name] !== null).length}><Choices {...props} /></FoldedFilters>;
 }

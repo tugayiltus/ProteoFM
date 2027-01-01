@@ -66,11 +66,20 @@ test('the way from the list into a call and back keeps the filters and the page'
   expect(queryOf(server.asked(`GET ${CALLS}`).at(-1))).toMatchObject({ source: 'Phone', priority: 'High', facilityId: SITE.id, page: '2' });
 });
 
+test('the filters that are needed less often are folded, and their button counts those that are set', async () => {
+  const { user } = await openApp('/field-service?priority=High', callCentre());
+  await rowOf(PUMP_CHECK.title);
+  expect(screen.queryByRole('button', { name: /^Priority/ })).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'More filters (1)' }));
+  expect(screen.getByRole('button', { name: /^Priority/ })).toHaveTextContent('High');
+});
+
 test('the filter can be cleared in one step', async () => {
   const app = await openApp(`/field-service?source=Phone&search=pump&site=${SITE.id}`, callCentre());
   await rowOf(PUMP_CHECK.title);
   await app.user.click(screen.getByRole('button', { name: 'Clear the filter' }));
   await waitFor(() => expect(app.address()).toMatch(/^\/field-service\??$/));
+  expect(screen.queryByRole('button', { name: 'Clear the filter' })).not.toBeInTheDocument();
 });
 
 test('the call centre of one site is offered only its site', async () => {
