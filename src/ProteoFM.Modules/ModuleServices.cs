@@ -48,6 +48,7 @@ using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Security;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Sms;
+using ProteoFM.Modules.Telemetry;
 using ProteoFM.Modules.Translations;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.Vendors;
@@ -122,6 +123,8 @@ public static class ModuleServices
         services.AddOptions<SecurityOptions>().BindConfiguration(SecurityOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<IntegrationOptions>().BindConfiguration(IntegrationOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<TelemetryOptions>().BindConfiguration(TelemetryOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddLogging(QuietLibraries);
         services.AddDataProtection().SetApplicationName(ApplicationName);
@@ -521,6 +524,10 @@ public static class ModuleServices
             .AddScoped<InboxComparer>()
             .AddScoped<InboxService>()
             .AddScoped<InboxAdministration>()
+            .AddScoped<ChannelReader>()
+            .AddScoped<ChannelService>().AddScoped<SampleIntake>().AddScoped<SampleService>()
+            .AddScoped<SampleReader>().AddScoped<ChannelCheckService>().AddScoped<MeterFeed>()
+            .AddScoped<SeriesCalculator>().AddScoped<SeriesReader>()
             .AddSingleton<WebhookSecrets>()
             .AddScoped<WebhookWriter>()
             .AddScoped<DeliveryService>();
@@ -546,7 +553,7 @@ public static class ModuleServices
             .AddScoped<DependencyLinks>().AddScoped<CorrectiveWork>().AddScoped<EnvironmentCases>().AddSingleton<EnvironmentSweep>()
             .AddScoped<SharingFactReader>().AddSingleton<SharingSweep>()
             .AddSingleton<ReportSweep>()
-            .AddSingleton<IntegrationSweep>();
+            .AddSingleton<IntegrationSweep>().AddSingleton<SampleSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
     public static IServiceCollection AddFileUpkeep(this IServiceCollection services)

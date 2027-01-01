@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../test/alerts';
 import { BOOSTER } from '../../test/assets';
+import { COUNTING } from '../../test/channels';
 import { VESSEL, YEARLY } from '../../test/controls';
 import { MORNING_VIEW } from '../../test/dashboards';
 import { FakeApi, problem } from '../../test/fakeApi';
@@ -41,6 +42,7 @@ const PAGES = [
   '/budgets', '/costs', '/costs/rates', '/purchasing', '/purchasing/queues', '/purchasing/comparison', '/purchasing/offers',
   '/purchasing/orders', '/purchasing/orders/0199b3a0-0000-7000-8000-00000000c501', '/purchasing/orders/0199b3a0-0000-7000-8000-00000000c501/edit',
   '/meters', '/meters/new', `/meters/${CYCLES.meter.id}`, `/meters/${CYCLES.meter.id}/edit`,
+  '/energy', '/channels', '/channels/new', `/channels/${COUNTING.channel.id}`, `/channels/${COUNTING.channel.id}/edit`,
   '/measurements', '/measurements/new', `/measurements/${COLD_STORE.measurement.id}`, `/measurements/${COLD_STORE.measurement.id}/edit`,
   '/security/patrols', `/security/patrols/${WAITING_PATROL.id}`, '/security/routes', '/security/routes/new', `/security/routes/${NIGHT_ROUTE.id}`,
   `/security/routes/${NIGHT_ROUTE.id}/edit`, '/security/incidents', `/security/incidents/${OPEN_INCIDENT.id}`, '/security/handovers',

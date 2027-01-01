@@ -1108,7 +1108,7 @@ The screens stand in the same table.
 | G10 (F3) | Automatic translation of content | G10-T | Written |
 | N3 (F3) | Free trial | N3-T | Passed |
 | I1 (F4) | Integration center | I1-T, I1-E, A09-T, A14-T, U20, U36 | The server part is written, not run yet. The screens are planned |
-| I2 (F4) | Sensors and energy | I2-T, A25-T, U09, U16 | Planned |
+| I2 (F4) | Sensors and energy | I2-T, A25-T, U09, U16 | The server part and the screens are written, not run yet |
 | I3 (F4) | Assisted work drafts | I3-T, I3-E, A01-T, A22-T, A29-T, U14 | Planned |
 | WB7 (F4) | Integrations and suggestions with sources | WB7-T, A02-T, A27-T, A30-T | Planned |
 | D7 (F4) | Explanations and drafts from data | D7-T | Planned |

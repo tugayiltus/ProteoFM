@@ -97,6 +97,8 @@ erDiagram
   platform_tenants ||--o{ org_certificate_versions : ""
   org_assets ||--o{ org_certificates : ""
   platform_tenants ||--o{ org_certificates : ""
+  org_channels ||--o{ org_channel_choices : ""
+  org_meters ||--o{ org_channels : ""
   org_cleaning_rounds ||--o{ org_cleaning_checks : ""
   platform_tenants ||--o{ org_cleaning_checks : ""
   org_inspection_round_checkpoints ||--o{ org_cleaning_confirmations : ""
@@ -462,6 +464,8 @@ erDiagram
   platform_tenants ||--o{ org_result_links : ""
   org_automation_versions ||--o{ org_rule_runs : ""
   org_work_orders ||--o{ org_rule_runs : ""
+  org_channels ||--o{ org_sample_sums : ""
+  org_channels ||--o{ org_samples : ""
   platform_tenants ||--o{ org_saved_filters : ""
   org_security_handovers ||--o{ org_security_handover_incidents : ""
   org_security_incidents ||--o{ org_security_handover_incidents : ""
@@ -1697,6 +1701,50 @@ API: read, add, change. Worker: read, change.
 `tenant_id, asset_id` refers to `org.assets`.
 
 `tenant_id` refers to `platform.tenants`.
+
+## org.channel_choices
+
+From when a channel is the one that counts for its meter, with who and why. Rows are only added.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `meter_id` | uuid | no |  |
+| `channel_id` | uuid | no |  |
+| `valid_from` | timestamp with time zone | no |  |
+| `chosen_by` | uuid | no |  |
+| `reason` | character varying(1000) | yes |  |
+
+`tenant_id, meter_id, channel_id` refers to `org.channels`.
+
+## org.channels
+
+What brings the values of one meter: the machine, a gateway or a person. Nothing goes back through it (ADR-0079).
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `meter_id` | uuid | no |  |
+| `name` | character varying(200) | no |  |
+| `quantity` | character varying(50) | no |  |
+| `unit` | character varying(20) | no |  |
+| `source` | character varying(50) | no |  |
+| `source_system` | character varying(50) | yes |  |
+| `key` | character varying(200) | yes | What the outside system calls the channel. With the source system it finds the channel for a sample. |
+| `expected_seconds` | integer | yes | The time between two values. A pause of more than one and a half times this is a gap. Null for readings by hand, where the interval of the meter counts. |
+| `is_submeter` | boolean | no | Another meter counts this use too, so the sum of the site leaves it out. |
+| `is_active` | boolean | no |  |
+| `version` | integer | no |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, meter_id` refers to `org.meters`.
 
 ## org.cleaning_checks
 
@@ -3524,7 +3572,7 @@ API: read, change. Worker: read, add, change.
 
 The history of a meter. A line is only added.
 
-API: read, add. Worker: nothing.
+API: read, add. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -4799,6 +4847,52 @@ API: read. Worker: read, add.
 `tenant_id, made_work_order_id` refers to `org.work_orders`.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.sample_sums
+
+Quarters of an hour of a channel, made of samples before they are deleted.
+
+API: read. Worker: read, add, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `channel_id` (key) | uuid | no |  |
+| `start_at` (key) | timestamp with time zone | no |  |
+| `epoch` (key) | integer | no | The number of resets of the meter before this value. A counter that began again has a new row. |
+| `first_at` | timestamp with time zone | yes |  |
+| `first_value` | numeric(22,8) | yes |  |
+| `last_at` | timestamp with time zone | yes |  |
+| `last_value` | numeric(22,8) | yes |  |
+| `used` | numeric(22,8) | no |  |
+| `used_in_gaps` | numeric(22,8) | no | The use of steps over a gap. Its sum is known, its course is not. |
+| `gap_seconds` | double precision | no | The part of the quarter of an hour whose use is unknown. |
+| `lowest` | numeric(22,8) | yes |  |
+| `highest` | numeric(22,8) | yes |  |
+| `total` | numeric(30,8) | no |  |
+| `good` | bigint | no |  |
+| `uncertain` | bigint | no |  |
+| `bad` | bigint | no |  |
+| `lower` | bigint | no | Values of a counter below an earlier one. They count for nothing until somebody enters a reset. |
+
+`tenant_id, channel_id` refers to `org.channels`.
+
+## org.samples
+
+The values of channels as they arrived, once for each channel and time. The worker sums and deletes old ones.
+
+API: read, add. Worker: read, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `channel_id` (key) | uuid | no |  |
+| `observed_at` (key) | timestamp with time zone | no |  |
+| `value` | numeric(22,8) | no |  |
+| `quality` | character varying(50) | no | A bad value is kept and shown, and never counts. |
+| `received_at` | timestamp with time zone | no | When the value arrived. A late one makes no alarm and no work. |
+
+`tenant_id, channel_id` refers to `org.channels`.
 
 ## org.saved_filters
 

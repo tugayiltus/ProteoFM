@@ -19,6 +19,28 @@ public interface IDeviceCheck
     Task<ReviewReason?> FindReasonAsync(Guid deviceId, DateTimeOffset observedAt, CancellationToken cancellationToken);
 }
 
+internal static class DeviceChecks
+{
+    /// <returns>The first reason for which a reading with the device of the measurement has to wait, or null.</returns>
+    public static async Task<ReviewReason?> FindReasonAsync(
+        this IEnumerable<IDeviceCheck> checks, MeasurementDefinition definition, DateTimeOffset observedAt,
+        CancellationToken cancellationToken)
+    {
+        if (definition is { ReviewsInvalidDevice: true, DeviceId: { } deviceId })
+        {
+            foreach (var check in checks)
+            {
+                if (await check.FindReasonAsync(deviceId, observedAt, cancellationToken) is { } reason)
+                {
+                    return reason;
+                }
+            }
+        }
+
+        return null;
+    }
+}
+
 /// <summary>A device that is out of use, down or faulty now. Nobody keeps since when, so an older reading waits too.</summary>
 public sealed class DeviceInUseCheck(ProteoDbContext context) : IDeviceCheck
 {

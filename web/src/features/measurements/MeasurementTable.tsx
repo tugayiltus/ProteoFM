@@ -16,7 +16,7 @@ const NAME_WIDTH = 200;
 const CELL_WIDTH = 150;
 
 /** The place of a measurement as a link. */
-export function PlaceLink({ asset, location }: Pick<MeasurementItem, 'asset' | 'location'>) {
+export function PlaceLink({ asset, location }: { asset: MeasurementItem['asset']; location: { id: string; name: string } | null }) {
   const { t } = useTranslation();
   return (
     <>

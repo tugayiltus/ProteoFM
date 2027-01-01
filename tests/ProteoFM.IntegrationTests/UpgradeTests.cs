@@ -1441,6 +1441,37 @@ public sealed class UpgradeTests(DatabaseFixture database)
     }
 
     [Fact]
+    public Task TheSensorMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("ReportLanguage", "Sensors");
+
+    [Fact]
+    public async Task TheWayBackStopsWhileThereAreChannels()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Sensors", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(
+            connection,
+            """
+            INSERT INTO org.channels (tenant_id, id, meter_id, name, quantity, unit, source, is_submeter, is_active, version,
+                created_by, created_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'C', 'Energy', 'kWh', 'Manual', false, true, 1,
+                gen_random_uuid(), now())
+            """);
+        var before = await DescribeAsync(connection);
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("ReportLanguage", Token));
+
+        Assert.StartsWith("There are channels of sensors", refusal.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.channels"));
+        await ExecuteAsync(connection, "DELETE FROM org.channels");
+        await context.Database.MigrateAsync("ReportLanguage", Token);
+    }
+
+    [Fact]
     public async Task TheWayBackStopsWhileSomebodyHasAnOwnRoleOrARuleIsInForce()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();
