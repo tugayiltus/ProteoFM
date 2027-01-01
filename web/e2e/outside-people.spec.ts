@@ -42,7 +42,7 @@ for (const [size, screen] of SCREENS) {
     await expectUsable(page);
     await press(page, page.getByRole('button', { name: 'Match a person' }));
     const dialog = page.getByRole('dialog', { name: 'Match a person' });
-    await press(page, dialog.getByRole('button', { name: /^System/ }));
+    await press(page, dialog.getByRole('combobox', { name: /^System/ }));
     await page.getByRole('option', { name: PERSONNEL_LINK.sourceSystem }).click();
     await dialog.getByRole('textbox', { name: /^Number there/ }).fill('P-2001');
     await press(page, dialog.getByRole('button', { name: `Choose ${BORA.displayName}` }));
