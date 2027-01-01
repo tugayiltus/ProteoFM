@@ -6,6 +6,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { isAllowedSomewhere } from '../../api/session';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
@@ -29,21 +30,26 @@ function OrderContent({ details }: { details: OrderDetails }) {
     <VStack gap={6}>
       <HStack><Badge variant={ORDER_COLORS[state]} label={t(`purchases.orderStates.${state}`)} /></HStack>
       <OrderSteps details={details} />
-      <MetadataList label={HALF_FOR_LABELS}>
-        <MetadataListItem label={t('vendors.vendor')}>
-          {isAllowedSomewhere(account, 'ViewVendors') ? <Link href={vendorAddress(vendor.id)}>{vendor.name}</Link> : vendor.name}
-        </MetadataListItem>
-        <MetadataListItem label={t('purchases.deliverTo')}>{warehouse.name}</MetadataListItem>
-        <MetadataListItem label={t('purchases.queue')}>{queue?.name ?? t('purchases.noQueue')}</MetadataListItem>
-        {sentAt && sentVersion !== null && (
-          <MetadataListItem label={t('purchases.sent')}>{t('purchases.sentAs', { number: sentVersion, when: dateTime(sentAt) })}</MetadataListItem>
+      <DetailColumns
+        facts={(
+          <MetadataList label={HALF_FOR_LABELS}>
+            <MetadataListItem label={t('vendors.vendor')}>
+              {isAllowedSomewhere(account, 'ViewVendors') ? <Link href={vendorAddress(vendor.id)}>{vendor.name}</Link> : vendor.name}
+            </MetadataListItem>
+            <MetadataListItem label={t('purchases.deliverTo')}>{warehouse.name}</MetadataListItem>
+            <MetadataListItem label={t('purchases.queue')}>{queue?.name ?? t('purchases.noQueue')}</MetadataListItem>
+            {sentAt && sentVersion !== null && (
+              <MetadataListItem label={t('purchases.sent')}>{t('purchases.sentAs', { number: sentVersion, when: dateTime(sentAt) })}</MetadataListItem>
+            )}
+            {closedAt && <MetadataListItem label={t('purchases.orderStates.Closed')}>{dateTime(closedAt)}</MetadataListItem>}
+            {closeReason && <MetadataListItem label={t('approvals.reason')}>{closeReason}</MetadataListItem>}
+          </MetadataList>
         )}
-        {closedAt && <MetadataListItem label={t('purchases.orderStates.Closed')}>{dateTime(closedAt)}</MetadataListItem>}
-        {closeReason && <MetadataListItem label={t('approvals.reason')}>{closeReason}</MetadataListItem>}
-      </MetadataList>
-      {receipts.length > 0 && <SettingsGroup title={t('purchases.receipts')} help={t('purchases.receiptsHelp')}><ReceiptList details={details} /></SettingsGroup>}
-      <OrderVersions details={details} />
-      {sentAt && <SettingsGroup title={t('purchases.vendorAnswers')}><AnswerList updates={updates} none={t('purchases.noAnswers')} /></SettingsGroup>}
+      >
+        {receipts.length > 0 && <SettingsGroup title={t('purchases.receipts')} help={t('purchases.receiptsHelp')}><ReceiptList details={details} /></SettingsGroup>}
+        <OrderVersions details={details} />
+        {sentAt && <SettingsGroup title={t('purchases.vendorAnswers')}><AnswerList updates={updates} none={t('purchases.noAnswers')} /></SettingsGroup>}
+      </DetailColumns>
     </VStack>
   );
 }

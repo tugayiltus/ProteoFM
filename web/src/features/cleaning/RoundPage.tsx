@@ -11,6 +11,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -217,11 +218,12 @@ function Round({ id }: { id: string }) {
               title={t('cleaningRounds.incomplete', { cleaned: data.item.cleaned, all: data.item.round.checkpoints })}
             />
           )}
-          {next && <NextPlace round={id} place={next} onLeaveOut={() => setDialog('leaveOut')} />}
-          <Check round={data} onCheck={() => setDialog('check')} />
-          <Related round={data} />
-          <Places round={data} />
-          <Facts round={data} />
+          <DetailColumns rest={<Facts round={data} />}>
+            {next && <NextPlace round={id} place={next} onLeaveOut={() => setDialog('leaveOut')} />}
+            <Check round={data} onCheck={() => setDialog('check')} />
+            <Related round={data} />
+            <Places round={data} />
+          </DetailColumns>
           {dialog === 'leaveOut' && next && (
             <LeaveOutDialog
               place={placeName(next.stop.path)}

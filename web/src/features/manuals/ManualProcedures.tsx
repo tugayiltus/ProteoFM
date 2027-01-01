@@ -1,11 +1,12 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Link } from '@astryxdesign/core/Link';
 import { Spinner } from '@astryxdesign/core/Spinner';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import type { components } from '../../api/schema';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { editProcedureAddress, procedureAddress, procedureLabel } from '../procedures/procedures';
 import { Section } from './labels';
 import { useManualProcedures } from './manuals';
@@ -26,7 +27,7 @@ export function ManualProcedures({ manualId }: { manualId: string }) {
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.length === 0 && <Text>{t('manuals.noProcedures')}</Text>}
       {data && data.length > 0 && (
-        <Table<ManualProcedure & Record<string, unknown>>
+        <RecordTable<ManualProcedure & Record<string, unknown>>
           aria-label={t('manuals.procedures')}
           idKey="id"
           data={data}

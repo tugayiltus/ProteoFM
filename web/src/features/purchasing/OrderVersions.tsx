@@ -1,9 +1,10 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { RecordTable } from '../../shell/RecordTable';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
@@ -39,7 +40,7 @@ function Lines({ version, name }: { version: OrderVersion; name: string }) {
   const { amount } = useAmounts();
   const { lines, totals } = version;
   return (
-    <Table<OrderLine & Record<string, unknown>>
+    <RecordTable<OrderLine & Record<string, unknown>>
       aria-label={name}
       data={lines}
       idKey="id"

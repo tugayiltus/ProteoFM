@@ -4,7 +4,7 @@ import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList'
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +13,7 @@ import { isAllowedIn } from '../../api/session';
 import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
@@ -40,7 +41,7 @@ function Records({ id }: { id: string }) {
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.total === 0 && <Text color="secondary">{t('checks.noRecords')}</Text>}
       {data && data.items.length > 0 && (
-        <Table<ControlRecordItem & Record<string, unknown>>
+        <RecordTable<ControlRecordItem & Record<string, unknown>>
           aria-label={t('checks.records')}
           idKey="id"
           data={data.items}

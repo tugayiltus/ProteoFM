@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { isAllowedIn } from '../../api/session';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -110,11 +111,12 @@ function Visit({ visit }: { visit: VisitItem }) {
       {outcome && <StepOutcomeBanners outcome={outcome} />}
       {isClosed && <Done text={t('common.saved')} />}
       {!seen && <Text>{t('fieldService.hiddenWorkHelp')}</Text>}
-      {step && <VisitStepForm key={step} visit={visit} step={step} onDone={setOutcome} />}
-      {canClose && <HStack><Button label={t('fieldService.closeVisit')} onClick={() => setIsClosing(true)} /></HStack>}
-      <Facts visit={visit} />
-      <Where visit={visit} />
-      {isMine && keptPositions && <OwnPositions kept={keptPositions} />}
+      <DetailColumns rest={<Facts visit={visit} />}>
+        {step && <VisitStepForm key={step} visit={visit} step={step} onDone={setOutcome} />}
+        {canClose && <HStack><Button label={t('fieldService.closeVisit')} onClick={() => setIsClosing(true)} /></HStack>}
+        <Where visit={visit} />
+        {isMine && keptPositions && <OwnPositions kept={keptPositions} />}
+      </DetailColumns>
       {isClosing && <CloseVisitDialog visit={visit} onDone={() => setIsClosed(true)} onClose={() => setIsClosing(false)} />}
     </VStack>
   );

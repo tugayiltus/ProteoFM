@@ -12,6 +12,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -169,17 +170,18 @@ function Round({ id }: { id: string }) {
         <VStack gap={6}>
           {hasSettled && <Done text={t('common.saved')} />}
           {data.item.state === 'Missed' && <Banner status="warning" container="card" title={t('inspectionRounds.missedHelp')} />}
-          {next && (
-            <NextStep
-              round={id}
-              checkpoint={next}
-              isSettling={isSettling}
-              onSettling={setIsSettling}
-              onSettled={() => setHasSettled(true)}
-            />
-          )}
-          <Checkpoints round={data} />
-          <Facts round={data} />
+          <DetailColumns rest={<Facts round={data} />}>
+            {next && (
+              <NextStep
+                round={id}
+                checkpoint={next}
+                isSettling={isSettling}
+                onSettling={setIsSettling}
+                onSettled={() => setHasSettled(true)}
+              />
+            )}
+            <Checkpoints round={data} />
+          </DetailColumns>
         </VStack>
       )}
     </Page>

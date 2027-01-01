@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
@@ -133,10 +134,11 @@ function Manual({ id }: { id: string }) {
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
         <>
-          <Details manual={data} />
-          <ManualFile manual={data} canWrite={canWrite} />
-          <Editions seriesId={data.seriesId} />
-          {canWrite && <ManualProcedures manualId={id} />}
+          <DetailColumns facts={<Details manual={data} />}>
+            <ManualFile manual={data} canWrite={canWrite} />
+            <Editions seriesId={data.seriesId} />
+            {canWrite && <ManualProcedures manualId={id} />}
+          </DetailColumns>
           {open === 'next' && <ManualDialog before={data} onClose={close} />}
           {open === 'withdraw' && <WithdrawDialog manual={data} onClose={close} />}
         </>
