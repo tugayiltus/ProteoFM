@@ -118,6 +118,7 @@ test('when somebody else was first, the dialog says so and offers the current li
   await expectAlert('Nobody has to look at this message, or somebody did already.');
   const asked = server.asked(`GET ${EVENTS}`).length;
   await app.user.click(dialog.getByRole('button', { name: 'Load the current version' }));
+  await app.user.click(within(await screen.findByRole('alertdialog', { name: 'Load the current version?' })).getByRole('button', { name: 'Close and load' }));
   await waitFor(() => expect(server.asked(`GET ${EVENTS}`).length).toBeGreaterThan(asked));
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Mark as checked' })).not.toBeInTheDocument());
 });

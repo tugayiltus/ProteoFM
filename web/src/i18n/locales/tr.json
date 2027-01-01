@@ -908,7 +908,14 @@
   "unsaved": {
     "title": "Kaydetmeden çıkılsın mı?",
     "text": "Bu sayfadaki değişiklikler kaybolur.",
-    "leave": "Çık"
+    "leave": "Çık",
+    "closeTitle": "Kaydetmeden kapatılsın mı?",
+    "closeText": "Buraya girdikleriniz kaydedilmedi.",
+    "close": "Kaydetmeden kapat",
+    "reloadTitle": "Güncel sürüm yüklensin mi?",
+    "reloadText": "Pencere kapanır ve buraya girdikleriniz kaydedilmez. İhtiyacınız olanı önce kopyalayın.",
+    "reload": "Kapat ve yükle",
+    "keepEditing": "Düzenlemeye devam et"
   },
   "error": {
     "pageTitle": "Bir sorun oluştu",

@@ -908,7 +908,14 @@
   "unsaved": {
     "title": "Leave without saving?",
     "text": "Your changes on this page will be lost.",
-    "leave": "Leave"
+    "leave": "Leave",
+    "closeTitle": "Close without saving?",
+    "closeText": "What you have entered here is not saved.",
+    "close": "Close without saving",
+    "reloadTitle": "Load the current version?",
+    "reloadText": "The dialog closes, and what you have entered here is not saved. Copy what you still need first.",
+    "reload": "Close and load",
+    "keepEditing": "Keep editing"
   },
   "error": {
     "pageTitle": "Something went wrong",

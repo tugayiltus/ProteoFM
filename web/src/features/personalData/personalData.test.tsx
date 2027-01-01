@@ -198,6 +198,7 @@ test('a request that somebody else has decided can be read again', async () => {
   await user.click(dialog.getByRole('button', { name: 'Reject' }));
   const before = server.asked(`GET ${LIST}`).length;
   await user.click(await dialog.findByRole('button', { name: 'Load the current version' }));
+  await user.click(within(await screen.findByRole('alertdialog', { name: 'Load the current version?' })).getByRole('button', { name: 'Close and load' }));
 
   await waitFor(() => expect(server.asked(`GET ${LIST}`).length).toBeGreaterThan(before));
   expect(screen.queryByRole('dialog')).toBeNull();

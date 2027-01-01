@@ -915,7 +915,14 @@
   "unsaved": {
     "title": "¿Salir sin guardar?",
     "text": "Se perderán los cambios de esta página.",
-    "leave": "Salir"
+    "leave": "Salir",
+    "closeTitle": "¿Cerrar sin guardar?",
+    "closeText": "Lo que ha introducido aquí no está guardado.",
+    "close": "Cerrar sin guardar",
+    "reloadTitle": "¿Cargar la versión actual?",
+    "reloadText": "La ventana se cierra y lo que ha introducido aquí no se guarda. Copie antes lo que todavía necesite.",
+    "reload": "Cerrar y cargar",
+    "keepEditing": "Seguir editando"
   },
   "error": {
     "pageTitle": "Algo ha salido mal",

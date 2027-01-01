@@ -908,7 +908,14 @@
   "unsaved": {
     "title": "Ohne Speichern verlassen?",
     "text": "Ihre Änderungen auf dieser Seite gehen verloren.",
-    "leave": "Verlassen"
+    "leave": "Verlassen",
+    "closeTitle": "Ohne Speichern schließen?",
+    "closeText": "Ihre Eingaben hier sind nicht gespeichert.",
+    "close": "Ohne Speichern schließen",
+    "reloadTitle": "Aktuelle Fassung laden?",
+    "reloadText": "Das Fenster wird geschlossen, und Ihre Eingaben werden nicht gespeichert. Kopieren Sie vorher, was Sie noch brauchen.",
+    "reload": "Schließen und laden",
+    "keepEditing": "Weiter bearbeiten"
   },
   "error": {
     "pageTitle": "Etwas ist schiefgegangen",

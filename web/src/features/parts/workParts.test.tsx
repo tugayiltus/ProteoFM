@@ -84,6 +84,7 @@ test('a part that is planned already says so before its need is replaced', async
   expect(await screen.findByText('This part is already planned: 5 pcs. Saving replaces that quantity.')).toBeVisible();
 
   await send(app, 'Cancel');
+  await app.user.click(within(await screen.findByRole('alertdialog', { name: 'Close without saving?' })).getByRole('button', { name: 'Close without saving' }));
   await closed();
   await press(app, 'Add a needed part');
   await chooseEntry(app.user, inDialog().getByRole('combobox', { name: /^Part/ }), 'SEAL-40 · Shaft seal');

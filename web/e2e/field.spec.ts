@@ -130,6 +130,7 @@ test('time without an answer stays on a phone until it is sent again', async ({ 
   await expect(dialog.getByText(/^It is not certain that this time was saved/)).toBeVisible();
   await expectUsable(page);
   await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Close without saving' }).click();
   await expect(dialog).toBeHidden();
   await expectUsable(page);
 

@@ -915,7 +915,14 @@
   "unsaved": {
     "title": "Quitter sans enregistrer ?",
     "text": "Vos modifications sur cette page seront perdues.",
-    "leave": "Quitter"
+    "leave": "Quitter",
+    "closeTitle": "Fermer sans enregistrer ?",
+    "closeText": "Ce que vous avez saisi ici n’est pas enregistré.",
+    "close": "Fermer sans enregistrer",
+    "reloadTitle": "Charger la version actuelle ?",
+    "reloadText": "La fenêtre se ferme et ce que vous avez saisi ici n’est pas enregistré. Copiez d’abord ce dont vous avez encore besoin.",
+    "reload": "Fermer et charger",
+    "keepEditing": "Continuer la saisie"
   },
   "error": {
     "pageTitle": "Un problème est survenu",
