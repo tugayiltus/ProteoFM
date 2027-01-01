@@ -17,7 +17,8 @@ public sealed class SensorDirectionTests(DatabaseFixture database) : ChannelTest
     private static readonly string[] Routes =
     [
         "ChangeChannel", "CheckChannelSamples", "CountChannel", "CreateChannel", "GetChannel", "GetChannelConnection",
-        "GetChannelSeries", "GetEnergyUse", "GetMeterSeries", "ListChannelSamples", "ListChannelUnits", "ListChannels",
+        "GetChannelSeries", "GetEnergyUse", "GetMeterSeries", "ListChannelConnectionEvents", "ListChannelSamples",
+        "ListChannelUnits", "ListChannels", "RemoveChannelSensor",
     ];
 
     private static readonly string[] OutsideRoutes = ["CheckSamples", "SendSamples"];
@@ -25,8 +26,8 @@ public sealed class SensorDirectionTests(DatabaseFixture database) : ChannelTest
     /// <summary>What a channel knows: where its values come from, and nothing about a way back.</summary>
     private static readonly string[] ChannelFields =
     [
-        "ExpectedSeconds", "Id", "IsActive", "IsSubmeter", "Key", "MeterId", "Name", "Quantity", "Source", "SourceSystem",
-        "TenantId", "Unit",
+        "DeactivatedAt", "ExpectedSeconds", "Id", "InstalledAt", "IsActive", "IsSubmeter", "Key", "MeterId", "Name", "Quantity",
+        "ReactivatedAt", "RemovalReason", "RemovedAt", "RemovedBy", "Source", "SourceSystem", "TenantId", "Unit",
     ];
 
     private static readonly string[] AnswerFields = ["conflicts", "items", "refused", "repeated", "stored"];

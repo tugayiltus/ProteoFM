@@ -15,7 +15,8 @@ public sealed class SensorPlacementTests(DatabaseFixture database) : ChannelTest
         var first = await AddSensorAsync(Pump);
         var key = await ConnectAsync();
         var change = Now.AddHours(-2);
-        await StoreHourlyAsync(key, Sensor, change.AddHours(-4), 20, 21);
+        await StoreAsync(
+            key, SampleOf(Sensor, change.AddHours(-4), 20, Celsius), SampleOf(Sensor, change.AddHours(-3), 21, Celsius));
 
         await MoveAsync(first, change);
         var second = await AddSensorAsync(await AddAssetAsync("P-2"), change);
@@ -89,7 +90,7 @@ public sealed class SensorPlacementTests(DatabaseFixture database) : ChannelTest
             Planner.PostAsync("channels", BodyOf(other, Now)), Planner.PostAsync("channels", BodyOf(third, Now)));
 
         Assert.Single(answers, row => row.Status == HttpStatusCode.Created);
-        Assert.Single(answers, row => row.Refusal == taken);
+        Assert.Equal(taken, Assert.Single(answers, row => row.Status != HttpStatusCode.Created).Refusal);
     }
 
     [Fact]
@@ -197,7 +198,8 @@ public sealed class SensorPlacementTests(DatabaseFixture database) : ChannelTest
         Assert.Equal(NotFound, (await stranger.PostAsync($"channels/{channel}/remove", removal)).Refusal);
 
         await MoveAsync(channel, Now);
-        await AddSensorAsync(await AddAssetAsync("P-9", await Admin.AddFacilityAsync("NORTH")), Now);
+        var north = await AddFarMeterAsync(await Admin.AddFacilityAsync("NORTH"), Celsius, "Gauge");
+        await AddChannelAsync(BodyOf(north, Now));
 
         var seen = await Technician.ReadAsync($"channels/{channel}");
         Assert.Equal(channel, Assert.Single(PlacesOf(seen)).GetProperty("channelId").GetGuid());
