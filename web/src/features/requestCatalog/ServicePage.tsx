@@ -17,6 +17,7 @@ import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { placeName } from '../assets/assets';
@@ -46,7 +47,7 @@ function Settings({ service }: { service: ServiceItem }) {
   const facilities = (tree ?? []).filter(({ id }) => service.facilityIds.includes(id)).map(({ name }) => name);
   const chosen = (departments ?? []).filter(({ id }) => service.departmentIds.includes(id)).map(({ path, name }) => fullName(path, name));
   return (
-    <MetadataList>
+    <MetadataList label={HALF_FOR_LABELS}>
       <MetadataListItem label={t('requestCatalog.category')}>{category ? placeName([...category.path, category.category.name]) : '–'}</MetadataListItem>
       <MetadataListItem label={t('requests.description')}>{service.description || '–'}</MetadataListItem>
       <MetadataListItem label={t('requestCatalog.icon')}><Icon icon={iconOf(service.icon)} /></MetadataListItem>

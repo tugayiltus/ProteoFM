@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { ConfirmButton } from '../../shell/ConfirmButton';
 import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { problemText } from '../../shell/problemText';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -81,7 +82,7 @@ export function EntryDialog({ id, onClose }: { id: string; onClose: () => void }
               />
             </HStack>
           )}
-          <MetadataList>
+          <MetadataList label={HALF_FOR_LABELS}>
             <MetadataListItem label={t('locations.state')}>
               <Badge variant={INBOX_TONES[item.state]} label={t(`integrations.inboxStates.${item.state}`)} />
             </MetadataListItem>

@@ -16,6 +16,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -107,7 +108,7 @@ function Details({ finding: { item, description, createdByName, canSeeInspection
         {isOverdue && <Badge variant="error" label={t('findings.overdue')} />}
       </HStack>
       {description && <Text>{description}</Text>}
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('findings.severity')}>
           <Badge variant={SEVERITY_COLORS[severity]} label={t(`assets.${severity}`)} />
         </MetadataListItem>

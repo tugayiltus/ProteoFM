@@ -16,6 +16,7 @@ import { api, ApiError, unwrap } from '../../api/client';
 import { isPassing } from '../../api/queries';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { focusFirstWrong, isFieldError } from '../../shell/useForm';
 import { placeName } from '../assets/assets';
 import { fileBody, IMAGE_TYPES, MAX_FILE_SIZE, useFileSize } from '../files/files';
@@ -314,7 +315,7 @@ export function GuestRequest({ code, place }: { code: string; place: GuestPlace 
       {service && step === 'summary' && (
         <VStack gap={5} hAlign="stretch">
           <Heading level={3} accessibilityLevel={2} ref={heading} tabIndex={-1}>{t('requests.summary')}</Heading>
-          <MetadataList>
+          <MetadataList label={HALF_FOR_LABELS}>
             <MetadataListItem label={t('requests.service')}>{service.title}</MetadataListItem>
             <MetadataListItem label={t('requests.subject')}>{title}</MetadataListItem>
             <MetadataListItem label={t('requests.description')}>{description}</MetadataListItem>

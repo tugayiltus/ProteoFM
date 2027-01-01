@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { PublicPage } from '../../shell/PublicPage';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { STATUS_COLORS } from '../requests/requests';
 import { readKey, useGuestStatus } from './guests';
 
@@ -29,7 +30,7 @@ function State({ trackingKey }: { trackingKey: string }) {
   // Nobody has said in which time zone a guest lives, so the browser decides.
   const sentAt = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(data.createdAt));
   return (
-    <MetadataList>
+    <MetadataList label={HALF_FOR_LABELS}>
       <MetadataListItem label={t('requests.status')}>
         <Badge variant={STATUS_COLORS[data.status]} label={t(`requests.${data.status}`)} />
       </MetadataListItem>

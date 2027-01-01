@@ -13,6 +13,7 @@ import { useParams } from 'react-router';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useAmounts } from '../parts/useAmounts';
@@ -95,7 +96,7 @@ function Order({ order }: { order: PortalOrder }) {
       {answersFor(state).length > 0 && (
         <HStack><Button label={t('portal.answerOrder')} variant="primary" onClick={() => setAnswering(true)} /></HStack>
       )}
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('purchases.sent')}>{dateTime(sentAt)}</MetadataListItem>
         <MetadataListItem label={t('purchases.netTotal')}>{money(totals.net, totals.currency)}</MetadataListItem>
         <MetadataListItem label={t('purchases.taxTotal')}>{money(totals.tax, totals.currency)}</MetadataListItem>

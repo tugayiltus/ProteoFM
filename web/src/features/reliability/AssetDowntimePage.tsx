@@ -15,6 +15,7 @@ import { isAllowedIn } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { sampleName } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
@@ -135,7 +136,7 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
       title={t('reliability.title', { name: sampleName(t, asset) })}
       actions={<Link href={assetAddress(asset.id)}>{t('reliability.backToAsset')}</Link>}
     >
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('assets.operatingStatus')}><OperatingState asset={asset} /></MetadataListItem>
       </MetadataList>
       <VStack gap={4}>

@@ -5,13 +5,14 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { EditDialog } from '../../shell/EditDialog';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useAnalysisHistory, type Analysis, type Rating } from './analyses';
 
 function Values({ rating: { effect, cause, control, ...rating }, isActive }: { rating: Rating; isActive: boolean }) {
   const { t } = useTranslation();
   return (
-    <MetadataList>
+    <MetadataList label={HALF_FOR_LABELS}>
       <MetadataListItem label={t('analyses.effect')}>{effect}</MetadataListItem>
       <MetadataListItem label={t('analyses.cause')}>{cause}</MetadataListItem>
       <MetadataListItem label={t('analyses.control')}>{control ?? t('analyses.noControl')}</MetadataListItem>

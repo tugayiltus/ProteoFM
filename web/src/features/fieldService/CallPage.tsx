@@ -15,6 +15,7 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SampleMark } from '../../shell/SampleMark';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -43,7 +44,7 @@ function Caller({ call: { call, source } }: { call: ServiceCallDetails }) {
   const { point } = useMeasures();
   return (
     <SettingsGroup title={t('fieldService.caller')}>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('fieldService.source')}>{t(`fieldService.sources.${source}`)}</MetadataListItem>
         {call && <MetadataListItem label={t('fieldService.callerName')}>{call.callerName}</MetadataListItem>}
         {call?.hasPhone && (
@@ -73,7 +74,7 @@ function Work({ workOrder }: { workOrder: WorkOrderDetails }) {
       </HStack>
       {workOrder.cancelReason && <Text>{workOrder.cancelReason}</Text>}
       <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{workOrder.description}</Text>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('requests.number')}>{workOrder.number}</MetadataListItem>
         <MetadataListItem label={t('requests.place')}>{placeName(workOrder.place)}</MetadataListItem>
         {asset && <MetadataListItem label={t('requests.asset')}>{assetEntry(t, asset).label}</MetadataListItem>}

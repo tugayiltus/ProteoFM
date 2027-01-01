@@ -2,6 +2,7 @@ import { Link } from '@astryxdesign/core/Link';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { useTranslation } from 'react-i18next';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { canReadProcedures, procedureAddress } from '../procedures/procedures';
@@ -14,7 +15,7 @@ export function ObligationFacts({ item }: { item: ObligationItem }) {
   const account = useSignedIn();
   return (
     <SettingsGroup title={t('environment.facts')}>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('members.site')}>{item.facilityName}</MetadataListItem>
         <MetadataListItem label={t('environment.medium')}>{t(`environment.mediums.${item.medium}`)}</MetadataListItem>
         <MetadataListItem label={t('environment.source')}>{item.source}</MetadataListItem>
@@ -42,7 +43,7 @@ export function ObligationCounts({ counts }: Pick<ObligationItem, 'counts'>) {
   };
   return (
     <SettingsGroup title={t('environment.counts')}>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('environment.total')}>{counts.total}</MetadataListItem>
         {PERIOD_STATES.map((state) => <MetadataListItem key={state} label={t(`environment.states.${state}`)}>{values[state]}</MetadataListItem>)}
       </MetadataList>

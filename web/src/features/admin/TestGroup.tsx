@@ -10,6 +10,7 @@ import en from '../../i18n/locales/en.json';
 import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useChange, useOrgId, type Connection } from './connections';
 
 type Reason = keyof typeof en.providerTest;
@@ -60,7 +61,7 @@ export function TestGroup({ connection }: { connection: Connection }) {
             />
           )}
           {sample && (
-            <MetadataList title={t('providers.preview')}>
+            <MetadataList label={HALF_FOR_LABELS} title={t('providers.preview')}>
               <MetadataListItem label={t('providers.previewName')}>{sample.displayName ?? '–'}</MetadataListItem>
               <MetadataListItem label={t('providers.previewEmail')}>{sample.email ?? '–'}</MetadataListItem>
               <MetadataListItem label={t('providers.subjectId')}>{sample.subjectId}</MetadataListItem>

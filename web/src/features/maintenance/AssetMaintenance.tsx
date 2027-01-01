@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useOrgId } from '../assets/assets';
 import { metersOfAssetAddress } from '../meters/meters';
@@ -64,7 +65,7 @@ export function AssetMaintenance({ id, canPlan, isActive }: { id: string; canPla
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
         <>
-          <MetadataList>
+          <MetadataList label={HALF_FOR_LABELS}>
             <MetadataListItem label={t('maintenance.last')}>{time(data.lastDoneAt, last?.timeZone)}</MetadataListItem>
             <MetadataListItem label={t('maintenance.next')}>{time(data.nextDueAt, next?.timeZone)}</MetadataListItem>
           </MetadataList>

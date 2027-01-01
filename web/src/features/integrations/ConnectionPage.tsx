@@ -11,6 +11,7 @@ import { ConfirmButton } from '../../shell/ConfirmButton';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { CompareGroup } from './CompareGroup';
@@ -30,7 +31,7 @@ function Details({ connection }: { connection: ConnectorItem }) {
   const { id, sourceSystem, facilityIds, scopes, createdAt } = connection;
   return (
     <SettingsGroup title={t('integrations.details')} help={t('integrations.fixed')}>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('locations.state')}><ConnectionState connection={connection} /></MetadataListItem>
         <MetadataListItem label={t('integrations.system')}>{sourceSystem}</MetadataListItem>
         <MetadataListItem label={t('integrations.sites')}>{siteNames(facilityIds, facilityIds.length)}</MetadataListItem>

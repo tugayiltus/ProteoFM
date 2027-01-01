@@ -18,6 +18,7 @@ import { sendOnce } from '../../api/sendOnce';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { focusFirstWrong, isFieldError } from '../../shell/useForm';
 import { useOrgId } from '../assets/assets';
 import { RecordedWordsField } from '../assistance/RecordedWordsField';
@@ -411,7 +412,7 @@ export function CatalogRequest({ draft, words, isReturn, onWithoutService }: Pro
       {chosen && isSummary && (
         <VStack gap={5}>
           <Heading level={3} accessibilityLevel={2} ref={heading} tabIndex={-1}>{t('requests.summary')}</Heading>
-          <MetadataList>
+          <MetadataList label={HALF_FOR_LABELS}>
             <MetadataListItem label={t('requests.service')}>{chosen.service.title}</MetadataListItem>
             <MetadataListItem label={t('requests.place')}>{place?.label}</MetadataListItem>
             <MetadataListItem label={t('requests.subject')}>{title}</MetadataListItem>

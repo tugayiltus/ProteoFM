@@ -11,6 +11,7 @@ import { isAllowedIn, isAllowedSomewhere } from '../../api/session';
 import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -41,7 +42,7 @@ function Job({ job, workOrder, canManage }: { job: VendorJobItem; workOrder: Wor
         <Badge variant={JOB_COLORS[status]} label={t(`vendorJobs.statuses.${status}`)} />
       </HStack>
       <Text>{job.instructions}</Text>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('vendorJobs.dispatchedAt')}>{time(job.dispatchedAt)}</MetadataListItem>
         <MetadataListItem label={t('vendorJobs.responseDue')}>{time(job.responseDueAt)}</MetadataListItem>
         <MetadataListItem label={t('vendorJobs.serviceDue')}>{time(job.serviceDueAt)}</MetadataListItem>

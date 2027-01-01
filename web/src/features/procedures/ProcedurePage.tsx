@@ -15,6 +15,7 @@ import { Done } from '../../shell/Done';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -77,7 +78,7 @@ function Details({ procedure }: { procedure: ProcedureItem }) {
     <VStack gap={3}>
       <HStack gap={2}><ProcedureBadge procedure={procedure} /></HStack>
       {procedure.description && <Text>{procedure.description}</Text>}
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('locations.code')}>{procedure.code}</MetadataListItem>
         <MetadataListItem label={t('procedures.version')}>{procedure.publishedNumber ?? '–'}</MetadataListItem>
         <MetadataListItem label={t('procedures.sector')}><Sector procedure={procedure} /></MetadataListItem>

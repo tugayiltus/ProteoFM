@@ -14,6 +14,7 @@ import { ApiError } from '../../api/client';
 import { isAllowed, isAllowedIn, isAllowedSomewhere } from '../../api/session';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -176,7 +177,7 @@ function Origin({ supply: { vendors, lastPurchase, seesPurchases }, part }: { su
       <VStack gap={2}>
         <Heading level={2}>{t('partSupply.lastPurchase')}</Heading>
         {lastPurchase === null ? <Text>{purchaseText()}</Text> : (
-          <MetadataList>
+          <MetadataList label={HALF_FOR_LABELS}>
             <MetadataListItem label={t('partSupply.order')}>
               <Link href={orderAddress(lastPurchase.orderId)}>{lastPurchase.orderNumber}</Link>
             </MetadataListItem>

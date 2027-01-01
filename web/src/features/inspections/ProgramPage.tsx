@@ -15,6 +15,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { placeName } from '../assets/assets';
@@ -56,7 +57,7 @@ function Terms({ program: { item, terms } }: { program: ProgramDetails }) {
   return (
     <SettingsGroup title={t('inspectionPrograms.terms')}>
       <HStack><Badge variant={isActive ? 'success' : 'neutral'} label={t(isActive ? 'inspectionPrograms.active' : 'inspectionPrograms.inactive')} /></HStack>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('members.site')}>{facilityName}</MetadataListItem>
         <MetadataListItem label={t('approvals.team')}>{teamName ?? '–'}</MetadataListItem>
         <MetadataListItem label={t('inspectionPrograms.next')}>{nextAt ? dateTimeIn(timeZone, nextAt) : '–'}</MetadataListItem>

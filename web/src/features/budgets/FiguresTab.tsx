@@ -7,6 +7,7 @@ import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { oneOf } from '../assets/assets';
 import { SiteFilter } from '../reports/SiteFilter';
@@ -107,7 +108,7 @@ function Figures({ figures, group, onGroup }: { figures: AnnualFigures; group: G
       </Text>
       <VStack gap={2}>
         <Heading level={2}>{t('annualBudgets.total')}</Heading>
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           {SERIES.map((series) => (
             <MetadataListItem key={series} label={t(`annualBudgets.series.${series}`)}>
               <FigureValue value={total[series]} currency={currency} hidden={hiddenFrom(series, hidden)} hasOver={series === 'available'} isStrong />

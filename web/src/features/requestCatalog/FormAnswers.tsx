@@ -3,6 +3,7 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import type { components } from '../../api/schema';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDay } from '../../shell/useDates';
 import { Photos } from '../requests/Photos';
 
@@ -53,7 +54,7 @@ export function FormAnswers({ fields }: { fields: readonly ShownField[] }) {
   return bySection(fields).map(({ first, fields: answered }) => (
     <VStack key={first.fieldId} gap={2}>
       <Text type="label">{first.section}</Text>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         {answered.map((field) => (
           <MetadataListItem key={field.fieldId} label={field.label}>{show(field)}</MetadataListItem>
         ))}

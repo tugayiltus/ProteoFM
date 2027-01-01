@@ -12,6 +12,7 @@ import type { components } from '../../api/schema';
 import { isAllowedIn } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -37,7 +38,7 @@ function Basis({ basis: { kind, isSign, confidence, reason, horizonDays, factors
   return (
     <VStack gap={3}>
       <Heading level={4} accessibilityLevel={3}>{title}</Heading>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('health.finding')}>
           {!isKnown && <Badge variant="neutral" label={t('health.notKnown')} />}
           {isKnown && <Badge variant={isSign ? 'warning' : 'success'} label={t(isSign ? 'health.sign' : 'health.noSign')} />}
@@ -63,7 +64,7 @@ function Assessment({ health }: { health: AssetHealth }) {
   return (
     <VStack gap={6}>
       {state === 'Unknown' && <Banner status="info" container="card" title={t('health.noAssessment')} />}
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('health.state')}><Badge variant={STATES[state]} label={t(`health.state${state}`)} /></MetadataListItem>
         <MetadataListItem label={t('risks.confidence')}><ConfidenceBadge confidence={confidence} /></MetadataListItem>
         <MetadataListItem label={t('health.lastValueAt')}>{lastValueAt ? dateTime(lastValueAt) : t('health.neverValue')}</MetadataListItem>

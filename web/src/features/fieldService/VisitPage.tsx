@@ -12,6 +12,7 @@ import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -39,7 +40,7 @@ function Facts({ visit }: { visit: VisitItem }) {
     <SettingsGroup title={t('fieldService.visit')} help={t('fieldService.visitHelp')}>
       <HStack><VisitBadge state={state} /></HStack>
       {closing === 'AccessLost' && <Text>{t('fieldService.accessLost')}</Text>}
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         {personName && <MetadataListItem label={t('members.person')}>{personName}</MetadataListItem>}
         <MetadataListItem label={t('fieldService.planned')}>{t('workforce.fromTo', { from: at(plannedStartAt), to: at(plannedEndAt) })}</MetadataListItem>
         {arrivedAt && <MetadataListItem label={t('fieldService.arrivedAt')}>{at(arrivedAt)}</MetadataListItem>}
@@ -64,7 +65,7 @@ function Where({ visit: { work: seen, isMine } }: { visit: VisitItem }) {
   const { work, placeNote, point: fault } = seen;
   return (
     <SettingsGroup title={t('fieldService.wayThere')}>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('requests.number')}>{work.number}</MetadataListItem>
         <MetadataListItem label={t('requests.place')}>{placeName(work.place)}</MetadataListItem>
         {work.asset && <MetadataListItem label={t('requests.asset')}>{assetEntry(t, work.asset).label}</MetadataListItem>}

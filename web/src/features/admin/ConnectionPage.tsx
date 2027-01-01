@@ -13,6 +13,7 @@ import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { DomainsGroup } from './DomainsGroup';
 import { HistoryGroup } from './HistoryGroup';
@@ -57,7 +58,7 @@ function StateGroup({ connection }: { connection: Connection }) {
   const [ended, setEnded] = useState<number>();
   return (
     <SettingsGroup title={t('providers.state')}>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('providers.kind')}>{t(`providers.${connection.kind}`)}</MetadataListItem>
         <MetadataListItem label={t('providers.state')}>{t(isEnabled ? 'providers.enabled' : 'providers.disabled')}</MetadataListItem>
         <MetadataListItem label={t('providers.testTitle')}>{t(isTested ? 'providers.tested' : 'providers.untested')}</MetadataListItem>
@@ -100,7 +101,7 @@ function AddressesGroup({ id }: { id: string }) {
   const provider = `${origin}/api/v1/auth/oidc/${id}`;
   return (
     <SettingsGroup title={t('providers.addresses')} help={t('providers.addressesHelp')}>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('providers.returnAddress')}><Code>{`${provider}/callback`}</Code></MetadataListItem>
         <MetadataListItem label={t('providers.leaveAddress')}><Code>{`${origin}/sign-in`}</Code></MetadataListItem>
         <MetadataListItem label={t('providers.endAddress')}><Code>{`${provider}/backchannel-logout`}</Code></MetadataListItem>

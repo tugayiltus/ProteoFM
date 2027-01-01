@@ -15,6 +15,7 @@ import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { placeName } from '../assets/assets';
@@ -163,7 +164,7 @@ function Facts({ round: { item, createdByName } }: { round: RoundDetails }) {
         <Badge variant={ROUND_COLORS[state]} label={t(`cleaningRounds.states.${state}`)} />
         <Text>{t('cleaningRounds.progress', { cleaned: item.cleaned, all: round.checkpoints })}</Text>
       </HStack>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('cleaningPrograms.products')}>{products.join(', ') || '–'}</MetadataListItem>
         <MetadataListItem label={t('cleaningPrograms.equipment')}>{equipment.join(', ') || '–'}</MetadataListItem>
         <MetadataListItem label={t('cleaningPrograms.zone')}>{zoneName}</MetadataListItem>

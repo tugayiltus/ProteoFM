@@ -14,6 +14,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { placeName } from '../assets/assets';
 import { timeOf } from '../workOrders/repetition';
@@ -55,7 +56,7 @@ function Terms({ route: { program: { item, terms }, patrol } }: { route: RouteDe
   return (
     <SettingsGroup title={t('patrolRoutes.terms')}>
       <HStack><Badge variant={isActive ? 'success' : 'neutral'} label={t(isActive ? 'cleaningPrograms.active' : 'cleaningPrograms.inactive')} /></HStack>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('members.site')}>{facilityName}</MetadataListItem>
         <MetadataListItem label={t('cleaningPrograms.shift')}>{patrol.shift}</MetadataListItem>
         <MetadataListItem label={t('approvals.team')}>{teamName ?? '–'}</MetadataListItem>

@@ -6,6 +6,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useOrgId } from '../assets/assets';
 import { contentAddress } from '../files/files';
 import { askForPartAddress } from '../purchasing/purchasing';
@@ -108,7 +109,7 @@ export function WorkMaterials({ workOrder }: { workOrder: WorkOrderDetails }) {
         </>
       )}
       {hasMore && (
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           {expectedCost !== null && currency !== null && (
             <MetadataListItem label={t('workMaterials.expectedCost')}>
               {t('workMaterials.notACost', { amount: money(expectedCost, currency) })}

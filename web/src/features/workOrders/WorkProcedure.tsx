@@ -13,6 +13,7 @@ import { isAllowedIn } from '../../api/session';
 import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { useOrgId } from '../assets/assets';
@@ -124,7 +125,7 @@ export function WorkProcedure({ workOrder }: { workOrder: WorkOrderDetails }) {
     <SettingsGroup title={t('workProcedure.title')} help={t('workProcedure.help')}>
       {!procedure && <Text color="secondary">{t('workProcedure.none')}</Text>}
       {(procedure ?? template) && (
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           {procedure && <MetadataListItem label={t('procedures.name')}>{procedure.title}</MetadataListItem>}
           {procedure && <MetadataListItem label={t('procedures.version')}>{procedure.number}</MetadataListItem>}
           {template && <MetadataListItem label={t('templates.template')}>{template.name}</MetadataListItem>}

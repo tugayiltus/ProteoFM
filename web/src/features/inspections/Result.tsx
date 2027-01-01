@@ -4,6 +4,7 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { allFields, type Field } from '../procedures/definition';
 import { readLabel, type ReadPart } from '../procedures/readPart';
 import { ResultBadge } from './ResultBadge';
@@ -33,7 +34,7 @@ export function Result({ inspection: { result }, form, read }: { inspection: Ins
   return (
     <SettingsGroup title={t('inspections.result')}>
       <ResultBadge isNonconforming={result.isNonconforming} score={result.score} />
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('inspections.points')}>
           {result.score === null ? t('inspections.noScore') : t('inspections.pointsOf', { points: result.points, highest: result.highestPoints })}
         </MetadataListItem>

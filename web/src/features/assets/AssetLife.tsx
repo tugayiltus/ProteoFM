@@ -9,6 +9,7 @@ import { isAllowedIn } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { CostTotals } from '../costs/CostTotals';
@@ -34,7 +35,7 @@ function Use({ id }: { id: string }) {
       <ProblemBanner error={error} />
       {data?.total === 0 && <Text color="secondary">{t('assetLife.noMeters')}</Text>}
       {data && data.items.length > 0 && (
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           {data.items.map(({ id: meterId, name, unit, present }) => (
             <MetadataListItem key={meterId} label={name}>{present ? amount(present.value, unit) : t('meters.noReading')}</MetadataListItem>
           ))}

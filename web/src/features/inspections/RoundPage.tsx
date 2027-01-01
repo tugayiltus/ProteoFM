@@ -17,6 +17,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { assetEntry, placeName } from '../assets/assets';
@@ -138,7 +139,7 @@ function Facts({ round: { item, createdByName } }: { round: RoundDetails }) {
       </HStack>
       {state === 'Finished' && <ResultBadge isNonconforming={item.isNonconforming} score={item.score} />}
       {state === 'Finished' && item.score === null && <Text color="secondary">{t('inspectionRounds.noScore')}</Text>}
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('inspectionPrograms.one')}><Link href={programAddress(programId)}>{programName}</Link></MetadataListItem>
         <MetadataListItem label={t('members.site')}>{facilityName}</MetadataListItem>
         {teamName && <MetadataListItem label={t('approvals.team')}>{teamName}</MetadataListItem>}

@@ -12,6 +12,7 @@ import { useParams } from 'react-router';
 import type { components } from '../../api/schema';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { assetAddress } from '../assets/assets';
@@ -67,7 +68,7 @@ function Details({ period }: { period: Period }) {
   const { dateTimeIn } = useDates();
   const { planId, asset, category, firstDueAt, dueAt, endsAt, timeZone, maintainer, workOrderId, workOrderNumber, title } = period;
   return (
-    <MetadataList>
+    <MetadataList label={HALF_FOR_LABELS}>
       <MetadataListItem label={t('locations.state')}><PeriodState period={period} /></MetadataListItem>
       <MetadataListItem label={t('workOrders.due')}>{dateTimeIn(timeZone, dueAt)}</MetadataListItem>
       <MetadataListItem label={t('maintenance.first')}>{dateTimeIn(timeZone, firstDueAt)}</MetadataListItem>

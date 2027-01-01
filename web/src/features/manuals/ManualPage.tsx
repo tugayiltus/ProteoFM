@@ -12,6 +12,7 @@ import { api, unwrap } from '../../api/client';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -90,7 +91,7 @@ function Details({ manual }: { manual: ManualItem }) {
           description={t('approvals.stepReason', { reason: withdrawalReason ?? '–' })}
         />
       )}
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('locations.state')}><ManualBadge manual={manual} /></MetadataListItem>
         <MetadataListItem label={t('assets.brand')}>{manufacturer}</MetadataListItem>
         <MetadataListItem label={t('assets.model')}>{model}</MetadataListItem>
