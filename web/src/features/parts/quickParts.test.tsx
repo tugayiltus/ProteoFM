@@ -31,6 +31,8 @@ test('the menu leads to the parts, and each one names its numbers, its assets an
   const [menu] = await screen.findAllByRole('navigation');
   await user.click(within(menu as HTMLElement).getByRole('link', { name: TITLE }));
   await waitFor(() => expect(address()).toBe(PAGE));
+  // The page before it names the same part and stays until this one is loaded.
+  await screen.findByRole('table', { name: TITLE });
   const row = await rowOf(QUICK_SEAL.sku);
   expect(row.getByRole('link', { name: SMALL_SEAL.name })).toHaveAttribute('href', `/parts/${SMALL_SEAL.id}`);
   for (const text of [SMALL_SEAL.sku, QUICK_SEAL.outsideCode, 'NW-25', 'Rubber', `${BOOSTER.code} · ${BOOSTER.name}`, MAIN_STORE.name, QUICK_SEAL.sourceSystem]) {
