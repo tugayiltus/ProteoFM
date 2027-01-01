@@ -8,6 +8,10 @@ type Row = Record<string, unknown>;
 /** What the menu and the edges take from a page without facts at its side, in pixels. */
 const MENU_WIDTH = 260;
 
+/** Below the first width the menu is closed and takes nothing. From the second one on a wide list scrolls instead of folding. */
+const MENU_SCREEN = 768;
+const LARGE_SCREEN = 1024;
+
 /** How far the columns shrink when even their least widths are too much together. A longer text then takes one more line. */
 const SMALLEST_SHARE = 0.7;
 
@@ -42,7 +46,13 @@ const tight = <T extends Row>(columns: TableColumn<T>[], share = 1) => columns.m
 
 const widthOf = <T extends Row>(columns: TableColumn<T>[]) => resolveColumnWidths(columns).tableMinWidth;
 
-/** The columns of a table with the widths that fit the screen, and whether they fit beside the facts of a record. */
+/** The screens on which a table of this width on a page without facts at its side is neither whole nor large enough to scroll in. */
+const tooNarrowFor = (width: number) => [
+  `(max-width: ${Math.min(width, MENU_SCREEN) - 1}px)`,
+  `(min-width: ${MENU_SCREEN}px) and (max-width: ${Math.min(width + MENU_WIDTH, LARGE_SCREEN) - 1}px)`,
+].join(', ');
+
+/** The columns of a table with the widths that fit the screen, and whether they fit there at all. */
 export function useSharedWidth<T extends Row>(given: TableColumn<T>[]) {
   const columns = withWholeHeaders(given);
   const taken = use(TakenWidth);
@@ -50,6 +60,7 @@ export function useSharedWidth<T extends Row>(given: TableColumn<T>[]) {
   const hasRoom = useMediaQuery(`(min-width: ${widthOf(columns) + around}px)`);
   const hasLeastRoom = useMediaQuery(`(min-width: ${widthOf(tight(columns)) + around}px)`);
   const shared = hasRoom ? columns : tight(columns, hasLeastRoom ? 1 : SMALLEST_SHARE);
-  const fits = useMediaQuery(`(min-width: ${widthOf(shared) + taken}px)`) || taken === 0;
-  return { shared, fits };
+  const isTooNarrow = useMediaQuery(tooNarrowFor(widthOf(shared)));
+  const fitsBeside = useMediaQuery(`(min-width: ${widthOf(shared) + taken}px)`);
+  return { shared, fits: taken === 0 ? !isTooNarrow : fitsBeside };
 }

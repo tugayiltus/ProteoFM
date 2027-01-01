@@ -7,11 +7,11 @@ const WIDTH = /\((min|max)-width: ([\d.]+)(px|rem)\)/;
 export const screenWith = (...queries: string[]) => screenWhere((media) => queries.includes(media));
 
 /** A screen that is so many pixels wide. The screen of jsdom has 1024 pixels. */
-export const screenOf = (pixels: number) => screenWhere((media) => {
-  const [, side, length, unit] = WIDTH.exec(media) ?? [];
+export const screenOf = (pixels: number) => screenWhere((media) => media.split(', ').some((part) => part.split(' and ').every((condition) => {
+  const [, side, length, unit] = WIDTH.exec(condition) ?? [];
   const limit = Number(length) * (unit === 'rem' ? ROOT_FONT_SIZE : 1);
   return side === 'min' ? pixels >= limit : pixels <= limit;
-});
+})));
 
 function screenWhere(isTrue: (media: string) => boolean) {
   vi.spyOn(window, 'matchMedia').mockImplementation((media) => ({

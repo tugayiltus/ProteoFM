@@ -2,7 +2,7 @@
 import { proportional, type TableColumn } from '@astryxdesign/core/Table';
 import { render, renderHook, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { screenWith } from '../../test/screens';
+import { screenOf, screenWith } from '../../test/screens';
 import { DetailColumns } from './DetailColumns';
 import { FigureTable } from './FigureTable';
 import { RecordTable } from './RecordTable';
@@ -102,6 +102,27 @@ test('a column is at least as wide as the longest word of its header', () => {
   const { shared } = renderHook(() => useSharedWidth(columns)).result.current;
   // Twelve letters of 8 and the edges of 24. The other column has room to shrink to seven tenths.
   expect(shared.map(({ width }) => (width?.type === 'proportional' ? width.minWidth : null))).toEqual([120, 140]);
+});
+
+/** At their smallest these columns take 350, 210 and 100. The menu takes 260 from 768 on. */
+const LARGE: TableColumn<Row>[] = [
+  { key: 'name', header: 'Name', width: proportional(1, { minWidth: 500 }) },
+  { key: 'place', header: 'Place', width: proportional(1, { minWidth: 300 }) },
+  { key: 'actions', header: 'Actions', width: proportional(1, { minWidth: 100 }) },
+];
+
+test.each([
+  { pixels: 659, fits: false }, { pixels: 660, fits: true }, { pixels: 767, fits: true },
+  { pixels: 768, fits: false }, { pixels: 919, fits: false }, { pixels: 920, fits: true },
+])('on a page of $pixels pixels a list of 660 beside the menu stands whole: $fits', ({ pixels, fits }) => {
+  screenOf(pixels);
+  expect(renderHook(() => useSharedWidth(LARGE)).result.current.fits).toBe(fits);
+});
+
+test('a list wider than a large screen keeps its columns there and folds on a smaller one', () => {
+  const wider = LARGE.map((column) => ({ ...column, width: proportional(1, { minWidth: 500 }) }));
+  const fits = (pixels: number) => { screenOf(pixels); return renderHook(() => useSharedWidth(wider)).result.current.fits; };
+  expect([fits(1023), fits(1024)]).toEqual([false, true]);
 });
 
 test('a table of figures keeps its columns on a narrow screen', () => {
