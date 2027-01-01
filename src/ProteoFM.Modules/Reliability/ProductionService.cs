@@ -111,8 +111,10 @@ public sealed class ProductionService(
         return WriteAsync(active, key, collection, async (scope, token) =>
         {
             var seen = assets.Within(scope);
+            // What is seen is only read. Without AsTracking this row would be too, and its change would not be saved.
             var record = await context.ProductionRecords
-                .SingleOrDefaultAsync(row => row.Id == id && seen.Any(asset => asset.Id == row.AssetId), token)
+                .Where(row => row.Id == id && seen.Any(asset => asset.Id == row.AssetId))
+                .AsTracking().SingleOrDefaultAsync(token)
                 ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
             if (record.Version != withdrawal.Version || record.WithdrawnAt is not null)
             {
