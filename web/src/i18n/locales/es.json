@@ -271,7 +271,12 @@
     "manuals": "Manuales",
     "risks": "Riesgos",
     "intervals": "Propuestas de intervalo",
-    "analyses": "Análisis de fallos"
+    "analyses": "Análisis de fallos",
+    "work": "Solicitudes y trabajo",
+    "upkeep": "Activos y mantenimiento",
+    "safety": "Seguridad y vigilancia",
+    "supply": "Existencias, compras y costes",
+    "evaluation": "Cifras e informes"
   },
   "home": {
     "title": "Resumen",

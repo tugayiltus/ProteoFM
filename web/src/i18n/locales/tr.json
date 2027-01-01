@@ -271,7 +271,12 @@
     "manuals": "Kılavuzlar",
     "risks": "Riskler",
     "intervals": "Aralık önerileri",
-    "analyses": "Arıza analizleri"
+    "analyses": "Arıza analizleri",
+    "work": "Talepler ve işler",
+    "upkeep": "Varlıklar ve bakım",
+    "safety": "Güvenlik ve emniyet",
+    "supply": "Stok, satın alma ve maliyet",
+    "evaluation": "Rakamlar ve raporlar"
   },
   "home": {
     "title": "Genel bakış",

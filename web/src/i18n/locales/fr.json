@@ -271,7 +271,12 @@
     "manuals": "Manuels",
     "risks": "Risques",
     "intervals": "Propositions d’intervalle",
-    "analyses": "Analyses des défaillances"
+    "analyses": "Analyses des défaillances",
+    "work": "Demandes et travaux",
+    "upkeep": "Équipements et entretien",
+    "safety": "Sécurité et surveillance",
+    "supply": "Stock, achats et coûts",
+    "evaluation": "Chiffres et rapports"
   },
   "home": {
     "title": "Vue d’ensemble",

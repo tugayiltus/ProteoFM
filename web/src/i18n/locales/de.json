@@ -271,7 +271,12 @@
     "manuals": "Handbücher",
     "risks": "Risiken",
     "intervals": "Vorschläge für Intervalle",
-    "analyses": "Fehleranalysen"
+    "analyses": "Fehleranalysen",
+    "work": "Meldungen und Arbeit",
+    "upkeep": "Anlagen und Instandhaltung",
+    "safety": "Arbeitsschutz und Objektschutz",
+    "supply": "Lager, Einkauf und Kosten",
+    "evaluation": "Zahlen und Berichte"
   },
   "home": {
     "title": "Übersicht",

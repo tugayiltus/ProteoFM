@@ -271,7 +271,12 @@
     "manuals": "Manuals",
     "risks": "Risks",
     "intervals": "Interval proposals",
-    "analyses": "Failure analyses"
+    "analyses": "Failure analyses",
+    "work": "Requests and work",
+    "upkeep": "Assets and upkeep",
+    "safety": "Safety and site security",
+    "supply": "Stock, purchases and costs",
+    "evaluation": "Figures and reports"
   },
   "home": {
     "title": "Overview",

@@ -6,6 +6,7 @@ import { TopNav, TopNavHeading } from '@astryxdesign/core/TopNav';
 import { useMutation } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router';
 import { useSession, type Account } from '../api/session';
 import { LanguageMenu } from './LanguageMenu';
 import { ProblemBanner } from './ProblemBanner';
@@ -14,8 +15,17 @@ import { ORGANIZATIONS, VENDOR_HOME, VENDOR_ORDERS } from './vendorAddresses';
 /** The narrow frame of an outside person. It has no menu of the organization and asks the server for nothing from inside. */
 export function VendorFrame({ account, languageError, children }: { account: Account; languageError: Error | null; children: ReactNode }) {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
   const { signOut } = useSession();
   const leaving = useMutation({ mutationFn: () => signOut(account) });
+  const pages = [
+    { href: VENDOR_HOME, text: t('portal.title'), isCurrent: pathname.startsWith(VENDOR_HOME) },
+    { href: VENDOR_ORDERS, text: t('portal.orders'), isCurrent: pathname.startsWith(VENDOR_ORDERS) },
+    { href: '/profile', text: t('profile.title'), isCurrent: pathname === '/profile' },
+    { href: '/profile/security', text: t('nav.security'), isCurrent: pathname === '/profile/security' },
+    { href: '/profile/data', text: t('nav.personalData'), isCurrent: pathname === '/profile/data' },
+    ...(account.organizations.length > 1 ? [{ href: ORGANIZATIONS, text: t('nav.organizations'), isCurrent: pathname === ORGANIZATIONS }] : []),
+  ];
   return (
     <AppShell
       contentPadding={0}
@@ -33,12 +43,11 @@ export function VendorFrame({ account, languageError, children }: { account: Acc
     >
       <VStack>
         <HStack gap={4} padding={4} wrap="wrap" vAlign="center">
-          <Link href={VENDOR_HOME}>{t('portal.title')}</Link>
-          <Link href={VENDOR_ORDERS}>{t('portal.orders')}</Link>
-          <Link href="/profile">{t('profile.title')}</Link>
-          <Link href="/profile/security">{t('nav.security')}</Link>
-          <Link href="/profile/data">{t('nav.personalData')}</Link>
-          {account.organizations.length > 1 && <Link href={ORGANIZATIONS}>{t('nav.organizations')}</Link>}
+          <HStack as="nav" aria-label={t('nav.main')} gap={4} wrap="wrap" vAlign="center">
+            {pages.map(({ href, text, isCurrent }) => (
+              <Link key={href} href={href} weight={isCurrent ? 'bold' : 'normal'} aria-current={isCurrent ? 'page' : undefined}>{text}</Link>
+            ))}
+          </HStack>
           <LanguageMenu />
         </HStack>
         <ProblemBanner error={languageError ?? leaving.error} />
