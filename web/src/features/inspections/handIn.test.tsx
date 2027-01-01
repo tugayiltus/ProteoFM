@@ -27,6 +27,8 @@ test('what is missing stands in a list, and each entry leads to its question', a
   const { user } = await openApp(PAGE, api);
   const button = await screen.findByRole('button', { name: 'Hand in the inspection' });
   expect(screen.getByText('2 questions still need something:')).toBeInTheDocument();
+  // The count stands beside the button too, because the list is out of view while somebody answers.
+  expect(screen.getByText('2 questions open')).toBeInTheDocument();
   // Nobody is told off before trying to hand it in.
   expect((await question('1.1 Does the pump leak?')).queryByText('An answer is required.')).not.toBeInTheDocument();
   await user.click(button);

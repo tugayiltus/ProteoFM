@@ -4,7 +4,7 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Link } from '@astryxdesign/core/Link';
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Spinner } from '@astryxdesign/core/Spinner';
-import { VStack } from '@astryxdesign/core/Stack';
+import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
@@ -19,6 +19,9 @@ import { newRequestAddress, requestAddress, STATUS_COLORS, useMyRequests, type P
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TITLE_WIDTH = 200;
 const CELL_WIDTH = 140;
+
+/** The way of a request that is not rejected or cancelled. */
+const STEPS: PortalRequestItem['status'][] = ['Waiting', 'Accepted', 'InProgress', 'Done'];
 
 /** What the signed-in person asked for, the newest first. */
 export default function MyRequestsPage() {
@@ -49,7 +52,14 @@ export default function MyRequestsPage() {
             },
             {
               key: 'status', header: t('requests.status'), width: proportional(1, { minWidth: CELL_WIDTH }),
-              renderCell: ({ status }) => <Badge variant={STATUS_COLORS[status]} label={t(`requests.${status}`)} />,
+              renderCell: ({ status }) => (
+                <VStack gap={1}>
+                  <HStack><Badge variant={STATUS_COLORS[status]} label={t(`requests.${status}`)} /></HStack>
+                  {STEPS.includes(status) && (
+                    <Text type="supporting" color="secondary">{t('requests.step', { step: STEPS.indexOf(status) + 1, steps: STEPS.length })}</Text>
+                  )}
+                </VStack>
+              ),
             },
             {
               key: 'place', header: t('requests.place'), width: proportional(2, { minWidth: TITLE_WIDTH }),

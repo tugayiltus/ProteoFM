@@ -4,7 +4,7 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Link } from '@astryxdesign/core/Link';
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Spinner } from '@astryxdesign/core/Spinner';
-import { VStack } from '@astryxdesign/core/Stack';
+import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Switch } from '@astryxdesign/core/Switch';
 import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
@@ -20,6 +20,7 @@ import { notificationAddress, useMarkRead, useNotifications, type NotificationIt
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TEXT_WIDTH = 200;
 const CELL_WIDTH = 140;
+const STATE_WIDTH = 190;
 
 /** What the signed-in person was told, the newest first. */
 export default function NotificationsPage() {
@@ -85,13 +86,13 @@ export default function NotificationsPage() {
               renderCell: ({ createdAt }) => <Text>{dateTime(createdAt)}</Text>,
             },
             {
-              key: 'readAt', header: t('notifications.state'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              key: 'actions', header: t('notifications.state'), width: proportional(1, { minWidth: STATE_WIDTH }),
               renderCell: ({ id, readAt }) => (readAt
                 ? <Text color="secondary">{t('notifications.read')}</Text>
                 : (
                   <VStack gap={1}>
                     <Badge variant="info" label={t('notifications.unread')} />
-                    <Button size="sm" label={t('notifications.markRead')} onClick={() => mark.mutate(id)} isDisabled={mark.isPending} />
+                    <HStack><Button size="sm" label={t('notifications.markRead')} onClick={() => mark.mutate(id)} isDisabled={mark.isPending} /></HStack>
                   </VStack>
                 )),
             },

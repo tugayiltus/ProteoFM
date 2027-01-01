@@ -2,10 +2,11 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { RecordTable } from '../../shell/RecordTable';
 import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -78,7 +79,7 @@ export function MeasurementReadings({ measurement, canManage }: { measurement: M
         page={page}
         onPage={setPage}
       >
-        <Table<MeasurementReading & Record<string, unknown>>
+        <RecordTable<MeasurementReading & Record<string, unknown>>
           aria-label={t('meters.readings')}
           idKey="id"
           data={items}
@@ -121,9 +122,9 @@ export function MeasurementReadings({ measurement, canManage }: { measurement: M
                   ? (
                     <VStack gap={1}>
                       {isActive && (
-                        <Button label={t('measurements.acceptNamed', named)} onClick={() => setOpen({ reading, isAccepted: true })} />
+                        <Button label={t('measurements.acceptNamed', named)} onClick={() => setOpen({ reading, isAccepted: true })}>{t('rowActions.accept')}</Button>
                       )}
-                      <Button label={t('measurements.refuseNamed', named)} onClick={() => setOpen({ reading, isAccepted: false })} />
+                      <Button label={t('measurements.refuseNamed', named)} onClick={() => setOpen({ reading, isAccepted: false })}>{t('rowActions.refuse')}</Button>
                     </VStack>
                   )
                   : <Text>–</Text>;

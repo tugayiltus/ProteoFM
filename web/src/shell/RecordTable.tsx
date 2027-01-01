@@ -1,10 +1,8 @@
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { resolveColumnWidths, Table, type TableColumn, type TableProps } from '@astryxdesign/core/Table';
+import { Table, type TableColumn, type TableProps } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
-import { useMediaQuery } from '@astryxdesign/core/hooks';
-import { use } from 'react';
-import { TakenWidth } from './groupForm';
 import { useNarrowScreen } from './useNarrowScreen';
+import { useSharedWidth } from './useSharedWidth';
 
 type Row = Record<string, unknown>;
 
@@ -38,8 +36,6 @@ function folded<T extends Row>([first, ...others]: TableColumn<T>[]): TableColum
  */
 export function RecordTable<T extends Row>({ columns, isFolded = false, ...table }: TableProps<T> & { columns: TableColumn<T>[]; isFolded?: boolean }) {
   const isNarrow = useNarrowScreen();
-  const taken = use(TakenWidth);
-  const needed = resolveColumnWidths(columns).tableMinWidth + taken;
-  const fits = useMediaQuery(`(min-width: ${needed}px)`) || taken === 0;
-  return <Table<T> {...table} columns={isNarrow || isFolded || !fits ? folded(columns) : columns} />;
+  const { shared, fits } = useSharedWidth(columns);
+  return <Table<T> {...table} columns={isNarrow || isFolded || !fits ? folded(columns) : shared} />;
 }

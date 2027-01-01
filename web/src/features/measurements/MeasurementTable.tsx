@@ -1,9 +1,10 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { RecordTable } from '../../shell/RecordTable';
 import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { assetAddress } from '../assets/assets';
@@ -53,7 +54,7 @@ export function MeasurementTable({ label, items, hasPlace = true }: { label: str
   const { dateTime } = useDates();
   const amount = useAmounts();
   return (
-    <Table<MeasurementItem & Record<string, unknown>>
+    <RecordTable<MeasurementItem & Record<string, unknown>>
       aria-label={label}
       idKey="id"
       data={items}

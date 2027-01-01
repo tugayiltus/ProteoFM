@@ -104,7 +104,7 @@ export function BudgetTable({ budgets }: { budgets: readonly BudgetItem[] }) {
             header: t('members.actions'),
             width: proportional(1, { minWidth: AMOUNT_WIDTH }),
             renderCell: (budget: BudgetItem) => canChange(budget) && (
-              <Button label={t('budgets.changeOne', { name: budget.departmentName })} size="sm" onClick={() => setChanged(budget)} />
+              <Button label={t('budgets.changeOne', { name: budget.departmentName })} size="sm" onClick={() => setChanged(budget)}>{t('rowActions.change')}</Button>
             ),
           }] : []),
         ]}

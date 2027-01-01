@@ -131,7 +131,9 @@ export default function OffersPage() {
                       return withdrawOffer(id, version).finally(() => setLeaving(false));
                     }}
                     isRepeatable
-                  />
+                  >
+                    {t('rowActions.withdraw')}
+                  </ConfirmButton>
                 </HStack>
               )),
             },

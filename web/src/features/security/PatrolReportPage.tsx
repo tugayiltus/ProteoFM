@@ -1,6 +1,7 @@
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { FigureTable } from '../../shell/FigureTable';
 import { useAmounts } from '../reports/useAmounts';
 import { ReportFrame } from './ReportFrame';
 import { usePatrolReport, useReportPeriod, type PatrolRow } from './reports';
@@ -29,7 +30,7 @@ export default function PatrolReportPage() {
       data={data}
       error={error}
     >
-      <Table<Row & Record<string, unknown>>
+      <FigureTable<Row & Record<string, unknown>>
         aria-label={t('patrolReport.title')}
         idKey="id"
         data={(data ?? []).map((row) => ({ ...row, id: row.programId }))}

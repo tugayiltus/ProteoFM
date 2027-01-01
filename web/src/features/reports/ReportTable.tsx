@@ -2,10 +2,11 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Link } from '@astryxdesign/core/Link';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import type { components } from '../../api/schema';
+import { FigureTable } from '../../shell/FigureTable';
 import { useDates } from '../../shell/useDates';
 import { typeName } from '../workCatalog/workCatalog';
 import { useStatusName } from '../workOrders/useStatusName';
@@ -31,7 +32,7 @@ export function ReportTable({ rows }: { rows: ReportRow[] }) {
   return (
     <VStack gap={2}>
       <Heading level={3} accessibilityLevel={2}>{t('workOrders.title')}</Heading>
-      <Table<ReportRow & Record<string, unknown>>
+      <FigureTable<ReportRow & Record<string, unknown>>
         aria-label={t('workOrders.title')}
         idKey="id"
         data={rows}

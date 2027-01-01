@@ -46,7 +46,7 @@ function Delete({ file: { id, name }, refresh }: { file: FileItem; refresh: () =
   const { t } = useTranslation();
   const orgId = useOrgId();
   const remove = () => unwrap(api.DELETE('/api/v1/orgs/{orgId}/files/{id}', { params: { path: { orgId, id } } })).finally(refresh);
-  return <ConfirmButton label={t('files.delete', { name })} question={t('files.question')} onConfirm={remove} />;
+  return <ConfirmButton label={t('files.delete', { name })} question={t('files.question')} onConfirm={remove}>{t('rowActions.delete')}</ConfirmButton>;
 }
 
 interface Props {

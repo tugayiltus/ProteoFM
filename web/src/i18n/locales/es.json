@@ -2009,7 +2009,8 @@
     "onlyServices": "Todo lo que puede pedir aquí tiene su propio servicio. Vuelva y elija uno.",
     "maybeSent": "Es posible que su primera solicitud haya llegado, aunque no hubo respuesta. Mire antes en sus solicitudes. Si está allí, al enviar de nuevo se crea una segunda.",
     "sendChanged": "Enviar la solicitud cambiada",
-    "alreadySent": "Esta solicitud ya se envió. La encontrará en sus solicitudes."
+    "alreadySent": "Esta solicitud ya se envió. La encontrará en sus solicitudes.",
+    "step": "Paso {{step}} de {{steps}}"
   },
   "approvals": {
     "title": "Aprobaciones",
@@ -2071,7 +2072,10 @@
     "ruleOf": "{{name}} (versión {{number}})",
     "lapsed": "«{{name}}» ya no espera aquí. Mientras tanto, alguien ha decidido o ha cambiado la solicitud.",
     "show": "Mostrar",
-    "showOn": "Mostrar {{name}}"
+    "showOn": "Mostrar {{name}}",
+    "waitsSince_one": "Espera desde hace {{count}} día",
+    "waitsSince_other": "Espera desde hace {{count}} días",
+    "waitsSince_many": "Espera desde hace {{count}} días"
   },
   "workStatus": {
     "PendingApproval": "Pendiente de decisión",
@@ -4995,7 +4999,10 @@
       "first": "Complete primero estas preguntas.",
       "saveFirst": "Puede entregarla cuando todo esté guardado.",
       "send": "Entregar la inspección",
-      "question": "Después las respuestas ya no pueden cambiar."
+      "question": "Después las respuestas ya no pueden cambiar.",
+      "left_one": "{{count}} pregunta abierta",
+      "left_many": "{{count}} preguntas abiertas",
+      "left_other": "{{count}} preguntas abiertas"
     },
     "ofWork": "Inspección",
     "missing": "El trabajo se entregó sin una inspección completada.",
@@ -9598,5 +9605,19 @@
     "toProposals": "Propuestas de intervalo de este activo",
     "exists": "Ya existe una prueba piloto con este sensor, estos días y los mismos datos.",
     "see": "Ver las pruebas piloto"
+  },
+  "rowActions": {
+    "takeBack": "Devolver",
+    "reverse": "Anular",
+    "sendAgain": "Enviar de nuevo",
+    "cancel": "Cancelar",
+    "correct": "Corregir",
+    "change": "Cambiar",
+    "assignAgain": "Asignar de nuevo",
+    "look": "Ver",
+    "accept": "Aceptar",
+    "refuse": "Rechazar",
+    "withdraw": "Retirar",
+    "delete": "Eliminar"
   }
 }

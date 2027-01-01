@@ -112,13 +112,13 @@ export function SimpleRequest({ draft, words, isCatalogOn, onServices }: Props) 
                 {...(isCatalogOn && offered.data && { offered: offered.data })}
               />
               <TextInput {...form.field('title')} label={t('requests.subject')} />
+              <TextArea {...form.field('description')} label={t('requests.description')} />
               <RecordedWordsField
                 words={words}
                 categoryId={category?.id ?? null}
                 needsCategory
                 onWords={(text) => form.set('description', withWords(form.values.description, text))}
               />
-              <TextArea {...form.field('description')} label={t('requests.description')} />
               <Text type="supporting" color="secondary">{t('requests.photosLater')}</Text>
             </SettingsGroup>
           )}

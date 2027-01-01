@@ -187,19 +187,21 @@ function General({ location }: { location: LocationDetails }) {
   const maySwitch = kind === 'Facility' ? isAllowed(account, 'ManageLocations') : mayChange;
   return (
     <VStack gap={6}>
+      <MetadataList label={HALF_FOR_LABELS}>
+        <MetadataListItem label={t('locations.kind')}>{t(`locations.${kind}`)}</MetadataListItem>
+        {!mayChange && <MetadataListItem label={t('locations.code')}>{code}</MetadataListItem>}
+        {!mayChange && timeZone && <MetadataListItem label={t('locations.timeZone')}>{timeZone}</MetadataListItem>}
+        <MetadataListItem label={t('locations.state')}>
+          <Badge variant={isActive ? 'success' : 'neutral'} label={t(isActive ? 'locations.active' : 'locations.inactive')} />
+        </MetadataListItem>
+      </MetadataList>
       {mayChange && <Changes location={location} />}
       {mayChange && kind === 'Facility' && <PlaceCenter target="Facility" id={location.id} />}
-      <SettingsGroup title={t('locations.state')} help={t('locations.stateHelp')}>
-        <MetadataList label={HALF_FOR_LABELS}>
-          <MetadataListItem label={t('locations.kind')}>{t(`locations.${kind}`)}</MetadataListItem>
-          {!mayChange && <MetadataListItem label={t('locations.code')}>{code}</MetadataListItem>}
-          {!mayChange && timeZone && <MetadataListItem label={t('locations.timeZone')}>{timeZone}</MetadataListItem>}
-          <MetadataListItem label={t('locations.state')}>
-            <Badge variant={isActive ? 'success' : 'neutral'} label={t(isActive ? 'locations.active' : 'locations.inactive')} />
-          </MetadataListItem>
-        </MetadataList>
-        {maySwitch && (isActive ? <Deactivate location={location} /> : <Activate location={location} />)}
-      </SettingsGroup>
+      {maySwitch && (
+        <SettingsGroup title={t('locations.state')} help={t('locations.stateHelp')}>
+          {isActive ? <Deactivate location={location} /> : <Activate location={location} />}
+        </SettingsGroup>
+      )}
     </VStack>
   );
 }

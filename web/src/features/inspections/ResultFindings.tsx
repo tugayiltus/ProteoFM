@@ -51,7 +51,7 @@ export function ResultFindings({ findings }: { findings: Finding[] }) {
   return (
     <>
       <SettingsGroup title={t('findings.title')}>
-        <FindingTable label={t('findings.title')} items={findings.map(({ item }) => item)} />
+        <FindingTable isFolded label={t('findings.title')} items={findings.map(({ item }) => item)} />
       </SettingsGroup>
       <SettingsGroup title={t('inspectionResult.measures')}>
         <List hasDividers aria-label={t('inspectionResult.measures')}>

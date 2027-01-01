@@ -71,12 +71,17 @@ export default function RequestsPage() {
   const close = () => setOpen(null);
   useFocusAfter(open !== null || isPrepared);
   return (
-    <Page title={t('purchases.requests')} actions={<PurchasingLinks />}>
+    <Page
+      title={t('purchases.requests')}
+      actions={(
+        <>
+          <PurchasingLinks />
+          {isAllowedSomewhere(account, 'RequestPurchases') && <Button label={t('purchases.ask')} variant="primary" onClick={() => setOpen('ask')} />}
+        </>
+      )}
+    >
       <Text color="secondary">{t('purchases.requestsHelp')}</Text>
       {!error && <ProblemBanner error={queues.error} />}
-      {isAllowedSomewhere(account, 'RequestPurchases') && (
-        <HStack><Button label={t('purchases.ask')} variant="primary" onClick={() => setOpen('ask')} /></HStack>
-      )}
       {isPrepared && (
         <PreparedRequest
           workOrderId={workOrderId}
@@ -171,7 +176,7 @@ export default function RequestsPage() {
                     </>
                   )}
                   {request.mayCancel && (
-                    <HStack><Button label={t('purchases.cancelOne', { sku: request.sku })} onClick={() => setOpen(request)} /></HStack>
+                    <HStack><Button label={t('purchases.cancelOne', { sku: request.sku })} onClick={() => setOpen(request)}>{t('rowActions.cancel')}</Button></HStack>
                   )}
                 </VStack>
               )),

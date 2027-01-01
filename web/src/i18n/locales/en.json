@@ -1996,7 +1996,8 @@
     "onlyServices": "Everything that you can ask for here has its own service. Go back and choose one.",
     "maybeSent": "Your first request may have arrived, although no answer came back. Look at your requests first. If it is there, sending again makes a second one.",
     "sendChanged": "Send the changed request",
-    "alreadySent": "This request was already sent. You find it in your requests."
+    "alreadySent": "This request was already sent. You find it in your requests.",
+    "step": "Step {{step}} of {{steps}}"
   },
   "approvals": {
     "title": "Approvals",
@@ -2056,7 +2057,9 @@
     "ruleOf": "{{name}} (version {{number}})",
     "lapsed": "“{{name}}” does not wait here any more. Somebody has decided or changed it meanwhile.",
     "show": "Show",
-    "showOn": "Show {{name}}"
+    "showOn": "Show {{name}}",
+    "waitsSince_one": "Waiting for {{count}} day",
+    "waitsSince_other": "Waiting for {{count}} days"
   },
   "workStatus": {
     "PendingApproval": "Waiting for a decision",
@@ -4921,7 +4924,9 @@
       "first": "Complete these questions first.",
       "saveFirst": "You can hand it in when everything is saved.",
       "send": "Hand in the inspection",
-      "question": "After this the answers cannot change any more."
+      "question": "After this the answers cannot change any more.",
+      "left_one": "{{count}} question open",
+      "left_other": "{{count}} questions open"
     },
     "ofWork": "Inspection",
     "missing": "The work was handed in without a completed inspection.",
@@ -9476,5 +9481,19 @@
     "toProposals": "Interval proposals of this asset",
     "exists": "A pilot run with this sensor, these days and the same data is there already.",
     "see": "See the pilot runs"
+  },
+  "rowActions": {
+    "takeBack": "Take back",
+    "reverse": "Take back",
+    "sendAgain": "Send",
+    "cancel": "Cancel",
+    "correct": "Correct",
+    "change": "Change",
+    "assignAgain": "Assign",
+    "look": "Look",
+    "accept": "Accept",
+    "refuse": "Refuse",
+    "withdraw": "Withdraw",
+    "delete": "Delete"
   }
 }

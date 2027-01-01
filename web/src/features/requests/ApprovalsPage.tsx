@@ -30,7 +30,9 @@ import { AGES, mayActOn, openStepOf, requesterOf, useApprovals, type ApprovalIte
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TITLE_WIDTH = 220;
 const CELL_WIDTH = 140;
-const ACTION_WIDTH = 110;
+const ACTION_WIDTH = 140;
+
+const DAY = 24 * 60 * 60 * 1000;
 
 const [ALL, MINE] = ['all', 'mine'];
 
@@ -185,19 +187,23 @@ export default function ApprovalsPage() {
             },
             {
               key: 'createdAt', header: t('requests.sentAt'), width: proportional(1, { minWidth: CELL_WIDTH }),
-              renderCell: ({ createdAt, ...item }) => (
-                <VStack gap={0}>
-                  <Text>{dateTime(createdAt)}</Text>
-                  <Text type="supporting" color="secondary">{requesterOf(t, item)}</Text>
-                </VStack>
-              ),
+              renderCell: ({ createdAt, ...item }) => {
+                const days = Math.floor((dataUpdatedAt - Date.parse(createdAt)) / DAY);
+                return (
+                  <VStack gap={0}>
+                    <Text>{dateTime(createdAt)}</Text>
+                    {days > 0 && <Text type="supporting">{t('approvals.waitsSince', { count: days })}</Text>}
+                    <Text type="supporting" color="secondary">{requesterOf(t, item)}</Text>
+                  </VStack>
+                );
+              },
             },
             {
               key: 'steps', header: t('approvals.steps'), width: proportional(2, { minWidth: TITLE_WIDTH }),
               renderCell: (item) => <Waits item={item} readAt={dataUpdatedAt} />,
             },
             {
-              key: 'decide', header: t('members.actions'), width: proportional(1, { minWidth: ACTION_WIDTH }),
+              key: 'actions', header: t('members.actions'), width: proportional(1, { minWidth: ACTION_WIDTH }),
               renderCell: (item) => {
                 const waiting = openStepOf(item);
                 const canAct = !waiting || mayActOn(waiting, dataUpdatedAt);

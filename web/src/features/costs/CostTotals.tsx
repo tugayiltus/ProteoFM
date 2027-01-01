@@ -1,8 +1,9 @@
 import { Banner } from '@astryxdesign/core/Banner';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { FigureTable } from '../../shell/FigureTable';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useMoney } from '../purchasing/useMoney';
 import { useCostSummary, type CostFilter, type CostTotal } from './costs';
@@ -28,7 +29,7 @@ export function CostTotals({ filter }: { filter: CostFilter }) {
       {uncountedMinutes > 0 && <Text>{t('costs.uncounted', { count: uncountedMinutes, minutes: new Intl.NumberFormat(i18n.language).format(uncountedMinutes) })}</Text>}
       {unpricedMovements > 0 && <Text>{t('costs.unpriced', { count: unpricedMovements })}</Text>}
       {totals.length > 0 && (
-        <Table<CostTotal & Record<string, unknown>>
+        <FigureTable<CostTotal & Record<string, unknown>>
           aria-label={t('costs.totals')}
           data={totals}
           idKey="currency"

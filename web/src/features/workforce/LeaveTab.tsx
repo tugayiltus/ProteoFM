@@ -74,7 +74,7 @@ export function LeaveTab({ site, address }: { site: PlannedSite & { timeZone: st
             },
             {
               key: 'actions', header: t('members.actions'), width: proportional(1, { minWidth: TEXT_WIDTH }),
-              renderCell: (leave) => <Button label={t('workforce.lookAtLeave', { name: leave.name })} onClick={() => setOpen(leave)} />,
+              renderCell: (leave) => <Button label={t('workforce.lookAtLeave', { name: leave.name })} onClick={() => setOpen(leave)}>{t('rowActions.look')}</Button>,
             },
           ]}
         />

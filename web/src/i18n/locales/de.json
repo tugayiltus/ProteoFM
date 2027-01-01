@@ -1996,7 +1996,8 @@
     "onlyServices": "Für alles, was Sie hier melden oder anfordern können, gibt es einen eigenen Service. Gehen Sie zurück und wählen Sie einen aus.",
     "maybeSent": "Ihre erste Meldung kann angekommen sein, obwohl keine Antwort kam. Sehen Sie zuerst bei Ihren Meldungen nach. Steht sie dort, entsteht durch erneutes Senden eine zweite.",
     "sendChanged": "Geänderte Meldung senden",
-    "alreadySent": "Diese Meldung wurde bereits gesendet. Sie finden sie in Ihren Meldungen."
+    "alreadySent": "Diese Meldung wurde bereits gesendet. Sie finden sie in Ihren Meldungen.",
+    "step": "Schritt {{step}} von {{steps}}"
   },
   "approvals": {
     "title": "Freigaben",
@@ -2056,7 +2057,9 @@
     "ruleOf": "{{name}} (Version {{number}})",
     "lapsed": "„{{name}}“ wartet hier nicht mehr. Inzwischen hat jemand entschieden oder etwas geändert.",
     "show": "Anzeigen",
-    "showOn": "{{name}} anzeigen"
+    "showOn": "{{name}} anzeigen",
+    "waitsSince_one": "Wartet seit {{count}} Tag",
+    "waitsSince_other": "Wartet seit {{count}} Tagen"
   },
   "workStatus": {
     "PendingApproval": "Wartet auf Entscheidung",
@@ -4921,7 +4924,9 @@
       "first": "Vervollständigen Sie zuerst diese Fragen.",
       "saveFirst": "Sie können abgeben, wenn alles gespeichert ist.",
       "send": "Prüfung abgeben",
-      "question": "Danach können die Antworten nicht mehr geändert werden."
+      "question": "Danach können die Antworten nicht mehr geändert werden.",
+      "left_one": "{{count}} Frage offen",
+      "left_other": "{{count}} Fragen offen"
     },
     "ofWork": "Prüfung",
     "missing": "Die Arbeit wurde ohne abgeschlossene Prüfung abgegeben.",
@@ -9476,5 +9481,19 @@
     "toProposals": "Vorschläge für Intervalle dieser Anlage",
     "exists": "Einen Pilotlauf mit diesem Sensor, diesen Tagen und denselben Daten gibt es schon.",
     "see": "Pilotläufe ansehen"
+  },
+  "rowActions": {
+    "takeBack": "Zurücknehmen",
+    "reverse": "Zurücknehmen",
+    "sendAgain": "Noch einmal senden",
+    "cancel": "Abbrechen",
+    "correct": "Berichtigen",
+    "change": "Ändern",
+    "assignAgain": "Neu zuweisen",
+    "look": "Ansehen",
+    "accept": "Annehmen",
+    "refuse": "Ablehnen",
+    "withdraw": "Zurückziehen",
+    "delete": "Löschen"
   }
 }

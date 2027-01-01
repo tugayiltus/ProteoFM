@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isPassing } from '../../api/queries';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { useStickyBar } from '../../shell/useStickyBar';
 import { SectionName } from '../procedures/SectionName';
 import { stepsOf } from '../procedures/answers';
 import { InstructionNotices } from '../translations/InstructionNotices';
@@ -33,6 +34,7 @@ export function InspectionForm({ inspection, form, answers: { queue, drafts, for
   const { t } = useTranslation();
   const [isChecked, setIsChecked] = useState(false);
   const [pending, onPending] = usePending();
+  const { bar, uncover } = useStickyBar();
   const changes = useEvidenceChanges(inspection.id);
   const instruction = useInstruction(form);
   const { read } = instruction;
@@ -43,7 +45,7 @@ export function InspectionForm({ inspection, form, answers: { queue, drafts, for
   const unsaved = [...pending].filter((name) => name !== FOLLOW_UP);
   const isSaved = waiting.length === 0 && unsaved.every((name) => name.startsWith(SIGNATURE));
   return (
-    <VStack gap={5} width="100%" maxWidth={COLUMN_WIDTH}>
+    <VStack gap={5} width="100%" maxWidth={COLUMN_WIDTH} onFocus={uncover}>
       <UnsavedChanges isUnsaved={waiting.length > 0 || pending.size > 0} onLeave={forget} />
       {stopped > 0 && (
         <Banner
@@ -93,6 +95,7 @@ export function InspectionForm({ inspection, form, answers: { queue, drafts, for
         onCheck={() => setIsChecked(true)}
         onPending={onPending}
         read={read}
+        bar={bar}
       />
     </VStack>
   );

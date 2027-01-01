@@ -1996,7 +1996,8 @@
     "onlyServices": "Burada isteyebileceğiniz her şeyin kendi hizmeti var. Geri dönüp birini seçin.",
     "maybeSent": "Yanıt gelmemiş olsa da ilk talebiniz ulaşmış olabilir. Önce taleplerinize bakın. Talep oradaysa yeniden göndermek ikinci bir talep oluşturur.",
     "sendChanged": "Değişen talebi gönder",
-    "alreadySent": "Bu talep zaten gönderildi. Taleplerinizde bulabilirsiniz."
+    "alreadySent": "Bu talep zaten gönderildi. Taleplerinizde bulabilirsiniz.",
+    "step": "Adım {{step}} / {{steps}}"
   },
   "approvals": {
     "title": "Onaylar",
@@ -2056,7 +2057,9 @@
     "ruleOf": "{{name}} (sürüm {{number}})",
     "lapsed": "“{{name}}” artık burada beklemiyor. Bu arada biri karar verdi veya onu değiştirdi.",
     "show": "Göster",
-    "showOn": "{{name}} kaydını göster"
+    "showOn": "{{name}} kaydını göster",
+    "waitsSince_one": "{{count}} gündür bekliyor",
+    "waitsSince_other": "{{count}} gündür bekliyor"
   },
   "workStatus": {
     "PendingApproval": "Karar bekliyor",
@@ -4921,7 +4924,9 @@
       "first": "Önce bu soruları tamamlayın.",
       "saveFirst": "Her şey kaydedilince teslim edebilirsiniz.",
       "send": "Denetimi teslim et",
-      "question": "Bundan sonra yanıtlar değiştirilemez."
+      "question": "Bundan sonra yanıtlar değiştirilemez.",
+      "left_one": "{{count}} soru açık",
+      "left_other": "{{count}} soru açık"
     },
     "ofWork": "Denetim",
     "missing": "İş, tamamlanmış bir denetim olmadan teslim edildi.",
@@ -9476,5 +9481,19 @@
     "toProposals": "Bu varlığın aralık önerileri",
     "exists": "Bu sensör, bu günler ve aynı verilerle yapılmış bir pilot çalışma zaten var.",
     "see": "Pilot çalışmaları göster"
+  },
+  "rowActions": {
+    "takeBack": "Geri al",
+    "reverse": "Geri al",
+    "sendAgain": "Yeniden gönder",
+    "cancel": "İptal et",
+    "correct": "Düzelt",
+    "change": "Değiştir",
+    "assignAgain": "Yeniden ata",
+    "look": "Bak",
+    "accept": "Kabul et",
+    "refuse": "Reddet",
+    "withdraw": "Geri çek",
+    "delete": "Sil"
   }
 }

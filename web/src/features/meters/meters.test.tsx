@@ -232,7 +232,7 @@ test('a reset can be corrected, and two lines with the same value have different
   const server = meters({ [`GET ${ONE}/history`]: () => ({ items: lines, total: lines.length }), [route]: () => CYCLES });
   const app = await openApp(pageOf(CYCLES), server);
 
-  const names = (await screen.findAllByRole('button', { name: /^Correct 0 cycles, read / })).map((button) => button.textContent);
+  const names = (await screen.findAllByRole('button', { name: /^Correct 0 cycles, read / })).map((button) => button.getAttribute('aria-label'));
   expect(new Set(names).size).toBe(2);
   await press(app, /^Correct 0 cycles, read .*21/);
   await app.user.type(screen.getByRole('spinbutton', { name: /^Right value/ }), '5');

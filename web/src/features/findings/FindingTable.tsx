@@ -13,8 +13,8 @@ import { findingAddress, SEVERITY_COLORS, STATE_COLORS, type FindingItem } from 
 const TITLE_WIDTH = 220;
 const CELL_WIDTH = 140;
 
-/** Findings below each other, with a link to the page of each. */
-export function FindingTable({ label, items }: { label: string; items: FindingItem[] }) {
+/** Findings below each other, with a link to the page of each. In the column of a form each finding is folded. */
+export function FindingTable({ label, items, isFolded = false }: { label: string; items: FindingItem[]; isFolded?: boolean }) {
   const { t } = useTranslation();
   const { dateTimeIn } = useDates();
   return (
@@ -22,6 +22,7 @@ export function FindingTable({ label, items }: { label: string; items: FindingIt
       aria-label={label}
       idKey="id"
       data={items}
+      isFolded={isFolded}
       columns={[
         {
           key: 'title', header: t('findings.finding'), width: proportional(2, { minWidth: TITLE_WIDTH }),

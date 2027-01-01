@@ -20,6 +20,7 @@ import { AssetLink, CertificateBadge, Inspector, LastControlBadge, PlanState, To
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TITLE_WIDTH = 220;
 const CELL_WIDTH = 140;
+const ASSIGN_WIDTH = 180;
 const wide = proportional(2, { minWidth: TITLE_WIDTH });
 const narrow = proportional(1, { minWidth: CELL_WIDTH });
 
@@ -162,7 +163,7 @@ export function LastControlTable({ label, items, onAssign }: Props<LastControlIt
         },
         { key: 'finishedAt', header: t('checks.finishedAt'), width: narrow, renderCell: ({ finishedAt }) => <Text>{dateTime(finishedAt)}</Text> },
         {
-          key: 'canAssign', header: t('checks.inspector'), width: narrow,
+          key: 'actions', header: t('checks.inspector'), width: proportional(1, { minWidth: ASSIGN_WIDTH }),
           renderCell: (item) => (item.canAssign
             ? (
               <Button label={t('checks.assignNamed', { work: `${item.work.number} ${item.work.title}` })} onClick={() => onAssign(item)}>

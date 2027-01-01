@@ -24,7 +24,7 @@ import { SiteFilter } from '../reports/SiteFilter';
 import { periodAddress, periodOf, withDay } from '../reports/period';
 import { usePeriodText } from '../reports/usePeriodText';
 import { useAllTeams } from '../teams/teams';
-import { RecordTable, ReportResultView } from './ReportResultView';
+import { ReportRecords, ReportResultView } from './ReportResultView';
 import { CATALOGUE_ADDRESS, useCatalogue, type ReportItem } from './catalogue';
 import { dimensionOf, REPORT_FORMATS, questionOf, useReportFile, useReportResult } from './result';
 import { useChosenAsset } from './useChosenAsset';
@@ -138,7 +138,7 @@ function Result({ report }: { report: ReportItem }) {
       <InsightNotes source={{ reportId: report.id }} />
       {data && <Heading level={3} accessibilityLevel={2}>{t('reportResult.records')}</Heading>}
       <ListFrame address={address} none={t('reportResult.noRecords')} error={error} data={data?.rows}>
-        {data && <RecordTable report={report} rows={data.rows.items} />}
+        {data && <ReportRecords report={report} rows={data.rows.items} />}
       </ListFrame>
     </VStack>
   );

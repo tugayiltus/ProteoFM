@@ -86,7 +86,9 @@ export function MeterHistory({ meter, canManage }: { meter: MeterDetails; canMan
                     <Button
                       label={t('meters.correctNamed', { value: amount(line.value, unit), at: dateTime(line.observedAt) })}
                       onClick={() => setWrong(line)}
-                    />
+                    >
+                      {t('rowActions.correct')}
+                    </Button>
                   )
                   : <Text>–</Text>),
               }] : []),

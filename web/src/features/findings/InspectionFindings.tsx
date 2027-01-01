@@ -19,7 +19,7 @@ export function InspectionFindings({ inspectionId }: { inspectionId: string }) {
   return (
     <SettingsGroup title={t('findings.title')}>
       <ProblemBanner error={error} />
-      {data && data.items.length > 0 && <FindingTable label={t('findings.title')} items={data.items} />}
+      {data && data.items.length > 0 && <FindingTable isFolded label={t('findings.title')} items={data.items} />}
       {data && data.total > PAGE_SIZE && (
         <Pagination label={t('findings.pages')} page={page} onChange={setPage} totalItems={data.total} pageSize={PAGE_SIZE} />
       )}

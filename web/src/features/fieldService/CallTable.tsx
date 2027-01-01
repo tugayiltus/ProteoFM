@@ -21,6 +21,7 @@ type Row = ServiceCallItem & { id: string } & Record<string, unknown>;
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TITLE_WIDTH = 220;
 const CELL_WIDTH = 140;
+const TIME_WIDTH = 180;
 
 /** The calls below each other. The link takes the filters and the page along, so that the way back finds them. */
 export function CallTable({ items, address }: { items: ServiceCallItem[]; address: ReturnType<typeof useAddressFilter> }) {
@@ -46,25 +47,27 @@ export function CallTable({ items, address }: { items: ServiceCallItem[]; addres
           ),
         },
         {
-          key: 'callerName', header: t('fieldService.caller'), width: proportional(1, { minWidth: CELL_WIDTH }),
-          renderCell: ({ callerName, documentNumber }) => (
-            <VStack gap={0}>
-              <Text>{callerName ?? '–'}</Text>
-              {documentNumber && <Text type="supporting" color="secondary">{documentNumber}</Text>}
+          key: 'status', header: t('requests.status'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          renderCell: ({ work: { status }, lateMinutes }) => (
+            <VStack gap={1}>
+              <HStack><Badge variant={STATUS_COLORS[status]} label={statusName(status)} /></HStack>
+              {lateMinutes !== null && <Text weight="semibold">{t('fieldService.lateBy', { time: span(lateMinutes) })}</Text>}
             </VStack>
           ),
         },
         {
-          key: 'source', header: t('fieldService.source'), width: proportional(1, { minWidth: CELL_WIDTH }),
-          renderCell: ({ source }) => <Text>{t(`fieldService.sources.${source}`)}</Text>,
+          key: 'priority', header: t('requestCategories.priority'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          renderCell: ({ work: { priority } }) => <Text>{t(`priority.${priority}`)}</Text>,
         },
         {
-          key: 'openedByName', header: t('fieldService.openedBy'), width: proportional(1, { minWidth: CELL_WIDTH }),
-          renderCell: ({ openedByName }) => <Text>{openedByName ?? '–'}</Text>,
-        },
-        {
-          key: 'assignee', header: t('workOrders.responsible'), width: proportional(1, { minWidth: CELL_WIDTH }),
-          renderCell: ({ work: { assigneeName, queueName } }) => <Text>{assigneeName ?? queueName ?? '–'}</Text>,
+          key: 'callerName', header: t('fieldService.caller'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          renderCell: ({ callerName, callerDepartment, documentNumber }) => (
+            <VStack gap={0}>
+              <Text>{callerName ?? '–'}</Text>
+              {callerDepartment && <Text type="supporting" color="secondary">{callerDepartment}</Text>}
+              {documentNumber && <Text type="supporting" color="secondary">{documentNumber}</Text>}
+            </VStack>
+          ),
         },
         {
           key: 'place', header: t('requests.place'), width: proportional(2, { minWidth: TITLE_WIDTH }),
@@ -76,30 +79,22 @@ export function CallTable({ items, address }: { items: ServiceCallItem[]; addres
           ),
         },
         {
-          key: 'createdAt', header: t('fieldService.openedAt'), width: proportional(1, { minWidth: CELL_WIDTH }),
-          renderCell: ({ work: { createdAt, timeZone } }) => <Text>{dateTimeIn(timeZone, createdAt)}</Text>,
+          key: 'assignee', header: t('workOrders.responsible'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          renderCell: ({ work: { assigneeName, queueName } }) => <Text>{assigneeName ?? queueName ?? '–'}</Text>,
+        },
+        {
+          key: 'createdAt', header: t('fieldService.openedAt'), width: proportional(1, { minWidth: TIME_WIDTH }),
+          renderCell: ({ work: { createdAt, timeZone }, source, openedByName }) => (
+            <VStack gap={0}>
+              <Text>{dateTimeIn(timeZone, createdAt)}</Text>
+              <Text type="supporting" color="secondary">{t(`fieldService.sources.${source}`)}</Text>
+              {openedByName && <Text type="supporting" color="secondary">{openedByName}</Text>}
+            </VStack>
+          ),
         },
         {
           key: 'workType', header: t('approvals.workType'), width: proportional(1, { minWidth: CELL_WIDTH }),
           renderCell: ({ workType }) => <Text>{typeName(t, workType)}</Text>,
-        },
-        {
-          key: 'callerDepartment', header: t('departments.department'), width: proportional(1, { minWidth: CELL_WIDTH }),
-          renderCell: ({ callerDepartment }) => <Text>{callerDepartment ?? '–'}</Text>,
-        },
-        {
-          key: 'priority', header: t('requestCategories.priority'), width: proportional(1, { minWidth: CELL_WIDTH }),
-          renderCell: ({ work: { priority } }) => <Text>{t(`priority.${priority}`)}</Text>,
-        },
-        {
-          key: 'status', header: t('requests.status'), width: proportional(1, { minWidth: CELL_WIDTH }),
-          renderCell: ({ work: { status } }) => <Badge variant={STATUS_COLORS[status]} label={statusName(status)} />,
-        },
-        {
-          key: 'lateMinutes', header: t('fieldService.delay'), width: proportional(1, { minWidth: CELL_WIDTH }),
-          renderCell: ({ lateMinutes }) => (
-            lateMinutes === null ? <Text>–</Text> : <Text weight="semibold">{t('fieldService.lateBy', { time: span(lateMinutes) })}</Text>
-          ),
         },
       ]}
     />

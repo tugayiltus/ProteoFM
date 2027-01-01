@@ -111,7 +111,12 @@ export default function QuickPartsPage() {
               key: 'partName',
               header: t('parts.part'),
               width: proportional(2, { minWidth: NAME_WIDTH }),
-              renderCell: ({ partId, sku, partName }) => <PartName id={partId} sku={sku} name={partName} />,
+              renderCell: ({ partId, sku, partName, variant }) => (
+                <VStack gap={0}>
+                  <PartName id={partId} sku={sku} name={partName} />
+                  {variant && <Text type="supporting" color="secondary" style={WRITTEN}>{variant}</Text>}
+                </VStack>
+              ),
             },
             {
               key: 'outsideCode',
@@ -124,12 +129,6 @@ export default function QuickPartsPage() {
               header: t('quickParts.makerCode'),
               width: proportional(1, { minWidth: SHORT_WIDTH }),
               renderCell: ({ makerCode }) => <Text style={WRITTEN}>{makerCode ?? '–'}</Text>,
-            },
-            {
-              key: 'variant',
-              header: t('quickParts.variant'),
-              width: proportional(1, { minWidth: SHORT_WIDTH }),
-              renderCell: ({ variant }) => <Text style={WRITTEN}>{variant ?? '–'}</Text>,
             },
             {
               key: 'stock',
@@ -156,7 +155,7 @@ export default function QuickPartsPage() {
               ),
             },
             {
-              key: 'order',
+              key: 'actions',
               header: t('quickParts.actions'),
               width: proportional(1, { minWidth: SHORT_WIDTH }),
               renderCell: (item) => <WayToOrder item={item} />,
