@@ -1,6 +1,7 @@
 # Premiers pas
 
-Ce guide s'adresse aux personnes qui utilisent ProteoFM. Les mots en gras sont ceux de l'écran.
+Ce guide s'adresse aux personnes qui utilisent ProteoFM. Les mots en gras sont ceux de l'écran. Les images montrent
+des données inventées.
 
 ## Se connecter
 
@@ -14,6 +15,8 @@ Ce guide s'adresse aux personnes qui utilisent ProteoFM. Les mots en gras sont c
 
 Après cinq mots de passe erronés, le compte est bloqué pendant 15 minutes.
 
+![La page de connexion avec les champs de l’organisation et de l’adresse e-mail](../images/fr/sign-in.webp)
+
 ## Mot de passe oublié
 
 1. Choisissez **Mot de passe oublié ?** et saisissez votre organisation et votre adresse e-mail.
@@ -26,6 +29,8 @@ Si vous utilisez un compte de votre organisation, changez ce mot de passe là-ba
 ## Langue, nom et fuseau horaire
 
 Ouvrez **Profil**, modifiez les valeurs et choisissez **Enregistrer**. La nouvelle langue s'affiche aussitôt.
+
+![Le profil avec le nom, l’adresse e-mail, la langue et le fuseau horaire](../images/fr/profile.webp)
 
 ## Connexion en deux étapes
 
@@ -45,7 +50,8 @@ utilisation et au plus tard après 10 heures.
 ## Pour l'administration : relier un annuaire ou un fournisseur d'identité
 
 1. Demandez à l'exploitant du serveur d'autoriser l'adresse de votre fournisseur.
-2. Ouvrez **Connexions d’authentification** et choisissez **Ajouter une connexion**. Saisissez les réglages et enregistrez.
+2. Ouvrez **Connexions d’authentification** et choisissez **Ajouter une connexion**. Saisissez les réglages et
+   enregistrez.
 3. Lancez le test avec **Lancer le test**. En cas d'échec, la page indique la raison.
 4. Choisissez **Activer**. La connexion par mot de passe reste possible. Chaque modification désactive la
    liaison jusqu'à la réussite d'un nouveau test.

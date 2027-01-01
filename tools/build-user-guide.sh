@@ -61,7 +61,7 @@ body { max-width: none; margin: 0; padding: 0; }
 h1 { break-before: page; }
 h1, h2, h3 { break-after: avoid; }
 tr, img { break-inside: avoid; }
-img { max-width: 100%; max-height: 220mm; }
+img { max-width: 100%; max-height: 110mm; border: 0.5pt solid #bbb; }
 table { display: table; width: 100%; border-collapse: collapse; }
 th, td { padding: 4pt 6pt; border: 0.5pt solid #999; text-align: left; vertical-align: top; }
 </style>

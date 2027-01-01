@@ -1,6 +1,6 @@
 # Başlarken
 
-Bu kılavuz ProteoFM kullanan kişiler içindir. Kalın yazılar ekrandaki adlardır.
+Bu kılavuz ProteoFM kullanan kişiler içindir. Kalın yazılar ekrandaki adlardır. Resimlerdeki veriler uydurmadır.
 
 ## Oturum açma
 
@@ -14,6 +14,8 @@ Bu kılavuz ProteoFM kullanan kişiler içindir. Kalın yazılar ekrandaki adlar
 
 Beş yanlış paroladan sonra hesap 15 dakika kilitlenir.
 
+![Kuruluş ve e-posta adresi alanlarıyla giriş sayfası](../images/tr/sign-in.webp)
+
 ## Parolanızı unuttuysanız
 
 1. **Parolanızı mı unuttunuz?** bağlantısını seçin, kuruluşunuzu ve e-posta adresinizi yazın.
@@ -26,6 +28,8 @@ Kuruluşunuzun hesabıyla giriş yapıyorsanız parolayı orada değiştirin.
 ## Dil, ad ve saat dilimi
 
 **Profil** sayfasını açın, değerleri değiştirin ve **Kaydet** düğmesine basın. Yeni dil hemen görünür.
+
+![Ad, e-posta adresi, dil ve saat dilimiyle profil](../images/tr/profile.webp)
 
 ## İki adımlı giriş
 
