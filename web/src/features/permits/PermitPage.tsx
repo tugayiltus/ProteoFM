@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { isAllowedSomewhere } from '../../api/session';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -207,11 +208,12 @@ function Permit({ id }: { id: string }) {
             }}
             onDone={() => setHasSaved(true)}
           />
-          <Facts permit={data} />
-          <SettingsGroup title={t('permits.terms')} help={t('permits.termsHelp')}>
-            <PermitTermsView terms={data.terms} canReadSkills={canReadSkills} />
-          </SettingsGroup>
-          <Course permit={data} />
+          <DetailColumns facts={<Facts permit={data} />}>
+            <SettingsGroup title={t('permits.terms')} help={t('permits.termsHelp')}>
+              <PermitTermsView terms={data.terms} canReadSkills={canReadSkills} />
+            </SettingsGroup>
+            <Course permit={data} />
+          </DetailColumns>
           {step === 'Edit' && (
             <PermitDialog
               work={{ id: data.item.workOrderId, title: data.item.workOrderTitle, timeZone: data.item.timeZone }}

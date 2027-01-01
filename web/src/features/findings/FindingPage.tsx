@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
 import { isAllowedIn } from '../../api/session';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
@@ -195,10 +196,11 @@ export default function FindingPage() {
         <>
           {data.item.state === 'AwaitingVerification' && !data.canVerify && <Text color="secondary">{t('findings.waitsForSecond')}</Text>}
           {data.isFollowedElsewhere && <Text color="secondary">{t('findings.followedElsewhere')}</Text>}
-          <Details finding={data} />
-          <Corrections finding={data} />
-          {data.canSeeInspection && data.item.inspectionId && <ComplianceDocuments source={{ inspectionId: data.item.inspectionId }} />}
-          <FindingHistory id={id} />
+          <DetailColumns facts={<Details finding={data} />}>
+            <Corrections finding={data} />
+            {data.canSeeInspection && data.item.inspectionId && <ComplianceDocuments source={{ inspectionId: data.item.inspectionId }} />}
+            <FindingHistory id={id} />
+          </DetailColumns>
         </>
       )}
       {data && open === 'assign' && <AssignFindingDialog finding={data} onClose={close} />}

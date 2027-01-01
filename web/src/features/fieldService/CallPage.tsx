@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { isAllowedIn } from '../../api/session';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -145,10 +146,11 @@ function Call({ call }: { call: ServiceCallDetails }) {
         {workOrder.canCancel && <Button label={t('workOrders.cancel')} onClick={() => ask('cancel')} />}
       </HStack>
       <ReviewActions workOrder={workOrder} isCurrent />
-      <Caller call={call} />
-      <Work workOrder={workOrder} />
-      <Visits workOrder={workOrder} onPlan={canPlan ? () => ask('visit') : null} />
-      <Comments workOrder={workOrder} />
+      <DetailColumns facts={<Caller call={call} />}>
+        <Work workOrder={workOrder} />
+        <Visits workOrder={workOrder} onPlan={canPlan ? () => ask('visit') : null} />
+        <Comments workOrder={workOrder} />
+      </DetailColumns>
       {open === 'reassign' && <ReassignDialog workOrder={workOrder} onDone={saved} onClose={close} />}
       {open === 'hold' && <CallHoldDialog workOrder={workOrder} onDone={saved} onClose={close} />}
       {open === 'cancel' && <CancelDialog workOrder={workOrder} onClose={close} />}

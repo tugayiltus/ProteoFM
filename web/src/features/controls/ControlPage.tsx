@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { isAllowedIn } from '../../api/session';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
@@ -133,8 +134,9 @@ export default function ControlPage() {
       {data && (
         <>
           <Notice />
-          <Details plan={data} />
-          <SettingsGroup title={t('checks.records')} help={t('checks.recordsHelp')}><Records key={id} id={id} /></SettingsGroup>
+          <DetailColumns facts={<Details plan={data} />}>
+            <SettingsGroup title={t('checks.records')} help={t('checks.recordsHelp')}><Records key={id} id={id} /></SettingsGroup>
+          </DetailColumns>
           {open === 'record' && <RecordDialog plan={data} onClose={close} />}
           {open === 'change' && <ControlDialog plan={data} onClose={close} />}
         </>

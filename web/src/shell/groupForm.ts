@@ -1,4 +1,4 @@
 import { createContext } from 'react';
 
-/** Whether a group stands on a page that shows a record. Then its title stands above its content and takes no column. */
+/** Whether a group stands in the columns of a record. Then the column sets its width. */
 export const StackedGroups = createContext(false);

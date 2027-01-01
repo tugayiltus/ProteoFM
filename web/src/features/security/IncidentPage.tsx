@@ -10,6 +10,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -181,10 +182,10 @@ function Incident({ id }: { id: string }) {
         <VStack gap={6}>
           {hasSaved && <Done text={t('common.saved')} />}
           <Steps incident={data} onStep={open} />
-          <Facts incident={data} />
-          <Evidence incident={data} />
-          <Entries incident={data} />
-          <Notices incident={data} />
+          <DetailColumns facts={<Facts incident={data} />} rest={<Notices incident={data} />}>
+            <Evidence incident={data} />
+            <Entries incident={data} />
+          </DetailColumns>
           {(step === 'respond' || step === 'resolve') && <IncidentTextDialog incident={data} step={step} onSaved={saved} onClose={close} />}
           {step === 'review' && <IncidentReviewDialog incident={data} onSaved={saved} onClose={close} />}
         </VStack>

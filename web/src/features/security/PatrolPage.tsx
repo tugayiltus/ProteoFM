@@ -11,6 +11,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -135,9 +136,10 @@ function Patrol({ id }: { id: string }) {
         <VStack gap={6}>
           {hasSaved && <Done text={t('common.saved')} />}
           {data.item.round.state === 'Missed' && <Banner status="warning" container="card" title={t('patrols.missedHelp')} />}
-          {next && <NextPoint patrol={id} point={next} onLeaveOut={() => setIsLeavingOut(true)} />}
-          <Points patrol={data} />
-          <Facts patrol={data} />
+          <DetailColumns rest={<Facts patrol={data} />}>
+            {next && <NextPoint patrol={id} point={next} onLeaveOut={() => setIsLeavingOut(true)} />}
+            <Points patrol={data} />
+          </DetailColumns>
           {isLeavingOut && next && (
             <LeaveOutDialog
               place={placeName(next.stop.path)}
