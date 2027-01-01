@@ -220,7 +220,7 @@ export default function ScenarioPage() {
           value={planId}
           title={data?.plans.find((plan) => plan.planId === planId)?.title}
           site={facilityId}
-          onChange={(id) => address.change('plan', id)}
+          onChange={(id) => address.choose('plan', id)}
         />
         <NumberInput
           label={t('workPage.every')}
