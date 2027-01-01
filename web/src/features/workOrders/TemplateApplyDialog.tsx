@@ -39,7 +39,7 @@ function valueText(t: TFunction, name: ValueName, values: TemplateValues): strin
     case 'description':
       return values.description || null;
     case 'estimateMinutes':
-      return values.estimateMinutes === null ? null : `${values.estimateMinutes} ${t('workOrders.minutes')}`;
+      return values.estimateMinutes === null ? null : t('maintenance.duration', { count: values.estimateMinutes });
     case 'procedure':
       return values.procedure && t('workProcedure.named', { name: values.procedure.title, number: values.procedure.number });
     default:

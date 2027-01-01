@@ -678,6 +678,13 @@ test('time by hand says what it was for, and time that is there already is refus
   expect(server.sent(ADD_TIME)).toMatchObject([{ activity: 'Travel' }]);
 });
 
+test.each([[1, '1 minute'], [25, '25 minutes']])('a recorded time of %i reads as "%s"', async (minutes, words) => {
+  screenOf(1600);
+  await openApp(PAGE, field(JOB, { [`GET ${ONE}/time-entries`]: () => items([{ ...MEASURED, minutes }]) }));
+  const table = within(await screen.findByRole('table', { name: 'Recorded time' }));
+  expect(table.getByText(words)).toBeInTheDocument();
+});
+
 test('recorded time shows its activity, and its cost only to somebody who gets one', async () => {
   screenOf(1600);
   const cost = { hourlyRate: 300, currency: 'TRY', rateId: MEASURED.id, rateStartsOn: '2026-12-01', total: 450 };

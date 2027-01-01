@@ -37,7 +37,7 @@ function useValueText(zone?: string) {
     }
 
     if (name === 'estimateMinutes') {
-      return `${value} ${t('workOrders.minutes')}`;
+      return t('maintenance.duration', { count: Number(value) });
     }
 
     return name === 'dueAt' ? dateTimeIn(zone ?? timeZone, value) : label ?? value;

@@ -29,7 +29,8 @@
     "notCopied": "Le navigateur n’a pas permis la copie. Sélectionnez le texte et copiez-le à la main.",
     "actionFor": "{{action}} : {{name}}",
     "noChanges": "Aucune modification pour l’instant.",
-    "toStart": "Vers la page d’accueil"
+    "toStart": "Vers la page d’accueil",
+    "nothingToChoose": "Il n’y a encore rien à choisir ici."
   },
   "language": {
     "label": "Langue",

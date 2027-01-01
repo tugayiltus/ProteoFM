@@ -10,7 +10,7 @@ interface Asking {
 }
 
 /** A dialog whose button is gone leaves the focus on the part of the page around it: one without a role, or a whole region. Neither is a place to go on from. */
-const PART_AROUND = ':is(div, td, tr)[tabindex="-1"]:is(:not([role]), [role="region"])';
+const PART_AROUND = ':is(div, td, tr, tbody)[tabindex="-1"]:is(:not([role]), [role="region"])';
 const NO_TAB_STOP = '[tabindex="-1"]';
 const OPEN_DIALOG = 'dialog[open][aria-modal="true"]';
 const DIALOG_TITLE = 'h2[tabindex="-1"]';

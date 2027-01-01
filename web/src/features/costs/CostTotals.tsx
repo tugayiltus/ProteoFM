@@ -9,7 +9,7 @@ import { useMoney } from '../purchasing/useMoney';
 import { useCostSummary, type CostFilter, type CostTotal } from './costs';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
-const AMOUNT_WIDTH = 140;
+const AMOUNT_WIDTH = 170;
 const width = proportional(1, { minWidth: AMOUNT_WIDTH });
 
 /** The sums of the server. Amounts of two currencies are never added up, and a sum without all labour says so in its own name. */

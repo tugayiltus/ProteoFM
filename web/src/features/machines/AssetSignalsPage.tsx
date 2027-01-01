@@ -6,7 +6,7 @@ import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
 import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { isAllowedIn } from '../../api/session';
@@ -44,8 +44,9 @@ function Alarms({ asset, alarms, total }: AlarmsProps) {
   const statusName = useStatusName();
   const { dateTimeIn } = useDates();
   const [open, setOpen] = useState<MachineAlarmItem | null>(null);
-  // An alarm that is over leaves the list together with its button.
-  useFocusAfter(open !== null);
+  // An alarm that is over leaves the list together with its button. The button of the next one takes its place.
+  const firstEnd = useRef<HTMLButtonElement>(null);
+  useFocusAfter(open !== null, firstEnd);
   const time = (instant: string) => dateTimeIn(asset.timeZone, instant);
   const canEnd = isAllowedIn(account, 'ManageWorkOrders', asset.facilityId);
   return (
@@ -89,7 +90,11 @@ function Alarms({ asset, alarms, total }: AlarmsProps) {
             ...(canEnd ? [{
               key: 'actions', header: t('members.actions'), width: proportional(1, { minWidth: CELL_WIDTH }),
               renderCell: (item: AlarmRow) => (
-                <Button label={`${t('machines.endAlarm')}: ${item.code}, ${time(item.openedAt)}`} onClick={() => setOpen(item)}>
+                <Button
+                  ref={item.id === alarms[0]?.id ? firstEnd : undefined}
+                  label={`${t('machines.endAlarm')}: ${item.code}, ${time(item.openedAt)}`}
+                  onClick={() => setOpen(item)}
+                >
                   {t('machines.endAlarm')}
                 </Button>
               ),

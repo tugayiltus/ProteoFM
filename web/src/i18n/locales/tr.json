@@ -29,7 +29,8 @@
     "notCopied": "Tarayıcı kopyalamaya izin vermedi. Metni seçip elle kopyalayın.",
     "actionFor": "{{action}}: {{name}}",
     "noChanges": "Henüz değişiklik yok.",
-    "toStart": "Başlangıç sayfasına git"
+    "toStart": "Başlangıç sayfasına git",
+    "nothingToChoose": "Burada seçilecek bir kayıt henüz yok."
   },
   "language": {
     "label": "Dil",

@@ -29,7 +29,8 @@
     "notCopied": "The browser did not allow the copy. Select the text and copy it by hand.",
     "actionFor": "{{action}}: {{name}}",
     "noChanges": "No changes yet.",
-    "toStart": "To the start page"
+    "toStart": "To the start page",
+    "nothingToChoose": "There is nothing to choose from yet."
   },
   "language": {
     "label": "Language",

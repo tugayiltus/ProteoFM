@@ -138,7 +138,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
             <MetadataListItem label={t('requestCategories.priority')}>{t(`priority.${workOrder.priority}`)}</MetadataListItem>
             <MetadataListItem label={t('workOrders.due')}>{dueAt ? `${dateTimeIn(timeZone, dueAt)} (${timeZone})` : '–'}</MetadataListItem>
             {estimateMinutes !== null && (
-              <MetadataListItem label={t('workOrders.estimate')}>{`${estimateMinutes} ${t('workOrders.minutes')}`}</MetadataListItem>
+              <MetadataListItem label={t('workOrders.estimate')}>{t('maintenance.duration', { count: estimateMinutes })}</MetadataListItem>
             )}
             <MetadataListItem label={t('workOrders.responsible')}>
               {assignee ? (assignee.isActive ? assignee.name : t('workOrders.formerTechnician', { name: assignee.name })) : t('people.nobody')}

@@ -58,7 +58,7 @@ export function Times({ workOrder }: { workOrder: WorkOrderDetails }) {
               },
               {
                 key: 'minutes', header: t('fieldWork.duration'), width: proportional(1, { minWidth: CELL_WIDTH }),
-                renderCell: ({ minutes }) => <Text>{minutes === null ? '–' : `${minutes} ${t('workOrders.minutes')}`}</Text>,
+                renderCell: ({ minutes }) => <Text>{minutes === null ? '–' : t('maintenance.duration', { count: minutes })}</Text>,
               },
               {
                 key: 'kind', header: t('fieldWork.recorded'), width: proportional(1, { minWidth: CELL_WIDTH }),

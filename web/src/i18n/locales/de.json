@@ -29,7 +29,8 @@
     "notCopied": "Der Browser hat das Kopieren nicht erlaubt. Markieren Sie den Text und kopieren Sie ihn von Hand.",
     "actionFor": "{{action}}: {{name}}",
     "noChanges": "Noch keine Änderungen.",
-    "toStart": "Zur Startseite"
+    "toStart": "Zur Startseite",
+    "nothingToChoose": "Hier gibt es noch nichts zur Auswahl."
   },
   "language": {
     "label": "Sprache",
