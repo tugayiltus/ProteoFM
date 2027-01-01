@@ -111,8 +111,8 @@ export class FakeApi {
     const isFile = type !== null && type !== 'application/json';
     const body: unknown = isFile ? { type, text } : text === '' ? undefined : JSON.parse(text);
     this.calls.push({ route, query: url.search.slice(1), body, headers: request.headers });
-    const usual = WITHOUT_RULES.find(([pattern]) => pattern.test(route))?.[1];
-    const handler = this.routes.get(route) ?? (usual && (() => usual));
+    const usual = WITHOUT_RULES.find(([pattern]) => pattern.test(route));
+    const handler = this.routes.get(route) ?? (usual && (() => usual[1]));
     if (!handler) {
       throw new Error(`The test has no answer for ${route}`);
     }
