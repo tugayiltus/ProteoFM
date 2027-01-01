@@ -117,15 +117,16 @@ public sealed partial class OutboxProcessor(
         var leasedUntil = now + LeaseDuration;
 
         // The attempt counts from the lease on, so an event that crashes the process also runs out of attempts.
+        // The array is read once. PostgreSQL can repeat an IN query for each row, and then the limit does not hold.
         return await context.Outbox.FromSql(
             $"""
             UPDATE platform.outbox SET lease_id = {leaseId}, leased_until = {leasedUntil}, attempts = attempts + 1
-            WHERE id IN (
+            WHERE id = ANY (ARRAY(
                 SELECT id FROM platform.outbox
                 WHERE processed_at IS NULL AND dead_lettered_at IS NULL AND available_at <= {now}
                     AND (leased_until IS NULL OR leased_until <= {now})
                     AND type <> ALL ({held})
-                ORDER BY available_at, id LIMIT {BatchSize} FOR UPDATE SKIP LOCKED)
+                ORDER BY available_at, id LIMIT {BatchSize} FOR UPDATE SKIP LOCKED))
             RETURNING *
             """).IgnoreQueryFilters().AsNoTracking().ToListAsync(cancellationToken);
     }
@@ -151,10 +152,12 @@ public sealed partial class OutboxProcessor(
         var now = clock.GetUtcNow();
         var leaseId = Guid.CreateVersion7();
         var leasedUntil = now + LeaseDuration;
+
+        // An array for the same reason as above: more than one message here would wait behind a slow receiver.
         return await context.Outbox.FromSql(
             $"""
             UPDATE platform.outbox SET lease_id = {leaseId}, leased_until = {leasedUntil}, attempts = attempts + 1
-            WHERE id IN (
+            WHERE id = ANY (ARRAY(
                 SELECT due.id FROM platform.outbox due
                 WHERE due.processed_at IS NULL AND due.dead_lettered_at IS NULL AND due.available_at <= {now}
                     AND (due.leased_until IS NULL OR due.leased_until <= {now})
@@ -163,7 +166,7 @@ public sealed partial class OutboxProcessor(
                         SELECT 1 FROM platform.outbox busy
                         WHERE busy.tenant_id = due.tenant_id AND busy.type = due.type AND busy.leased_until > {now}
                             AND busy.processed_at IS NULL AND busy.dead_lettered_at IS NULL)
-                ORDER BY due.available_at, due.id LIMIT 1 FOR UPDATE OF due SKIP LOCKED)
+                ORDER BY due.available_at, due.id LIMIT 1 FOR UPDATE OF due SKIP LOCKED))
             RETURNING *
             """).IgnoreQueryFilters().AsNoTracking().ToListAsync(cancellationToken);
     }
