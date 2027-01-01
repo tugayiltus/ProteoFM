@@ -11,8 +11,8 @@ import { namedOption } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDebounced } from '../../shell/useDebounced';
 import { useLocationTree } from '../locations/locations';
-import { CategoryPicker } from './CategoryPicker';
-import { assetAddress, CRITICALITIES, oneOf, placeName, STATUSES, useAssets, useCategory, type AssetItem } from './assets';
+import { CategoryFilter } from './CategoryFilter';
+import { assetAddress, CRITICALITIES, oneOf, placeName, STATUSES, useAssets, type AssetItem } from './assets';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 200;
@@ -80,7 +80,6 @@ export function AssetList({ isCritical = false }: { isCritical?: boolean }) {
   const search = useDebounced(address.search);
   const { data, error } = useAssets({ search, category, site, status, criticality, state: address.state, page: address.page }, isCritical);
   const { data: tree = [] } = useLocationTree();
-  const { data: chosen } = useCategory(category);
   const sites = tree.filter(({ kind }) => kind === 'Facility');
   return (
     <ListFrame
@@ -91,7 +90,7 @@ export function AssetList({ isCritical = false }: { isCritical?: boolean }) {
       })}
       filters={(
         <>
-          <CategoryPicker value={(category && chosen) || null} onChange={(value) => address.change('category', value?.id ?? null)} isFilter />
+          <CategoryFilter address={address} />
           <Selector
             label={t('members.site')}
             value={site}

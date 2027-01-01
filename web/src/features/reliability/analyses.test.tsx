@@ -97,6 +97,13 @@ test('the filters of the address reach the server', async () => {
   expect(['assetId', 'categoryId', 'facilityId', 'isActive'].map((name) => query.get(name))).toEqual([BOOSTER.id, PUMP.id, BOOSTER.facilityId, 'false']);
 });
 
+test('an asset and a category chosen as filters keep the focus and stand in the address', async () => {
+  const { user, address } = await openApp(PAGE, analyses());
+  await chooseEntry(user, await screen.findByRole('combobox', { name: /^Asset/ }), `${BOOSTER.name} (${BOOSTER.code})`);
+  await chooseEntry(user, screen.getByRole('combobox', { name: /^Category/ }), PUMP.name);
+  await waitFor(() => expect(address()).toBe(`${PAGE}?asset=${BOOSTER.id}&category=${PUMP.id}`));
+});
+
 test('a list without a match says so', async () => {
   await openApp(PAGE, analyses({ [LIST]: () => ({ items: [], total: 0 }) }));
 

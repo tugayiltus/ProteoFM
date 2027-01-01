@@ -7,8 +7,8 @@ import { ListSearch } from '../../shell/ListSearch';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDebounced } from '../../shell/useDebounced';
 import { useSignedIn } from '../../shell/useSignedIn';
-import { CategoryPicker } from '../assets/CategoryPicker';
-import { oneOf, useCategory } from '../assets/assets';
+import { CategoryFilter } from '../assets/CategoryFilter';
+import { oneOf } from '../assets/assets';
 import { typeName, useAllWorkTypes } from '../workCatalog/workCatalog';
 import { SECTORS, useProcedures, type ProcedureItem, type ProcedureState } from './procedures';
 
@@ -33,7 +33,6 @@ export function ProcedureList({ address, state, filters, none, noneActions, chil
   const subSector = address.text('subSector') ?? '';
   const category = address.id('category');
   const workType = address.id('workType');
-  const { data: chosen } = useCategory(canSeeCategories ? category : null);
   const { data: workTypes } = useAllWorkTypes(canSeeTypes);
   const { data, error } = useProcedures({
     search: useDebounced(address.search), state, sector, subSector: useDebounced(subSector), category, workType, page: address.page,
@@ -54,9 +53,7 @@ export function ProcedureList({ address, state, filters, none, noneActions, chil
             hasClear
           />
           <ListSearch label={t('procedures.subSector')} value={subSector} onChange={(text) => address.change('subSector', text)} />
-          {canSeeCategories && (
-            <CategoryPicker value={(category && chosen) || null} onChange={(value) => address.change('category', value?.id ?? null)} isFilter />
-          )}
+          {canSeeCategories && <CategoryFilter address={address} />}
           {canSeeTypes && (
             <Selector
               label={t('approvals.workType')}
