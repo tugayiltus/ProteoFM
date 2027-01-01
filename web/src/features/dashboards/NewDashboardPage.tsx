@@ -1,5 +1,5 @@
 import { Banner } from '@astryxdesign/core/Banner';
-import { Button } from '@astryxdesign/core/Button';
+import { Link } from '@astryxdesign/core/Link';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -22,7 +22,7 @@ export default function NewDashboardPage() {
   const { data: reports, error } = useCatalogue();
   const { isAlreadySent, create } = useCreateOnce();
   return (
-    <Page title={t('dashboards.new')} actions={<Button label={t('dashboards.all')} href={DASHBOARDS_ADDRESS} />}>
+    <Page title={t('dashboards.new')} actions={<Link href={DASHBOARDS_ADDRESS}>{t('dashboards.all')}</Link>}>
       <ProblemBanner error={error} />
       {!reports && !error && <Spinner label={t('common.loading')} />}
       {isAlreadySent && <Banner role="status" status="success" container="card" title={t('dashboards.alreadySent')} />}

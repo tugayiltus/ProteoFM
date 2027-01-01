@@ -15,6 +15,7 @@ import { isConflict } from '../../api/queries';
 import type { Permission } from '../../api/session';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { READABLE_WIDTH } from '../../shell/groupForm';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { useWideScreen } from '../../shell/useWideScreen';
@@ -107,7 +108,7 @@ export function DashboardEditor({ initial, reports, onSave, onCatchUp }: Props) 
     <VStack gap={6}>
       {opened === null && <UnsavedChanges isUnsaved={isUnsaved} />}
       <form {...form.formProps}>
-        <VStack gap={4}>
+        <VStack gap={4} width="100%" maxWidth={READABLE_WIDTH}>
           <TextInput {...form.field('name')} label={t('locations.name')} />
           <Selector
             {...shared}

@@ -1,7 +1,8 @@
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { RecordTable } from '../../shell/RecordTable';
 import { useDates } from '../../shell/useDates';
 import { HistoryPart } from '../measurements/HistoryPart';
 import { useConnectionEvents, type ConnectionEvent } from './channels';
@@ -25,7 +26,7 @@ export function ConnectionEvents({ channelId }: { channelId: string }) {
   return (
     <HistoryPart title={t('channels.breaks')} none={t('channels.noBreaks')} data={data} error={error} page={page} onPage={setPage}>
       <Text>{t('channels.breaksHelp')}</Text>
-      <Table<ConnectionEvent & Record<string, unknown>>
+      <RecordTable<ConnectionEvent & Record<string, unknown>>
         aria-label={t('channels.breaks')}
         idKey="id"
         data={data?.items ?? []}

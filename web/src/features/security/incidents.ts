@@ -14,7 +14,7 @@ export type IncidentSeverity = Schemas['IncidentSeverity'];
 export type IncidentState = Schemas['IncidentState'];
 
 export const INCIDENT_STATES = ['Open', 'Resolved', 'Closed'] as const satisfies readonly IncidentState[];
-export const INCIDENT_COLORS = { Open: 'error', Resolved: 'info', Closed: 'success' } as const satisfies Record<IncidentState, string>;
+export const INCIDENT_COLORS = { Open: 'error', Resolved: 'warning', Closed: 'success' } as const satisfies Record<IncidentState, string>;
 
 export const INCIDENTS_ADDRESS = '/security/incidents';
 export const incidentAddress = (id: string) => `/security/incidents/${id}`;

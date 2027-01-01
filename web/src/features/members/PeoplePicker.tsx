@@ -123,7 +123,7 @@ export function PeopleChoice({ label, help, chosen, onChange, isSingle = false, 
         </List>
       )}
       {found && found.total > PEOPLE_PAGE_SIZE && (
-        <Pagination page={page} onChange={(next) => onAsk({ search, page: next })} totalItems={found.total} pageSize={PEOPLE_PAGE_SIZE} />
+        <Pagination label={t('checks.pages', { list: label })} page={page} onChange={(next) => onAsk({ search, page: next })} totalItems={found.total} pageSize={PEOPLE_PAGE_SIZE} />
       )}
     </VStack>
   );

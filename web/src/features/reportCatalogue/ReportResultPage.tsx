@@ -1,6 +1,7 @@
 import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Heading } from '@astryxdesign/core/Heading';
+import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
@@ -150,7 +151,7 @@ export default function ReportResultPage() {
   const { reportId = '' } = useParams();
   const { data: reports, error } = useCatalogue();
   const report = reports?.find(({ id }) => id === reportId);
-  const back = <Button label={t('reportCatalogue.title')} href={CATALOGUE_ADDRESS} />;
+  const back = <Link href={CATALOGUE_ADDRESS}>{t('reportCatalogue.title')}</Link>;
   return (
     <Page title={report?.name ?? t('reportResult.report')} actions={back}>
       <ProblemBanner error={error} />

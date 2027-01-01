@@ -19,12 +19,16 @@ function folded<T extends Row>([first, ...others]: TableColumn<T>[]): TableColum
     renderCell: (row) => (
       <VStack gap={1}>
         {cellOf(first, row)}
-        {others.map((column) => (
-          <HStack key={column.key} gap={2} wrap="wrap" vAlign="start">
-            {column.header && <Text type="supporting" color="secondary">{column.header}</Text>}
-            {cellOf(column, row)}
-          </HStack>
-        ))}
+        {others.map((column) => {
+          const cell = cellOf(column, row);
+          // A record without an action gives an empty cell. The name of the column would then stand alone.
+          return cell !== null && cell !== undefined && typeof cell !== 'boolean' && (
+            <HStack key={column.key} gap={2} wrap="wrap" vAlign="start">
+              {column.header && <Text type="supporting" color="secondary">{column.header}</Text>}
+              {cell}
+            </HStack>
+          );
+        })}
       </VStack>
     ),
   }];

@@ -27,7 +27,7 @@ export default function DashboardsPage() {
     return sharedWith ? t('dashboards.sharedWith', { right: t(`workflows.roles.permission.${sharedWith}`) }) : t('dashboards.private');
   };
   return (
-    <Page title={t('dashboards.all')} actions={<Button label={t('dashboards.new')} href={NEW_DASHBOARD_ADDRESS} />}>
+    <Page title={t('dashboards.all')} actions={<Button label={t('dashboards.new')} variant="primary" href={NEW_DASHBOARD_ADDRESS} />}>
       <Text>{t('dashboards.help')}</Text>
       <ListFrame address={address} none={t('dashboards.none')} noneActions={<Button label={t('dashboards.new')} href={NEW_DASHBOARD_ADDRESS} />} error={error} data={data}>
         <RecordTable<DashboardSummary & Record<string, unknown>>

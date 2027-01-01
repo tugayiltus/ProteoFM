@@ -4,11 +4,12 @@ import { Heading } from '@astryxdesign/core/Heading';
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -42,7 +43,7 @@ export function MeterHistory({ meter, canManage }: { meter: MeterDetails; canMan
       {data && data.items.length > 0 && (
         <>
           <MeterChart name={name} unit={unit} lines={data.items} />
-          <Table<MeterLine & Record<string, unknown>>
+          <RecordTable<MeterLine & Record<string, unknown>>
             aria-label={t('meters.readings')}
             idKey="id"
             data={data.items}
@@ -96,7 +97,7 @@ export function MeterHistory({ meter, canManage }: { meter: MeterDetails; canMan
           />
         </>
       )}
-      {data && data.total > PAGE_SIZE && <Pagination page={page} onChange={setPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
+      {data && data.total > PAGE_SIZE && <Pagination label={t('checks.pages', { list: t('meters.readings') })} page={page} onChange={setPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
       {wrong && <CorrectDialog meter={meter} line={wrong} onClose={() => setWrong(null)} />}
     </VStack>
   );

@@ -92,10 +92,10 @@ export default function WarehousePage() {
       title={warehouse?.name ?? t('warehouses.warehouse')}
       actions={(
         <HStack gap={2} vAlign="center" wrap="wrap">
-          <Link href={WAREHOUSES_ADDRESS}>{t('warehouses.all')}</Link>
           {warehouse?.isActive && may('ReceiveStock') && <Button label={t('stock.receive')} variant="primary" onClick={() => setOpen('receive')} />}
           {warehouse?.isActive && may('CountStock') && <Button label={t('stock.count')} onClick={() => setOpen('count')} />}
           {may('ManageParts') && <Button label={t('departments.edit')} onClick={() => setOpen('edit')} />}
+          <Link href={WAREHOUSES_ADDRESS}>{t('warehouses.all')}</Link>
         </HStack>
       )}
     >

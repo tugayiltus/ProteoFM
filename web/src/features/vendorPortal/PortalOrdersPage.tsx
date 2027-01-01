@@ -11,9 +11,8 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
-import { ORDER_COLORS } from '../purchasing/purchasing';
 import { useMoney } from '../purchasing/useMoney';
-import { isGone, portalOrderAddress, usePortalOrders } from './portal';
+import { PORTAL_ORDER_COLORS, isGone, portalOrderAddress, usePortalOrders } from './portal';
 
 /** The orders that were sent to the vendor of this outside person, and nothing else. */
 export default function PortalOrdersPage() {
@@ -37,7 +36,7 @@ export default function PortalOrdersPage() {
               label={<Link href={portalOrderAddress(id)}>{number}</Link>}
               description={(
                 <VStack gap={1}>
-                  <HStack><Badge variant={ORDER_COLORS[state]} label={t(`portal.orderStates.${state}`)} /></HStack>
+                  <HStack><Badge variant={PORTAL_ORDER_COLORS[state]} label={t(`portal.orderStates.${state}`)} /></HStack>
                   <Text>{t('portal.sentOn', { when: dateTime(sentAt) })}</Text>
                   <Text>{t('purchases.withTax', { amount: money(totals.gross, totals.currency) })}</Text>
                 </VStack>

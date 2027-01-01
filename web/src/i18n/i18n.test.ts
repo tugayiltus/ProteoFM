@@ -75,6 +75,14 @@ test('the check of the pictures finds a missing variant, words for everybody and
   expect(check(['pictures/welcome.it.png'])).toEqual(['pictures/welcome.it.png: no English key with a known language']);
 });
 
+test('no two entries of the menu have the same name', () => {
+  for (const locale of LOCALES) {
+    const names = Object.values(read(locale).nav ?? {});
+    expect(names).not.toEqual([]);
+    expect(names.filter((name, at) => names.indexOf(name) !== at), locale).toEqual([]);
+  }
+});
+
 test('every problem code of the server has a text', () => {
   const sources = ['src/ProteoFM.Api', 'src/ProteoFM.Modules'].flatMap((folder) =>
     readdirSync(join(root, folder), { recursive: true, encoding: 'utf8' })

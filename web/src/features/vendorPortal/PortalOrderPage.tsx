@@ -22,9 +22,8 @@ import { useAmounts } from '../parts/useAmounts';
 import { AnswerDialog } from '../purchasing/AnswerDialog';
 import { AnswerList } from '../purchasing/AnswerList';
 import { answersFor } from '../purchasing/answers';
-import { ORDER_COLORS } from '../purchasing/purchasing';
 import { useMoney } from '../purchasing/useMoney';
-import { isGone, PORTAL_ORDERS_ADDRESS, usePortalOrder, usePortalOrderChanges, type PortalOrder } from './portal';
+import { PORTAL_ORDER_COLORS, isGone, PORTAL_ORDERS_ADDRESS, usePortalOrder, usePortalOrderChanges, type PortalOrder } from './portal';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 180;
@@ -94,7 +93,7 @@ function Order({ order }: { order: PortalOrder }) {
   const { state, totals, deliveryAddress, invoiceAddress, note, sentAt, updates } = order;
   return (
     <VStack gap={6}>
-      <HStack><Badge variant={ORDER_COLORS[state]} label={t(`portal.orderStates.${state}`)} /></HStack>
+      <HStack><Badge variant={PORTAL_ORDER_COLORS[state]} label={t(`portal.orderStates.${state}`)} /></HStack>
       {answersFor(state).length > 0 && (
         <HStack><Button label={t('portal.answerOrder')} variant="primary" onClick={() => setAnswering(true)} /></HStack>
       )}

@@ -155,7 +155,7 @@ export function Pool({ filter, timeZone, workType, kind, onKind, hold, isBeside,
         />
       )}
       {data && data.total > PAGE_SIZE && (
-        <Pagination page={page} onChange={(next) => setAsked({ search, page: next })} totalItems={data.total} pageSize={PAGE_SIZE} />
+        <Pagination label={t('checks.pages', { list: t('schedule.pool') })} page={page} onChange={(next) => setAsked({ search, page: next })} totalItems={data.total} pageSize={PAGE_SIZE} />
       )}
     </VStack>
   );

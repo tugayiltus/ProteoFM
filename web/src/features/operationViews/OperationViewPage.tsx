@@ -1,6 +1,6 @@
 import { Banner } from '@astryxdesign/core/Banner';
-import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
+import { Link } from '@astryxdesign/core/Link';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
@@ -79,8 +79,8 @@ export default function OperationViewPage() {
       title={known ? t(`operationViews.name.${known}`) : view?.id ?? t('operationViews.view')}
       actions={(
         <>
-          {origin && <Button label={t('operationViews.backTo', { page: origin.name })} href={origin.href} />}
-          <Button label={t('operationViews.title')} href={OPERATIONS_ADDRESS} />
+          {origin && <Link href={origin.href}>{t('operationViews.backTo', { page: origin.name })}</Link>}
+          <Link href={OPERATIONS_ADDRESS}>{t('operationViews.title')}</Link>
         </>
       )}
     >

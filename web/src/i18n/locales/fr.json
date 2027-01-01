@@ -8251,9 +8251,8 @@
     "works": "Ordres de travail",
     "workNeeds": "besoin de {{amount}}",
     "onOrder": "Commandé",
-    "expected": "Livraison prévue",
+    "expected": "Prévu le {{day}}",
     "noDay": "Aucun jour connu",
-    "overdue": "En retard",
     "late": "{{amount}} en retard. Ne comptez pas dessus."
   },
   "reportCatalogue": {

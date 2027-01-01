@@ -63,7 +63,7 @@ export function VendorJobs({ id }: { id: string }) {
         />
       )}
       {data && data.total > PAGE_SIZE && (
-        <Pagination page={page} onChange={(next) => change('page', String(next))} totalItems={data.total} pageSize={PAGE_SIZE} />
+        <Pagination label={t('checks.pages', { list: t('vendors.tabs.jobs') })} page={page} onChange={(next) => change('page', String(next))} totalItems={data.total} pageSize={PAGE_SIZE} />
       )}
     </VStack>
   );

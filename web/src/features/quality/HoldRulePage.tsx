@@ -16,6 +16,7 @@ import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { READABLE_WIDTH } from '../../shell/groupForm';
 import { useForm } from '../../shell/useForm';
 import { oneOf, useOrgId } from '../assets/assets';
 import { AUTOMATIC_WORK } from '../findings/findings';
@@ -59,7 +60,7 @@ function RuleForm({ procedureId, rule, names, isSaved, onSaved }: Props) {
   return (
     <form {...form.formProps}>
       <UnsavedChanges isUnsaved={form.isUnsaved} />
-      <VStack gap={6}>
+      <VStack gap={6} width="100%" maxWidth={READABLE_WIDTH}>
         {isSaved && !form.isUnsaved && <Done text={t('common.saved')} />}
         <ProblemBanner
           error={form.error}

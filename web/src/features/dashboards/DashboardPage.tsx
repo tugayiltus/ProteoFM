@@ -1,5 +1,6 @@
 import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
+import { Link } from '@astryxdesign/core/Link';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
@@ -138,7 +139,7 @@ export default function DashboardPage() {
         <>
           {dashboard?.isOwn && <Button label={t('dashboards.edit')} href={editDashboardAddress(dashboard.id)} />}
           {dashboard?.isOwn && <OwnActions dashboard={dashboard} />}
-          <Button label={t('dashboards.all')} href={DASHBOARDS_ADDRESS} />
+          <Link href={DASHBOARDS_ADDRESS}>{t('dashboards.all')}</Link>
         </>
       )}
     >

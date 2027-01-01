@@ -9,10 +9,26 @@ type Row = Record<string, unknown>;
 const MENU_WIDTH = 260;
 
 /** How far the columns shrink when even their least widths are too much together. A longer text then takes one more line. */
-const SMALLEST_SHARE = 0.75;
+const SMALLEST_SHARE = 0.7;
+
+/** What one letter of a header takes, and the edges of its cell, in pixels. */
+const LETTER_WIDTH = 8;
+const CELL_EDGES = 24;
 
 /** The text of a button or a badge takes no second line, so the columns that hold them never shrink. */
 const RIGID = new Set(['actions', 'state', 'status', 'outcome', 'review', 'isInForce', 'isWithinTolerance']);
+
+/** A header breaks between words, never inside one, so a column is at least as wide as the longest word of its header. */
+const headerWidth = (header: unknown) => (
+  typeof header === 'string' ? Math.max(...header.split(/[\s-]/).map(({ length }) => length)) * LETTER_WIDTH + CELL_EDGES : 0
+);
+
+const withWholeHeaders = <T extends Row>(columns: TableColumn<T>[]) => columns.map((column) => {
+  const { header, width } = column;
+  return width?.type === 'proportional' && headerWidth(header) > (width.minWidth ?? 0)
+    ? { ...column, width: { ...width, minWidth: headerWidth(header) } }
+    : column;
+});
 
 /**
  * The same columns for a place without room to spare. The space is shared by the least widths, so no column with a small share and a
@@ -20,14 +36,15 @@ const RIGID = new Set(['actions', 'state', 'status', 'outcome', 'review', 'isInF
  */
 const tight = <T extends Row>(columns: TableColumn<T>[], share = 1) => columns.map((column) => {
   const own = column.width?.type === 'proportional' ? column.width.minWidth ?? 0 : 0;
-  const least = RIGID.has(column.key) ? own : own * share;
+  const least = RIGID.has(column.key) ? own : Math.max(own * share, Math.min(own, headerWidth(column.header)));
   return least > 0 ? { ...column, width: proportional(least, { minWidth: least }) } : column;
 });
 
 const widthOf = <T extends Row>(columns: TableColumn<T>[]) => resolveColumnWidths(columns).tableMinWidth;
 
 /** The columns of a table with the widths that fit the screen, and whether they fit beside the facts of a record. */
-export function useSharedWidth<T extends Row>(columns: TableColumn<T>[]) {
+export function useSharedWidth<T extends Row>(given: TableColumn<T>[]) {
+  const columns = withWholeHeaders(given);
   const taken = use(TakenWidth);
   const around = taken || MENU_WIDTH;
   const hasRoom = useMediaQuery(`(min-width: ${widthOf(columns) + around}px)`);

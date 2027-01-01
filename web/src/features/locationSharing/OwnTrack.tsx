@@ -5,11 +5,12 @@ import { Layout, LayoutContent, LayoutFooter } from '@astryxdesign/core/Layout';
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { PositionText } from './PositionText';
@@ -38,7 +39,7 @@ export function OwnTrack({ sessionId, onClose }: { sessionId: string; onClose: (
               {!data && !error && <Spinner label={t('common.loading')} />}
               {data?.total === 0 && <EmptyState headingLevel={2} title={t('sharing.noTrack')} />}
               {data && data.items.length > 0 && (
-                <Table<Row>
+                <RecordTable<Row>
                   aria-label={t('sharing.track')}
                   data={data.items}
                   idKey="measuredAt"

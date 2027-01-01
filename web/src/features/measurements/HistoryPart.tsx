@@ -34,7 +34,7 @@ export function HistoryPart({ title, actions, none, data, error, page, onPage, c
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.total === 0 && <Text>{none}</Text>}
       {data && data.items.length > 0 && children}
-      {data && data.total > PAGE_SIZE && <Pagination page={page} onChange={onPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
+      {data && data.total > PAGE_SIZE && <Pagination label={t('checks.pages', { list: title })} page={page} onChange={onPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
     </VStack>
   );
 }

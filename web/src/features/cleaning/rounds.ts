@@ -17,7 +17,7 @@ type StateFilter = Schemas['InspectionRoundState'];
 /** What the list can be narrowed to. The server gives the late rounds with those in progress too. */
 export const STATE_FILTERS = ['Waiting', 'InProgress', 'Late', 'Finished', 'Missed'] as const satisfies readonly StateFilter[];
 export const ROUND_COLORS = {
-  Waiting: 'neutral', InProgress: 'info', Late: 'error', Missed: 'warning', Incomplete: 'warning', AwaitingCheck: 'info', Accepted: 'success', SentBack: 'warning',
+  Waiting: 'neutral', InProgress: 'info', Late: 'error', Missed: 'warning', Incomplete: 'warning', AwaitingCheck: 'warning', Accepted: 'success', SentBack: 'warning',
 } as const satisfies Record<RoundState, string>;
 export const VERDICTS = ['Accepted', 'CleanAgain'] as const satisfies readonly Decision['verdict'][];
 

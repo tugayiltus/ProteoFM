@@ -2,10 +2,11 @@ import { Button } from '@astryxdesign/core/Button';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { RecordTable } from '../../shell/RecordTable';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { PlaceLink } from '../measurements/MeasurementTable';
@@ -30,7 +31,7 @@ export function SensorPlacements({ details, canManage }: { details: ChannelDetai
       </HStack>
       <Text>{t('channels.placementsHelp')}</Text>
       {hidesPlacements && <Text>{t('channels.hiddenPlaces')}</Text>}
-      <Table<SensorPlacement & Record<string, unknown>>
+      <RecordTable<SensorPlacement & Record<string, unknown>>
         aria-label={t('channels.placements')}
         idKey="channelId"
         data={placements}

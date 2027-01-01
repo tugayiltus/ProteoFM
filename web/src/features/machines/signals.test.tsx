@@ -9,6 +9,7 @@ import { onMachines, PUMP_SIGNALS, SIGNALS, STOPPING, WARNING } from '../../../t
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { rowOf, loadCurrentVersion } from '../../../test/queries';
+import { screenOf } from '../../../test/screens';
 import { PUMP_CHECK } from '../../../test/workOrders';
 import type { Permission } from '../../api/session';
 
@@ -120,6 +121,7 @@ test('an alarm that is over already says so and offers the current state', async
 });
 
 test('a person who only sees assets reads the signals and cannot end an alarm', async () => {
+  screenOf(1600);
   await openApp(PAGE, serverFor(['ViewAssets']));
   expect((await rowOf('F-12')).queryByRole('button')).not.toBeInTheDocument();
   expect(screen.queryByRole('columnheader', { name: 'Actions' })).not.toBeInTheDocument();

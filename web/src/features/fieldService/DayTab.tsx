@@ -109,7 +109,7 @@ function SiteDay({ sites, site: { id: site, timeZone: siteZone }, address }: Pro
           {data.total === 0 && <Text color="secondary">{t('workforce.nobody')}</Text>}
           {data.people.length > 0 && <PeopleOfDay people={data.people} timeZone={timeZone} />}
           {data.total > PAGE_SIZE && (
-            <Pagination page={address.page} onChange={(page) => address.change('page', String(page))} totalItems={data.total} pageSize={PAGE_SIZE} />
+            <Pagination label={t('checks.pages', { list: t('fieldService.people') })} page={address.page} onChange={(page) => address.change('page', String(page))} totalItems={data.total} pageSize={PAGE_SIZE} />
           )}
         </VStack>
       )}

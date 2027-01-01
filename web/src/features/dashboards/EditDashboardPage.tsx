@@ -1,5 +1,5 @@
-import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
+import { Link } from '@astryxdesign/core/Link';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -53,7 +53,7 @@ export default function EditDashboardPage() {
   const { data: reports, error: reportsError } = useCatalogue();
   const problem = error ?? reportsError;
   return (
-    <Page title={t('dashboards.edit')} actions={<Button label={data?.name ?? t('dashboards.one')} href={dashboardAddress(id)} />}>
+    <Page title={t('dashboards.edit')} actions={<Link href={dashboardAddress(id)}>{data?.name ?? t('dashboards.one')}</Link>}>
       <ProblemBanner error={problem} />
       {!(data && reports) && !problem && <Spinner label={t('common.loading')} />}
       {data && !data.isOwn && <EmptyState title={t('dashboards.onlyOwner')} headingLevel={2} />}

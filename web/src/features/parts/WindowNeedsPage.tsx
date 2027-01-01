@@ -2,7 +2,6 @@ import { Link } from '@astryxdesign/core/Link';
 import { VStack } from '@astryxdesign/core/Stack';
 import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../api/client';
 import { isAllowedIn } from '../../api/session';
@@ -34,13 +33,32 @@ const AMOUNT_WIDTH = 110;
 const USUAL_DAYS = 13;
 
 type Row = WindowNeed & Record<string, unknown>;
-type Store = WindowNeed['stores'][number];
+
+/** What is ordered for each store, when it comes, and what is late. */
+function Deliveries({ stores, unit }: Pick<WindowNeed, 'stores' | 'unit'>) {
+  const { t } = useTranslation();
+  const { day } = useDates();
+  const { amount } = useAmounts();
+  const ordered = stores.filter(({ onOrder, overdue }) => onOrder > 0 || overdue > 0);
+  return ordered.length === 0 ? <Text>–</Text> : (
+    <VStack gap={2}>
+      {ordered.map(({ warehouseId, name, onOrder, overdue, expectedOn }) => (
+        <VStack key={warehouseId} gap={0}>
+          {onOrder > 0 && <Text>{name}: {amount(onOrder, unit)}</Text>}
+          {onOrder > 0 && (
+            <Text type="supporting" color="secondary">{expectedOn ? t('windowNeeds.expected', { day: day(expectedOn) }) : t('windowNeeds.noDay')}</Text>
+          )}
+          {overdue > 0 && <Text>{name}: {t('windowNeeds.late', { amount: amount(overdue, unit) })}</Text>}
+        </VStack>
+      ))}
+    </VStack>
+  );
+}
 
 /** What the work of some days needs together, and what is missing for it. The filter stands in the address. */
 export default function WindowNeedsPage() {
   const { t } = useTranslation();
   const account = useSignedIn();
-  const { day } = useDates();
   const { amount } = useAmounts();
   const address = useAddressFilter();
   const { data: tree, error: treeError } = useLocationTree();
@@ -71,12 +89,6 @@ export default function WindowNeedsPage() {
     width: proportional(1, { minWidth: AMOUNT_WIDTH }),
     renderCell: (need: Row) => <Text>{amount(need[key], need.unit)}</Text>,
   });
-  /** One line for each store that a delivery goes to. */
-  const deliveries = (stores: readonly Store[], line: (store: Store) => ReactNode) => (
-    stores.length === 0 ? <Text>–</Text> : (
-      <VStack gap={1}>{stores.map((store) => <Text key={store.warehouseId}>{store.name}: {line(store)}</Text>)}</VStack>
-    )
-  );
   const items = facilityId === null ? [] : data;
   return (
     <Page title={t('windowNeeds.title')} actions={<Link href={WAREHOUSES_ADDRESS}>{t('warehouses.all')}</Link>}>
@@ -136,28 +148,8 @@ export default function WindowNeedsPage() {
             {
               key: 'onOrder',
               header: t('windowNeeds.onOrder'),
-              width: proportional(1, { minWidth: TEXT_WIDTH }),
-              renderCell: ({ stores, unit }) => (
-                deliveries(stores.filter(({ onOrder }) => onOrder > 0), ({ onOrder }) => amount(onOrder, unit))
-              ),
-            },
-            {
-              key: 'expected',
-              header: t('windowNeeds.expected'),
-              width: proportional(1, { minWidth: TEXT_WIDTH }),
-              renderCell: ({ stores }) => deliveries(
-                stores.filter(({ onOrder }) => onOrder > 0),
-                ({ expectedOn }) => (expectedOn ? day(expectedOn) : t('windowNeeds.noDay')),
-              ),
-            },
-            {
-              key: 'overdue',
-              header: t('windowNeeds.overdue'),
-              width: proportional(1, { minWidth: TEXT_WIDTH }),
-              renderCell: ({ stores, unit }) => deliveries(
-                stores.filter(({ overdue }) => overdue > 0),
-                ({ overdue }) => t('windowNeeds.late', { amount: amount(overdue, unit) }),
-              ),
+              width: proportional(2, { minWidth: NAME_WIDTH }),
+              renderCell: ({ stores, unit }) => <Deliveries stores={stores} unit={unit} />,
             },
             {
               key: 'missing',

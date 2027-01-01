@@ -6,6 +6,7 @@ import { LDAP, OIDC, type ProviderView } from '../../../test/connections';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
 import { account, administrator, NORTH } from '../../../test/people';
+import { screenOf } from '../../../test/screens';
 
 const ORG = `/orgs/${NORTH.id}`;
 const LIST = `${ORG}/auth-providers`;
@@ -31,6 +32,15 @@ test('the list shows the state of every connection', async () => {
   expect(within(entra).getByText('Never')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Open North Entra' })).toHaveAttribute('href', at(OIDC));
   expect(screen.getByRole('heading', { name: 'Emergency access' })).toBeInTheDocument();
+});
+
+test('on a phone the facts of a connection stand below its name', async () => {
+  screenOf(390);
+  await openApp('/admin/authentication', administration([OIDC, LDAP]));
+  const directory = (await screen.findByText('North directory')).closest('td') as HTMLElement;
+  expect(within(directory).getByText('On')).toBeVisible();
+  expect(within(directory).getByText('Dec 24, 2026, 12:30 PM')).toBeVisible();
+  expect(within(directory).getByRole('link', { name: 'Open North directory' })).toHaveAttribute('href', at(LDAP));
 });
 
 test('a member without the permission is refused', async () => {

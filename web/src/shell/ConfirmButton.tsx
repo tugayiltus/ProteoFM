@@ -1,5 +1,6 @@
 import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { Button } from '@astryxdesign/core/Button';
+import { HStack } from '@astryxdesign/core/Stack';
 import { useMutation } from '@tanstack/react-query';
 import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -40,7 +41,10 @@ export function ConfirmButton({ label, question, onConfirm, isRepeatable = false
     <>
       <ProblemBanner error={opening.error ?? action.error} />
       {isRepeatable && <Unconfirmed error={action.error} />}
-      <Button ref={button} label={label} variant="ghost" isLoading={opening.isPending || action.isPending} onClick={beforeOpen ? open : () => setAsked(subject)}>{children}</Button>
+      {/* In a column of a form the button would stretch, and its text would stand in the middle. */}
+      <HStack>
+        <Button ref={button} label={label} variant="ghost" isLoading={opening.isPending || action.isPending} onClick={beforeOpen ? open : () => setAsked(subject)}>{children}</Button>
+      </HStack>
       <AlertDialog
         ref={dialog}
         isOpen={asked === subject}

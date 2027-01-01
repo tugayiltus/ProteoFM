@@ -1,5 +1,4 @@
 import { Badge } from '@astryxdesign/core/Badge';
-import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { Spinner } from '@astryxdesign/core/Spinner';
@@ -50,7 +49,7 @@ export default function OperationViewsPage() {
   const { data: views, error } = useOperationViews();
   const { data: reports, error: reportsError } = useCatalogue();
   return (
-    <Page title={t('operationViews.title')} actions={<Button label={t('reportCatalogue.title')} href={CATALOGUE_ADDRESS} />}>
+    <Page title={t('operationViews.title')} actions={<Link href={CATALOGUE_ADDRESS}>{t('reportCatalogue.title')}</Link>}>
       <ProblemBanner error={error ?? reportsError} />
       <Text>{t('operationViews.intro')}</Text>
       {!views && !error && <Spinner label={t('common.loading')} />}

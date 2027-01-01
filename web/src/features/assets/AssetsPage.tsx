@@ -16,10 +16,10 @@ export default function AssetsPage() {
       title={t('assets.title')}
       actions={(
         <>
+          {canAdd && <Button label={t('assets.add')} variant="primary" href="/assets/new" />}
           <Button label={t('nav.scan')} variant="secondary" href="/scan" />
           <Link href="/assets/critical">{t('assets.criticalTitle')}</Link>
           <Link href={TRANSFERS_ADDRESS}>{t('transfers.title')}</Link>
-          {canAdd && <Button label={t('assets.add')} variant="primary" href="/assets/new" />}
         </>
       )}
     >

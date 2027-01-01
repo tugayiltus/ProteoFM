@@ -22,7 +22,7 @@ export type AssetMaintenance = Schemas['AssetMaintenance'];
 
 export const PLAN_STATES = ['Draft', 'Active', 'Suspended', 'Finished'] as const satisfies readonly PlanState[];
 export const PLAN_COLORS = {
-  Draft: 'info', Active: 'success', Suspended: 'warning', Finished: 'neutral',
+  Draft: 'neutral', Active: 'success', Suspended: 'warning', Finished: 'neutral',
 } as const satisfies Record<PlanState, string>;
 export const PERIOD_STATUSES = ['Coming', 'Late', 'Missed', 'Suspended', 'Done', 'Cancelled'] as const satisfies readonly PeriodStatus[];
 export const PERIOD_COLORS = {

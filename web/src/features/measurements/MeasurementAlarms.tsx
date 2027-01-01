@@ -1,10 +1,11 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowedIn } from '../../api/session';
+import { RecordTable } from '../../shell/RecordTable';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { useSuggestFrom } from '../assistance/suggestions';
@@ -27,7 +28,7 @@ export function MeasurementAlarms({ measurement: { id, unit, facilityId } }: { m
   const suggestion = useSuggestFrom('Measurement');
   return (
     <HistoryPart title={t('measurements.alarms')} none={t('measurements.noAlarms')} data={data} error={error ?? suggestion.error} page={page} onPage={setPage}>
-      <Table<MeasurementAlarm & Record<string, unknown>>
+      <RecordTable<MeasurementAlarm & Record<string, unknown>>
         aria-label={t('measurements.alarms')}
         idKey="id"
         data={data?.items ?? []}

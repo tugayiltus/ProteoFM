@@ -30,6 +30,7 @@ test('an answer of the earlier organization never shows after a switch', async (
     [`GET ${south}/asset-categories`]: () => ({ items: [], total: 0 }),
     [`GET ${south}/locations/tree`]: () => [],
     [`GET ${south}/work-orders/summary`]: () => NO_FIGURES,
+    [`GET ${south}/work-orders`]: () => ({ items: [], total: 0 }),
   });
   const answer = api.handle;
   api.handle = async (input, init) => {

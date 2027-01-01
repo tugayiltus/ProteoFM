@@ -1,11 +1,12 @@
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { fieldLabel, reasonText, useImportIssues, type ImportDetails } from './imports';
 
@@ -34,7 +35,7 @@ export function ImportIssues({ details }: { details: ImportDetails }) {
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('imports.issues')}
           data={data.issues.items.map((issue, index) => ({ ...issue, key: String(index) }))}
           idKey="key"
@@ -61,7 +62,7 @@ export function ImportIssues({ details }: { details: ImportDetails }) {
           ]}
         />
       )}
-      {total > PAGE_SIZE && <Pagination page={page} onChange={setPage} totalItems={total} pageSize={PAGE_SIZE} />}
+      {total > PAGE_SIZE && <Pagination label={t('checks.pages', { list: t('imports.issues') })} page={page} onChange={setPage} totalItems={total} pageSize={PAGE_SIZE} />}
     </VStack>
   );
 }

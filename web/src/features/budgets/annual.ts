@@ -18,7 +18,7 @@ export type BudgetFigure = Schemas['BudgetFigure'];
 export type BudgetCell = Schemas['BudgetCellFigure'];
 export type OpenCommitment = Schemas['OpenCommitment'];
 
-export const STATE_COLORS = { Draft: 'info', Approved: 'success', Replaced: 'neutral' } as const satisfies Record<AnnualState, string>;
+export const STATE_COLORS = { Draft: 'neutral', Approved: 'success', Replaced: 'neutral' } as const satisfies Record<AnnualState, string>;
 /** The months of a year, as the server counts them. */
 export const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
 

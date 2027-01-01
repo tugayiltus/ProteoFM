@@ -1,5 +1,5 @@
-import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
+import { Link } from '@astryxdesign/core/Link';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
@@ -62,7 +62,7 @@ export default function OperationWorksPage() {
   const name = figure ? `${viewName}: ${t(`operationViews.column.${figure}`)}` : viewName;
   const back = address.carryTo(viewAddress(viewId), { figure: null, row: null, viewPage: null, page: address.text('viewPage') });
   return (
-    <Page title={name} actions={<Button label={t('operationViews.back')} href={back} />}>
+    <Page title={name} actions={<Link href={back}>{t('operationViews.back')}</Link>}>
       <ProblemBanner error={error} />
       {!views && !error && <Spinner label={t('common.loading')} />}
       {views && !(view && figure) && <EmptyState title={t('operationViews.noList')} headingLevel={2} />}

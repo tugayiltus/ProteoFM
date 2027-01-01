@@ -67,7 +67,7 @@ export function ConversationList({ openId }: { openId?: string }) {
           ))}
         </List>
       )}
-      {data && data.total > PAGE_SIZE && <Pagination page={page} onChange={(next) => change('page', String(next))} totalItems={data.total} pageSize={PAGE_SIZE} />}
+      {data && data.total > PAGE_SIZE && <Pagination label={t('checks.pages', { list: t('messages.title') })} page={page} onChange={(next) => change('page', String(next))} totalItems={data.total} pageSize={PAGE_SIZE} />}
     </>
   );
 }

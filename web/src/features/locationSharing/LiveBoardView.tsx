@@ -3,11 +3,12 @@ import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { useDates } from '../../shell/useDates';
 import { PositionText } from './PositionText';
 import { useLiveBoard, type LiveBoard, type LivePerson } from './useLiveBoard';
@@ -74,7 +75,7 @@ export function LiveBoardView({ facilityId }: { facilityId: string }) {
   }
 
   return (
-    <Table<Row>
+    <RecordTable<Row>
       aria-label={t('nav.liveBoard')}
       data={board.people}
       idKey="sessionId"

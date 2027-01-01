@@ -43,7 +43,7 @@ function State({ item: { isActive, isOverdue, alarmSince, waitingReadings } }: {
         </HStack>
       )}
       {isOverdue && <HStack><Badge variant="error" label={t('measurements.late')} /></HStack>}
-      {waitingReadings > 0 && <HStack><Badge variant="info" label={t('measurements.waitingCount', { count: waitingReadings })} /></HStack>}
+      {waitingReadings > 0 && <HStack><Badge variant="warning" label={t('measurements.waitingCount', { count: waitingReadings })} /></HStack>}
       {!isActive && <HStack><Badge label={t('locations.inactive')} /></HStack>}
       {isQuiet && <Text>{t('measurements.inOrder')}</Text>}
     </VStack>

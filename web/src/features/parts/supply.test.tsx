@@ -6,6 +6,7 @@ import { OTHER_SITE, SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { MAIN_STORE, NEED, onParts, PARTS, SMALL_SEAL, STOCK_RIGHTS, SUPPLY, VAN, WAREHOUSES } from '../../../test/parts';
 import { account, NORTH } from '../../../test/people';
+import { screenOf } from '../../../test/screens';
 import { orderAddress } from '../purchasing/purchasing';
 import { vendorAddress } from '../vendors/vendors';
 
@@ -23,6 +24,7 @@ const headings = () => screen.getAllByRole('heading', { level: 3 }).map(({ textC
 const closed = { ...NEED, options: NEED.options.map((option) => ({ ...option, isAllowed: false })) };
 
 test('the page names the stores, the vendors, the last purchase and the last movements of a part', async () => {
+  screenOf(1600);
   const server = parts();
   await openApp(PAGE, server);
 

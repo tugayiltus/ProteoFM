@@ -8141,9 +8141,8 @@
     "works": "İş emirleri",
     "workNeeds": "ihtiyaç: {{amount}}",
     "onOrder": "Siparişte",
-    "expected": "Beklenen teslimat",
+    "expected": "Beklenen gün: {{day}}",
     "noDay": "Gün bilinmiyor",
-    "overdue": "Gecikmiş",
     "late": "{{amount}} gecikti. Buna güvenmeyin."
   },
   "reportCatalogue": {

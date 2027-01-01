@@ -2,10 +2,11 @@ import { Button } from '@astryxdesign/core/Button';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { RecordTable } from '../../shell/RecordTable';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { CountDialog } from './CountDialog';
@@ -30,7 +31,7 @@ export function ChannelChoices({ details, canManage }: { details: ChannelDetails
       <Text>{t('channels.oneCounts')}</Text>
       {choices.length === 0 && <Text>{t('channels.noChoice')}</Text>}
       {choices.length > 0 && (
-        <Table<ChannelDetails['choices'][number] & Record<string, unknown>>
+        <RecordTable<ChannelDetails['choices'][number] & Record<string, unknown>>
           aria-label={t('channels.choices')}
           idKey="validFrom"
           data={choices}

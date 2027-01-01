@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { isAllowedIn } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { READABLE_WIDTH } from '../../shell/groupForm';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useForm } from '../../shell/useForm';
@@ -51,7 +52,7 @@ function QuestionForm({ first, part: firstPart }: { first: Question; part: PartE
   });
   return (
     <form {...form.formProps}>
-      <VStack gap={4}>
+      <VStack gap={4} width="100%" maxWidth={READABLE_WIDTH}>
         <SiteSelector permissions={['ManagePurchases', 'ApprovePurchases']} field={form.field('facilityId')} />
         <PartPicker
           value={part}

@@ -11,6 +11,7 @@ import { api, unwrap } from '../../api/client';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { READABLE_WIDTH } from '../../shell/groupForm';
 import { useForm, type Form } from '../../shell/useForm';
 import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
 import { oneOf, useOrgId, type Entry } from '../assets/assets';
@@ -60,7 +61,7 @@ export function CopySteps({ item: { id, version, steps, manual } }: { item: Manu
   const { status } = form.field('steps');
   return (
     <form {...form.formProps}>
-      <VStack gap={4}>
+      <VStack gap={4} width="100%" maxWidth={READABLE_WIDTH}>
         <UnsavedChanges isUnsaved={form.isUnsaved} />
         <StepList
           steps={steps}

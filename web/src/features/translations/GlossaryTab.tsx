@@ -3,7 +3,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
@@ -15,6 +15,7 @@ import { LOCALES } from '../../i18n';
 import { ConfirmButton } from '../../shell/ConfirmButton';
 import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useDates } from '../../shell/useDates';
@@ -48,7 +49,7 @@ function Terms({ terms, isLocked, onChange, onRemove }: {
 }) {
   const { t } = useTranslation();
   return (
-    <Table<Row>
+    <RecordTable<Row>
       aria-label={t('translations.tab.glossary')}
       data={terms.map((term, index) => ({ ...term, index, id: term.term }))}
       idKey="id"

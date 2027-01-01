@@ -27,6 +27,8 @@ const TABS = ['services', 'categories'] as const;
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 220;
 const CELL_WIDTH = 150;
+/** Wide enough for the longest state in each language. */
+const STATE_WIDTH = 210;
 
 function Services() {
   const { t } = useTranslation();
@@ -71,7 +73,7 @@ function Services() {
             renderCell: ({ categoryId }) => <Text>{names.get(categoryId) ?? ''}</Text>,
           },
           {
-            key: 'state', header: t('locations.state'), width: proportional(1, { minWidth: CELL_WIDTH }),
+            key: 'state', header: t('locations.state'), width: proportional(1, { minWidth: STATE_WIDTH }),
             renderCell: (item) => <HStack><ServiceState service={item} /></HStack>,
           },
           {

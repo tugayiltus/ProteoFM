@@ -1,4 +1,5 @@
 import { Button } from '@astryxdesign/core/Button';
+import { HStack } from '@astryxdesign/core/Stack';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useTranslation } from 'react-i18next';
 import type { SecondFactor } from './secondFactorOf';
@@ -31,7 +32,7 @@ export function SecondFactorField({ form, kind, onKindChange, hasAutoFocus = fal
         inputMode={isCode ? 'numeric' : 'text'}
         hasAutoFocus={hasAutoFocus}
       />
-      <Button label={t(isCode ? 'signIn.useRecovery' : 'signIn.useCode')} variant="ghost" onClick={change} />
+      <HStack><Button label={t(isCode ? 'signIn.useRecovery' : 'signIn.useCode')} variant="ghost" onClick={change} /></HStack>
     </>
   );
 }

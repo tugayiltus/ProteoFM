@@ -73,7 +73,7 @@ function Editions({ seriesId }: { seriesId: string }) {
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && <ManualTable label={t('manuals.editions')} items={data.items} />}
-      {data && data.total > PAGE_SIZE && <Pagination page={page} onChange={setPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
+      {data && data.total > PAGE_SIZE && <Pagination label={t('checks.pages', { list: t('manuals.editions') })} page={page} onChange={setPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
     </Section>
   );
 }

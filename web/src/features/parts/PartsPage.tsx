@@ -135,8 +135,8 @@ export default function PartsPage() {
       title={t('parts.title')}
       actions={(
         <HStack gap={2} wrap="wrap">
-          <Button label={t('parts.findByCode')} onClick={() => setIsFinding(true)} />
           {isAllowed(account, 'ManageParts') && <Button label={t('parts.add')} variant="primary" href={NEW_PART_ADDRESS} />}
+          <Button label={t('parts.findByCode')} onClick={() => setIsFinding(true)} />
         </HStack>
       )}
     >

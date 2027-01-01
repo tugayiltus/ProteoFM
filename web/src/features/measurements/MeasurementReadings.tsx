@@ -34,7 +34,7 @@ function Decision({ reading: { reviewReason, review } }: { reading: MeasurementR
   return (
     <VStack gap={1}>
       <HStack>
-        {!review && <Badge variant="info" label={t('measurements.waits')} />}
+        {!review && <Badge variant="warning" label={t('measurements.waits')} />}
         {review && <Badge {...(!review.isAccepted && { variant: 'warning' })} label={t(review.isAccepted ? 'measurements.accepted' : 'measurements.refused')} />}
       </HStack>
       <Text type="supporting">{t(`measurements.reviewReason.${reviewReason}`)}</Text>

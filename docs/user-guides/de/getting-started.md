@@ -59,5 +59,5 @@ spätestens nach 10 Stunden.
 | --- | --- |
 | "Die Angaben sind nicht richtig." | Prüfen Sie Organisation, Adresse und Passwort. Die Meldung sagt nicht, was falsch ist. |
 | "Diese Anmeldung ist noch mit keinem Konto verbunden. Ihre Administration kann sie freigeben." | Warten Sie, bis Ihre Administration die Anmeldung verbunden hat. |
-| "Jemand anderes hat dies inzwischen geändert." | Jemand anderes hat gespeichert. Wählen Sie **Aktuelle Fassung laden** und wiederholen Sie die Änderung. |
+| "Jemand anderes hat dies inzwischen geändert." | Jemand anderes hat gespeichert. Wählen Sie **Aktuelle Version laden** und wiederholen Sie die Änderung. |
 | "Sie dürfen das nicht tun." | Ihre Rolle erlaubt das nicht. Fragen Sie Ihre Administration. |

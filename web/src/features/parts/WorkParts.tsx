@@ -153,7 +153,7 @@ function Issued({ workOrderId }: { workOrderId: string }) {
           ))}
         </List>
       )}
-      {data && data.total > PAGE_SIZE && <Pagination page={page} onChange={setPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
+      {data && data.total > PAGE_SIZE && <Pagination label={t('checks.pages', { list: t('workParts.issued') })} page={page} onChange={setPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
       {returned && <ReturnDialog issue={returned} onClose={() => setReturned(null)} />}
     </>
   );

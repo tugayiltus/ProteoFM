@@ -1,4 +1,5 @@
 import { EmptyState } from '@astryxdesign/core/EmptyState';
+import { HStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { Page } from '../../shell/Page';
@@ -25,7 +26,7 @@ export default function LiveBoardPage() {
     <Page title={t('nav.liveBoard')}>
       <Text>{t('sharing.boardHelp')}</Text>
       <ProblemBanner error={error} />
-      <SiteFilter address={address} rights={RIGHTS} placeholder={t('common.choose')} />
+      <HStack><SiteFilter address={address} rights={RIGHTS} placeholder={t('common.choose')} /></HStack>
       {!site && <EmptyState headingLevel={2} title={t('sharing.chooseSite')} />}
       {site && isVisible && <LiveBoardView key={site} facilityId={site} />}
     </Page>

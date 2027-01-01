@@ -137,7 +137,7 @@ export function FiguresTab({ id, address }: { id: string; address: ReturnType<ty
   const { data, error } = useAnnualFigures(id, address.id('site'));
   return (
     <VStack gap={6}>
-      <SiteFilter address={address} rights={['ViewStockCosts']} />
+      <HStack><SiteFilter address={address} rights={['ViewStockCosts']} /></HStack>
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && <Figures figures={data} group={oneOf(GROUPS, address.text('by')) ?? 'month'} onGroup={(next) => address.change('by', next)} />}

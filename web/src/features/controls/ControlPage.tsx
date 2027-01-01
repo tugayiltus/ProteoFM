@@ -79,7 +79,7 @@ function Records({ id }: { id: string }) {
           ]}
         />
       )}
-      {data && data.total > PAGE_SIZE && <Pagination page={page} onChange={setPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
+      {data && data.total > PAGE_SIZE && <Pagination label={t('checks.pages', { list: t('checks.records') })} page={page} onChange={setPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
     </VStack>
   );
 }

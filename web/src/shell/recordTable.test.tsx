@@ -33,6 +33,15 @@ test('a narrow screen shows everything of a record in one cell, each part with t
   ]);
 });
 
+test('a folded record without an action does not show the name of the empty column', () => {
+  screenWith('(max-width: 40rem)');
+  const columns: TableColumn<Row>[] = [
+    { key: 'name', header: 'Name' }, { key: 'actions', header: 'Actions', renderCell: ({ state }) => state !== null && 'Close' },
+  ];
+  render(<RecordTable<Row> aria-label="Records" idKey="id" data={ROWS} columns={columns} />);
+  expect(screen.getAllByRole('cell').map(({ textContent }) => textContent)).toEqual(['PumpActionsClose', 'Fan']);
+});
+
 const showBesideFacts = () => render(
   <DetailColumns facts="Facts"><RecordTable<Row> aria-label="Records" idKey="id" data={ROWS} columns={COLUMNS} /></DetailColumns>,
 );
@@ -53,7 +62,7 @@ test('beside the facts of a record the columns stay when the screen has room for
 /** With their own shares these columns need 800, because a quarter must hold 200. Their least widths together are 500. */
 const SHARED: TableColumn<Row>[] = [
   { key: 'name', header: 'Name', width: proportional(2, { minWidth: 200 }) },
-  { key: 'state', header: 'State', width: proportional(1, { minWidth: 200 }) },
+  { key: 'place', header: 'Place', width: proportional(1, { minWidth: 200 }) },
   { key: 'actions', header: 'Actions', width: proportional(1, { minWidth: 100 }) },
 ];
 const leastWidths = () => renderHook(() => useSharedWidth(SHARED)).result.current.shared
@@ -61,7 +70,7 @@ const leastWidths = () => renderHook(() => useSharedWidth(SHARED)).result.curren
 
 test('columns with room keep their own shares', () => {
   screenWith('(min-width: 1060px)', '(min-width: 760px)');
-  expect(renderHook(() => useSharedWidth(SHARED)).result.current.shared).toBe(SHARED);
+  expect(renderHook(() => useSharedWidth(SHARED)).result.current.shared).toEqual(SHARED);
 });
 
 test('columns without room for their shares get the space by their least widths', () => {
@@ -71,7 +80,28 @@ test('columns without room for their shares get the space by their least widths'
 
 test('columns that are still too wide shrink, but not the column with the buttons', () => {
   screenWith();
-  expect(leastWidths()).toEqual([150, 150, 100]);
+  expect(leastWidths()).toEqual([140, 140, 100]);
+});
+
+test('a column with a state never shrinks, because its text takes no second line', () => {
+  screenWith();
+  const columns: TableColumn<Row>[] = [
+    { key: 'name', header: 'Name', width: proportional(1, { minWidth: 200 }) },
+    { key: 'state', header: 'State', width: proportional(1, { minWidth: 200 }) },
+  ];
+  const { shared } = renderHook(() => useSharedWidth(columns)).result.current;
+  expect(shared.map(({ width }) => (width?.type === 'proportional' ? width.minWidth : null))).toEqual([140, 200]);
+});
+
+test('a column is at least as wide as the longest word of its header', () => {
+  screenWith();
+  const columns: TableColumn<Row>[] = [
+    { key: 'name', header: 'Number of the manufacturer', width: proportional(1, { minWidth: 60 }) },
+    { key: 'place', header: 'Place', width: proportional(1, { minWidth: 200 }) },
+  ];
+  const { shared } = renderHook(() => useSharedWidth(columns)).result.current;
+  // Twelve letters of 8 and the edges of 24. The other column has room to shrink to seven tenths.
+  expect(shared.map(({ width }) => (width?.type === 'proportional' ? width.minWidth : null))).toEqual([120, 140]);
 });
 
 test('a table of figures keeps its columns on a narrow screen', () => {

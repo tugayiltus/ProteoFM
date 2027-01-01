@@ -4,7 +4,7 @@ import { Link } from '@astryxdesign/core/Link';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,7 @@ import { useParams } from 'react-router';
 import type { components } from '../../api/schema';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
@@ -34,7 +35,7 @@ function Moves({ moves, timeZone }: { moves: Move[]; timeZone: string }) {
       <Heading level={3} accessibilityLevel={2}>{t('maintenance.moves')}</Heading>
       {moves.length === 0 && <Text>{t('maintenance.noMoves')}</Text>}
       {moves.length > 0 && (
-        <Table<Move & Record<string, unknown>>
+        <RecordTable<Move & Record<string, unknown>>
           aria-label={t('maintenance.moves')}
           idKey="movedAt"
           data={moves}

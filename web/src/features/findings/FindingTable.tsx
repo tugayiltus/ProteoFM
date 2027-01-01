@@ -12,6 +12,8 @@ import { findingAddress, SEVERITY_COLORS, STATE_COLORS, type FindingItem } from 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TITLE_WIDTH = 220;
 const CELL_WIDTH = 140;
+/** Wide enough for the longest state in each language. */
+const STATE_WIDTH = 190;
 
 /** Findings below each other, with a link to the page of each. In the column of a form each finding is folded. */
 export function FindingTable({ label, items, isFolded = false }: { label: string; items: FindingItem[]; isFolded?: boolean }) {
@@ -29,7 +31,7 @@ export function FindingTable({ label, items, isFolded = false }: { label: string
           renderCell: ({ id, title }) => <Link href={findingAddress(id)}>{title}</Link>,
         },
         {
-          key: 'state', header: t('requests.status'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          key: 'state', header: t('requests.status'), width: proportional(1, { minWidth: STATE_WIDTH }),
           renderCell: ({ state, isOverdue }) => (
             <HStack gap={1} wrap="wrap">
               <Badge variant={STATE_COLORS[state]} label={t(`findings.state.${state}`)} />

@@ -37,12 +37,12 @@ export default function WarehousesPage() {
       title={t('warehouses.title')}
       actions={(
         <HStack gap={3} vAlign="center" wrap="wrap">
-          <Link href={PROPOSALS_ADDRESS}>{t('proposals.title')}</Link>
-          <Link href={SLOW_ADDRESS}>{t('slow.title')}</Link>
-          <Link href={WINDOW_NEEDS_ADDRESS}>{t('windowNeeds.title')}</Link>
           {isAllowedSomewhere(account, 'ManageParts') && (
             <Button label={t('warehouses.add')} variant="primary" onClick={() => setIsAdding(true)} />
           )}
+          <Link href={PROPOSALS_ADDRESS}>{t('proposals.title')}</Link>
+          <Link href={SLOW_ADDRESS}>{t('slow.title')}</Link>
+          <Link href={WINDOW_NEEDS_ADDRESS}>{t('windowNeeds.title')}</Link>
         </HStack>
       )}
     >

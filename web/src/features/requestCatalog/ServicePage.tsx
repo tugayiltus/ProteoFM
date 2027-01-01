@@ -114,7 +114,7 @@ function Versions({ service }: { service: ServiceItem }) {
           ))}
         </List>
       )}
-      {data && data.total > PAGE_SIZE && <Pagination page={page} onChange={setPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
+      {data && data.total > PAGE_SIZE && <Pagination label={t('checks.pages', { list: t('requestCatalog.versions') })} page={page} onChange={setPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
       {open !== null && <VersionDialog id={service.id} number={open} onClose={() => setOpen(null)} />}
     </>
   );

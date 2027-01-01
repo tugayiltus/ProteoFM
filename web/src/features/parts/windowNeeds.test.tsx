@@ -31,14 +31,12 @@ test('two works need more than there is, and neither an open nor a late delivery
   await openApp(WINDOW, server);
   const row = await rowOf(WINDOW_NEED.sku);
   expect(screen.getAllByRole('columnheader').map(({ textContent }) => textContent)).toEqual([
-    'Part', 'Work orders', 'Needed', 'Reserved', 'Used', 'Available', 'On order', 'Expected delivery', 'Overdue', 'Missing',
+    'Part', 'Work orders', 'Needed', 'Reserved', 'Used', 'Available', 'On order', 'Missing',
   ]);
   const cells = row.getAllByRole('cell').map(({ textContent }) => textContent);
   expect(cells.slice(2, 6)).toEqual(['10 pcs', '0 pcs', '0 pcs', '7 pcs']);
-  expect(cells[6]).toBe('Main store: 5 pcs');
-  expect(cells[7]).toMatch(/^Main store: .*2027/);
-  expect(cells[8]).toBe('Main store: 2 pcs late. Do not count on it.');
-  expect(cells[9]).toContain('3 pcs');
+  expect(cells[6]).toMatch(/^Main store: 5 pcsExpected on .*2027Main store: 2 pcs late\. Do not count on it\.$/);
+  expect(cells[7]).toContain('3 pcs');
   for (const { id, number } of WINDOW_NEED.works) {
     expect(row.getByRole('link', { name: number })).toHaveAttribute('href', `/work-orders/${id}`);
   }
