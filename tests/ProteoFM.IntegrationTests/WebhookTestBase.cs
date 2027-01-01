@@ -89,10 +89,23 @@ public abstract class WebhookTestBase(DatabaseFixture database) : IntegrationTes
         if (isFake)
         {
             services.AddHttpClient(WebhookClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Receiver);
+            services.AddScoped<IOutboxConsumer, InsideConsumer>();
         }
 
         return services.BuildServiceProvider(validateScopes: true);
     }
+}
+
+/// <summary>Takes an event that stays inside. The worker refuses an event that nobody handles.</summary>
+public sealed class InsideConsumer : IOutboxConsumer
+{
+    public const string Type = "webhook_test.inside";
+
+    public string Name => "webhook_test.inside_consumer";
+
+    public string EventType => Type;
+
+    public Task HandleAsync(OutboxMessage message, CancellationToken cancellationToken) => Task.CompletedTask;
 }
 
 /// <summary>Keeps what it receives and answers what the test says.</summary>
