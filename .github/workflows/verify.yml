@@ -25,7 +25,8 @@ jobs:
                integration-13, integration-14, integration-15, integration-16, integration-17, integration-18, web,
                pages-1, pages-2, pages-3, pages-4, deployment, recovery, clean-install]
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # A part takes 20 to 45 minutes, and up to twice as long on a slow machine of GitHub.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

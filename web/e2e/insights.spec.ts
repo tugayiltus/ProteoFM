@@ -67,7 +67,8 @@ test('a page that waits shows the explanations as soon as they are there', async
     },
   });
   await open(page, `/insights/${COLD_RUN.id}`, api);
-  await expect(page.getByText(/^The explanation is being written/)).toBeVisible();
+  // The same words stand on the page and in the region that a screen reader reads out.
+  await expect(page.getByText(/^The explanation is being written/).first()).toBeVisible();
   await expect(page.getByText('The door may have stood open.', { exact: true })).toBeVisible();
 });
 

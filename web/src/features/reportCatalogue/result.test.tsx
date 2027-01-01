@@ -142,7 +142,7 @@ test.each([[USED_PARTS, /You do not have the rights/], [HEALTH, /does not keep t
 });
 
 test('an address without a report says so', async () => {
-  await openApp(page('operations'), reports());
+  await openApp(page('nowhere'), reports());
   expect(await screen.findByRole('heading', { name: 'There is no report with this address.' })).toBeInTheDocument();
   // The menu has the same link.
   expect(within(screen.getByRole('main')).getByRole('link', { name: 'All reports' })).toHaveAttribute('href', '/reports');

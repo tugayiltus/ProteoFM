@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { problem, type FakeApi } from '../../../test/fakeApi';
-import { INSPECTION_ID, interventionServer } from '../../../test/interventions';
+import { INSPECTION_ID, interventionServer, LATE_ANSWER } from '../../../test/interventions';
 import { SITE } from '../../../test/locations';
 import { BORA, MEMBERS } from '../../../test/members';
 import { openApp } from '../../../test/openApp';
@@ -14,6 +14,7 @@ import { NIGHT, OPERATIONS } from '../../../test/teams';
 import { INSPECTION } from '../../../test/workCatalog';
 import { CAN, DRIP, PUMP_CHECK } from '../../../test/workOrders';
 import { DAY_SHIFT, SHIFTS } from '../../../test/workforce';
+import { PAGE_SIZE } from '../../shell/useAddressFilter';
 
 const route = (id: string) => `GET ${OPERATION_ROUTE}/${id}`;
 const asked = (api: FakeApi, id: string) => Object.fromEntries(new URLSearchParams(api.asked(route(id)).at(-1)));
@@ -38,7 +39,9 @@ test('every new view stands in the list with a name and a question of its own', 
 });
 
 test('a reload asks for the priority, the person, the shift, the hour and the page again', async () => {
-  const api = planner();
+  // The rows of a second page. Without them the list goes back to its last page.
+  const { items, total } = LATE_ANSWER.rows;
+  const api = planner().on({ [route('V04')]: () => ({ ...LATE_ANSWER, rows: { items, total: PAGE_SIZE + total } }) });
   const filters = `site=${SITE.id}&type=${INSPECTION.id}&status=Open&priority=High&department=${OPERATIONS.id}&team=${NIGHT.id}`;
   await openApp(`/reports/operations/V04?${filters}&person=${BORA.id}&shift=${DAY_SHIFT.id}&hour=0&page=2`, api);
   await waitFor(() => expect(asked(api, 'V04')).toEqual({

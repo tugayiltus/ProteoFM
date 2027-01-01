@@ -85,6 +85,8 @@ test.each(['https://elsewhere.test/dashboard', '//elsewhere.test', '/dashboard.e
 
 test('the list of the views leads back to all reports', async () => {
   await openApp('/reports/operations', interventionServer('ViewWorkOrders'));
-  const main = within(await screen.findByRole('main'));
-  expect(await main.findByRole('link', { name: 'All reports' })).toHaveAttribute('href', '/reports');
+  // While the page loads, another main part stands in its place.
+  await waitFor(() => (
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'All reports' })).toHaveAttribute('href', '/reports')
+  ));
 });
