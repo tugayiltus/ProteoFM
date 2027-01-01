@@ -143,7 +143,7 @@ public sealed class ManualTests(DatabaseFixture database, StorageFixture storage
             TryReplaceAsync(manual, "2.0", version: 1), TryReplaceAsync(manual, "2.1", version: 1));
 
         Assert.Single(answers, answer => answer.Status == HttpStatusCode.Created);
-        Assert.Single(answers, answer => answer.Refusal == OldVersion);
+        Assert.Single(answers, answer => answer.Status != HttpStatusCode.Created && answer.Refusal == OldVersion);
     }
 
     /// <summary>With the assistance off, manuals are kept, opened and used by hand.</summary>
