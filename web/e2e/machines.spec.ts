@@ -55,7 +55,7 @@ test('on a phone a code gets a meaning, a machine its asset and an unclear messa
   await fits(page);
   await page.getByRole('button', { name: 'Connect a machine' }).click();
   const machine = page.getByRole('dialog', { name: 'Connect a machine' });
-  await machine.getByRole('combobox', { name: /^Site/ }).click();
+  await machine.getByRole('button', { name: /^Site/ }).click();
   await page.getByRole('option', { name: SITE.name, exact: true }).click();
   await machine.getByRole('combobox', { name: /^Asset/ }).click();
   await page.getByRole('option', { name: 'Booster pump (P-1)', exact: true }).click();
@@ -110,6 +110,7 @@ test('on a phone an alarm leads to its downtime and is ended with a reason', asy
   await question.getByRole('button', { name: 'Save' }).click();
   await expect(question).toBeHidden();
   await expect(page.getByRole('button', { name: /^End the alarm: F-12/ })).toBeHidden();
-  await expect(page.getByRole('heading', { level: 1, name: /^Signals/ })).toBeFocused();
+  // The button of the next alarm takes the place of the one that is gone.
+  await expect(page.getByRole('button', { name: /^End the alarm: W-3/ })).toBeFocused();
   expect(api.sent(end)).toEqual([{ version: 6, reason: 'The sensor was replaced' }]);
 });

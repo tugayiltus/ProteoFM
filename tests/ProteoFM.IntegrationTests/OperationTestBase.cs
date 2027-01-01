@@ -41,6 +41,11 @@ public abstract class OperationTestBase(DatabaseFixture database) : CostTestBase
     protected Task PlaceAsync(Guid work, DateTimeOffset createdAt) =>
         Organization.ExecuteAsync("UPDATE org.work_orders SET created_at = $2 WHERE id = $1", work, createdAt);
 
+    /// <summary>Gives works to a person. Whoever only sees work, and does not plan it, sees their own.</summary>
+    protected Task GiveWorkAsync(Guid member, params Guid[] works) => Organization.ExecuteAsync(
+        "UPDATE org.work_orders SET assignee_id = $1, status = CASE status WHEN 'Open' THEN 'Assigned' ELSE status END "
+        + "WHERE id = ANY($2)", member, works);
+
     protected Task EstimateAsync(Guid work, int minutes) =>
         Organization.ExecuteAsync("UPDATE org.work_orders SET estimate_minutes = $2 WHERE id = $1", work, minutes);
 
