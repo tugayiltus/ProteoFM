@@ -7,13 +7,13 @@ import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { isConflict } from '../../api/queries';
 import { sendOnce } from '../../api/sendOnce';
 import { LOCALES } from '../../i18n';
+import { ConfirmButton } from '../../shell/ConfirmButton';
 import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
@@ -22,7 +22,8 @@ import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 import { useOrgId } from '../assets/assets';
 import { limited } from '../procedures/textLimits';
-import { LONGEST, settingsKey, useTranslationSettings, type TranslationSettings } from './translations';
+import { LONGEST, useTranslationSettings, type TranslationSettings } from './translations';
+import { useKeptStart } from './useKeptStart';
 
 const NEVER = ['sensitive', 'marks', 'evidence', 'mails'] as const;
 
@@ -54,11 +55,16 @@ const mandatory = (values: Values): (keyof Values)[] => (
   values.isOn === YES ? ['sourceLanguage', 'targetLanguages', 'address'] : ['sourceLanguage']
 );
 
-function SettingsForm({ settings, onSaved }: { settings: TranslationSettings; onSaved: () => void }) {
+function SettingsForm({ settings, newest, onSaved, onTake, onReload }: {
+  /** What the form started with. */
+  settings: TranslationSettings;
+  newest: TranslationSettings;
+  onSaved: () => void;
+  onTake: (settings: TranslationSettings) => void;
+  onReload: () => Promise<unknown>;
+}) {
   const { t } = useTranslation();
   const orgId = useOrgId();
-  const client = useQueryClient();
-  const refresh = () => client.invalidateQueries({ queryKey: settingsKey(orgId) });
   const form = useForm({
     initial: valuesOf(settings),
     required: mandatory,
@@ -78,10 +84,16 @@ function SettingsForm({ settings, onSaved }: { settings: TranslationSettings; on
         unwrap(api.PUT('/api/v1/orgs/{orgId}/settings/translations', { params: { path: { orgId } }, body, headers }))
       ));
       onSaved();
-      await refresh();
+      await onReload();
     },
   });
   const { values, field, set } = form;
+  const canTake = !form.isUnsaved && !form.isPending;
+  useEffect(() => {
+    if (canTake) {
+      onTake(newest);
+    }
+  }, [canTake, newest, onTake]);
   const targets = field('targetLanguages');
   const box = (name: 'isOn' | 'removesKey' | 'needsReview' | 'sendsSensitive') => ({
     htmlName: name, value: values[name] === YES, onChange: (isChosen: boolean) => set(name, written(isChosen)),
@@ -92,7 +104,9 @@ function SettingsForm({ settings, onSaved }: { settings: TranslationSettings; on
       <VStack gap={6}>
         <ProblemBanner
           error={form.error}
-          endContent={isConflict(form.error) ? <Button label={t('common.reload')} onClick={() => void refresh()} /> : undefined}
+          endContent={isConflict(form.error) ? (
+            <ConfirmButton label={t('common.reload')} question={t('translations.reloadQuestion')} onConfirm={onReload} />
+          ) : undefined}
         />
         <Unconfirmed error={form.error} />
         <SettingsGroup title={t('translations.languages')} help={t('translations.languagesHelp')}>
@@ -155,15 +169,19 @@ function SettingsForm({ settings, onSaved }: { settings: TranslationSettings; on
 export function SettingsTab() {
   const { t } = useTranslation();
   const [isSaved, setIsSaved] = useState(false);
-  const { data, error } = useTranslationSettings();
+  const query = useTranslationSettings();
+  const { data, error } = query;
+  const { start, take, reload } = useKeptStart(query);
   return (
     <>
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {isSaved && <Done text={t('common.saved')} />}
       {data && !data.isOn && <Banner status="info" container="card" title={t('translations.off')} />}
-      {/* The form starts again with the saved values, also after somebody else has changed them. */}
-      {data && <SettingsForm key={data.version} settings={data} onSaved={() => setIsSaved(true)} />}
+      {/* The form starts again with the saved values. */}
+      {start && data && (
+        <SettingsForm key={start.version} settings={start} newest={data} onSaved={() => setIsSaved(true)} onTake={take} onReload={reload} />
+      )}
     </>
   );
 }
