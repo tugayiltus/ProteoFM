@@ -58,7 +58,7 @@ table, and each one is checked on GitHub when its turn comes.
 | D5 | Merged | #72 | b10a0d31 | 0075 |
 | WB6 | Merged | #73 | b1c8867f | 0077 |
 | D6 | Merged | #74 | 081a4eb6 | 0078 |
-| I1 | Written, waits for its check | – | `i1/integrations` | 0076 |
+| I1 | Merged | #76 | 573c4f85 | 0076 |
 | Focus after a dialog | Written, waits for its check | – | `shell/focus-after-question` | – |
 | Small gaps of F4 | Written, waits for its check | – | `f4/small-gaps` | – |
 | I2 | Written, waits for its check | – | `i2/sensors` | 0079 |
@@ -809,8 +809,8 @@ person. It could be short for 300 text answers of the full length.
 
 ## Phase F4, outside systems, machines and assistance
 
-- I1 to I4, WB7, D7, D8, X1 and the gate are written, and they build without a warning. Their tests have not run yet, so none of
-  them is accepted.
+- I1 is merged. I2 to I4, WB7, D7, D8, X1 and the gate are written, and they build without a warning. Their tests have run only
+  in the early run of pull request 75, so none of them is accepted.
 - X1 keeps what the product leaves out in `tests/out-of-scope.json`, and tests compare menu, tables and paths with it.
 
 ## Open before a pilot
@@ -823,7 +823,8 @@ person. It could be short for 300 text answers of the full length.
 
 ## Where to resume
 
-1. I1: bring `i1/integrations` up to `main`, open its pull request, and merge it when its run is green.
+1. Focus after a dialog: bring `shell/focus-after-question` up to `main`, open its pull request, and merge it when its run is
+   green.
 2. Then the branches that wait, in the order of the table. A red one is corrected by its cause and never merged red.
 3. After the last merge: a tour of all web screens that corrects interface and use, then the tests by Tugay.
 4. The mobile phase F5 begins only when Tugay asks for it.
