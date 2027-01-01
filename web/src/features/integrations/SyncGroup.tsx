@@ -29,7 +29,8 @@ export function SyncGroup({ connectionId }: { connectionId: string }) {
       {sync.data && (
         <>
           <Done text={t('integrations.sync.done')} />
-          <MetadataList>
+          {/* Beside these long names a phone leaves no room for the numbers. */}
+          <MetadataList label={{ position: 'top' }}>
             {SYNC_NUMBERS.map((name) => (
               <MetadataListItem key={name} label={t(`integrations.sync.${name}`)}>{count(sync.data[name])}</MetadataListItem>
             ))}

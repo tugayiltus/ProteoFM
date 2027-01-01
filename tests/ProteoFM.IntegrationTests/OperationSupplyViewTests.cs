@@ -129,6 +129,8 @@ public sealed class OperationSupplyViewTests(DatabaseFixture database) : Operati
 
         var reader = await SignInAsync("reader", Role.Requester);
         await GiveOwnRoleAsync(reader, "Reader", "ViewReports", "ViewWorkOrders", "ViewStock", "ViewAssets");
+        await GiveWorkAsync(reader.Member, (Guid[])(await Organization.ExecuteAsync(
+            "SELECT array_agg(id) FROM org.work_orders WHERE tenant_id = $1", Organization.Id))!);
         var hidden = Assert.Single((await reader.Client.OperationAsync("A21", Since(first))).Rows);
         Assert.Equal(("NoRight", "NoRight", 6m), (hidden.Gap("CostPerUse"), hidden.Gap("Vendor"), hidden.Value("Used")));
     }

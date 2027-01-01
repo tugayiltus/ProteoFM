@@ -724,15 +724,15 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
         Assert.Equal(Refused, await ConfirmAsync(browser, issuer));
 
         // The provider still knows the person and opens another session without a question.
-        issuer.AuthenticatedAt = DateTimeOffset.UtcNow.AddMinutes(-11);
+        issuer.AuthenticatedAt = api.Clock.GetUtcNow().AddMinutes(-11);
         Assert.Equal("/", await SignInAsync(browser, provider, issuer));
         Assert.Equal((HttpStatusCode.Forbidden, Reauthenticate), await AskAsync(browser, "Deletion"));
         Assert.Equal(Refused, await ConfirmAsync(browser, issuer));
-        issuer.AuthenticatedAt = DateTimeOffset.UtcNow.AddHours(1);
+        issuer.AuthenticatedAt = api.Clock.GetUtcNow().AddHours(1);
         Assert.Equal(Refused, await ConfirmAsync(browser, issuer));
         Assert.Equal((HttpStatusCode.Forbidden, Reauthenticate), await AskAsync(browser, "Deletion"));
 
-        issuer.AuthenticatedAt = DateTimeOffset.UtcNow;
+        issuer.AuthenticatedAt = api.Clock.GetUtcNow();
         Assert.Equal(PersonalData, await ConfirmAsync(browser, issuer));
         Assert.Equal((HttpStatusCode.Created, null), await AskAsync(browser, "Deletion"));
         api.Clock.Advance(TimeSpan.FromMinutes(12));
@@ -756,7 +756,7 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
 
         var started = issuer.AuthorizeAgain(await StartConfirmationAsync(browser));
         Assert.Equal("/", await SignInAsync(browser, provider, issuer));
-        issuer.AuthenticatedAt = DateTimeOffset.UtcNow;
+        issuer.AuthenticatedAt = api.Clock.GetUtcNow();
         Assert.Equal(Failed, await FollowAsync(browser, started));
 
         var again = await StartConfirmationAsync(browser);
@@ -887,7 +887,7 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
 
         var browser = await LinkAsync(
             api, await ProviderAdmin.SignInAsync(api, organization), organization, at, email);
-        at.AuthenticatedAt = DateTimeOffset.UtcNow;
+        at.AuthenticatedAt = api.Clock.GetUtcNow();
         Assert.Equal(PersonalData, await ConfirmAsync(browser, at));
         return (organization, browser);
     }
