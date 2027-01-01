@@ -1,5 +1,8 @@
 using System.Collections.Concurrent;
+using System.Data.Common;
 using System.Net;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -7,6 +10,7 @@ using Npgsql;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Migrator;
 using ProteoFM.Modules;
+using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Worker;
@@ -40,6 +44,29 @@ public sealed class OutboxTests(DatabaseFixture database) : IDisposable
         Assert.All(events, id => Assert.Equal(1, consumer.Count(id)));
         Assert.Equal(30L, await organization.ExecuteAsync(
             "SELECT count(*) FROM platform.outbox WHERE tenant_id = $1 AND processed_at IS NOT NULL", organization.Id));
+    }
+
+    /// <summary>
+    /// Without these ways to join, PostgreSQL repeats an inner query of an IN for each row. A limit inside it then does not hold,
+    /// so a worker would take events that wait for the others.
+    /// </summary>
+    [Fact]
+    public async Task ABatchKeepsItsLimitWithEveryPlanOfTheDatabase()
+    {
+        const int Batch = 10;
+        var organization = await TestOrganization.CreateAsync(database);
+        for (var number = 0; number < 3 * Batch; number++)
+        {
+            await PublishAsync(organization);
+        }
+
+        await using var worker = ServicesFor(new TestClock(), [], [new RecordingConsumer("first")])
+            .ConfigureDbContext<ProteoDbContext>(options => options.AddInterceptors(new RepeatedInnerQueries()))
+            .BuildServiceProvider(validateScopes: true);
+
+        Assert.Equal(Batch, await worker.GetRequiredService<OutboxProcessor>().ProcessBatchAsync(Token));
+
+        await DrainAsync(worker);
     }
 
     [Fact]
@@ -281,7 +308,11 @@ public sealed class OutboxTests(DatabaseFixture database) : IDisposable
         CreateWorker(clock, [], consumers);
 
     private ServiceProvider CreateWorker(
-        TestClock clock, KeyValuePair<string, string?>[] settings, params IOutboxConsumer[] consumers)
+        TestClock clock, KeyValuePair<string, string?>[] settings, params IOutboxConsumer[] consumers) =>
+        ServicesFor(clock, settings, consumers).BuildServiceProvider(validateScopes: true);
+
+    private IServiceCollection ServicesFor(
+        TestClock clock, KeyValuePair<string, string?>[] settings, IOutboxConsumer[] consumers)
     {
         var services = new ServiceCollection()
             .AddSingleton<IConfiguration>(
@@ -296,7 +327,7 @@ public sealed class OutboxTests(DatabaseFixture database) : IDisposable
             services.AddSingleton(consumer);
         }
 
-        return services.BuildServiceProvider(validateScopes: true);
+        return services;
     }
 
     private async Task<(int ExitCode, string Output)> RunCliAsync(params string[] args)
@@ -305,6 +336,20 @@ public sealed class OutboxTests(DatabaseFixture database) : IDisposable
         await using var output = new StringWriter();
         var exitCode = await MigratorCli.RunAsync(args, configuration, TextReader.Null, output, Token);
         return (exitCode, output.ToString());
+    }
+
+    /// <summary>Leaves the database only the plan that runs an inner query again for each row.</summary>
+    private sealed class RepeatedInnerQueries : DbConnectionInterceptor
+    {
+        public override async Task ConnectionOpenedAsync(
+            DbConnection connection, ConnectionEndEventData eventData, CancellationToken cancellationToken = default)
+        {
+            await using var command = connection.CreateCommand();
+            command.CommandText =
+                "SET enable_hashjoin = off; SET enable_mergejoin = off; SET enable_hashagg = off; SET enable_sort = off; "
+                + "SET enable_material = off";
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
     }
 
     private sealed class RecordingConsumer(string name) : IOutboxConsumer

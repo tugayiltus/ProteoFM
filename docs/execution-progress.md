@@ -813,7 +813,7 @@ person. It could be short for 300 text answers of the full length.
   in the early run of pull request 75, so none of them is accepted.
 - The focus after a dialog is merged. Its run showed a fault of the worker: PostgreSQL can repeat the inner query of an `IN`
   for each row, so one worker could lease more messages to outside systems than one, and a slow receiver held up other
-  organizations. The lease reads an array now (`e1603335`). No test forces that plan of the database.
+  organizations. The lease reads an array now (`e1603335`). `OutboxTests` forces that plan of the database.
 - X1 keeps what the product leaves out in `tests/out-of-scope.json`, and tests compare menu, tables and paths with it.
 
 ## Open before a pilot
