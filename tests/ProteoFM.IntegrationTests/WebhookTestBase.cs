@@ -68,7 +68,12 @@ public abstract class WebhookTestBase(DatabaseFixture database) : IntegrationTes
     protected async Task SweepAsync()
     {
         await using var worker = CreateWorker(isFake: true);
-        await worker.GetRequiredService<IntegrationSweep>().RunAsync(Token);
+        var sweep = worker.GetRequiredService<IntegrationSweep>();
+
+        // One run ends after a full batch, and the other tests leave more records than that.
+        while (await sweep.RunAsync(Token) > 0)
+        {
+        }
     }
 
     protected ServiceProvider CreateWorker(bool isFake)

@@ -3924,7 +3924,7 @@ API: read, add, change. Worker: read, change.
 
 The manuals of manufacturers. One row is one edition for exactly one manufacturer and model. The app has no right to delete a row (ADR-0086).
 
-API: read, add, change. Worker: read.
+API: read, add, change. Worker: read, change.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
