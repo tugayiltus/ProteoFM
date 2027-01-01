@@ -49,7 +49,7 @@ public sealed class TranscriptService(
             throw FieldChecks.NotSupported("language");
         }
 
-        await access.ExecuteAsync(active, Permission.CreateRequests, async token =>
+        await access.ExecuteAsync(active, Permission.CreateRequests, async (_, token) =>
         {
             FileService.CheckType(upload, FilePurpose.Recording);
             await idempotency.EnterAsync(key, token);
@@ -57,7 +57,7 @@ public sealed class TranscriptService(
             return true;
         }, cancellationToken);
         return await files.KeepRecordingAsync(active, upload, (file, token) =>
-            access.ExecuteAsync(active, Permission.CreateRequests, async inner =>
+            access.ExecuteAsync(active, Permission.CreateRequests, async (_, inner) =>
             {
                 await idempotency.EnterAsync(key, inner);
                 var lockName = $"transcripts:{active.TenantId}:{active.UserId}";
@@ -121,7 +121,7 @@ public sealed class TranscriptService(
         var errors = new Dictionary<string, string[]>();
         errors.CheckText("text", change.Text, Lengths.Description);
         RejectedException.ThrowIfAny(errors);
-        return access.ExecuteAsync(active, Permission.CreateRequests, async token =>
+        return access.ExecuteAsync(active, Permission.CreateRequests, async (_, token) =>
         {
             await idempotency.EnterAsync(key, token);
             var row = await HoldDraftAsync(active, id, change.Version, token);
@@ -136,7 +136,7 @@ public sealed class TranscriptService(
     public Task<bool> DeleteAsync(ActiveSession active, Guid id, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
-        return access.ExecuteAsync(active, Permission.CreateRequests, async token =>
+        return access.ExecuteAsync(active, Permission.CreateRequests, async (_, token) =>
         {
             await HoldDraftAsync(active, id, version: null, token);
             await context.RemoveTranscriptsAsync(events, [id], withSent: false, token);
