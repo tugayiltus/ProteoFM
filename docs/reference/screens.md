@@ -854,8 +854,8 @@ connection shows.
   without an answer, and word for word the text that would be sent. There is no field for a question.
 - **Start:** only the button at the end sends it. With too little data, or with sensitive data that stays here, there is no button and
   the page says why. When the data has changed since, nothing is sent and the page reads the data again on request.
-- **API:** `POST /orgs/{orgId}/insights/preview`, `POST /orgs/{orgId}/insights`. Only an administrator can read the switch, so the
-  page asks `GET /orgs/{orgId}/insights/{id}` for a run that never exists and learns it from the answer (ADR-0085).
+- **API:** `POST /orgs/{orgId}/insights/preview`, `POST /orgs/{orgId}/insights`. Only an administrator can read the settings, so the
+  page asks `GET /orgs/{orgId}/insights/offer`, which tells every member whether explanations are on (ADR-0085).
 - **Tests:** `newInsight.test.tsx`, `screens.spec.ts`, `problems.test.tsx`.
 
 ## `/insights/:id` One explanation

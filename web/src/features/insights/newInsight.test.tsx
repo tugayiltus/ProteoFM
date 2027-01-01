@@ -184,7 +184,7 @@ const PLACES = [
 ] as const;
 
 test.each(PLACES)('while explanations are off, a %s does not offer them', async (_name, path, title) => {
-  const api = server({ [INSIGHT_SWITCH]: () => problem(409, 'insight.off') });
+  const api = server({ [INSIGHT_SWITCH]: () => ({ isOffered: false }) });
   await openApp(path, api);
   await screen.findByRole('heading', { level: 1, name: title });
   await waitFor(() => expect(api.sent(INSIGHT_SWITCH)).toHaveLength(1));
@@ -206,7 +206,7 @@ test('the action is there as soon as the settings turn explanations on', async (
   const settings = () => ({ ...ASSISTANCE_ON, explains: isOn });
   const api = server({
     'GET /me': account({ permissions: [...PLANNER, 'ManageOrgSettings' as const].map((permission) => ({ permission, facilityIds: null })) }),
-    [INSIGHT_SWITCH]: () => (isOn ? problem(404, 'not_found') : problem(409, 'insight.off')),
+    [INSIGHT_SWITCH]: () => ({ isOffered: isOn }),
     [`GET ${ASSISTANCE}`]: settings,
     [`PUT ${ASSISTANCE}`]: () => {
       isOn = true;
