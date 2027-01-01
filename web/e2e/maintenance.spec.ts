@@ -53,6 +53,7 @@ test('a plan with a conflict gets another date, and calendar and list show the s
   });
   await open(page, `/maintenance/plans/${DRAFT_PLAN.id}`, api);
   await press(page, page.getByRole('button', { name: 'Publish' }));
+  await press(page, page.getByRole('alertdialog').getByRole('button', { name: 'Publish' }));
   await expect(page.getByRole('table', { name: 'Conflicts with other plans' }).getByText('Grease the motor')).toBeVisible();
   await expectUsable(page);
 
@@ -66,6 +67,7 @@ test('a plan with a conflict gets another date, and calendar and list show the s
   await expect(dialog).toBeHidden();
   expect(api.sent(change)).toEqual([{ version: 1, reason: 'Can greases the motor on that day.', terms: draft.terms }]);
   await press(page, page.getByRole('button', { name: 'Publish' }));
+  await press(page, page.getByRole('alertdialog').getByRole('button', { name: 'Publish' }));
   await expect(page.getByRole('button', { name: 'Suspend' })).toBeVisible();
 
   const address = `/maintenance/plans/${DRAFT_PLAN.id}/periods/2027-01-21`;

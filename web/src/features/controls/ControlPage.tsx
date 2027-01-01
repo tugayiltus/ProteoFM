@@ -128,7 +128,7 @@ export default function ControlPage() {
         </>
       )}
     >
-      <ProblemBanner error={error} />
+      <ProblemBanner error={error ?? mine.error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
         <>

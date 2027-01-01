@@ -46,6 +46,7 @@ export function AttributeField({ attribute: { type, label, unit, options }, inpu
       <TextInput
         {...input}
         label={name}
+        inputMode="decimal"
         value={swapSeparators(input.value, i18n.language)}
         onChange={(typed) => input.onChange(swapSeparators(typed, i18n.language))}
         {...(isNoNumber && { status: { ...status, message: t('fieldError.number') } })}

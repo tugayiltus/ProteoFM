@@ -96,9 +96,9 @@ export const readPlan = (orgId: string, id: string) => (
   unwrap(api.GET('/api/v1/orgs/{orgId}/maintenance-plans/{id}', { params: { path: { orgId, id } } }))
 );
 
-export function usePlan(id: string) {
+export function usePlan(id: string, isNeeded = true) {
   const orgId = useOrgId();
-  return useQuery({ queryKey: [...root(orgId), 'plan', id], queryFn: () => readPlan(orgId, id) });
+  return useQuery({ queryKey: [...root(orgId), 'plan', id], queryFn: () => readPlan(orgId, id), enabled: isNeeded });
 }
 
 /** What keeps a plan from its publication or its return. */

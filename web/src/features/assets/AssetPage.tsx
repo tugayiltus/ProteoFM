@@ -3,11 +3,12 @@ import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Link } from '@astryxdesign/core/Link';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
+import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Tab, TabList } from '@astryxdesign/core/TabList';
 import { Text } from '@astryxdesign/core/Text';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
@@ -39,6 +40,7 @@ import { newWorkOrderAddress } from '../workOrders/workOrders';
 import { AssetFiles } from './AssetFiles';
 import { AssetLife } from './AssetLife';
 import { AssetTable } from './AssetList';
+import { BackInUseDialog } from './BackInUseDialog';
 import { OperatingState } from './OperatingState';
 import { OperatingStatusForm } from './OperatingStatusForm';
 import { Waiting } from './Waiting';
@@ -75,15 +77,27 @@ function Deactivate({ asset }: { asset: AssetDetails }) {
   return (
     <>
       <ProblemBanner error={error} />
+      {!parts && !error && <Spinner label={t('common.loading')} />}
       {active !== undefined && active > 0 && <Text color="secondary">{t('assets.partsFirst', { count: active })}</Text>}
       {active === 0 && <HStack><ConfirmButton label={t('assets.deactivate')} question={t('assets.question')} onConfirm={deactivate} /></HStack>}
     </>
   );
 }
 
+function PutBack({ asset }: { asset: AssetDetails }) {
+  const { t } = useTranslation();
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <HStack><Button label={t('assetLife.putBack')} onClick={() => setIsOpen(true)} /></HStack>
+      {isOpen && <BackInUseDialog asset={asset} onClose={() => setIsOpen(false)} />}
+    </>
+  );
+}
+
 function Technical({ asset, canManage }: { asset: AssetDetails; canManage: boolean }) {
   const { t } = useTranslation();
-  const { brand, model, serialNumber, attributes, otherAttributes, isActive } = asset;
+  const { brand, model, serialNumber, attributes, otherAttributes, isActive, isSample } = asset;
   return (
     <VStack gap={6}>
       <SettingsGroup title={t('assets.technical')}>
@@ -102,6 +116,7 @@ function Technical({ asset, canManage }: { asset: AssetDetails; canManage: boole
         <SettingsGroup title={t('assets.operation')} help={t(isActive ? 'assets.operationHelp' : 'assets.inactiveHelp')}>
           <OperatingStatusForm asset={asset} />
           {isActive && <Deactivate asset={asset} />}
+          {!isActive && !isSample && <PutBack asset={asset} />}
         </SettingsGroup>
       )}
     </VStack>
@@ -161,25 +176,29 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
   const tab = oneOf(TABS, address.text('tab')) ?? 'technical';
   const canManage = isAllowedIn(account, 'ManageAssets', asset.facilityId);
   const { id, code, name, path, parent, categoryName, criticality, isActive, isSample } = asset;
+  const canReport = isActive && isAllowedIn(account, 'CreateRequests', asset.facilityId);
+  const canOrder = isActive && isAllowedIn(account, 'ManageWorkOrders', asset.facilityId);
   return (
     <Page
       title={name}
       actions={(
         <>
+          {canOrder && <Button variant="primary" label={t('workOrders.new')} href={newWorkOrderAddress(id)} />}
+          {canReport && !canOrder && <Button variant="primary" label={t('requests.report')} href={newRequestAddress(id)} />}
           {canManage && <Button label={t('departments.edit')} href={editAddress(id)} />}
-          {canManage && <Button label={t('assets.copy')} href={copyAddress(id)} />}
-          <Button label={t('labels.label')} href={labelAddress(id)} />
-          <Button label={t('reliability.downtimes')} href={downtimeAddress(id)} />
-          <Button label={t('health.title')} href={healthAddress(id)} />
-          <Button label={t('production.title')} href={productionAddress(id)} />
-          <Button label={t('machines.signals')} href={signalsAddress(id)} />
-          {isActive && isAllowedIn(account, 'CreateRequests', asset.facilityId) && (
-            <Button label={t('requests.report')} href={newRequestAddress(id)} />
-          )}
-          {isActive && isAllowedIn(account, 'ManageWorkOrders', asset.facilityId) && (
-            <Button label={t('workOrders.new')} href={newWorkOrderAddress(id)} />
-          )}
-          {isAllowedIn(account, 'ViewStock', asset.facilityId) && <Link href={partsOfAssetAddress(id)}>{t('parts.ofAsset')}</Link>}
+          <MoreMenu
+            label={t('people.actionsFor', { name })}
+            items={[
+              ...(canReport && canOrder ? [{ label: t('requests.report'), href: newRequestAddress(id) }] : []),
+              { label: t('reliability.downtimes'), href: downtimeAddress(id) },
+              { label: t('health.title'), href: healthAddress(id) },
+              { label: t('production.title'), href: productionAddress(id) },
+              { label: t('machines.signals'), href: signalsAddress(id) },
+              ...(isAllowedIn(account, 'ViewStock', asset.facilityId) ? [{ label: t('parts.ofAsset'), href: partsOfAssetAddress(id) }] : []),
+              { label: t('labels.label'), href: labelAddress(id) },
+              ...(canManage ? [{ label: t('assets.copy'), href: copyAddress(id) }] : []),
+            ]}
+          />
           <Link href="/assets">{t('assets.all')}</Link>
         </>
       )}

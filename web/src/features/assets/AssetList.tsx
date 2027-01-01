@@ -79,7 +79,7 @@ export function AssetList({ isCritical = false }: { isCritical?: boolean }) {
   const criticality = oneOf(CRITICALITIES, address.text('criticality'));
   const search = useDebounced(address.search);
   const { data, error } = useAssets({ search, category, site, status, criticality, state: address.state, page: address.page }, isCritical);
-  const { data: tree = [] } = useLocationTree();
+  const { data: tree = [], error: treeError } = useLocationTree();
   const sites = tree.filter(({ kind }) => kind === 'Facility');
   return (
     <ListFrame
@@ -121,7 +121,7 @@ export function AssetList({ isCritical = false }: { isCritical?: boolean }) {
         </>
       )}
       none={t('assets.none')}
-      error={error}
+      error={error ?? treeError}
       data={data}
     >
       <AssetTable label={t('assets.title')} items={data?.items ?? []} />

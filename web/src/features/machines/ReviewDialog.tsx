@@ -28,6 +28,7 @@ export function ReviewDialog({ event, onClose }: { event: MachineEventItem; onCl
       error={form.error}
       isUnsaved={form.isUnsaved}
       isSaving={form.isPending}
+      saveLabel={t('machines.markReviewed')}
       form={formId}
       onReload={() => void refresh()}
       onClose={onClose}

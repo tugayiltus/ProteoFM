@@ -351,6 +351,7 @@ test('an edited meter keeps the time that nobody changed, and a conflict can be 
   }]));
 
   await press(app, 'Load the current version');
+  await app.user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Load the current version' }));
   await waitFor(() => expect(screen.getByRole('spinbutton', { name: /^Time between readings/ })).toHaveValue('30'));
 });
 
@@ -373,6 +374,13 @@ test('a meter out of use shows its history but takes no reading', async () => {
 
 test('a list that cannot be read says why', async () => {
   await openApp('/meters', meters({ [`GET ${METERS}`]: () => problem(403, 'auth.forbidden') }));
+
+  await expectAlert('You are not allowed to do this.');
+});
+
+test('the list stays and says why when its filter cannot be read', async () => {
+  await openApp('/meters', meters({ [`GET ${ORG}/locations/tree`]: () => problem(403, 'auth.forbidden') }));
+  await rowOf(CYCLES.meter.name);
 
   await expectAlert('You are not allowed to do this.');
 });

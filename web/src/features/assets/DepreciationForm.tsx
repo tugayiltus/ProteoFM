@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useForm } from '../../shell/useForm';
@@ -95,11 +96,14 @@ export function DepreciationForm({ asset }: { asset: AssetDetails }) {
       }, 'invalid');
     },
   });
+  // Nothing is stored here, so numbers with their answer on the page are no unsaved work.
+  const isAnswered = answer?.asked === JSON.stringify(form.values);
   return (
     <SettingsGroup title={t('depreciation.title')} help={t('depreciation.help')}>
       <Banner status="info" title={t('depreciation.onlyPlan')} description={t('depreciation.onlyPlanHelp')} />
       <ProblemBanner error={form.error} />
       <form {...form.formProps}>
+        <UnsavedChanges isUnsaved={form.isUnsaved && !isAnswered} />
         <VStack gap={4}>
           <NumberField label={t('depreciation.cost')} field={form.field('cost')} numbers={numbers} />
           <TextInput {...form.field('currency')} label={t('parts.currency')} description={t('parts.currencyHelp')} />
@@ -132,7 +136,7 @@ export function DepreciationForm({ asset }: { asset: AssetDetails }) {
           <HStack><Button type="submit" label={t('depreciation.calculate')} isLoading={form.isPending} /></HStack>
         </VStack>
       </form>
-      {answer?.asked === JSON.stringify(form.values) && <Scenario scenario={answer.scenario} />}
+      {isAnswered && <Scenario scenario={answer.scenario} />}
     </SettingsGroup>
   );
 }

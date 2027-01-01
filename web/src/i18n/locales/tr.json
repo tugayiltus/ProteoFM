@@ -1537,7 +1537,8 @@
     "statusReason": "Neden",
     "compliance": "Uygunluk",
     "measurements": "Ölçümler",
-    "life": "Yaşam döngüsü"
+    "life": "Yaşam döngüsü",
+    "resetWithSite": "Tesis değiştiği için sıfırlandı: {{fields}}"
   },
   "files": {
     "choose": "Fotoğraf veya belge",
@@ -1898,7 +1899,8 @@
     "mode": "Arıza türü",
     "search": "Ada göre ara",
     "none": "Bu filtrelere uyan arıza türü yok.",
-    "question": "Bu arıza türü artık seçilemez. Kaydedilmiş duruşlar onu korur."
+    "question": "Bu arıza türü artık seçilemez. Kaydedilmiş duruşlar onu korur.",
+    "noneYet": "Henüz arıza türü yok. Önce arıza türleri listesine bir tane ekleyin."
   },
   "priority": {
     "None": "Yok",
@@ -2826,7 +2828,7 @@
     "suspendedAt": "Askıya alındığı zaman",
     "suspendedBy": "Askıya alan",
     "resume": "Devam ettir",
-    "resumeNamed": "{{name}} planını devam ettir",
+    "resumeNamed": "{{name}} planını sürdür",
     "conflicts": "Başka planlarla çakışmalar",
     "shared": "İki kez gereken",
     "thisPlan": "Bu planın zamanı",
@@ -2892,7 +2894,10 @@
       "week": "Hafta",
       "month": "Ay",
       "list": "Liste"
-    }
+    },
+    "publishQuestion": "Bu plan artık tarihlerinde iş emri açar.",
+    "publishChangeQuestion": "Değişiklik şimdiki sürümün yerine geçer. Sonraki iş emirleri buna göre açılır.",
+    "resumeQuestion": "Bu plan tarihlerinde yeniden iş emri açar."
   },
   "meters": {
     "new": "Yeni sayaç",
@@ -3802,7 +3807,8 @@
     "lostSince": "Koptuğu anlaşıldı",
     "backSince": "Geri geldiği zaman",
     "stillLost": "Hâlâ kopuk",
-    "endedUnused": "Kanal {{time}} tarihinde kullanım dışı kaldı"
+    "endedUnused": "Kanal {{time}} tarihinde kullanım dışı kaldı",
+    "target": "Sayaç veya ölçüm"
   },
   "series": {
     "title": "Değerlerin seyri",
@@ -4174,7 +4180,8 @@
       "title": "Kaydedilmemiş değişiklikleriniz var",
       "text": "Düzenleyiciyi son kullandığınızda bu tarayıcı sekmesinde saklandılar.",
       "restore": "Değişiklikleri geri yükle",
-      "discard": "Değişiklikleri at"
+      "discard": "Değişiklikleri at",
+      "question": "Önceki ziyaretteki değişiklikler kaybolur. Kayıtlı taslak kalır."
     },
     "removal": {
       "title": "“{{name}}” kaldırılsın mı?",

@@ -9,7 +9,7 @@ import { useLocationTree, type LocationItem } from '../locations/locations';
 import { MeterForm } from './MeterForm';
 import { meterAddress, useMeter, useMeterChanges, type MeterDetails } from './meters';
 
-function EditMeter({ meter, tree, onReload }: { meter: MeterDetails; tree: LocationItem[]; onReload: () => void }) {
+function EditMeter({ meter, tree, onReload }: { meter: MeterDetails; tree: LocationItem[]; onReload: () => Promise<unknown> }) {
   const navigate = useNavigate();
   // What the person saw stays the base, also when the meter is read again behind the form.
   const [start] = useState(meter);
@@ -37,14 +37,16 @@ export default function EditMeterPage() {
   const [round, setRound] = useState(0);
   const problem = error ?? tree.error;
   const reload = async () => {
-    await refetch();
-    setRound((count) => count + 1);
+    // When the reading fails, the entries stay, and the page says why.
+    if ((await refetch()).isSuccess) {
+      setRound((count) => count + 1);
+    }
   };
   return (
     <Page title={t('meters.edit')} actions={<Link href={meterAddress(id)}>{t('meters.back')}</Link>}>
       <ProblemBanner error={problem} />
       {!(data && tree.data) && !problem && <Spinner label={t('common.loading')} />}
-      {data && tree.data && <EditMeter key={`${id} ${round}`} meter={data} tree={tree.data} onReload={() => void reload()} />}
+      {data && tree.data && <EditMeter key={`${id} ${round}`} meter={data} tree={tree.data} onReload={reload} />}
     </Page>
   );
 }

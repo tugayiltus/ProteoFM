@@ -43,6 +43,7 @@ export function ConnectDialog({ onClose }: { onClose: () => void }) {
       error={form.error ?? treeError}
       isUnsaved={form.isUnsaved}
       isSaving={form.isPending}
+      saveLabel={t('machines.connect')}
       form={formId}
       onReload={() => void refresh()}
       onClose={onClose}
@@ -56,6 +57,7 @@ export function ConnectDialog({ onClose }: { onClose: () => void }) {
             label={t('members.site')}
             placeholder={t('common.choose')}
             options={sites.map((item) => namedOption(t, item))}
+            isLoading={!tree && !treeError}
             onChange={(value) => {
               form.set('facilityId', value);
               // The asset belongs to the site.

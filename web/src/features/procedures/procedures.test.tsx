@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { expectAlert } from '../../../test/alerts';
+import { alertText, expectAlert } from '../../../test/alerts';
 import { CATEGORIES, PUMP } from '../../../test/categories';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { galleryServer } from '../../../test/gallery';
@@ -77,6 +77,16 @@ test('a refused step says why, and can be asked for again', async () => {
   }
 
   expect(await screen.findByText('The procedure is archived.')).toBeInTheDocument();
+});
+
+test('a refusal can be closed', async () => {
+  const server = library({ [`POST ${ONE}/archive`]: () => problem(403, 'auth.forbidden') });
+  const { user } = await openApp('/procedures', server);
+  await chooseAction(user, 'Pump round', 'Archive');
+  await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Archive' }));
+  await expectAlert('You are not allowed to do this.');
+  await user.click(screen.getByRole('button', { name: 'Close' }));
+  await waitFor(() => expect(alertText()).toBe(''));
 });
 
 test('a copy gets its own code and only the form, and its page opens', async () => {

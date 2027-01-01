@@ -33,7 +33,7 @@ export function ProcedureList({ address, state, filters, none, noneActions, chil
   const subSector = address.text('subSector') ?? '';
   const category = address.id('category');
   const workType = address.id('workType');
-  const { data: workTypes } = useAllWorkTypes(canSeeTypes);
+  const { data: workTypes, error: typesError } = useAllWorkTypes(canSeeTypes);
   const { data, error } = useProcedures({
     search: useDebounced(address.search), state, sector, subSector: useDebounced(subSector), category, workType, page: address.page,
   });
@@ -69,7 +69,7 @@ export function ProcedureList({ address, state, filters, none, noneActions, chil
       )}
       none={none}
       noneActions={noneActions}
-      error={error}
+      error={error ?? typesError}
       data={data}
     >
       {children(data?.items ?? [])}

@@ -1,6 +1,7 @@
 import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
+import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
@@ -14,7 +15,7 @@ import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { CostTotals } from '../costs/CostTotals';
 import { COSTS_ADDRESS } from '../costs/costs';
-import { useMeters } from '../meters/meters';
+import { metersOfAssetAddress, useMeters } from '../meters/meters';
 import { useAmounts } from '../meters/useAmounts';
 import { AssetEventTable } from './AssetEventTable';
 import { BackInUseDialog } from './BackInUseDialog';
@@ -33,6 +34,7 @@ function Use({ id }: { id: string }) {
   return (
     <SettingsGroup title={t('assetLife.use')} help={t('assetLife.useHelp')}>
       <ProblemBanner error={error} />
+      {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.total === 0 && <Text color="secondary">{t('assetLife.noMeters')}</Text>}
       {data && data.items.length > 0 && (
         <MetadataList label={HALF_FOR_LABELS}>
@@ -41,6 +43,7 @@ function Use({ id }: { id: string }) {
           ))}
         </MetadataList>
       )}
+      <HStack><Link href={metersOfAssetAddress(id)}>{t('meters.ofAsset')}</Link></HStack>
     </SettingsGroup>
   );
 }

@@ -33,6 +33,7 @@ export function RemoveDialog({ details: { channel, version }, onClose }: { detai
       error={form.error}
       isUnsaved={form.isUnsaved}
       isSaving={form.isPending}
+      saveLabel={t('channels.remove')}
       form={formId}
       onReload={() => void refresh()}
       onClose={onClose}

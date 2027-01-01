@@ -10,6 +10,7 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { sampleName } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { assetAddress } from '../assets/assets';
+import { locationAddress } from '../locations/locations';
 import { SiteFilter } from '../reports/SiteFilter';
 import { DaysOf } from './DaysOf';
 import { useEnergy, type EnergyReport } from './channels';
@@ -42,7 +43,7 @@ function Report({ report: { unit, facilities, assets } }: { report: EnergyReport
           columns={[
             {
               key: 'name', header: t('members.site'), width: proportional(2, { minWidth: NAME_WIDTH }),
-              renderCell: ({ name }) => <Text>{name}</Text>,
+              renderCell: ({ id, name }) => <Link href={locationAddress(id)}>{name}</Link>,
             },
             ...columns,
           ]}

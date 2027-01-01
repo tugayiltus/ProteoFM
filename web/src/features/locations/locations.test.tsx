@@ -32,6 +32,7 @@ function locations(more: Record<string, Handler | Reply> = {}, who = person(null
 }
 
 const at = (item: { id: string }) => `/locations/${item.id}`;
+const inMenu = (name: string) => screen.findByRole('menuitem', { name, hidden: true });
 const nameField = () => screen.findByRole('textbox', { name: /^Name/ });
 
 test('the tree shows every location with its code, and the search keeps the way to a hit', async () => {
@@ -114,6 +115,8 @@ test('a change is saved with the version that was read', async () => {
     { parentId: SITE.id, code: 'B1', name: 'Research', timeZone: null, version: 1 },
   ]));
   expect(await screen.findByText('Your changes are saved.')).toBeInTheDocument();
+  await app.user.type(await nameField(), ' 2');
+  expect(screen.queryByText('Your changes are saved.')).toBeNull();
 });
 
 test('a location can only move to a place where it fits', async () => {
@@ -182,6 +185,37 @@ test('a change by another person is not overwritten', async () => {
   await screen.findByRole('heading', { level: 1, name: 'Workshop' });
   await user.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(server.sent(`PUT ${BUILDING_ROUTE}`)).toEqual([expect.objectContaining({ name: 'Laboratory 2', version: 1 })]));
+});
+
+test('after a conflict the current version is loaded after a question, and can then be saved', async () => {
+  let building = details(BUILDING);
+  let tries = 0;
+  const server = locations({
+    [`GET ${BUILDING_ROUTE}`]: () => building,
+    [`PUT ${BUILDING_ROUTE}`]: () => {
+      tries += 1;
+      return tries === 1 ? problem(409, 'version.conflict') : { ...building, name: 'Workshop 3', version: 3 };
+    },
+  });
+  const { user } = await openApp(at(BUILDING), server);
+  await user.type(await nameField(), ' 2');
+  building = { ...building, name: 'Workshop', version: 2 };
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+
+  const reload = async (answer: string) => {
+    await user.click(await screen.findByRole('button', { name: 'Load the current version' }));
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: answer }));
+  };
+  await reload('Cancel');
+  expect(await nameField()).toHaveValue('Laboratory 2');
+  await reload('Load the current version');
+  await waitFor(async () => expect(await nameField()).toHaveValue('Workshop'));
+  await user.type(await nameField(), ' 3');
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(`PUT ${BUILDING_ROUTE}`)).toEqual([
+    expect.objectContaining({ name: 'Laboratory 2', version: 1 }),
+    expect.objectContaining({ name: 'Workshop 3', version: 2 }),
+  ]));
 });
 
 test('an inactive location is activated again', async () => {
@@ -313,17 +347,19 @@ test('another section takes unsaved text away only after a question', async () =
 
 test('an active location leads to new work and its label, an inactive one only to its label', async () => {
   const planner = person(null, ['ViewLocations', 'CreateRequests', 'ManageWorkOrders']);
-  const { unmount } = await openApp(at(BUILDING), locations({}, planner));
-  expect(await screen.findByRole('link', { name: 'Report a problem' })).toHaveAttribute('href', `/portal/requests/new?location=${BUILDING.id}`);
-  expect(screen.getByRole('link', { name: 'New work order' })).toHaveAttribute('href', `/work-orders/new?location=${BUILDING.id}`);
-  expect(screen.getByRole('link', { name: 'Label' })).toHaveAttribute('href', `${at(BUILDING)}/label`);
+  const { unmount, user } = await openApp(at(BUILDING), locations({}, planner));
+  expect(await screen.findByRole('link', { name: 'New work order' })).toHaveAttribute('href', `/work-orders/new?location=${BUILDING.id}`);
+  await user.click(screen.getByRole('button', { name: `Actions for ${BUILDING.name}` }));
+  expect(await inMenu('Report a problem')).toHaveAttribute('href', `/portal/requests/new?location=${BUILDING.id}`);
+  expect(await inMenu('Label')).toHaveAttribute('href', `${at(BUILDING)}/label`);
   unmount();
 
-  await openApp(at(ROOM), locations({}, planner));
+  const closed = await openApp(at(ROOM), locations({}, planner));
   expect(await screen.findByText(/^This location is inactive/)).toBeInTheDocument();
-  expect(screen.queryByRole('link', { name: 'Report a problem' })).toBeNull();
   expect(screen.queryByRole('link', { name: 'New work order' })).toBeNull();
-  expect(screen.getByRole('link', { name: 'Label' })).toBeInTheDocument();
+  await closed.user.click(screen.getByRole('button', { name: `Actions for ${ROOM.name}` }));
+  expect(await inMenu('Label')).toBeInTheDocument();
+  expect(screen.queryByRole('menuitem', { name: 'Report a problem', hidden: true })).toBeNull();
 });
 
 test('a click on the open section asks nothing about unsaved text', async () => {
@@ -366,9 +402,17 @@ function copying(answer?: Handler, who = person(null)) {
   }, who);
 }
 
+async function expectNoCopy(server: FakeApi, item: typeof BUILDING) {
+  const { user } = await openApp(at(item), server);
+  await user.click(await screen.findByRole('button', { name: `Actions for ${item.name}` }));
+  expect(await inMenu('Label')).toBeInTheDocument();
+  expect(screen.queryByRole('menuitem', { name: 'Copy this location', hidden: true })).toBeNull();
+}
+
 async function openCopy(server: FakeApi, item = BUILDING) {
   const app = await openApp(at(item), server);
-  await app.user.click(await screen.findByRole('button', { name: 'Copy this location' }));
+  await app.user.click(await screen.findByRole('button', { name: `Actions for ${item.name}` }));
+  await app.user.click(await inMenu('Copy this location'));
   const dialog = within(await screen.findByRole('dialog', { name: 'Copy this location' }));
   await dialog.findByRole('textbox', { name: /^Name/ });
   return { ...app, dialog };
@@ -451,13 +495,9 @@ test('a whole site is copied only by somebody with rights in the whole organizat
   expect(whole.dialog.queryByRole('button', { name: /^Located in/ })).not.toBeInTheDocument();
   whole.unmount();
 
-  await openApp(at(SITE), copying(undefined, person([SITE.id])));
-  await nameField();
-  expect(screen.queryByRole('button', { name: 'Copy this location' })).not.toBeInTheDocument();
+  await expectNoCopy(copying(undefined, person([SITE.id])), SITE);
 });
 
 test('somebody who only sees a location is offered no copy', async () => {
-  await openApp(at(BUILDING), copying(undefined, person(null, ['ViewLocations'])));
-  await screen.findByRole('heading', { level: 1, name: BUILDING.name });
-  expect(screen.queryByRole('button', { name: 'Copy this location' })).not.toBeInTheDocument();
+  await expectNoCopy(copying(undefined, person(null, ['ViewLocations'])), BUILDING);
 });

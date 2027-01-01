@@ -1,6 +1,7 @@
 import { Selector } from '@astryxdesign/core/Selector';
 import { useTranslation } from 'react-i18next';
 import { isAllowedIn, type Permission } from '../../api/session';
+import { ProblemBanner } from '../../shell/ProblemBanner';
 import { sampleName } from '../../shell/samples';
 import type { Form } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -20,10 +21,11 @@ export function AssetChoice({ value: { site, asset }, onChange, permission, stat
 }) {
   const { t } = useTranslation();
   const account = useSignedIn();
-  const { data: tree } = useLocationTree();
+  const { data: tree, error, isPending } = useLocationTree();
   const sites = (tree ?? []).filter(({ id, kind, isActive }) => kind === 'Facility' && isActive && isAllowedIn(account, permission, id));
   return (
     <>
+      <ProblemBanner error={error} />
       <Selector
         label={t('members.site')}
         value={site}
@@ -31,6 +33,7 @@ export function AssetChoice({ value: { site, asset }, onChange, permission, stat
         options={sites.map((one) => ({ value: one.id, label: sampleName(t, one) }))}
         onChange={(next) => onChange({ site: next, asset: null })}
         isRequired
+        isLoading={isPending}
         {...(status && !site && { status })}
       />
       {site && (

@@ -51,7 +51,7 @@ export function StepDialog({ step, procedure, onDone, onConflict, onReview, onCl
     : <Link href={editProcedureAddress(procedure.id)}>{t('manualSteps.review.go')}</Link>;
   return (
     <>
-      <ProblemBanner error={action.error} endContent={needsReview(action.error) ? toReview : undefined} />
+      <ProblemBanner error={action.error} endContent={needsReview(action.error) ? toReview : <Button label={t('common.close')} onClick={onClose} />} />
       <Unconfirmed error={action.error} />
       <AlertDialog
         isOpen={!action.isError}

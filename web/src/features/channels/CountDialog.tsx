@@ -28,6 +28,7 @@ export function CountDialog({ details: { channel, version }, onClose }: { detail
       error={form.error}
       isUnsaved={form.isUnsaved}
       isSaving={form.isPending}
+      saveLabel={t('channels.letCount')}
       form={formId}
       onReload={() => void refresh()}
       onClose={onClose}

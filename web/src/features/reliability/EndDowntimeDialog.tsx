@@ -50,6 +50,7 @@ export function EndDowntimeDialog({ assetName, timeZone, downtime, onClose }: Pr
       error={form.error}
       isUnsaved={form.isUnsaved}
       isSaving={form.isPending}
+      saveLabel={t('reliability.end')}
       form={formId}
       onReload={() => void refresh()}
       onClose={onClose}

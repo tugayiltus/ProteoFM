@@ -76,7 +76,7 @@ test('a machine is connected to an asset', async () => {
   });
   const app = await openApp(PAGE, server);
   const dialog = await fillIn(app);
-  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Connect a machine' }));
   await waitFor(() => expect(server.sent(path)).toEqual([{ assetId: BOOSTER.id, sourceSystem: 'plant-control', key: 'line-2' }]));
   expect(await rowOf('line-2')).toBeDefined();
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Connect a machine' })).not.toBeInTheDocument());
@@ -88,7 +88,7 @@ test('without a site there is no asset to choose, and an empty form is not sent'
   await app.user.click(await screen.findByRole('button', { name: 'Connect a machine' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Connect a machine' }));
   expect(dialog.queryByRole('combobox', { name: /^Asset/ })).not.toBeInTheDocument();
-  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Connect a machine' }));
   await waitFor(() => expect(dialog.getByRole('textbox', { name: /^Key of the machine/ })).toBeInvalid());
   expect(server.sent(`POST ${DEVICES}`)).toEqual([]);
 });
@@ -96,7 +96,7 @@ test('without a site there is no asset to choose, and an empty form is not sent'
 test('a key that is in use already is refused at the key, and the entries stay', async () => {
   const app = await openApp(PAGE, serverFor(PLANNER, { [`POST ${DEVICES}`]: () => problem(409, 'machine_device.exists') }));
   const dialog = await fillIn(app);
-  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Connect a machine' }));
   await waitFor(() => expect(dialog.getByRole('textbox', { name: /^Key of the machine/ })).toBeInvalid());
   expect(dialog.getAllByText('This machine is connected already. A key names one machine.')[0]).toBeInTheDocument();
   expect(dialog.getByRole('textbox', { name: /^System/ })).toHaveValue('plant-control');

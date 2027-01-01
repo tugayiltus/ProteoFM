@@ -171,6 +171,7 @@ test('a change of somebody else is not overwritten', async () => {
   await app.user.click(screen.getByRole('button', { name: 'Save' }));
   await expectAlert('Someone else has changed this in the meantime.');
   await app.user.click(screen.getByRole('button', { name: 'Load the current version' }));
+  await app.user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Load the current version' }));
   await waitFor(() => expect(screen.getByRole('textbox', { name: /^Name(?! in)/ })).toHaveValue('Pump controller'));
 });
 
@@ -202,10 +203,10 @@ test('another channel counts only after a reason, and the dialog says that two c
   await app.user.click(await screen.findByRole('button', { name: 'Let this channel count' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Let this channel count' }));
   expect(dialog.getByText(/Two channels of one meter never count twice/)).toBeInTheDocument();
-  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Let this channel count' }));
   expect(server.sent(`POST ${path}`)).toEqual([]);
   await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'The sensor is broken');
-  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Let this channel count' }));
   await waitFor(() => expect(server.sent(`POST ${path}`)).toEqual([{ version: 2, reason: 'The sensor is broken' }]));
   const chosen = await rowOf('Cycles by hand');
   expect(chosen.getByText('The sensor is broken')).toBeInTheDocument();
@@ -223,7 +224,7 @@ test('a refusal of the choice stands in the dialog', async () => {
   await app.user.click(await screen.findByRole('button', { name: 'Let this channel count' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Let this channel count' }));
   await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'The sensor is broken');
-  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Let this channel count' }));
   await expectAlert(en.problem.channel_counts_already);
 });
 

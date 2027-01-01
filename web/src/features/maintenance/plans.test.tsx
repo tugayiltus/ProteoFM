@@ -44,6 +44,10 @@ const GONE = () => problem(422, 'work_order.wrong_target', { errors: { procedure
 
 type App = Awaited<ReturnType<typeof openApp>>;
 const press = async ({ user }: App, name: string) => user.click(await screen.findByRole('button', { name }));
+const confirm = async (app: App, name: string) => {
+  await press(app, name);
+  await app.user.click(within(await screen.findByRole('alertdialog', { name })).getByRole('button', { name }));
+};
 const pageOf = ({ id }: { id: string }) => `/maintenance/plans/${id}`;
 
 async function fillIn(app: App) {
@@ -222,6 +226,10 @@ test('a publication that an archived procedure stops names the procedure', async
   const server = plans({ [`GET ${PLANS}/${STALE_PLAN.id}`]: () => STALE_PLAN, [`POST ${PLANS}/${STALE_PLAN.id}/publish`]: GONE });
   const app = await openApp(pageOf(STALE_PLAN), server);
   await press(app, 'Publish');
+  const question = within(await screen.findByRole('alertdialog', { name: 'Publish' }));
+  await app.user.click(question.getByRole('button', { name: 'Cancel' }));
+  expect(server.sent(`POST ${PLANS}/${STALE_PLAN.id}/publish`)).toEqual([]);
+  await confirm(app, 'Publish');
   expect(await screen.findByText(/^This procedure cannot be used any more/)).toBeInTheDocument();
   // The sentence for a person, a team or a type would only repeat it.
   expect(screen.queryByText(/^Something that this plan names/)).not.toBeInTheDocument();
@@ -278,7 +286,7 @@ test('a plan with a conflict is not published silently: another date with a reas
     },
   });
   const app = await openApp(pageOf(DRAFT_PLAN), server);
-  await press(app, 'Publish');
+  await confirm(app, 'Publish');
   await expectAlert('Another plan needs the same asset, person or team at this time.');
   const conflicts = within(await screen.findByRole('table', { name: 'Conflicts with other plans' }));
   expect(conflicts.getByText('Person')).toBeInTheDocument();
@@ -300,7 +308,7 @@ test('a plan with a conflict is not published silently: another date with a reas
     version: 1, reason: 'Can greases the motor at that time.', terms: { ...TERMS, title: 'Clean the pump', startsOn: '2027-01-06' },
   }]);
 
-  await press(app, 'Publish');
+  await confirm(app, 'Publish');
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Publish' })).not.toBeInTheDocument());
   expect(server.sent(publish)).toEqual([{ version: 1 }, { version: 2 }]);
   expect(screen.queryByRole('table', { name: 'Conflicts with other plans' })).not.toBeInTheDocument();
@@ -313,7 +321,7 @@ async function openOtherDate(server: FakeApi) {
     [`POST ${PLANS}/${DRAFT_PLAN.id}/publish`]: () => problem(409, 'maintenance.conflict'),
   });
   const app = await openApp(pageOf(DRAFT_PLAN), server);
-  await press(app, 'Publish');
+  await confirm(app, 'Publish');
   await press(app, 'Choose another date');
   const dialog = within(await screen.findByRole('dialog', { name: 'Choose another date' }));
   await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'Can is away.');
@@ -355,7 +363,7 @@ test('a plan that names somebody who left says how to go on', async () => {
   const app = await openApp(pageOf(DRAFT_PLAN), plans({
     [publish]: () => problem(400, 'validation.failed', { errors: { assigneeId: ['invalid'] } }),
   }));
-  await press(app, 'Publish');
+  await confirm(app, 'Publish');
   expect(await screen.findByText(/^Something that this plan names cannot be used any more/)).toBeInTheDocument();
 });
 
@@ -373,7 +381,7 @@ test('a plan is suspended with a reason and goes on again', async () => {
 
   await app.router.navigate(pageOf(SUSPENDED_PLAN));
   expect(await screen.findByText('The motor is in repair.')).toBeInTheDocument();
-  await press(app, 'Resume');
+  await confirm(app, 'Resume');
   await waitFor(() => expect(server.sent(resume)).toEqual([{ version: 7 }]));
 });
 

@@ -4,11 +4,13 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useTranslation } from 'react-i18next';
 import { isConflict } from '../../api/queries';
+import { ConfirmButton } from '../../shell/ConfirmButton';
+import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
-import { useRefresh, type LocationKind } from './locations';
+import type { LocationKind } from './locations';
 
 export interface LocationValues { kind: LocationKind; parentId: string | null; code: string; name: string; timeZone: string | null }
 
@@ -18,15 +20,18 @@ interface Props {
   kinds?: readonly LocationKind[];
   /** The places where it can be. A new location is added below a given one, and a site is below nothing. */
   parents?: { value: string; label: string }[];
+  /** Whether the values of the form were saved a moment ago. */
+  isSaved?: boolean;
   onSave: (values: LocationValues) => Promise<unknown>;
+  /** Starts again from the current state after another person has changed the location. */
+  onReload?: () => Promise<unknown>;
 }
 
 const FIXED: readonly LocationKind[] = [];
 
 /** The inputs of a new or an existing location. */
-export function LocationForm({ initial, kinds = FIXED, parents, onSave }: Props) {
+export function LocationForm({ initial, kinds = FIXED, parents, isSaved = false, onSave, onReload }: Props) {
   const { t } = useTranslation();
-  const refresh = useRefresh();
   const isSite = initial.kind === 'Facility';
   const form = useForm({
     initial: { kind: initial.kind, parentId: initial.parentId ?? '', code: initial.code, name: initial.name, timeZone: initial.timeZone ?? '' },
@@ -39,12 +44,17 @@ export function LocationForm({ initial, kinds = FIXED, parents, onSave }: Props)
       timeZone: values.timeZone || null,
     }),
   });
-  const reload = <Button label={t('common.reload')} onClick={() => void refresh()} />;
   return (
     <form {...form.formProps}>
       <UnsavedChanges isUnsaved={form.isUnsaved} />
       <VStack gap={6}>
-        <ProblemBanner error={form.error} endContent={isConflict(form.error) ? reload : undefined} />
+        {isSaved && !form.isUnsaved && !form.isPending && <Done text={t('common.saved')} />}
+        <ProblemBanner
+          error={form.error}
+          endContent={onReload && isConflict(form.error)
+            ? <ConfirmButton label={t('common.reload')} question={t('unsaved.text')} onConfirm={onReload} />
+            : undefined}
+        />
         <SettingsGroup title={t('locations.details')} help={t('locations.detailsHelp')}>
           {kinds.length > 1 && (
             <Selector

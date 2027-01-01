@@ -120,7 +120,7 @@ export default function CalendarPage() {
   };
   // The numbers show all categories and states, also while the board shows only some of them.
   const counts = usePeriodCounts({ ...filter, category: null, status: null });
-  const { data: tree } = useLocationTree();
+  const { data: tree, error: treeError } = useLocationTree();
   const sites = (tree ?? []).filter(({ id, kind }) => kind === 'Facility' && isAllowedIn(account, 'ManageWorkOrders', id));
   const found = [...new Map((counts.data ?? []).map((one) => [one.category.id, one.category])).values()];
   // Other days can have no period of the chosen category. It still filters, so it must stay in the choice.
@@ -189,7 +189,7 @@ export default function CalendarPage() {
           {view === 'month' ? month : t('maintenance.range', { from: write(filter.from), to: write(filter.to) })}
         </Heading>
         {view === 'list' ? <List address={address} filter={filter} range={range} /> : <Boards view={view} day={day} filter={filter} />}
-        <ProblemBanner error={counts.error} />
+        <ProblemBanner error={counts.error ?? treeError} />
         {counts.data && counts.data.length > 0 && (
           <PeriodCounts
             counts={counts.data}

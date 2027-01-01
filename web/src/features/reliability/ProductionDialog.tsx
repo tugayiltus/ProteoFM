@@ -10,6 +10,7 @@ import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useForm } from '../../shell/useForm';
 import { clockTime, latestClearTime } from '../../shell/zonedTime';
 import { useOrgId } from '../assets/assets';
+import { refused, useWrongEntries } from '../maintenance/schedule';
 import { SiteTimeInput } from './SiteTimeInput';
 import { useSendReliability } from './reliability';
 import { useSiteTimes } from './siteTimes';
@@ -34,11 +35,17 @@ export function ProductionDialog({ assetId, assetName, timeZone, onClose }: {
   const { send, refresh } = useSendReliability();
   const [now] = useState(() => clockTime(latestClearTime(Date.now(), timeZone), timeZone));
   const times = useSiteTimes<'startedAt' | 'endedAt'>(timeZone);
+  const wrong = useWrongEntries();
   const zone = t('workOrders.dueHelp', { zone: timeZone });
   const form = useForm({
     initial: { startedAt: now, endedAt: now, plannedMinutes: '', produced: '', good: '', idealPerHour: '', unit: '' },
     required: ['startedAt', 'endedAt', 'unit'],
     submit: async (values) => {
+      const unread = wrong.names();
+      if (unread.length > 0) {
+        throw refused(Object.fromEntries(unread.map((name) => [name, ['invalid']])));
+      }
+
       const { startedAt, endedAt } = times.read({ startedAt: values.startedAt, endedAt: values.endedAt });
       const body = {
         startedAt: startedAt ?? '', endedAt: endedAt ?? '', plannedMinutes: amountOf(values.plannedMinutes), produced: amountOf(values.produced),
@@ -80,8 +87,7 @@ export function ProductionDialog({ assetId, assetName, timeZone, onClose }: {
                 label={t(`production.${label}`)}
                 value={value === '' ? null : Number(value)}
                 onChange={(next) => onChange(next?.toString() ?? '')}
-                // The field keeps a text that is no number to itself. The value before it must not be sent then.
-                onEntryErrorChange={(error) => error !== null && onChange('')}
+                onEntryErrorChange={wrong.watch(name)}
                 min={0}
                 isIntegerOnly={isWhole}
                 step={null}

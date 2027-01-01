@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { isConflict } from '../../api/queries';
 import { isAllowedIn } from '../../api/session';
+import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
@@ -46,7 +47,8 @@ interface Props {
   /** The asset that a new plan starts with. */
   asset?: { id: string; code: string; name: string; facilityId: string; isSample: boolean } | null;
   onSave: (assetId: string, terms: PlanTerms, reason: string | null) => Promise<unknown>;
-  onReload?: () => void;
+  /** Starts again from the current state after another person has changed it. */
+  onReload?: () => Promise<unknown>;
 }
 
 /** A new plan, or the next version of an existing one. Nothing counts before it is published. */
@@ -63,9 +65,11 @@ export function PlanForm({ tree, edited, asset: firstAsset = null, onSave, onRel
   const [category, setCategory] = useState(entryOf(start?.category));
   const [type, setType] = useState<Entry | null>(start ? { id: start.workType.id, label: typeName(t, start.workType) } : null);
   const [procedure, setProcedure] = useState<Entry | null>(start?.procedure ? { id: start.procedure.id, label: procedureLabel(start.procedure) } : null);
+  const [reset, setReset] = useState<string[]>([]);
   const [preview, setPreview] = useState<{ values: object; answer: PlanPreview } | null>(null);
   // Two buttons send the same form. The one that was pressed says what happens with it.
   const isPreview = useRef(false);
+  const [isPreviewing, setIsPreviewing] = useState(false);
   const entries = useWrongEntries();
   const { watch } = entries;
 
@@ -130,6 +134,13 @@ export function PlanForm({ tree, edited, asset: firstAsset = null, onSave, onRel
   const sites = tree.filter(({ id, kind, isActive }) => kind === 'Facility' && isActive && isAllowedIn(account, 'ManageWorkOrders', id));
   // Asset and people belong to the site, and its clocks count.
   const changeSite = (value: string) => {
+    setReset([
+      ...(asset ? [t('requests.asset')] : []),
+      ...(target.person ? [t('approvals.person')] : []),
+      ...(target.team ? [t('approvals.team')] : []),
+      ...(target.department ? [t('departments.department')] : []),
+      ...(site && form.values.timeZone !== zoneOf(value) ? [t('field.timeZone')] : []),
+    ]);
     form.set('facilityId', value);
     form.set('timeZone', zoneOf(value));
     form.set('assetId', '');
@@ -141,11 +152,6 @@ export function PlanForm({ tree, edited, asset: firstAsset = null, onSave, onRel
   return (
     <>
       <UnsavedChanges isUnsaved={form.isUnsaved} />
-      <ProblemBanner
-        error={form.error}
-        endContent={onReload && isConflict(form.error) ? <Button label={t('common.reload')} onClick={onReload} /> : undefined}
-      />
-      <Unconfirmed error={form.error} />
       <form {...form.formProps}>
         <VStack gap={6}>
           <SettingsGroup title={t('requests.where')} help={t(edited ? 'maintenance.assetStays' : 'maintenance.whereHelp')}>
@@ -157,6 +163,7 @@ export function PlanForm({ tree, edited, asset: firstAsset = null, onSave, onRel
                 placeholder={t('common.choose')}
                 options={sites.map((item) => namedOption(t, item))}
                 onChange={changeSite}
+                description={reset.length > 0 ? t('assets.resetWithSite', { fields: reset.join(', ') }) : undefined}
                 hasSearch
               />
             )}
@@ -237,22 +244,31 @@ export function PlanForm({ tree, edited, asset: firstAsset = null, onSave, onRel
               <TextArea {...form.field('reason')} label={t('approvals.reason')} />
             </SettingsGroup>
           )}
+          <ProblemBanner
+            error={form.error}
+            endContent={onReload && isConflict(form.error)
+              ? <ConfirmButton label={t('common.reload')} question={t('unsaved.text')} onConfirm={onReload} />
+              : undefined}
+          />
+          <Unconfirmed error={form.error} />
           <HStack gap={2} wrap="wrap">
             <Button
               type="submit"
               variant="primary"
               label={t('maintenance.save')}
-              isLoading={form.isPending}
+              isLoading={form.isPending && !isPreviewing}
               onClick={() => {
                 isPreview.current = false;
+                setIsPreviewing(false);
               }}
             />
             <Button
               type="submit"
               label={t('maintenance.showPreview')}
-              isLoading={form.isPending}
+              isLoading={form.isPending && isPreviewing}
               onClick={() => {
                 isPreview.current = true;
+                setIsPreviewing(true);
               }}
             />
           </HStack>

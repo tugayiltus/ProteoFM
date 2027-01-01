@@ -77,7 +77,7 @@ async function enterTime(user: User, dialog: Dialog, name: RegExp, time: string)
   await user.tab();
 }
 
-const save = (user: User, dialog: Dialog) => user.click(dialog.getByRole('button', { name: 'Save' }));
+const save = (user: User, dialog: Dialog, name = 'Save') => user.click(dialog.getByRole('button', { name }));
 
 afterEach(() => {
   vi.useRealTimers();
@@ -147,7 +147,7 @@ test('the downtimes stay in reach when the figures cannot be read', async () => 
   await user.click(menu.getByRole('menuitem', entry('End the downtime')));
   const end = await dialogOf('End the downtime');
   await enterTime(user, end, /^Ran again at time/, '11:15 AM');
-  await save(user, end);
+  await save(user, end, 'End the downtime');
   await waitFor(() => expect(server.sent(END)).toEqual([expect.objectContaining({ endedAt: '2027-01-04T08:15:00.000Z' })]));
 
   await user.click(await screen.findByRole('button', { name: 'Record a downtime' }));
@@ -193,7 +193,7 @@ test('a downtime that goes on is ended with the version that the person saw', as
   const dialog = await dialogOf('End the downtime');
   await enterTime(user, dialog, /^Ran again at time/, '11:15 AM');
   await user.type(dialog.getByRole('textbox', { name: /^Root cause/ }), 'Worn seal');
-  await save(user, dialog);
+  await save(user, dialog, 'End the downtime');
   await waitFor(() => expect(server.sent(END)).toEqual([{
     version: 1, endedAt: '2027-01-04T08:15:00.000Z', failureModeId: SEAL_LEAK.id, effect: STANDING.values.effect, rootCause: 'Worn seal',
   }]));
@@ -206,7 +206,7 @@ test('a downtime is not ended while its end cannot be read', async () => {
   await user.click((await menuOf(user, STANDING.values.reason)).getByRole('menuitem', entry('End the downtime')));
   const dialog = await dialogOf('End the downtime');
   await enterNoTime(user, dialog.getByRole('textbox', { name: /^Ran again at time/ }));
-  await save(user, dialog);
+  await save(user, dialog, 'End the downtime');
   await expectUnreadRefused();
   expect(server.sent(END)).toEqual([]);
 });
@@ -258,7 +258,9 @@ test('the operating state shows its start, source and reason, and a change sends
   const { user } = await openApp(`/assets/${BOOSTER.id}`, server);
   expect(await screen.findByText(/^Since .* · Told by somebody$/)).toBeInTheDocument();
   expect(screen.getByText('Belt broke')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Downtimes' })).toHaveAttribute('href', PAGE);
+  const more = screen.getByRole('button', { name: `Actions for ${BOOSTER.name}` });
+  await user.click(more);
+  expect(listOf(more).getByRole('menuitem', { name: 'Downtimes', hidden: true })).toHaveAttribute('href', PAGE);
 
   const page = within(document.body);
   await chooseIn(user, page, /^Operating status/, 'Running');

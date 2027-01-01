@@ -32,20 +32,22 @@ export function PreviewTable({ preview, isOld }: { preview: PlanPreview; isOld: 
         <MetadataListItem label={t('maintenance.maintainer')}><Maintainer of={maintainer} /></MetadataListItem>
       </MetadataList>
       {periods.length === 0 && <Text>{t('maintenance.noPeriods')}</Text>}
-      <Table<PlanPreview['periods'][number] & Record<string, unknown>>
-        aria-label={t('maintenance.preview')}
-        idKey="periodOn"
-        data={periods}
-        columns={[
-          {
-            key: 'periodOn', header: t('maintenance.period'), width: proportional(1, { minWidth: CELL_WIDTH }),
-            renderCell: ({ periodOn }) => <Text>{day(periodOn)}</Text>,
-          },
-          { key: 'startsAt', header: t('maintenance.start'), width: proportional(1, { minWidth: CELL_WIDTH }), renderCell: ({ startsAt }) => time(startsAt) },
-          { key: 'endsAt', header: t('maintenance.end'), width: proportional(1, { minWidth: CELL_WIDTH }), renderCell: ({ endsAt }) => time(endsAt) },
-          { key: 'workAt', header: t('maintenance.workAt'), width: proportional(1, { minWidth: CELL_WIDTH }), renderCell: ({ workAt }) => time(workAt) },
-        ]}
-      />
+      {periods.length > 0 && (
+        <Table<PlanPreview['periods'][number] & Record<string, unknown>>
+          aria-label={t('maintenance.preview')}
+          idKey="periodOn"
+          data={periods}
+          columns={[
+            {
+              key: 'periodOn', header: t('maintenance.period'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              renderCell: ({ periodOn }) => <Text>{day(periodOn)}</Text>,
+            },
+            { key: 'startsAt', header: t('maintenance.start'), width: proportional(1, { minWidth: CELL_WIDTH }), renderCell: ({ startsAt }) => time(startsAt) },
+            { key: 'endsAt', header: t('maintenance.end'), width: proportional(1, { minWidth: CELL_WIDTH }), renderCell: ({ endsAt }) => time(endsAt) },
+            { key: 'workAt', header: t('maintenance.workAt'), width: proportional(1, { minWidth: CELL_WIDTH }), renderCell: ({ workAt }) => time(workAt) },
+          ]}
+        />
+      )}
     </VStack>
   );
 }
