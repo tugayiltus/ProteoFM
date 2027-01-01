@@ -201,7 +201,7 @@ for (const [size, screen] of [['a phone', NARROW_SCREEN], ['a wide screen', { wi
     await quantity.fill('10');
     await quantity.press('Tab');
 
-    await expect(page.getByRole('heading', { level: 3 })).toHaveText([/^1\. Transfer 6 .* from Service van$/, /^2\. Buy 3 /]);
+    await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Who needs how many?', /^1\. Transfer 6 .* from Service van$/, /^2\. Buy 3 /]);
     await expectUsable(page);
     const opener = page.getByRole('button', { name: /^Transfer from Service van · BOX/ });
     await press(page, opener);
@@ -232,7 +232,7 @@ for (const [size, screen] of [['a phone', NARROW_SCREEN], ['a wide screen', { wi
     await expect.poll(() => api.asked(`GET ${PARTS}`).at(-1)).toContain('search=SEAL');
     await page.getByRole('option', { name: /^SEAL-25/ }).click();
     // The field gives the focus to the chosen entry one frame later.
-    await expect(dialog.getByRole('button', { name: /^SEAL-25/ })).toBeFocused();
+    await expect(dialog.getByRole('button', { name: /^Part.*SEAL-25/ })).toBeFocused();
     await choose(page, dialog.getByRole('button', { name: /^Bin/ }), SHELF.code);
     await dialog.getByRole('spinbutton', { name: /^Quantity/ }).fill('7');
     await expectUsable(page);
