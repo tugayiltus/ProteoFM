@@ -29,7 +29,7 @@ test('on a phone the list leads to the work, with the keyboard only', async ({ p
   const api = listWork(server(), () => JOB);
   await open(page, '/field/my-jobs', api);
   await expectUsable(page);
-  await page.getByRole('list', { name: 'My jobs' }).getByRole('link').focus();
+  await page.getByRole('group', { name: 'My jobs' }).getByRole('link').focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(PAGE);
   await expect(page.getByRole('heading', { level: 1, name: JOB.title })).toBeFocused();
@@ -146,7 +146,7 @@ test('a phone without a connection says so instead of loading for ever', async (
   // Both pages are loaded before the connection breaks, but not the other work.
   await open(page, PAGE, server());
   await page.getByRole('link', { name: 'All my jobs' }).click();
-  const other = page.getByRole('list', { name: 'My jobs' }).getByRole('link').first();
+  const other = page.getByRole('group', { name: 'My jobs' }).getByRole('link').first();
   await expect(other).toBeVisible();
   await page.route('**/api/v1/**', (route) => route.abort('internetdisconnected'));
   await context.setOffline(true);
@@ -169,7 +169,7 @@ test.describe('with a mobile browser', () => {
       [`GET ${path}`]: () => job, [`POST ${path}/start`]: move('InProgress'), [`POST ${path}/hold`]: move('OnHold'),
     });
     await open(page, '/field/my-jobs', api);
-    await page.getByRole('list', { name: 'My jobs' }).getByRole('link').tap();
+    await page.getByRole('group', { name: 'My jobs' }).getByRole('link').tap();
     await expect(page).toHaveURL(PAGE);
 
     await page.getByRole('button', { name: 'Start the work' }).tap();

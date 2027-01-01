@@ -16,7 +16,11 @@ const FIGURES = [
 ] as const;
 
 /** What needs somebody now, at the chosen site, for the chosen team and type. Each figure opens exactly the work that it has counted. */
-export function WorkFigures({ filter: { site, team, type, measure }, view }: { filter: WorkFilter; view: string | null }) {
+export function WorkFigures({ filter, view = null }: {
+  filter?: Partial<Pick<WorkFilter, 'site' | 'team' | 'type' | 'measure'>>;
+  view?: string | null;
+}) {
+  const { site = null, team = null, type = null, measure = null } = filter ?? {};
   const { t } = useTranslation();
   const { count } = useAmounts();
   const orgId = useOrgId();

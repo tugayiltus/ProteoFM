@@ -14,7 +14,7 @@ const KEEPS_WIDTH = { flexShrink: 0 };
  * The page of one record: what happens with it on the left and its facts on the right. Nothing is set here, so the groups inside have
  * their title above their content. On a narrower screen the facts come first and what is rarely needed comes last.
  */
-export function DetailColumns({ facts, rest, children }: { facts: ReactNode; rest?: ReactNode; children: ReactNode }) {
+export function DetailColumns({ facts, rest, children }: { facts?: ReactNode; rest?: ReactNode; children: ReactNode }) {
   const isWide = useMediaQuery(WIDE_SCREEN);
   return (
     <StackedGroups value>

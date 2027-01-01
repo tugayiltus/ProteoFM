@@ -96,7 +96,7 @@ test('the list asks only for the own unfinished work and puts the most urgent fi
   } });
   await openApp('/field/my-jobs', server);
 
-  const list = within(await screen.findByRole('list', { name: 'My jobs' }));
+  const list = within(await screen.findByRole('group', { name: 'My jobs' }));
   expect(list.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(
     ['urgent', 'sooner', 'later', 'undated'].map((id) => `/field/my-jobs/${id}`),
   );
@@ -116,12 +116,27 @@ test('the server decides which work is late, also for work that waits for a revi
   } });
   await openApp('/field/my-jobs', server);
 
-  const list = within(await screen.findByRole('list', { name: 'My jobs' }));
+  const list = within(await screen.findByRole('group', { name: 'My jobs' }));
   const rowOf = (title: string) => list.getAllByRole('listitem').find((row) => within(row).queryByText(title))?.textContent;
   expect(rowOf('Handed in')).toContain('Overdue since');
   // The clock of this work stopped before its target. Only the server knows that.
   expect(rowOf('Standing still')).not.toContain('Overdue since');
   expect(list.getAllByText(/^Overdue since/)).toHaveLength(1);
+});
+
+test('the list puts what runs, what is late and what is due today above the rest', async () => {
+  const job = { ...workItem(JOB), dueAt: null, status: 'Assigned' as const };
+  const mine = [{ ...job, id: 'rest' }, { ...job, id: 'today', dueAt: new Date().toISOString() }, { ...job, id: 'late' }, { ...job, id: 'running', status: 'InProgress' as const }];
+  const server = field(JOB);
+  server.on({ [LIST]: () => {
+    const query = new URLSearchParams(server.asked(LIST).at(-1));
+    return items(query.has('measure') ? mine.slice(2, 3) : mine.filter((item) => item.status === query.get('status')));
+  } });
+  await openApp('/field/my-jobs', server);
+
+  const group = within(await screen.findByRole('group', { name: 'My jobs' }));
+  expect(group.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)).toEqual(['In progress', 'Overdue', 'Due today', 'Other work']);
+  expect(group.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['running', 'late', 'today', 'rest'].map((id) => `/field/my-jobs/${id}`));
 });
 
 test('without work the list says so', async () => {
