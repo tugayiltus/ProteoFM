@@ -7,6 +7,7 @@ using ProteoFM.Modules.Identity;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>Which asset the words mean, what is known about it, and who could do the work (A22, A29).</summary>
+[Collection(nameof(RunsAlone))]
 public sealed class SuggestionAssetTests(DatabaseFixture database, StorageFixture storage, MailFixture mail)
     : SuggestionTestBase(database, storage, mail), IClassFixture<StorageFixture>, IClassFixture<MailFixture>
 {

@@ -52,7 +52,10 @@ public abstract class AssistanceTestBase(DatabaseFixture database, MailFixture m
             },
             changes);
 
-    /// <summary>Hands every event of this moment to the worker, also those that wait for a new try.</summary>
+    /// <summary>
+    /// Hands every event of this moment to the worker, also those that wait for a new try. The events of every organization
+    /// are taken, so the class of the test runs alone.
+    /// </summary>
     protected async Task DeliverAsync(int rounds = 1)
     {
         var services = new ServiceCollection()
