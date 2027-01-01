@@ -25872,6 +25872,13 @@ export interface operations {
                     "application/json": components["schemas"]["TranscriptItem"];
                 };
             };
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     GetUserPreferences: {
