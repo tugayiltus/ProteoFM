@@ -277,7 +277,13 @@
     "profileHint": "Set your name, language and time zone.",
     "securityHint": "Change your password and turn on two-step sign-in.",
     "authenticationHint": "Connect the organization to its own directory or identity provider.",
-    "organizationHint": "Set the name, logo, language and time zone of the organization."
+    "organizationHint": "Set the name, logo, language and time zone of the organization.",
+    "tasks": "What you can do",
+    "newRequestHint": "Report a fault or ask for a service.",
+    "requestsHint": "See how far your requests are.",
+    "myJobsHint": "The work that is assigned to you.",
+    "approvalsHint": "Requests that wait for a decision.",
+    "notificationsHint": "What has changed since your last visit."
   },
   "menu": {
     "title": "Menu"
@@ -820,7 +826,10 @@
     "knownIntro": "Your email address is confirmed. You can send your request now.",
     "Withdrawn": "Withdrawn",
     "mailLimit": "The links send no emails at the moment, because a new organization may write to only a few addresses in its first days. Withdraw a link that strangers use.",
-    "phoneHelp": "You can leave this empty. Whoever decides sees the number with your request."
+    "phoneHelp": "You can leave this empty. Whoever decides sees the number with your request.",
+    "copyAddress": "Copy the address",
+    "addressCopied": "The address is copied.",
+    "addressNotCopied": "The browser did not allow copying. Select the address in the field and copy it by hand."
   },
   "guests": {
     "title": "Send a request",
@@ -855,7 +864,8 @@
     "days_other": "{{count}} days",
     "labelHelp": "Print the QR code and put it up at the place. Its requests go to the approvals like all others.",
     "actions": "Actions for the link to {{place}}",
-    "revokeQuestion": "The link and its QR code stop working at once. Requests that were already sent go on, and their guests can still see the state."
+    "revokeQuestion": "The link and its QR code stop working at once. Requests that were already sent go on, and their guests can still see the state.",
+    "anotherQuestion": "This address is shown only here. Without it you cannot see the state of your request. Go on without keeping it?"
   },
   "onboarding": {
     "registerTitle": "Open an organization",
@@ -1786,7 +1796,8 @@
     "publishQuestion": "A published version cannot be changed or deleted any more.",
     "delete": "Delete",
     "deleteTitle": "Delete the draft of {{name}}?",
-    "deleteQuestion": "The draft is gone for good. Published versions stay."
+    "deleteQuestion": "The draft is gone for good. Published versions stay.",
+    "copyMonday": "Copy Monday to the days until Friday"
   },
   "policies": {
     "title": "Service targets",
@@ -1808,7 +1819,8 @@
     "none": "There are no targets yet.",
     "noneHelp": "Work has no computed due date until targets are published.",
     "calendarFirst": "Publish working hours first.",
-    "publishQuestion": "New work follows these targets from now on. Work that is already running keeps its own. A published version cannot be changed or deleted any more."
+    "publishQuestion": "New work follows these targets from now on. Work that is already running keeps its own. A published version cannot be changed or deleted any more.",
+    "durationHelp": "Hours and minutes, such as 4:30."
   },
   "escalations": {
     "title": "Escalations",
@@ -2004,7 +2016,10 @@
     "stepReads": "The people who handle requests read this.",
     "ruleTarget": "If you choose nobody here, the work goes to the target of the rule.",
     "rule": "Rule",
-    "ruleOf": "{{name}} (version {{number}})"
+    "ruleOf": "{{name}} (version {{number}})",
+    "lapsed": "“{{name}}” does not wait here any more. Somebody has decided or changed it meanwhile.",
+    "show": "Show",
+    "showOn": "Show {{name}}"
   },
   "workStatus": {
     "PendingApproval": "Waiting for a decision",
@@ -2159,7 +2174,14 @@
     "permitsRequired": "Work permit required",
     "permitsKept": "Work permit still required after the change",
     "permitsLifted": "Work permit no longer required",
-    "postpone": "Postpone the work"
+    "postpone": "Postpone the work",
+    "replacesTarget_one": "Choose a person, a team or a department. The choice replaces the person, team and department of {{count}} record.",
+    "replacesTarget_other": "Choose a person, a team or a department. The choice replaces the person, team and department of {{count}} records.",
+    "unassign": "Remove the assignment",
+    "unassignQuestion_one": "Person, team and department are removed from {{count}} record. The work is open again, and a running time stops.",
+    "unassignQuestion_other": "Person, team and department are removed from {{count}} records. The work is open again, and running times stop.",
+    "reloadQuestion": "The current version replaces what you have entered on this page.",
+    "teamOrDepartment": "Work waits with a team or with a department. Choosing one clears the other."
   },
   "fieldWork": {
     "title": "My jobs",
@@ -2360,7 +2382,10 @@
       "WorkPermitSubmitted": "A work permit waits for your decision",
       "WorkPermitDecided": "Your work permit was decided",
       "WorkPermitEnded": "A work permit counts no more, so the work has to rest"
-    }
+    },
+    "allRead": "All notifications are marked as read.",
+    "noneUnread": "You have no unread notifications.",
+    "linkAt": "{{what}}, {{time}}"
   },
   "preferences": {
     "title": "Notification settings",
@@ -4469,7 +4494,10 @@
     "previewHelp": "This is the saved draft as the chosen person would see it. Nothing is sent or stored.",
     "isOffered": "With this choice the portal offers the service.",
     "isNotOffered": "With this choice the portal does not offer the service.",
-    "check": "Check the answers"
+    "check": "Check the answers",
+    "limits": "From {{least}} to {{most}}.",
+    "noFacilities": "There is no place to try it at",
+    "noFacilitiesHelp": "Create a site first. Then you can see here what a person gets there."
   },
   "trial": {
     "title": "Free trial",
@@ -6038,7 +6066,12 @@
     "record": "Record sound",
     "listen": "Listen to {{name}}",
     "stopListening": "Stop playing {{name}}",
-    "cannotPlay": "The sound did not start. Try again, or use another browser."
+    "cannotPlay": "The sound did not start. Try again, or use another browser.",
+    "clearSearch": "Clear the search",
+    "fileLoading": "A file is still being added. You can send the message after that.",
+    "recordingWaits": "Your recording is not part of the message yet. Add it or throw it away before you send.",
+    "throwAwayQuestion": "The message and its files are lost. Remove it?",
+    "throwAwayUnconfirmed": "The message may have arrived all the same. Remove it from this page?"
   },
   "workColumn": {
     "New": "New",
@@ -6862,7 +6895,8 @@
         "description": "What has to be done",
         "descriptionHelp": "The number and the title of the first work come before it. Place, asset and category stay the same.",
         "priority": "Priority of the new work",
-        "days": "Days until it is due"
+        "days": "Days until it is due",
+        "daysUnit": "days"
       },
       "draft": "Draft",
       "try": "Try the draft",
@@ -6902,7 +6936,8 @@
         "work_order_wrong_target": "The team, person, place or kind of work does not fit any more.",
         "work_type_grant_not_allowed": "The person who published the rule may not see this kind of work.",
         "unknown": "The server did not allow it."
-      }
+      },
+      "unreadName": "The name could not be read"
     },
     "roles": {
       "help": "An own role is a part of the permissions under a name of your own. The roles of the app stay as they are. Give own roles on the Roles page.",
@@ -6974,7 +7009,8 @@
       "change": "Change names",
       "changeFor": "Change names of {{name}}",
       "editTitle": "Names of the state {{name}}",
-      "editHelp": "An empty language shows the name of the app."
+      "editHelp": "An empty language shows the name of the app.",
+      "appName": "Name of the app"
     }
   },
   "translations": {
@@ -7083,7 +7119,8 @@
       "description": "Description",
       "instructions": "Instructions",
       "note": "Note"
-    }
+    },
+    "reloadQuestion": "The current version replaces what you have changed here and not saved."
   },
   "assistance": {
     "title": "Machine help",

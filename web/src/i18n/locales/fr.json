@@ -277,7 +277,13 @@
     "profileHint": "Réglez votre nom, votre langue et votre fuseau horaire.",
     "securityHint": "Changez votre mot de passe et activez la connexion en deux étapes.",
     "authenticationHint": "Reliez l’organisation à son annuaire ou à son fournisseur d’identité.",
-    "organizationHint": "Définissez le nom, le logo, la langue et le fuseau horaire de l’organisation."
+    "organizationHint": "Définissez le nom, le logo, la langue et le fuseau horaire de l’organisation.",
+    "tasks": "Ce que vous pouvez faire",
+    "newRequestHint": "Signalez une panne ou demandez un service.",
+    "requestsHint": "Voyez où en sont vos demandes.",
+    "myJobsHint": "Le travail qui vous est attribué.",
+    "approvalsHint": "Les demandes qui attendent une décision.",
+    "notificationsHint": "Ce qui a changé depuis votre dernière visite."
   },
   "menu": {
     "title": "Menu"
@@ -826,7 +832,10 @@
     "knownIntro": "Votre adresse e-mail est confirmée. Vous pouvez maintenant envoyer votre demande.",
     "Withdrawn": "Retirée",
     "mailLimit": "Les liens n’envoient pas d’e-mails en ce moment, car une nouvelle organisation ne peut écrire qu’à peu d’adresses pendant ses premiers jours. Retirez un lien utilisé par des inconnus.",
-    "phoneHelp": "Vous pouvez laisser ce champ vide. La personne qui décide voit le numéro avec votre demande."
+    "phoneHelp": "Vous pouvez laisser ce champ vide. La personne qui décide voit le numéro avec votre demande.",
+    "copyAddress": "Copier l’adresse",
+    "addressCopied": "L’adresse est copiée.",
+    "addressNotCopied": "Le navigateur n’a pas autorisé la copie. Sélectionnez l’adresse dans le champ et copiez-la à la main."
   },
   "guests": {
     "title": "Envoyer une demande",
@@ -862,7 +871,8 @@
     "days_other": "{{count}} jours",
     "labelHelp": "Imprimez le code QR et affichez-le sur place. Ses demandes passent par l’approbation comme toutes les autres.",
     "actions": "Actions pour le lien vers {{place}}",
-    "revokeQuestion": "Le lien et son code QR cessent aussitôt de fonctionner. Les demandes déjà envoyées continuent, et leurs invités peuvent toujours voir l’état."
+    "revokeQuestion": "Le lien et son code QR cessent aussitôt de fonctionner. Les demandes déjà envoyées continuent, et leurs invités peuvent toujours voir l’état.",
+    "anotherQuestion": "Cette adresse n’est affichée qu’ici. Sans elle, vous ne pouvez pas voir l’état de votre demande. Continuer sans la garder ?"
   },
   "onboarding": {
     "registerTitle": "Ouvrir une organisation",
@@ -1799,7 +1809,8 @@
     "publishQuestion": "Une version publiée ne peut plus être modifiée ni supprimée.",
     "delete": "Supprimer",
     "deleteTitle": "Supprimer le brouillon de {{name}} ?",
-    "deleteQuestion": "Le brouillon disparaît définitivement. Les versions publiées restent."
+    "deleteQuestion": "Le brouillon disparaît définitivement. Les versions publiées restent.",
+    "copyMonday": "Copier le lundi sur les jours jusqu’au vendredi"
   },
   "policies": {
     "title": "Délais cibles",
@@ -1821,7 +1832,8 @@
     "none": "Il n’y a pas encore de délais.",
     "noneHelp": "Le travail n’a pas d’échéance calculée tant que des délais ne sont pas publiés.",
     "calendarFirst": "Publiez d’abord des heures de travail.",
-    "publishQuestion": "Les nouveaux travaux suivent ces délais dès maintenant. Les travaux en cours gardent les leurs. Une version publiée ne peut plus être modifiée ni supprimée."
+    "publishQuestion": "Les nouveaux travaux suivent ces délais dès maintenant. Les travaux en cours gardent les leurs. Une version publiée ne peut plus être modifiée ni supprimée.",
+    "durationHelp": "Heures et minutes, par exemple 4:30."
   },
   "escalations": {
     "title": "Escalades",
@@ -2019,7 +2031,10 @@
     "stepReads": "Les personnes qui traitent les demandes le lisent.",
     "ruleTarget": "Si vous ne choisissez personne ici, le travail va à la cible de la règle.",
     "rule": "Règle",
-    "ruleOf": "{{name}} (version {{number}})"
+    "ruleOf": "{{name}} (version {{number}})",
+    "lapsed": "« {{name}} » n’attend plus ici. Entre-temps, quelqu’un a décidé ou modifié la demande.",
+    "show": "Afficher",
+    "showOn": "Afficher {{name}}"
   },
   "workStatus": {
     "PendingApproval": "En attente de décision",
@@ -2177,7 +2192,16 @@
     "permitsRequired": "Permis de travail exigé",
     "permitsKept": "Permis de travail toujours exigé après la modification",
     "permitsLifted": "Permis de travail plus exigé",
-    "postpone": "Reporter le travail"
+    "postpone": "Reporter le travail",
+    "replacesTarget_one": "Choisissez une personne, une équipe ou un service. Ce choix remplace la personne, l’équipe et le service de {{count}} enregistrement.",
+    "replacesTarget_many": "Choisissez une personne, une équipe ou un service. Ce choix remplace la personne, l’équipe et le service de {{count}} enregistrements.",
+    "replacesTarget_other": "Choisissez une personne, une équipe ou un service. Ce choix remplace la personne, l’équipe et le service de {{count}} enregistrements.",
+    "unassign": "Retirer l’attribution",
+    "unassignQuestion_one": "La personne, l’équipe et le service sont retirés de {{count}} enregistrement. Le travail est de nouveau ouvert et un temps en cours s’arrête.",
+    "unassignQuestion_many": "La personne, l’équipe et le service sont retirés de {{count}} enregistrements. Le travail est de nouveau ouvert et les temps en cours s’arrêtent.",
+    "unassignQuestion_other": "La personne, l’équipe et le service sont retirés de {{count}} enregistrements. Le travail est de nouveau ouvert et les temps en cours s’arrêtent.",
+    "reloadQuestion": "La version actuelle remplace ce que vous avez saisi sur cette page.",
+    "teamOrDepartment": "Le travail attend dans une équipe ou dans un service. Choisir l’un efface l’autre."
   },
   "fieldWork": {
     "title": "Mes travaux",
@@ -2383,7 +2407,10 @@
       "WorkPermitSubmitted": "Un permis de travail attend votre décision",
       "WorkPermitDecided": "Une décision a été prise sur votre permis de travail",
       "WorkPermitEnded": "Un permis de travail n’est plus valable, le travail doit donc s’arrêter"
-    }
+    },
+    "allRead": "Toutes les notifications sont marquées comme lues.",
+    "noneUnread": "Vous n’avez aucune notification non lue.",
+    "linkAt": "{{what}}, {{time}}"
   },
   "preferences": {
     "title": "Réglages des notifications",
@@ -4524,7 +4551,10 @@
     "previewHelp": "Voici le brouillon enregistré tel que la personne choisie le verrait. Rien n’est envoyé ni conservé.",
     "isOffered": "Avec ce choix, le portail propose le service.",
     "isNotOffered": "Avec ce choix, le portail ne propose pas le service.",
-    "check": "Vérifier les réponses"
+    "check": "Vérifier les réponses",
+    "limits": "De {{least}} à {{most}}.",
+    "noFacilities": "Il n’y a aucun lieu pour l’essayer",
+    "noFacilitiesHelp": "Créez d’abord un site. Vous verrez ensuite ici ce qu’une personne y obtient."
   },
   "trial": {
     "title": "Essai gratuit",
@@ -6119,7 +6149,12 @@
     "record": "Enregistrer un son",
     "listen": "Écouter {{name}}",
     "stopListening": "Arrêter {{name}}",
-    "cannotPlay": "Le son n’a pas démarré. Réessayez ou utilisez un autre navigateur."
+    "cannotPlay": "Le son n’a pas démarré. Réessayez ou utilisez un autre navigateur.",
+    "clearSearch": "Effacer la recherche",
+    "fileLoading": "Un fichier est encore en cours d’ajout. Vous pourrez ensuite envoyer le message.",
+    "recordingWaits": "Votre enregistrement ne fait pas encore partie du message. Ajoutez-le ou supprimez-le avant l’envoi.",
+    "throwAwayQuestion": "Le message et ses fichiers seront perdus. Le retirer ?",
+    "throwAwayUnconfirmed": "Le message est peut-être arrivé malgré tout. Le retirer de cette page ?"
   },
   "workColumn": {
     "New": "Nouveau",
@@ -6951,7 +6986,8 @@
         "description": "Ce qu’il faut faire",
         "descriptionHelp": "Le numéro et le titre du premier travail viennent avant. Le lieu, l’équipement et la catégorie restent les mêmes.",
         "priority": "Priorité du nouveau travail",
-        "days": "Jours avant l’échéance"
+        "days": "Jours avant l’échéance",
+        "daysUnit": "jours"
       },
       "draft": "Brouillon",
       "try": "Essayer le brouillon",
@@ -6993,7 +7029,8 @@
         "work_order_wrong_target": "L’équipe, la personne, le lieu ou le type de travail ne convient plus.",
         "work_type_grant_not_allowed": "La personne qui a publié la règle ne peut pas voir ce type de travail.",
         "unknown": "Le serveur ne l’a pas permis."
-      }
+      },
+      "unreadName": "Le nom n’a pas pu être lu"
     },
     "roles": {
       "help": "Un rôle propre est une partie des droits sous un nom à vous. Les rôles de l’application restent tels quels. Donnez les rôles propres sur la page Rôles.",
@@ -7066,7 +7103,8 @@
       "change": "Modifier les noms",
       "changeFor": "Modifier les noms de {{name}}",
       "editTitle": "Noms de l’état {{name}}",
-      "editHelp": "Une langue vide affiche le nom de l’application."
+      "editHelp": "Une langue vide affiche le nom de l’application.",
+      "appName": "Nom de l’application"
     }
   },
   "translations": {
@@ -7175,7 +7213,8 @@
       "description": "Description",
       "instructions": "Consignes",
       "note": "Remarque"
-    }
+    },
+    "reloadQuestion": "La version actuelle remplace ce que vous avez modifié ici sans l’enregistrer."
   },
   "assistance": {
     "title": "Aide automatique",

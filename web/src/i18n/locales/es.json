@@ -277,7 +277,13 @@
     "profileHint": "Ajuste su nombre, idioma y zona horaria.",
     "securityHint": "Cambie su contraseña y active el acceso en dos pasos.",
     "authenticationHint": "Conecte la organización con su propio directorio o proveedor de identidad.",
-    "organizationHint": "Defina el nombre, el logotipo, el idioma y la zona horaria de la organización."
+    "organizationHint": "Defina el nombre, el logotipo, el idioma y la zona horaria de la organización.",
+    "tasks": "Lo que puede hacer",
+    "newRequestHint": "Comunique una avería o pida un servicio.",
+    "requestsHint": "Vea cómo van sus solicitudes.",
+    "myJobsHint": "El trabajo que tiene asignado.",
+    "approvalsHint": "Las solicitudes que esperan una decisión.",
+    "notificationsHint": "Lo que ha cambiado desde su última visita."
   },
   "menu": {
     "title": "Menú"
@@ -826,7 +832,10 @@
     "knownIntro": "Su correo electrónico está confirmado. Ya puede enviar su solicitud.",
     "Withdrawn": "Retirada",
     "mailLimit": "Los enlaces no envían correos por ahora, porque una organización nueva solo puede escribir a pocas direcciones en sus primeros días. Retire un enlace que usen desconocidos.",
-    "phoneHelp": "Puede dejarlo vacío. Quien decide ve el número con su solicitud."
+    "phoneHelp": "Puede dejarlo vacío. Quien decide ve el número con su solicitud.",
+    "copyAddress": "Copiar la dirección",
+    "addressCopied": "La dirección está copiada.",
+    "addressNotCopied": "El navegador no ha permitido copiar. Seleccione la dirección en el campo y cópiela a mano."
   },
   "guests": {
     "title": "Enviar una solicitud",
@@ -862,7 +871,8 @@
     "days_other": "{{count}} días",
     "labelHelp": "Imprima el código QR y colóquelo en el lugar. Sus solicitudes pasan por la aprobación como todas las demás.",
     "actions": "Acciones para el enlace a {{place}}",
-    "revokeQuestion": "El enlace y su código QR dejan de funcionar enseguida. Las solicitudes ya enviadas siguen, y sus invitados todavía pueden ver el estado."
+    "revokeQuestion": "El enlace y su código QR dejan de funcionar enseguida. Las solicitudes ya enviadas siguen, y sus invitados todavía pueden ver el estado.",
+    "anotherQuestion": "Esta dirección solo se muestra aquí. Sin ella no puede ver el estado de su solicitud. ¿Continuar sin guardarla?"
   },
   "onboarding": {
     "registerTitle": "Abrir una organización",
@@ -1799,7 +1809,8 @@
     "publishQuestion": "Una versión publicada ya no se puede cambiar ni eliminar.",
     "delete": "Eliminar",
     "deleteTitle": "¿Eliminar el borrador de {{name}}?",
-    "deleteQuestion": "El borrador desaparece para siempre. Las versiones publicadas se quedan."
+    "deleteQuestion": "El borrador desaparece para siempre. Las versiones publicadas se quedan.",
+    "copyMonday": "Copiar el lunes a los días hasta el viernes"
   },
   "policies": {
     "title": "Plazos objetivo",
@@ -1821,7 +1832,8 @@
     "none": "Todavía no hay plazos.",
     "noneHelp": "El trabajo no tiene fecha límite calculada hasta que se publiquen plazos.",
     "calendarFirst": "Publique primero un horario laboral.",
-    "publishQuestion": "El trabajo nuevo sigue estos plazos desde ahora. El trabajo en curso conserva los suyos. Una versión publicada ya no se puede cambiar ni eliminar."
+    "publishQuestion": "El trabajo nuevo sigue estos plazos desde ahora. El trabajo en curso conserva los suyos. Una versión publicada ya no se puede cambiar ni eliminar.",
+    "durationHelp": "Horas y minutos, por ejemplo 4:30."
   },
   "escalations": {
     "title": "Escalaciones",
@@ -2019,7 +2031,10 @@
     "stepReads": "Lo leen las personas que gestionan solicitudes.",
     "ruleTarget": "Si no elige a nadie aquí, el trabajo va al destino de la regla.",
     "rule": "Regla",
-    "ruleOf": "{{name}} (versión {{number}})"
+    "ruleOf": "{{name}} (versión {{number}})",
+    "lapsed": "«{{name}}» ya no espera aquí. Mientras tanto, alguien ha decidido o ha cambiado la solicitud.",
+    "show": "Mostrar",
+    "showOn": "Mostrar {{name}}"
   },
   "workStatus": {
     "PendingApproval": "Pendiente de decisión",
@@ -2177,7 +2192,16 @@
     "permitsRequired": "Permiso de trabajo exigido",
     "permitsKept": "Permiso de trabajo aún necesario tras el cambio",
     "permitsLifted": "Permiso de trabajo ya no necesario",
-    "postpone": "Aplazar el trabajo"
+    "postpone": "Aplazar el trabajo",
+    "replacesTarget_one": "Elija una persona, un equipo o un departamento. La elección sustituye a la persona, el equipo y el departamento de {{count}} registro.",
+    "replacesTarget_many": "Elija una persona, un equipo o un departamento. La elección sustituye a la persona, el equipo y el departamento de {{count}} registros.",
+    "replacesTarget_other": "Elija una persona, un equipo o un departamento. La elección sustituye a la persona, el equipo y el departamento de {{count}} registros.",
+    "unassign": "Quitar la asignación",
+    "unassignQuestion_one": "Se quitan la persona, el equipo y el departamento de {{count}} registro. El trabajo vuelve a estar abierto y se detiene el tiempo en curso.",
+    "unassignQuestion_many": "Se quitan la persona, el equipo y el departamento de {{count}} registros. El trabajo vuelve a estar abierto y se detienen los tiempos en curso.",
+    "unassignQuestion_other": "Se quitan la persona, el equipo y el departamento de {{count}} registros. El trabajo vuelve a estar abierto y se detienen los tiempos en curso.",
+    "reloadQuestion": "La versión actual sustituye lo que ha introducido en esta página.",
+    "teamOrDepartment": "El trabajo espera en un equipo o en un departamento. Al elegir uno se borra el otro."
   },
   "fieldWork": {
     "title": "Mis trabajos",
@@ -2383,7 +2407,10 @@
       "WorkPermitSubmitted": "Un permiso de trabajo espera su decisión",
       "WorkPermitDecided": "Se ha decidido sobre su permiso de trabajo",
       "WorkPermitEnded": "Un permiso de trabajo ya no es válido, por lo que el trabajo debe detenerse"
-    }
+    },
+    "allRead": "Todas las notificaciones están marcadas como leídas.",
+    "noneUnread": "No tiene notificaciones sin leer.",
+    "linkAt": "{{what}}, {{time}}"
   },
   "preferences": {
     "title": "Ajustes de notificaciones",
@@ -4524,7 +4551,10 @@
     "previewHelp": "Este es el borrador guardado como lo vería la persona elegida. No se envía ni se guarda nada.",
     "isOffered": "Con esta elección el portal ofrece el servicio.",
     "isNotOffered": "Con esta elección el portal no ofrece el servicio.",
-    "check": "Comprobar las respuestas"
+    "check": "Comprobar las respuestas",
+    "limits": "De {{least}} a {{most}}.",
+    "noFacilities": "No hay ningún lugar donde probarlo",
+    "noFacilitiesHelp": "Cree primero un sitio. Después verá aquí lo que recibe una persona allí."
   },
   "trial": {
     "title": "Prueba gratuita",
@@ -6119,7 +6149,12 @@
     "record": "Grabar sonido",
     "listen": "Escuchar {{name}}",
     "stopListening": "Detener {{name}}",
-    "cannotPlay": "El sonido no ha empezado. Inténtelo de nuevo o use otro navegador."
+    "cannotPlay": "El sonido no ha empezado. Inténtelo de nuevo o use otro navegador.",
+    "clearSearch": "Borrar la búsqueda",
+    "fileLoading": "Todavía se está añadiendo un archivo. Después podrá enviar el mensaje.",
+    "recordingWaits": "Su grabación todavía no forma parte del mensaje. Añádala o deséchela antes de enviarlo.",
+    "throwAwayQuestion": "El mensaje y sus archivos se perderán. ¿Quitarlo?",
+    "throwAwayUnconfirmed": "Puede que el mensaje haya llegado de todos modos. ¿Quitarlo de esta página?"
   },
   "workColumn": {
     "New": "Nuevo",
@@ -6951,7 +6986,8 @@
         "description": "Qué hay que hacer",
         "descriptionHelp": "Antes van el número y el título del primer trabajo. El lugar, el activo y la categoría no cambian.",
         "priority": "Prioridad del trabajo nuevo",
-        "days": "Días hasta el vencimiento"
+        "days": "Días hasta el vencimiento",
+        "daysUnit": "días"
       },
       "draft": "Borrador",
       "try": "Probar el borrador",
@@ -6993,7 +7029,8 @@
         "work_order_wrong_target": "El equipo, la persona, el lugar o el tipo de trabajo ya no encaja.",
         "work_type_grant_not_allowed": "La persona que publicó la regla no puede ver este tipo de trabajo.",
         "unknown": "El servidor no lo permitió."
-      }
+      },
+      "unreadName": "No se ha podido leer el nombre"
     },
     "roles": {
       "help": "Un rol propio es una parte de los permisos con un nombre suyo. Los roles de la aplicación no cambian. Asigne los roles propios en la página Roles.",
@@ -7066,7 +7103,8 @@
       "change": "Cambiar nombres",
       "changeFor": "Cambiar nombres de {{name}}",
       "editTitle": "Nombres del estado {{name}}",
-      "editHelp": "Un idioma vacío muestra el nombre de la aplicación."
+      "editHelp": "Un idioma vacío muestra el nombre de la aplicación.",
+      "appName": "Nombre de la aplicación"
     }
   },
   "translations": {
@@ -7175,7 +7213,8 @@
       "description": "Descripción",
       "instructions": "Instrucciones",
       "note": "Nota"
-    }
+    },
+    "reloadQuestion": "La versión actual sustituye lo que ha cambiado aquí y no ha guardado."
   },
   "assistance": {
     "title": "Ayuda automática",
