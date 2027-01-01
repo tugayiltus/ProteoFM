@@ -95,7 +95,7 @@ for (const [size, screen] of SCREENS) {
       await expect.poll(() => api.asked(`GET ${PARTS}`).filter((query) => query.includes('search=SEAL-25')).length).toBeGreaterThan(before);
       await page.getByRole('option', { name: /^SEAL-25/ }).click();
       // The field gives the focus to the chosen entry one frame later.
-      await expect(dialog.getByRole('button', { name: /^SEAL-25/ })).toBeFocused();
+      await expect(dialog.getByRole('button', { name: /^Part.*SEAL-25/ })).toBeFocused();
     };
     await choosePart();
     await expectUsable(page);
