@@ -12,7 +12,7 @@ import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 /** The matrix in the workflow names the same parts. `check` compares both. */
-export const PARTS = 18;
+export const PARTS = 24;
 
 /** The parts of the browser tests, `pages-1` and so on. */
 export const PAGE_PARTS = 4;
