@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Integrations;
 using ProteoFM.Modules.Platform;
 
