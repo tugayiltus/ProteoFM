@@ -62,6 +62,7 @@ export default function RisksPage() {
           </>
         )}
         none={t('risks.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >

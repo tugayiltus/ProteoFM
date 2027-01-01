@@ -68,6 +68,7 @@ export default function CategoriesPage() {
         searchLabel={t('departments.search')}
         state={{ label: t('locations.state'), any: t('members.anyState'), names: { active: t('departments.active'), inactive: t('departments.inactive') } }}
         none={t('categories.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >

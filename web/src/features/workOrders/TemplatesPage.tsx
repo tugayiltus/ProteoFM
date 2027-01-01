@@ -77,6 +77,7 @@ export default function TemplatesPage() {
         searchLabel={t('templates.search')}
         state={{ label: t('locations.state'), any: t('members.anyState'), names: { active: t('departments.active'), inactive: t('departments.inactive') } }}
         none={t('templates.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >

@@ -135,7 +135,7 @@ export function placesIn(t: TFunction, tree: LocationItem[], site: string, prese
   const byId = new Map(tree.map((item) => [item.id, item]));
   return tree
     .filter((item) => item.facilityId === site && item.kind !== 'Facility' && (item.isActive || item.id === present))
-    .map((item) => namedOption(t, { ...item, name: wayTo(byId, item).slice(1).map(({ name }) => name).join(' / ') }));
+    .map((item) => namedOption(t, { ...item, name: wayTo(byId, item).slice(1).map(({ name }) => name).join(' › ') }));
 }
 
 /** How many locations are below the given one, the inactive ones as well. */
@@ -149,5 +149,5 @@ export function placesForCopy(items: LocationItem[], kind: LocationKind, isManag
   const byId = new Map(items.map((item) => [item.id, item]));
   return items
     .filter((item) => item.isActive && KINDS_BELOW[item.kind].includes(kind) && isManaged(item.facilityId))
-    .map((item) => ({ value: item.id, label: wayTo(byId, item).map(({ name }) => name).join(' / ') }));
+    .map((item) => ({ value: item.id, label: wayTo(byId, item).map(({ name }) => name).join(' › ') }));
 }

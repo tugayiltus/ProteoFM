@@ -99,6 +99,7 @@ export default function TransfersPage() {
           </>
         )}
         none={t('transfers.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >

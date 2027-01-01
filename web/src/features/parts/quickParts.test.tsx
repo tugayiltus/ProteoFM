@@ -113,7 +113,7 @@ test('whoever may do neither sees the part without a way to an order', async () 
 
 test('without a part the page says so', async () => {
   await openApp(PAGE, store(['ViewStock'], { [LIST]: () => ({ items: [], total: 0 }) }));
-  expect(await screen.findByRole('heading', { name: 'No part matches this selection.' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'There is nothing here yet.' })).toBeInTheDocument();
 });
 
 test('a refusal of the server stands in words', async () => {

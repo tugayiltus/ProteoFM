@@ -56,6 +56,7 @@ export function MovementList({ about, id }: { about: 'part' | 'warehouse'; id: s
           />
         )}
         none={t('stock.noMovements')}
+        isNoneForFilters
         error={error}
         data={data}
       >

@@ -115,7 +115,7 @@ test('state, site and work order stand in the address', async () => {
 
 test('an empty list says so', async () => {
   await openApp(PAGE, costs(list()));
-  expect(await screen.findByRole('heading', { name: 'No ledger line matches.' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'There is nothing here yet.' })).toBeVisible();
 });
 
 test('without the right to costs the server refuses the page', async () => {

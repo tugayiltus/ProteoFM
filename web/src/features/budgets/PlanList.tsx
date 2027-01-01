@@ -82,6 +82,7 @@ export function PlanList() {
           </>
         )}
         none={t('annualBudgets.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >

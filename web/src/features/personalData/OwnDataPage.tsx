@@ -19,8 +19,10 @@ export default function OwnDataPage() {
   const { t } = useTranslation();
   const [search] = useSearchParams();
   const refusal = search.get('error');
-  const { organization: { id: orgId, name } } = useSignedIn();
+  const { organization: { id: orgId, name }, vendorId } = useSignedIn();
   const { data: settings, error } = useQuery({
+    // The settings of an organization are not for a person of a vendor.
+    enabled: vendorId === null,
     queryKey: ['orgs', orgId, 'settings'],
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/settings', { params: { path: { orgId } } })),
   });

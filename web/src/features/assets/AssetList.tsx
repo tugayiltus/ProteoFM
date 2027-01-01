@@ -122,6 +122,7 @@ export function AssetList({ isCritical = false }: { isCritical?: boolean }) {
         </>
       )}
       none={t('assets.none')}
+      isNoneForFilters
       error={error ?? treeError}
       data={data}
     >

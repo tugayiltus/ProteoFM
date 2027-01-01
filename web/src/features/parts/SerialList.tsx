@@ -42,6 +42,7 @@ export function SerialList({ partId }: { partId: string }) {
           />
         )}
         none={t('serials.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >

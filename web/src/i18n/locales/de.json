@@ -30,7 +30,8 @@
     "actionFor": "{{action}}: {{name}}",
     "noChanges": "Noch keine Änderungen.",
     "toStart": "Zur Startseite",
-    "nothingToChoose": "Hier gibt es noch nichts zur Auswahl."
+    "nothingToChoose": "Hier gibt es noch nichts zur Auswahl.",
+    "nothingYet": "Hier gibt es noch nichts."
   },
   "language": {
     "label": "Sprache",

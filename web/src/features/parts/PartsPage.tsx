@@ -179,6 +179,7 @@ export default function PartsPage() {
           </>
         )}
         none={t('parts.none')}
+        isNoneForFilters
         error={(view === 'groups' ? groups.error : parts.error) ?? warehousesError}
         data={view === 'groups' ? groups.data : parts.data}
       >

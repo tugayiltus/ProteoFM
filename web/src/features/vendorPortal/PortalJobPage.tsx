@@ -57,7 +57,7 @@ function Job({ job }: { job: PortalJob }) {
         <Text>{job.instructions}</Text>
         <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('requests.number')}>{job.number}</MetadataListItem>
-          <MetadataListItem label={t('requests.place')}>{job.place.join(' / ')}</MetadataListItem>
+          <MetadataListItem label={t('requests.place')}>{job.place.join(' › ')}</MetadataListItem>
           {job.assetName && <MetadataListItem label={t('requests.asset')}>{job.assetName}</MetadataListItem>}
           <MetadataListItem label={t('vendorJobs.dispatchedAt')}>{dateTime(job.dispatchedAt)}</MetadataListItem>
           {job.responseDueAt && <MetadataListItem label={t('vendorJobs.responseDue')}>{dateTime(job.responseDueAt)}</MetadataListItem>}

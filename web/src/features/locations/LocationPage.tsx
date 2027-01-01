@@ -88,7 +88,7 @@ function placesFor(t: TFunction, items: LocationItem[], location: LocationDetail
     const way = wayTo(byId, item);
     const fits = item.facilityId === location.facilityId && KINDS_BELOW[item.kind].includes(location.kind)
       && (item.isActive || item.id === location.parentId) && !way.some(({ id }) => id === location.id);
-    return fits ? [namedOption(t, { ...item, name: way.map(({ name }) => name).join(' / ') })] : [];
+    return fits ? [namedOption(t, { ...item, name: way.map(({ name }) => name).join(' › ') })] : [];
   });
 }
 

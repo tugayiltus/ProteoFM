@@ -90,5 +90,5 @@ test('an obligation without a limit says that nothing can be judged', async () =
   expect(screen.getByText('There are no documents yet.')).toBeInTheDocument();
   expect(screen.getByText('Every 2 weeks')).toBeInTheDocument();
   expect(screen.getByText('The newest version of the form does not have this value any more.')).toBeInTheDocument();
-  expect(await screen.findByRole('heading', { level: 2, name: 'No period matches.' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { level: 2, name: 'There is nothing here yet.' })).toBeInTheDocument();
 });

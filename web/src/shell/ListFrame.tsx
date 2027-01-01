@@ -22,6 +22,8 @@ interface Props {
   moreFilters?: ReactNode;
   /** The text when nothing matches. */
   none: string;
+  /** The text speaks of a search or of filters. Without any of them the list says that it is still empty. */
+  isNoneForFilters?: boolean;
   /** What the person can do when nothing matches. */
   noneActions?: ReactNode;
   error: Error | null;
@@ -31,11 +33,12 @@ interface Props {
 }
 
 /** A list with search, filters and pages that stand in the address. */
-export function ListFrame({ address, searchLabel, state, filters, moreFilters, none, noneActions, error, data, children }: Props) {
+export function ListFrame({ address, searchLabel, state, filters, moreFilters, none, isNoneForFilters, noneActions, error, data, children }: Props) {
   const { t } = useTranslation();
   // A page without rows although something matches lies behind the last one.
   const isBeyond = data !== undefined && data.items.length === 0 && data.total > 0;
   const lastPage = Math.ceil((data?.total ?? 0) / PAGE_SIZE);
+  const isNarrowed = address.filterCount > 0 || address.search !== '';
   return (
     <VStack gap={6}>
       <ProblemBanner error={error} />
@@ -58,7 +61,7 @@ export function ListFrame({ address, searchLabel, state, filters, moreFilters, n
       </ListFilters>
       {isBeyond && address.page > lastPage && <Navigate to={address.linkWith({ page: String(lastPage) })} replace />}
       {(!data || isBeyond) && !error && <Spinner label={t('common.loading')} />}
-      {data?.total === 0 && <EmptyState title={none} actions={noneActions} headingLevel={2} />}
+      {data?.total === 0 && <EmptyState title={isNoneForFilters && !isNarrowed ? t('common.nothingYet') : none} actions={noneActions} headingLevel={2} />}
       {data && data.items.length > 0 && children}
       {data && data.total > PAGE_SIZE && (
         <Pagination page={address.page} onChange={(page) => address.change('page', String(page))} totalItems={data.total} pageSize={PAGE_SIZE} />

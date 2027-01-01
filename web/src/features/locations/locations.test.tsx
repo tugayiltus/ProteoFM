@@ -123,7 +123,7 @@ test('a location can only move to a place where it fits', async () => {
   const app = await openApp(at(FLOOR), locations());
   await app.user.click(await screen.findByRole('button', { name: /^Located in/ }));
   const choices = (await screen.findAllByRole('option', { hidden: true })).map((option) => option.textContent);
-  expect(choices).toEqual(['Main site', 'Main site / Laboratory']);
+  expect(choices).toEqual(['Main site', 'Main site › Laboratory']);
 });
 
 test('leaving with unsaved changes asks first', async () => {
@@ -486,7 +486,7 @@ test('a copy goes only to active places that hold its kind, in sites that the pe
   await user.click(place);
   const places = await listOf(place).findAllByRole('option', { hidden: true });
   expect(places.map(({ textContent }) => textContent)).toEqual([
-    'Main site', 'Main site / Laboratory', 'Main site / Laboratory / Second floor',
+    'Main site', 'Main site › Laboratory', 'Main site › Laboratory › Second floor',
   ]);
 });
 

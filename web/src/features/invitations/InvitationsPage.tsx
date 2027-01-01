@@ -101,6 +101,7 @@ export default function InvitationsPage() {
           />
         )}
         none={t('invitations.none')}
+        isNoneForFilters
         error={error ?? locationsError}
         data={data}
       >

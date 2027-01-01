@@ -72,6 +72,7 @@ export function Periods({ obligationId, canRecord }: { obligationId: string; can
           />
         )}
         none={t('environment.noPeriods')}
+        isNoneForFilters
         error={error}
         data={data}
       >

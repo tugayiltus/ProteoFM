@@ -99,6 +99,7 @@ export default function QuickPartsPage() {
           </>
         )}
         none={t('quickParts.none')}
+        isNoneForFilters
         error={error ?? warehousesError}
         data={data}
       >

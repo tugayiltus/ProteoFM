@@ -38,7 +38,7 @@ export function AssetChoice({ item }: { item: SuggestionItem }) {
             ...item.assets.map(({ id, code, name, place, confidence }) => (
               <RadioListItem
                 key={id} value={id} label={`${code} ${name}`}
-                description={[place.map((step) => step.name).join(' / '), t('suggestions.sure', { value: percent.format(confidence) })].filter(Boolean).join(' · ')}
+                description={[place.map((step) => step.name).join(' › '), t('suggestions.sure', { value: percent.format(confidence) })].filter(Boolean).join(' · ')}
               />
             )),
             <RadioListItem key={NONE} value={NONE} label={t('suggestions.noneOfThem')} />,

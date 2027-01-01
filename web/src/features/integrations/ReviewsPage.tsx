@@ -53,6 +53,7 @@ export default function ReviewsPage() {
           />
         )}
         none={t('integrations.reviews.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >

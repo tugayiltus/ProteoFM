@@ -64,6 +64,7 @@ export default function FailureModesPage() {
         searchLabel={t('failureModes.search')}
         state={{ label: t('locations.state'), any: t('members.anyState'), names: { active: t('departments.active'), inactive: t('departments.inactive') } }}
         none={t('failureModes.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >

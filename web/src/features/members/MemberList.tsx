@@ -56,6 +56,7 @@ export function MemberList({ label, renderActions }: { label: string; renderActi
         </>
       )}
       none={t('members.none')}
+      isNoneForFilters
       error={error ?? locationsError}
       data={data}
     >

@@ -104,10 +104,10 @@ test('an asset and a category chosen as filters keep the focus and stand in the 
   await waitFor(() => expect(address()).toBe(`${PAGE}?asset=${BOOSTER.id}&category=${PUMP.id}`));
 });
 
-test('a list without a match says so', async () => {
+test('an empty list says so', async () => {
   await openApp(PAGE, analyses({ [LIST]: () => ({ items: [], total: 0 }) }));
 
-  expect(await screen.findByText('No analysis matches these filters.')).toBeVisible();
+  expect(await screen.findByText('There is nothing here yet.')).toBeVisible();
 });
 
 test('an analysis of an asset is added, and the list is read again', async () => {

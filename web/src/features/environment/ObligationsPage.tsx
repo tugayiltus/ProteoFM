@@ -48,6 +48,7 @@ export default function ObligationsPage() {
           </>
         )}
         none={t('environment.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >

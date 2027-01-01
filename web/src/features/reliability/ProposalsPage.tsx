@@ -58,6 +58,7 @@ export default function ProposalsPage() {
           </>
         )}
         none={t('intervals.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >

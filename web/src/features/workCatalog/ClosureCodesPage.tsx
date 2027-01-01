@@ -71,6 +71,7 @@ export default function ClosureCodesPage() {
         searchLabel={t('closureCodes.search')}
         state={{ label: t('locations.state'), any: t('members.anyState'), names: { active: t('departments.active'), inactive: t('departments.inactive') } }}
         none={t('closureCodes.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >

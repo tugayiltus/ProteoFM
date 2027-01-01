@@ -74,6 +74,7 @@ export default function PlansPage() {
           </>
         )}
         none={t('maintenance.none')}
+        isNoneForFilters
         error={error ?? treeError}
         data={data}
       >

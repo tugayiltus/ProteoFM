@@ -30,7 +30,8 @@
     "actionFor": "{{action}}: {{name}}",
     "noChanges": "Henüz değişiklik yok.",
     "toStart": "Başlangıç sayfasına git",
-    "nothingToChoose": "Burada seçilecek bir kayıt henüz yok."
+    "nothingToChoose": "Burada seçilecek bir kayıt henüz yok.",
+    "nothingYet": "Burada henüz kayıt yok."
   },
   "language": {
     "label": "Dil",

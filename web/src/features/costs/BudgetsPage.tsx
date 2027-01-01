@@ -51,6 +51,7 @@ function DepartmentBudgets() {
           </>
         )}
         none={t('budgets.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >

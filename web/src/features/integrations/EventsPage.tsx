@@ -56,6 +56,7 @@ export default function EventsPage() {
           </>
         )}
         none={t('integrations.inbox.none')}
+        isNoneForFilters
         error={error ?? connectionsError}
         data={data}
       >

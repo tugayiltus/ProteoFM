@@ -16,6 +16,7 @@ import { SaveButton } from '../../shell/SaveButton';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
+import { useSignedIn } from '../../shell/useSignedIn';
 import { PhoneGroup } from './PhoneGroup';
 import { ViewGroup } from './ViewGroup';
 
@@ -91,6 +92,7 @@ function ProfileForm({ profile, isSaved, onSaved, onReload }: FormProps) {
 
 export default function ProfilePage() {
   const { t } = useTranslation();
+  const { vendorId } = useSignedIn();
   const [saved, setSaved] = useState<Profile>();
   const [reloads, setReloads] = useState(0);
   const { data, error, refetch } = useQuery({ queryKey: profileKey, queryFn: () => unwrap(api.GET('/api/v1/profile')) });
@@ -110,7 +112,7 @@ export default function ProfilePage() {
           onReload={() => void refetch().then(() => setReloads((count) => count + 1))}
         />
       )}
-      {profile && <ViewGroup />}
+      {profile && vendorId === null && <ViewGroup />}
       {profile && <PhoneGroup />}
     </Page>
   );

@@ -76,6 +76,7 @@ export default function WorkTypesPage() {
         searchLabel={t('requestCategories.search')}
         state={{ label: t('locations.state'), any: t('members.anyState'), names: { active: t('departments.active'), inactive: t('departments.inactive') } }}
         none={t('workTypes.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >

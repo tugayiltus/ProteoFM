@@ -109,6 +109,7 @@ export default function JoinRequestsPage() {
           />
         )}
         none={t('join.none')}
+        isNoneForFilters
         error={error ?? locationsError}
         data={data}
       >

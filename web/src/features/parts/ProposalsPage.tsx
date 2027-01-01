@@ -55,6 +55,7 @@ export default function ProposalsPage() {
           </>
         )}
         none={t('proposals.none')}
+        isNoneForFilters
         error={error ?? warehousesError}
         data={data}
       >

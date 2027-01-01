@@ -104,7 +104,7 @@ test('a new program needs its zone first and then a place, and keeps the order o
   await user.click(save);
   expect(api.sent(CREATE)).toEqual([]);
 
-  await addPlace(user, 'Laboratory / Entrance hall', ECE.name);
+  await addPlace(user, 'Laboratory › Entrance hall', ECE.name);
   await addPlace(user, 'Laboratory', CAN.name);
   expect(places().getAllByRole('listitem')).toHaveLength(2);
   await user.click(save);
@@ -174,7 +174,7 @@ test('another zone says which places do not belong to it', async () => {
   const zone = await screen.findByRole('button', { name: /^Zone/ });
   const wrong = 'Outside the zone. Choose another place or remove this one.';
   expect(screen.queryByText(wrong)).not.toBeInTheDocument();
-  await choose(user, zone, 'Laboratory / Entrance hall');
+  await choose(user, zone, 'Laboratory › Entrance hall');
   expect(await screen.findByText('2 places are outside this zone. Change them before you save.')).toBeInTheDocument();
   expect(places().getAllByText(wrong)).toHaveLength(2);
 

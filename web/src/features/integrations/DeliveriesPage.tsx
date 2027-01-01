@@ -54,6 +54,7 @@ export default function DeliveriesPage() {
           </>
         )}
         none={t('integrations.outbox.none')}
+        isNoneForFilters
         error={error ?? connectionsError}
         data={data}
       >

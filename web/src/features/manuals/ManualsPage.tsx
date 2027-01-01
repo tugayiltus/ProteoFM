@@ -35,6 +35,7 @@ export default function ManualsPage() {
           names: { active: t('manuals.state.inForce'), inactive: t('manuals.notInForce') },
         }}
         none={t('manuals.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >

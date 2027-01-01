@@ -74,6 +74,7 @@ export default function OrdersPage() {
           </>
         )}
         none={t('purchases.noOrders')}
+        isNoneForFilters
         error={error}
         data={data}
       >

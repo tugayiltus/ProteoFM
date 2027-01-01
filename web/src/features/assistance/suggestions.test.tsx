@@ -73,7 +73,7 @@ test('the list says where a draft comes from and what became of it, and the addr
 
 test('an empty list says so, and a missing right is told in words', async () => {
   const app = await openApp('/suggestions', planner({ [`GET ${SUGGESTIONS}`]: () => ({ items: [], total: 0 }) }));
-  expect(await screen.findByText('No suggestion matches.')).toBeVisible();
+  expect(await screen.findByText('There is nothing here yet.')).toBeVisible();
   app.unmount();
 
   await openApp('/suggestions', planner({ [`GET ${SUGGESTIONS}`]: () => problem(403, 'auth.forbidden') }));

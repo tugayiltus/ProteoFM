@@ -54,6 +54,7 @@ export default function LedgerPage() {
           </>
         )}
         none={t('ledger.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >

@@ -42,6 +42,7 @@ export default function SuggestionsPage() {
           />
         )}
         none={t('suggestions.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >

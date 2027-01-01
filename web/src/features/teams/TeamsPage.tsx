@@ -87,6 +87,7 @@ export default function TeamsPage() {
           />
         )}
         none={t('teams.none')}
+        isNoneForFilters
         error={error ?? locationsError}
         data={data}
       >
