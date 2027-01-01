@@ -45,7 +45,7 @@ const WITHOUT_RULES: readonly [RegExp, Reply][] = [
   [/^POST \/orgs\/[^/]+\/translations\/read$/, []],
   [/^GET \/orgs\/[^/]+\/reports\/operations$/, []],
   // The question by which a page finds out whether explanations are on. They are off at first.
-  [/^GET \/orgs\/[^/]+\/insights\/00000000-0000-0000-0000-000000000000$/, problem(409, 'insight.off')],
+  [/^GET \/orgs\/[^/]+\/insights\/offer$/, { isOffered: false }],
   [/^GET \/orgs\/[^/]+\/insights\/notes$/, []],
 ];
 
