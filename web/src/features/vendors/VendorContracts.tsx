@@ -107,6 +107,7 @@ function EndDialog({ vendorId, contract, onClose }: { vendorId: string; contract
       title={t('vendors.endContract')}
       subtitle={contract.name}
       saveLabel={t('vendors.endContract')}
+      isDestructive
       form={form}
       refresh={useRefreshVendors()}
       onClose={onClose}

@@ -5,7 +5,6 @@ import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
-import { TextInput } from '@astryxdesign/core/TextInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -14,6 +13,7 @@ import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useForm } from '../../shell/useForm';
+import { CurrencyField } from '../parts/CurrencyField';
 import { NumberField } from '../parts/StockFields';
 import { useNumbers } from '../parts/useNumbers';
 import { useMoney } from '../purchasing/useMoney';
@@ -106,7 +106,7 @@ export function DepreciationForm({ asset }: { asset: AssetDetails }) {
         <UnsavedChanges isUnsaved={form.isUnsaved && !isAnswered} />
         <VStack gap={4}>
           <NumberField label={t('depreciation.cost')} field={form.field('cost')} numbers={numbers} />
-          <TextInput {...form.field('currency')} label={t('parts.currency')} description={t('parts.currencyHelp')} />
+          <CurrencyField field={form.field('currency')} />
           <NumberField label={t('depreciation.residual')} description={t('depreciation.residualHelp')} field={form.field('residual')} numbers={numbers} />
           <NumberField
             label={t('depreciation.months')}

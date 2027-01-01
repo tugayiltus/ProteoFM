@@ -39,6 +39,7 @@ export function JobTextDialog({ what, job, onClose }: Props & { what: JobText })
       title={t(`vendorJobs.${what}`)}
       subtitle={job.vendor.name}
       {...(what !== 'note' && { saveLabel: t(`vendorJobs.${what}`) })}
+      isDestructive={what === 'cancel'}
       form={form}
       refresh={useRefreshVendors()}
       onClose={onClose}

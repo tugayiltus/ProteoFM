@@ -5878,7 +5878,6 @@
     "leadTime": "Lieferzeit",
     "unitCost": "Stückkosten",
     "currency": "Währung",
-    "currencyHelp": "Drei Buchstaben, zum Beispiel EUR.",
     "levels": "Bestandsgrenzen",
     "levelsHelp": "Sie gelten für jedes Lager.",
     "minimumStock": "Mindestbestand",

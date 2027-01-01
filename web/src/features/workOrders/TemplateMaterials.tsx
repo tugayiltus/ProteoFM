@@ -2,13 +2,13 @@ import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { Selector } from '@astryxdesign/core/Selector';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import { TextInput } from '@astryxdesign/core/TextInput';
 import { useTranslation } from 'react-i18next';
 import { isAllowed } from '../../api/session';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import type { Form } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import type { Entry } from '../assets/assets';
+import { CurrencyField } from '../parts/CurrencyField';
 import { NumberField } from '../parts/StockFields';
 import type { Numbers } from '../parts/useNumbers';
 import { TYPES_OF } from '../procedures/procedureFiles';
@@ -94,7 +94,7 @@ export function TemplateMaterials({ form, numbers, parts, onParts, vendor, onVen
               field={form.field('expectedCost')}
               numbers={numbers}
             />
-            <TextInput {...form.field('currency')} label={t('parts.currency')} description={t('parts.currencyHelp')} />
+            <CurrencyField field={form.field('currency')} />
           </>
         )
         : hidden(t('templateMaterials.hiddenCost'))}

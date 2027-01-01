@@ -5957,7 +5957,6 @@
     "leadTime": "Plazo de entrega",
     "unitCost": "Coste unitario",
     "currency": "Moneda",
-    "currencyHelp": "Tres letras, por ejemplo EUR.",
     "levels": "Niveles de existencias",
     "levelsHelp": "Valen para cada almacén.",
     "minimumStock": "Mínimo",

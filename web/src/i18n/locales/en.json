@@ -5878,7 +5878,6 @@
     "leadTime": "Delivery time",
     "unitCost": "Unit cost",
     "currency": "Currency",
-    "currencyHelp": "Three letters, such as EUR.",
     "levels": "Stock levels",
     "levelsHelp": "They hold for each store.",
     "minimumStock": "Minimum",

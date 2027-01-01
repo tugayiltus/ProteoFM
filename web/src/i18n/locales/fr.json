@@ -5957,7 +5957,6 @@
     "leadTime": "Délai de livraison",
     "unitCost": "Coût unitaire",
     "currency": "Devise",
-    "currencyHelp": "Trois lettres, par exemple EUR.",
     "levels": "Niveaux de stock",
     "levelsHelp": "Ils valent pour chaque magasin.",
     "minimumStock": "Minimum",

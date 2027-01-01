@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { isAllowedIn } from '../../api/session';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
+import { CurrencyField } from '../parts/CurrencyField';
 import { NumberField } from '../parts/StockFields';
 import { useNumbers } from '../parts/useNumbers';
 import { VendorPicker } from '../purchasing/VendorPicker';
@@ -63,7 +64,7 @@ export function NewEventDialog({ asset, onClose }: { asset: AssetDetails; onClos
       {seesCosts && (
         <NumberField label={t('assetLife.amount')} description={t('assetLife.amountHelp')} field={form.field('amount')} numbers={numbers} />
       )}
-      {seesCosts && <TextInput {...form.field('currency')} label={t('parts.currency')} description={t('parts.currencyHelp')} />}
+      {seesCosts && <CurrencyField field={form.field('currency')} />}
       {isAllowedIn(account, 'ViewVendors', asset.facilityId) && (
         <VendorPicker
           value={vendor}

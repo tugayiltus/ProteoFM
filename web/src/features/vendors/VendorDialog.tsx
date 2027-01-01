@@ -10,8 +10,8 @@ import type { useMoment } from './useMoment';
 type Field = ReturnType<Form<string>['field']>;
 
 /** A dialog that sends one change. */
-export function VendorDialog({ title, subtitle, saveLabel, form, refresh, onClose, children }: {
-  title: string; subtitle?: string | undefined; saveLabel?: string;
+export function VendorDialog({ title, subtitle, saveLabel, isDestructive = false, form, refresh, onClose, children }: {
+  title: string; subtitle?: string | undefined; saveLabel?: string; isDestructive?: boolean;
   form: Pick<Form<string>, 'error' | 'isUnsaved' | 'isPending' | 'formProps'>;
   /** Reads again what the page behind the dialog shows. */
   refresh: () => Promise<void>;
@@ -23,6 +23,7 @@ export function VendorDialog({ title, subtitle, saveLabel, form, refresh, onClos
       title={title}
       {...(subtitle && { subtitle })}
       {...(saveLabel && { saveLabel })}
+      isDestructive={isDestructive}
       error={form.error}
       isUnsaved={form.isUnsaved}
       isSaving={form.isPending}

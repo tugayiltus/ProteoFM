@@ -5878,7 +5878,6 @@
     "leadTime": "Teslim süresi",
     "unitCost": "Birim maliyet",
     "currency": "Para birimi",
-    "currencyHelp": "EUR gibi üç harf.",
     "levels": "Stok seviyeleri",
     "levelsHelp": "Her depo için geçerlidir.",
     "minimumStock": "En az",
