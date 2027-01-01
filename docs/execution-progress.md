@@ -1,8 +1,78 @@
 # Execution progress
 
-| Card | Status | Starting revision |
-| --- | --- | --- |
-| F0 | In progress | UNBORN |
+State on 2027-01-01. The project began without a commit (`UNBORN`). A merged card had a green run of `tools/verify.sh`, on
+its own pull request or on a later one that contained it. The branches that wait stand on each other in the order of the
+table, and each one is checked on GitHub when its turn comes.
+
+| Card | Status | Pull request | Commit on `main` or branch | ADR |
+| --- | --- | --- | --- | --- |
+| F0, K1, K2, K3 | Merged | #1, #10, #12, #13, #15 | 263c001e, 785ce646, f139d123, d1c2921e, 2639a53e | 0001–0023 |
+| K4 | Merged | #9 | 9b7efc0f | 0024 |
+| C1 | Merged | #7 | 84c718c2 | – |
+| B1 | Merged | #11, #14 | 87417e8e, 7191e5c2 | 0026 |
+| D0 | Merged | #16 | 8cc7f349 | – |
+| G1 | Merged | #18 | 4f464126 | 0028 |
+| C2 | Merged | #17, #20, #22 | 3406ebfe, 5d78d701, 5d6355cb | 0027, 0030, 0031 |
+| WB8 | Merged | #19 | 3391f417 | 0025 |
+| B2 | Merged | #21 | 2af04fc7 | 0029 |
+| G2 | Merged | #23 | 0c89c507 | 0032 |
+| C3 | Merged | #24 | 373d3448 | 0033 |
+| G3 | Merged | #26 | 971cd963 | 0034 |
+| Gate F1, gaps | Merged | #27, #28 | 70904aa3, 4d02c83a | – |
+| M1 | Merged | #29 | fdb4588b | 0035 |
+| M2 | Merged | #30, #32, #33, #35, #36 | fcfd1361, a6f86f4a, 9243193c, 813830bf, 6095851c | 0036, 0038, 0040, 0041 |
+| D1 | Merged | #31 | 27a22157 | – |
+| N3 | Merged | #34, #38 | 01445e88, 3d2b5d1e | 0039 |
+| WB1 | Merged | #37 | 23c0aac4 | 0037 |
+| WB2 | Merged | #39 | 78ed6e12 | 0043 |
+| G4 | Merged | #40 | b02b5a01 | 0049 |
+| M3 | Merged | #41 | a6786fb9 | 0042, 0044, 0047 |
+| WB3 | Merged | #42, #48 | 3ff42ff1, 52d64aa9 | 0046, 0058 |
+| M4 | Merged | #43 | 30ee01e2 | 0045, 0048 |
+| M7 | Merged | #44 | 4bc99665 | 0051 |
+| M6 | Merged | #45 | c2f1d16c | 0050 |
+| M8 | Merged | #46 | 9a3543be | 0052 |
+| G5 | Merged | #47 | 2d52e30e | 0053 |
+| D2 | Merged | #50 | 66363f25 | 0057 |
+| M9 | Merged | #51 | 68b6647c | 0056 |
+| M5 | Merged | #52 | efa14f9b | 0055 |
+| Gate F2 | Merged | #53 | 81a3b283 | – |
+| D3 | Merged | #54 | b9214fb3 | 0060 |
+| M10 | Merged | #55 | 9922068a | 0054 |
+| S1 | Merged | #56 | 9c3463ff | 0059 |
+| Narrow screens, 320 px | Merged | #57 | 96af193e | – |
+| D4 | Merged | #58 | 6d12acc5 | 0061 |
+| S5 | Merged | #59 | 5deadf96 | 0062 |
+| WB4 | Merged | #60 | 2a451163 | 0064 |
+| S2 | Merged | #61 | 6a17aaa3 | 0063 |
+| S3 | Merged | #62 | 4cedb192 | 0067 |
+| S4 | Merged | #63 | 8bdbcb84 | 0068 |
+| S7 | Merged | #64 | 16cdd853 | 0065 |
+| G10 | Merged | #65 | 7bbc54e9 | 0070 |
+| G6 | Merged | #66 | 729d147a | 0066 |
+| S6 | Merged | #67 | 7e7fc245 | 0073 |
+| G7 | Merged | #68 | 7b850be2 | 0069 |
+| G8 | Merged | #69 | 8e68c557 | 0071 |
+| G9 | Merged | #70 | 87f4fede | 0074 |
+| WB5 | Merged | #71 | f09f4fbd | 0072 |
+| D5 | Merged | #72 | b10a0d31 | 0075 |
+| WB6 | Merged | #73 | b1c8867f | 0077 |
+| D6 | Merged | #74 | 081a4eb6 | 0078 |
+| I1 | Merged | #76 | 573c4f85 | 0076 |
+| Focus after a dialog | Merged | #77 | a322abc4 | – |
+| Small gaps of F4 | Merged | #78 | 53ce5c43 | – |
+| I2 | Merged | #79 | 47e0fe25 | 0079 |
+| WB7, machine events | Written, waits for its check | – | `wb7/machine-events` | 0083 |
+| I3 | Written, waits for its check | – | `i3/assistance` | 0080 |
+| WB7, ledger and people | Written, waits for its check | – | `wb7/ledger-and-people` | 0081 |
+| D7 | Written, waits for its check | – | `d7/insights` | 0085 |
+| I4 | Written, waits for its check | – | `i4/reliability` | 0084 |
+| WB7, manuals (A30) | Written, waits for its check | – | `wb7/manuals` | 0086 |
+| D8 | Written, waits for its check | – | `d8/condition-pilot` | 0087 |
+| X1 | Written, waits for its check | – | `x1/limits` | 0082 |
+| Gate F4 | Written, waits for its check | – | `gate/f4-integration` | – |
+| Gate F3 | Written, waits for its check | – | `gate/f3-web` | – |
+| N1, N2, G11 (F5, mobile) | Second version, not started | – | – | – |
 
 ## F0
 
@@ -695,6 +765,9 @@ Next: card K3, plan `docs/superpowers/plans/2026-12-25-k3-field-work-closing-and
 
 ## Phase F2, card M2
 
+Closed with pull requests 30, 32, 33, 35 and 36. The text below is the state in the middle of the card; its five open steps are
+done.
+
 The rules, the storage and the interface of the library are on the branch `m2/library`. Open steps, the first one first:
 
 1. A template that opens after a failure.
@@ -710,7 +783,50 @@ A technician reads the files of a procedure only when the work brings the right 
 The preview of a draft and of a version keeps the general limit of 1 MB for a request. That is enough for the answers of a
 person. It could be short for 300 text answers of the full length.
 
+## Phase F2, planning, maintenance and quality
+
+- Written between 2026-12-26 and 2026-12-27 in parallel work trees, and merged one after another with a green run each.
+- Tests and their state for each card: `docs/reference/test-ledger.md`. Decisions: the ADRs in the table above.
+- Gate (pull request 53): one day with a plan, a request, an inspection with corrective work and a cleaning round goes
+  through on a real installation, and at the end nothing is open or counted twice.
+- Found by the first runs: pages were wider than a screen of 320 px. Pull request 57 corrects them, and `screens.spec.ts`
+  checks every page at that width since then.
+- The check was split into parts that run at the same time (pull requests 25 and 49).
+
+## Phase F3, parts, cost, reports and safety
+
+- S1 to S7, D4, D5, G6 to G10, WB4, WB5, WB6 and D6 are merged.
+- First run of D6 (`53028192445`): eight tests were wrong, not the product. Corrected in `4a0b2519`.
+- Second run (`53040890251`): one browser test in WebKit was red. The recording shows the cause: WebKit scrolls to the focused
+  button a moment after the focus, so a menu that was opened in between lay outside the screen. The test now waits until the
+  button is in sight (`ccd435b6`). Two sign-in tests mixed the real time with the test clock, which stands still, and failed on
+  a slow machine; they use one clock now. One part was cut off at 60 minutes, so the limit is 90 (`9164165b`).
+- Third run: `53050501616`.
+- The run of `9164165b` (`53050501616`) was green, and D6 was merged with it.
+- One early run of all cards that wait (`53051220733`, pull request 75) shows their faults before their turn. Each fault is
+  corrected in the branch of its card, and pull request 75 itself is merged last.
+- The gate of F3 is written in `web/live` and `tests`, and has not run yet.
+
+## Phase F4, outside systems, machines and assistance
+
+- I1 is merged. I2 to I4, WB7, D7, D8, X1 and the gate are written, and they build without a warning. Their tests have run only
+  in the early run of pull request 75, so none of them is accepted.
+- The focus after a dialog is merged. Its run showed a fault of the worker: PostgreSQL can repeat the inner query of an `IN`
+  for each row, so one worker could lease more messages to outside systems than one, and a slow receiver held up other
+  organizations. The lease reads an array now (`e1603335`). `OutboxTests` forces that plan of the database.
+- X1 keeps what the product leaves out in `tests/out-of-scope.json`, and tests compare menu, tables and paths with it.
+
+## Open before a pilot
+
+- No outside product, sensor, translation server or model has been connected. All of it was tried with test servers only.
+- No independent security review, no check of the texts by native speakers, no test by people of a real organization.
+- `main` has no branch protection on GitHub.
+- Text messages have a test adapter only.
+- A28: a message to a vendor that begins at an asset has no test yet, see the ledger.
+
 ## Where to resume
 
-- F1 is finished except for the gaps above.
-- Next is card M1 on branch `m1/maintenance-plans`, which is in work. Then card M2.
+1. WB7, machine events: bring `wb7/machine-events` up to `main`, open its pull request, and merge it when its run is green.
+2. Then the branches that wait, in the order of the table. A red one is corrected by its cause and never merged red.
+3. After the last merge: a tour of all web screens that corrects interface and use, then the tests by Tugay.
+4. The mobile phase F5 begins only when Tugay asks for it.

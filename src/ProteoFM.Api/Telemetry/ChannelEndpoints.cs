@@ -20,6 +20,8 @@ internal static class ChannelEndpoints
         channels.MapGet("/{id:guid}", ReadAsync).WithName("GetChannel");
         channels.MapPut("/{id:guid}", ChangeAsync).WithName("ChangeChannel");
         channels.MapPost("/{id:guid}/count", CountAsync).WithName("CountChannel");
+        channels.MapPost("/{id:guid}/remove", RemoveAsync).WithName("RemoveChannelSensor");
+        channels.MapGet("/{id:guid}/connection-events", ListConnectionEventsAsync).WithName("ListChannelConnectionEvents");
         channels.MapGet("/{id:guid}/samples", ListSamplesAsync).WithName("ListChannelSamples");
         channels.MapPost("/{id:guid}/samples/check", CheckSamplesAsync).WithName("CheckChannelSamples");
         channels.MapGet("/{id:guid}/connection", TestConnectionAsync).WithName("GetChannelConnection");
@@ -60,6 +62,18 @@ internal static class ChannelEndpoints
         TypedResults.Ok(await service.CountAsync(
             http.GetSession(), id, request, WriteKeys.Read(http.Request, $"CountChannel:{id}", request), Address(http, id),
             cancellationToken));
+
+    private static async Task<Ok<ChannelDetails>> RemoveAsync(
+        Guid id, SensorRemoval request, HttpContext http, ChannelService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.RemoveAsync(
+            http.GetSession(), id, request, WriteKeys.Read(http.Request, $"RemoveChannelSensor:{id}", request),
+            Address(http, id), cancellationToken));
+
+    private static async Task<Ok<Page<ConnectionEvent>>> ListConnectionEventsAsync(
+        Guid id, HttpContext http, ChannelReader reader, CancellationToken cancellationToken, int? page = null,
+        int? pageSize = null) =>
+        TypedResults.Ok(await reader.ListConnectionEventsAsync(
+            http.GetSession(), id, new PageRequest(page, pageSize), cancellationToken));
 
     private static async Task<Ok<Page<ChannelSample>>> ListSamplesAsync(
         Guid id, HttpContext http, SampleReader reader, CancellationToken cancellationToken, SampleQuality? quality = null,

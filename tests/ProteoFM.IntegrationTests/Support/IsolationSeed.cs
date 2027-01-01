@@ -1068,10 +1068,149 @@ internal static class IsolationSeed
             SELECT $1, gen_random_uuid(), meter_id, id, now(), gen_random_uuid() FROM channel),
         sample AS (
             INSERT INTO org.samples (tenant_id, channel_id, observed_at, value, quality, received_at)
-            SELECT $1, id, now(), 1, 'Good', now() FROM channel)
+            SELECT $1, id, now(), 1, 'Good', now() FROM channel),
+        outage AS (
+            INSERT INTO org.channel_outages (tenant_id, id, channel_id, last_sample_at, opened_at)
+            SELECT $1, gen_random_uuid(), id, now() - interval '1 day', now() FROM channel),
+        pilot AS (
+            INSERT INTO org.condition_pilots (tenant_id, id, channel_id, from_day, to_day, method, method_version, unit,
+                inputs, input_hash, result, work_ids, is_without_repairs, created_by, created_at)
+            SELECT $1, gen_random_uuid(), id, '2026-01-01', '2026-03-31', 'm', 1, 'h', '{}', sha256('x'), '{}', '{}', false,
+                gen_random_uuid(), now() FROM channel)
         INSERT INTO org.sample_sums (tenant_id, channel_id, start_at, epoch, used, used_in_gaps, gap_seconds, total, good,
             uncertain, bad, lower)
         SELECT $1, id, '2099-01-01Z', 0, 0, 0, 0, 0, 0, 0, 1, 0 FROM channel
+        """,
+
+        """
+        WITH code AS (
+            INSERT INTO org.machine_codes (tenant_id, id, source_system, code, is_downtime, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'erp', 'E', false, now(), 1) RETURNING id),
+        device AS (
+            INSERT INTO org.machine_devices (tenant_id, id, source_system, key, asset_id, is_active, created_by, created_at,
+                version)
+            SELECT $1, gen_random_uuid(), 'erp', 'K', id, true, gen_random_uuid(), now(), 1
+            FROM org.assets WHERE tenant_id = $1 LIMIT 1 RETURNING id),
+        alarm AS (
+            INSERT INTO org.machine_alarms (tenant_id, id, device_id, code_id, kind, opened_at, opened_downtime, version)
+            SELECT $1, gen_random_uuid(), device.id, code.id, 'Fault', now(), false, 1 FROM device, code
+            RETURNING id, device_id, code_id)
+        INSERT INTO org.machine_events (tenant_id, id, source_system, message_id, device_id, code_id, kind, state, occurred_at,
+            received_at, connector_id, alarm_id, version)
+        SELECT $1, gen_random_uuid(), 'erp', 'M', alarm.device_id, alarm.code_id, 'Fault', 'Opened', now(), now(),
+            connector.id, alarm.id, 1
+        FROM alarm, (SELECT id FROM org.connectors WHERE tenant_id = $1 LIMIT 1) connector
+        """,
+
+        $$"""
+        WITH settings AS (
+            INSERT INTO org.assistance_settings (tenant_id, transcribes, drafts, sends_sensitive, version)
+            VALUES ($1, false, false, false, 1)),
+        voice AS (
+            INSERT INTO org.files (tenant_id, id, purpose, name, content_type, size, created_by, created_at,
+                action_due_at)
+            VALUES ($1, gen_random_uuid(), 'Recording', 'F', 'audio/mp4', 1, {{Person}}, now(), '2099-01-01Z') RETURNING id),
+        transcript AS (
+            INSERT INTO org.transcripts (tenant_id, id, file_id, language, state, text, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), id, 'en', 'Off', 'T', {{Person}}, now(), 1 FROM voice),
+        suggestion AS (
+            INSERT INTO org.suggestions (tenant_id, id, facility_id, kind, source_text, source_version, language, state, draft,
+                fields, is_asset_decided, offered_grounds, cited_grounds, created_by, created_at, version)
+            VALUES ($1, gen_random_uuid(), {{Site}}, 'Text', 'T', 1, 'en', 'Rejected', 'Off', '[]', false, ARRAY[]::uuid[],
+                ARRAY[]::uuid[], {{Person}}, now(), 2) RETURNING id)
+        INSERT INTO org.suggestion_decisions (tenant_id, suggestion_id, is_approved, is_existing_work, reason, changes,
+            decided_by, decided_at)
+        SELECT $1, id, false, false, 'R', '[]', {{Person}}, now() FROM suggestion
+        """,
+
+        $"""
+        WITH cost AS (
+            INSERT INTO org.cost_entries (tenant_id, id, facility_id, kind, cost_on, amount, currency, description, entered_by,
+                created_at)
+            VALUES ($1, gen_random_uuid(), {Site}, 'Other', '2025-01-01', 1, 'EUR', 'D', gen_random_uuid(), now())
+            RETURNING id, facility_id),
+        line AS (
+            INSERT INTO org.ledger_lines (tenant_id, id, facility_id, cost_entry_id, connector_id, quantity, unit, state, problem,
+                attempts, next_try_at, sent_by, created_at, version)
+            SELECT $1, gen_random_uuid(), cost.facility_id, cost.id, connector.id, 1, 'Service', 'Failed', 'NoAnswer', 1, now(),
+                gen_random_uuid(), now(), 1
+            FROM cost, (SELECT id FROM org.connectors WHERE tenant_id = $1 LIMIT 1) connector),
+        person AS (
+            INSERT INTO org.outside_people (tenant_id, id, source_system, outside_id, membership_id, created_by, created_at)
+            VALUES ($1, gen_random_uuid(), 'people', 'P', {Member}, gen_random_uuid(), now())
+            RETURNING id, source_system, membership_id),
+        availability AS (
+            INSERT INTO org.outside_availabilities (tenant_id, id, outside_person_id, membership_id, source_system, record_key,
+                starts_at, ends_at, state, review, received_at, version)
+            SELECT $1, gen_random_uuid(), id, membership_id, source_system, 'A', '2099-03-01Z', '2099-03-02Z', 'Away', 'None',
+                now(), 1
+            FROM person)
+        INSERT INTO org.outside_certificates (tenant_id, id, outside_person_id, membership_id, source_system, record_key,
+            skill_id, valid_from, is_withdrawn, review, received_at, version)
+        SELECT $1, gen_random_uuid(), person.id, person.membership_id, person.source_system, 'C', skill.id, '2026-01-01', false,
+            'None', now(), 1
+        FROM person, (SELECT id FROM org.skills WHERE tenant_id = $1 LIMIT 1) skill
+        """,
+
+        $$"""
+        INSERT INTO org.analysis_runs (tenant_id, id, kind, report, language, read_at, source_ids, work_ids, procedure_ids,
+            is_origin_known, digest, facts, unanswered, state, prompt_version, explanations, decision, created_by, created_at, version)
+        VALUES ($1, gen_random_uuid(), 'Report', '{"id":"R01"}', 'en', now(), ARRAY[]::uuid[], ARRAY[]::uuid[],
+            ARRAY[]::uuid[], true, '\x00', '[]',
+            '[]', 'Off', 1, '[]', 'Open', {{Person}}, now(), 1)
+        """,
+
+        """
+        WITH asset AS (SELECT id, category_id FROM org.assets WHERE tenant_id = $1 ORDER BY id LIMIT 1),
+        looked AS (
+            INSERT INTO org.asset_risk_checks (tenant_id, asset_id, checked_at) SELECT $1, id, now() FROM asset),
+        risk AS (
+            INSERT INTO org.asset_risks (tenant_id, id, asset_id, kind, method, method_version, confidence, reason,
+                horizon_days, action, factors, sources, counts_work, observed_at, checked_at, version)
+            SELECT $1, gen_random_uuid(), id, 'FailureTrend', 'm', 1, 'Low', 'SmallSample', 30, 'ReviewMaintenance', '[]',
+                '[]', false, now(), now(), 1 FROM asset),
+        record AS (
+            INSERT INTO org.production_records (tenant_id, id, asset_id, started_at, ended_at, unit, recorded_by,
+                recorded_at, version)
+            SELECT $1, gen_random_uuid(), id, now() - interval '1 hour', now(), 'piece', gen_random_uuid(), now(), 1
+            FROM asset),
+        proposal AS (
+            INSERT INTO org.interval_proposals (tenant_id, id, plan_id, plan_version, method, method_version, confidence,
+                reason, present_unit, present_every, proposed_unit, proposed_every, from_at, until_at, failures,
+                present_work_minutes, proposed_work_minutes, present_downtime_minutes, proposed_downtime_minutes,
+                planned_work_ids, repair_ids, created_by, created_at, state, version)
+            SELECT $1, gen_random_uuid(), id, 1, 'm', 1, 'Low', 'SmallSample', 'Day', 60, 'Day', 30, now(), now(), 3, 1, 2,
+                2, 1, '{}', '{}', gen_random_uuid(), now(), 'Open', 1
+            FROM (SELECT id FROM org.maintenance_plans WHERE tenant_id = $1 ORDER BY id LIMIT 1) plan),
+        analysis AS (
+            INSERT INTO org.failure_analyses (tenant_id, id, asset_id, failure_mode_id, effect, cause, severity, occurrence,
+                detection, is_active, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), asset.id, mode.id, 'E', 'C', 1, 1, 1, true, gen_random_uuid(), now(), 1
+            FROM asset, (SELECT id FROM org.failure_modes WHERE tenant_id = $1 ORDER BY id LIMIT 1) mode RETURNING id)
+        INSERT INTO org.failure_analysis_changes (tenant_id, id, analysis_id, effect, cause, severity, occurrence, detection,
+            is_active, reason, changed_by, changed_at)
+        SELECT $1, gen_random_uuid(), id, 'E', 'C', 1, 1, 1, true, 'R', gen_random_uuid(), now() FROM analysis
+        """,
+
+        $$"""
+        WITH number AS (SELECT gen_random_uuid() AS id),
+        document AS (
+            INSERT INTO org.files (tenant_id, id, purpose, name, content_type, size, created_by, created_at,
+                action_due_at)
+            VALUES ($1, gen_random_uuid(), 'Manual', 'F', 'application/pdf', 1, {{Person}}, now(), '2099-01-01Z') RETURNING id),
+        manual AS (
+            INSERT INTO org.manuals (tenant_id, id, series_id, title, manufacturer, model, edition, starts_on, file_id,
+                created_by, created_at, version)
+            SELECT $1, number.id, number.id, 'T', 'M', 'X', '1', '2026-01-01', document.id, {{Person}}, now(), 1
+            FROM number, document RETURNING id),
+        suggestion AS (
+            INSERT INTO org.manual_suggestions (tenant_id, id, asset_id, manual_id, language, state, steps, created_by,
+                created_at, version)
+            SELECT $1, gen_random_uuid(), asset.id, manual.id, 'en', 'Done', '[]', {{Person}}, now(), 2
+            FROM manual, (SELECT id FROM org.assets WHERE tenant_id = $1 LIMIT 1) asset)
+        INSERT INTO org.procedure_sources (tenant_id, procedure_id, field_id, manual_id, page, quote, is_quote_checked)
+        SELECT $1, procedure.id, gen_random_uuid(), manual.id, 1, 'Q', false
+        FROM manual, (SELECT id FROM org.procedures WHERE tenant_id = $1 LIMIT 1) procedure
         """,
 
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the

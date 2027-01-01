@@ -11,7 +11,7 @@ import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { NIGHT, TEAMS } from '../../../test/teams';
 import { CAN, ECE, PUMP_CHECK } from '../../../test/workOrders';
-import { FILTER, LAMP, onWorkforce, POOL } from '../../../test/workforce';
+import { FILTER, LAMP, onWorkforce, OUTSIDE_ABSENCE, POOL } from '../../../test/workforce';
 import type { Permission } from '../../api/session';
 
 const ORG = `/orgs/${NORTH.id}`;
@@ -189,6 +189,14 @@ test('the day says when it was read and how old a place is, and works without a 
   expect(queryOf(server.asked(`GET ${FIELD_DAY}`)[0])).toMatchObject({ ...question, on: '2027-01-20' });
   // Visits, people and open work have the same filter.
   expect(queryOf(server.asked(`GET ${POOL}`)[0])).toMatchObject(question);
+});
+
+test('an absence that an outside system sent says so in the day', async () => {
+  const absences = [{ ...OUTSIDE_ABSENCE, startsAt: '2027-01-20T05:00:00Z', endsAt: '2027-01-20T14:00:00Z' }];
+  const people = DAY.people.map((person) => (person.id === CAN.id ? { ...person, absences } : person));
+  await openApp('/field-service?tab=day&day=2027-01-20', field({ [`GET ${FIELD_DAY}`]: () => ({ ...DAY, people }) }));
+  const list = within(await screen.findByRole('list', { name: 'People' }));
+  expect(list.getByText(/^Away from .*, by an outside system$/)).toBeInTheDocument();
 });
 
 test('a day without people and visits says so', async () => {

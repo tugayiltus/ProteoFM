@@ -83,3 +83,11 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0077](0077-an-operation-view-counts-the-works-that-it-can-list.md) | An operation view is a saved view of the reports, and its counts are the works that it can list | accepted | 2026-12-31 |
 | [0078](0078-a-view-says-which-steps-its-reader-may-take.md) | A view from which a manager steps in says what this reader may do, and the work itself decides | accepted | 2026-12-31 |
 | [0079](0079-one-channel-counts-and-a-gap-is-not-zero.md) | One channel of a meter counts, and a gap in its values is never a use of zero | accepted | 2026-12-31 |
+| [0080](0080-suggestions-that-a-person-decides.md) | Suggestions that a person decides | accepted | 2026-12-31 |
+| [0081](0081-costs-leave-line-by-line-and-people-come-in-as-days.md) | Costs leave line by line, and an outside system for people only takes time away | accepted | 2026-12-31 |
+| [0082](0082-what-the-product-leaves-out-stays-out-by-test.md) | What the product leaves out has no menu, no data and no call, and tests keep it so | accepted | 2026-12-31 |
+| [0083](0083-only-a-confirmed-alarm-opens-a-downtime.md) | Only a code that a planner confirmed opens a downtime, and its end approves no work | accepted | 2026-12-31 |
+| [0084](0084-explained-risks-and-a-person-decides.md) | A risk is explained by its factors, and only a person changes an interval | accepted | 2026-12-31 |
+| [0085](0085-the-server-states-facts-and-a-model-only-guesses.md) | The server states facts and a model only guesses at causes | accepted | 2026-12-31 |
+| [0086](0086-steps-from-the-manual-of-exactly-the-model.md) | Steps come only from the manual of exactly the model, and a person copies them | accepted | 2026-12-31 |
+| [0087](0087-a-pilot-is-measured-on-a-later-part-of-the-history.md) | A sensor belongs to a machine for a time, and a pilot is measured on a later part of the history | accepted | 2026-12-31 |

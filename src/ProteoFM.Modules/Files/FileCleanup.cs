@@ -181,6 +181,16 @@ public sealed partial class FileCleanup(
             // The document stays with its dates, and can get another scan.
             await context.EnvironmentDocuments.Where(row => row.FileId == file.Id && due.Any())
                 .ExecuteUpdateAsync(row => row.SetProperty(document => document.FileId, (Guid?)null), token);
+
+            // The manual and its dates stay too, and it can get another PDF.
+            await context.Manuals.Where(row => row.FileId == file.Id && due.Any())
+                .ExecuteUpdateAsync(row => row.SetProperty(manual => manual.FileId, (Guid?)null), token);
+
+            // The words of the recording stay, and the person goes on with them.
+            await context.Transcripts.Where(row => row.FileId == file.Id && due.Any())
+                .ExecuteUpdateAsync(row => row.SetProperty(words => words.FileId, (Guid?)null), token);
+            await context.Suggestions.Where(row => row.FileId == file.Id && due.Any())
+                .ExecuteUpdateAsync(row => row.SetProperty(suggestion => suggestion.FileId, (Guid?)null), token);
             if (await due.ExecuteDeleteAsync(token) == 0)
             {
                 return false;

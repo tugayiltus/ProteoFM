@@ -22,6 +22,9 @@ internal sealed class SeriesSum
 
     public long GapSeconds => (long)Math.Round(_gapSeconds);
 
+    /// <summary>The channel was off for a time in it. That is no gap, but nobody knows the use of that time.</summary>
+    public bool IsPartlyOff { get; set; }
+
     /// <summary>The same part of the channels that counted one after the other.</summary>
     public static SeriesSum Of(IEnumerable<SeriesSum> rows)
     {
@@ -36,6 +39,7 @@ internal sealed class SeriesSum
             sum._knownSeconds += row._knownSeconds;
             sum._gapSeconds += row._gapSeconds;
             sum._isEstimated |= row._isEstimated;
+            sum.IsPartlyOff |= row.IsPartlyOff;
             sum._good += row._good;
             sum._uncertain += row._uncertain;
             sum._bad += row._bad;

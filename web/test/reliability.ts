@@ -23,7 +23,7 @@ export const STANDING: Downtime = {
     reason: 'Water on the floor', effect: 'Low pressure on floor 3', rootCause: null,
     work: { id: PUMP_CHECK.id, number: PUMP_CHECK.number, title: PUMP_CHECK.title, status: PUMP_CHECK.status },
   },
-  recordedByName: 'Bora Kaya', recordedAt: '2027-01-04T06:10:00Z', endedByName: null, isCorrected: false, version: 1,
+  recordedByName: 'Bora Kaya', recordedAt: '2027-01-04T06:10:00Z', endedByName: null, machine: null, isCorrected: false, version: 1,
 };
 /** An evening of maintenance that went past midnight, corrected once. */
 export const SERVICE: Downtime = {
@@ -32,7 +32,12 @@ export const SERVICE: Downtime = {
     isPlanned: true, startedAt: '2027-01-01T19:00:00Z', endedAt: '2027-01-01T23:00:00Z', failureMode: null,
     reason: 'Yearly service', effect: null, rootCause: null, work: null,
   },
-  recordedByName: null, recordedAt: '2027-01-01T19:05:00Z', endedByName: null, isCorrected: true, version: 3,
+  recordedByName: null, recordedAt: '2027-01-01T19:05:00Z', endedByName: null, machine: null, isCorrected: true, version: 3,
+};
+/** The controller of the motor opened it, and nobody recorded it. */
+export const BY_MACHINE: Downtime = {
+  ...STANDING, id: id('b713'), values: { ...STANDING.values, failureMode: null, reason: 'Motor overload', effect: null },
+  recordedByName: null, machine: { sourceSystem: 'plant-control', device: 'line-2', code: 'F-12' },
 };
 export const DOWNTIMES = [STANDING, SERVICE];
 export const CORRECTION: components['schemas']['DowntimeDetails']['corrections'][number] = {
@@ -76,6 +81,9 @@ export function reliabilityAnswers(): Record<string, Handler> {
     [`GET ${org}/assets/${MOTOR.id}/downtimes`]: () => ({ items: [], total: 0 }),
     [`GET ${org}/assets/${MOTOR.id}/reliability`]: () => UNKNOWN,
     [`GET ${org}/reports/critical-assets`]: () => ({ items: critical, total: critical.length }),
-    [`GET ${org}/failure-modes`]: () => ({ items: FAILURE_MODES, total: 60 }),
+    // A choice asks for the active ones and reads to the end. The page of the list has more than one page.
+    [`GET ${org}/failure-modes`]: (_body: unknown, _path: string, query?: URLSearchParams) => (
+      query?.get('active') === 'true' ? { items: [SEAL_LEAK], total: 1 } : { items: FAILURE_MODES, total: 60 }
+    ),
   };
 }

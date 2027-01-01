@@ -21,23 +21,27 @@ internal sealed record JudgedSamples(SampleAnswer Answer, IReadOnlyList<Sample> 
 public sealed class SampleIntake(
     ProteoDbContext context, ChannelReader reader, IOptions<TelemetryOptions> options, TimeProvider clock)
 {
-    /// <summary>The channels in use that a system has at some sites, by their key.</summary>
-    internal async Task<Dictionary<string, KnownChannel>> FindChannelsAsync(
+    /// <summary>
+    /// The channels that a system has at some sites, by their key. One key has several when its sensor went from machine to
+    /// machine.
+    /// </summary>
+    internal async Task<ILookup<string, KnownChannel>> FindChannelsAsync(
         string sourceSystem, IReadOnlyCollection<Guid> facilityIds, NewSamples request, CancellationToken cancellationToken)
     {
         var keys = request.Samples.Select(row => row.Channel).Where(FieldChecks.CanBeStored).Distinct().ToList();
         var channels = await context.Channels.AsNoTracking()
-            .Where(row => row.SourceSystem == sourceSystem && row.IsActive && keys.Contains(row.Key!))
+            .Where(row => row.SourceSystem == sourceSystem && (row.IsActive || row.RemovedAt != null)
+                && keys.Contains(row.Key!))
             .ToListAsync(cancellationToken);
         var meters = await reader.ReadMetersAsync(
             [.. channels.Select(row => row.MeterId).Distinct()], cancellationToken);
         return channels.Select(row => new KnownChannel(row, meters[row.MeterId].Meter))
             .Where(row => facilityIds.Contains(row.Meter.FacilityId))
-            .ToDictionary(row => row.Channel.Key!, StringComparer.Ordinal);
+            .ToLookup(row => row.Channel.Key!, StringComparer.Ordinal);
     }
 
     internal async Task<JudgedSamples> JudgeAsync(
-        IReadOnlyDictionary<string, KnownChannel> channels, NewSamples request, CancellationToken cancellationToken)
+        ILookup<string, KnownChannel> channels, NewSamples request, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
         var times = request.Samples.Select(row => Cut(row.ObservedAt)).ToList();
@@ -47,7 +51,9 @@ public sealed class SampleIntake(
         foreach (var (index, row) in request.Samples.Index())
         {
             var observedAt = times[index];
-            var place = channels.GetValueOrDefault(row.Channel);
+
+            // The machine at which the sensor was at the time of the sample, not the one of today.
+            var place = channels[row.Channel].FirstOrDefault(known => known.Channel.TakesAt(observedAt));
             var refusal = FindRefusal(place, row, observedAt, now);
             if (place is null || refusal is not null)
             {
@@ -119,9 +125,9 @@ public sealed class SampleIntake(
     }
 
     private async Task<Dictionary<(Guid Channel, DateTimeOffset At), (decimal Value, SampleQuality Quality)>> ReadKnownAsync(
-        IReadOnlyDictionary<string, KnownChannel> channels, List<DateTimeOffset> times, CancellationToken cancellationToken)
+        ILookup<string, KnownChannel> channels, List<DateTimeOffset> times, CancellationToken cancellationToken)
     {
-        var ids = channels.Values.Select(row => row.Channel.Id).ToList();
+        var ids = channels.SelectMany(rows => rows).Select(row => row.Channel.Id).ToList();
         return await context.Samples.AsNoTracking()
             .Where(row => ids.Contains(row.ChannelId) && times.Contains(row.ObservedAt))
             .ToDictionaryAsync(

@@ -11,16 +11,20 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
+import { isAllowedIn } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
+import { useSignedIn } from '../../shell/useSignedIn';
 import { assetEntry, placeName } from '../assets/assets';
 import { roundAddress as cleaningRoundAddress } from '../cleaning/rounds';
 import { ComplianceDocuments } from '../compliance/ComplianceDocuments';
 import { InspectionFindings } from '../findings/InspectionFindings';
+import { ExplainLink } from '../insights/ExplainLink';
+import { InsightNotes } from '../insights/InsightNotes';
 import { allFields } from '../procedures/definition';
 import { readLabel } from '../procedures/readPart';
 import { patrolAddress } from '../security/patrols';
@@ -145,6 +149,7 @@ function Contents({ inspection, form }: { inspection: InspectionDetails; form: Q
 
 function Inspection({ id }: { id: string }) {
   const { t } = useTranslation();
+  const account = useSignedIn();
   const { data, error } = useInspection(id);
   const form = useInspectionForm(id);
   const [isCancelling, setIsCancelling] = useState(false);
@@ -155,6 +160,7 @@ function Inspection({ id }: { id: string }) {
       actions={(
         <>
           {data?.canCancel && <Button label={t('inspections.cancel')} onClick={() => setIsCancelling(true)} />}
+          {data && <ExplainLink subject={{ inspectionId: id }} isAllowed={isAllowedIn(account, 'ManageWorkOrders', data.item.facilityId)} />}
           {data?.item.roundId && (
             <Link href={addressOfRound(data.item, data.item.roundId)}>{t('inspectionRounds.back')}</Link>
           )}
@@ -175,6 +181,7 @@ function Inspection({ id }: { id: string }) {
               <ComplianceDocuments source={{ inspectionId: id }} />
             </>
           )}
+          <InsightNotes source={{ inspectionId: id }} />
           <InspectionPrint id={id} />
         </VStack>
       )}

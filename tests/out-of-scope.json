@@ -1,0 +1,18 @@
+{
+  "shopping centre management": [
+    "anchor tenant", "footfall", "lease agreement", "lease contract", "leases", "leasing", "lessee", "mall", "rent contract",
+    "rent roll", "shop", "shopping", "storefront", "tenant mix", "turnover rent"
+  ],
+  "personnel management": [
+    "advance payment", "appraisal", "business trip", "cash advance", "expense claim", "expense report", "overtime", "payroll",
+    "payslip", "pension", "performance review", "recruiting", "recruitment", "reimbursement", "salaries", "salary",
+    "salary advance", "travel request", "vacancies", "vacancy", "visa", "wage"
+  ],
+  "field sales": [
+    "opportunities", "opportunity", "prospect", "sales", "salesman", "salesperson", "van stock"
+  ],
+  "billing of consumption": [
+    "bill", "billing", "consumption invoice", "consumption price", "energy invoice", "meter invoice", "tariff",
+    "utility invoice"
+  ]
+}

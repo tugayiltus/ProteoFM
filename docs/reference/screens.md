@@ -11,7 +11,8 @@ scrolling at 320 px and at 200% text, in Chromium and WebKit.
 - A form names every wrong field and moves the focus to the first one. A saved change is announced to screen readers.
 - After a move inside the app the focus is on the heading of the new page.
 - Paths below stand under `/api/v1`. Screens for signed-in people send others to `/sign-in?next=…` and back.
-- Lists have no filter or sorting yet, because none of them is long.
+- Filters, sorting and the page of a list stand in the address where a list has them, so a link and the way back show the
+  same rows. The section of a screen names its filters.
 - Every page has a choice of the language: at the head of the side navigation, or below the form before the sign-in. The
   order is the open choice, the saved choice, the browser, the organization, Turkish (ADR-0032). A change keeps the
   address and what is typed. For signed-in people it is saved with `PUT /profile/language`; if that fails, the choice stays
@@ -365,6 +366,8 @@ connection shows.
 - **Report a problem:** for an asset in use, with `CreateRequests` in the site. It opens a new request about the asset.
 - **Files:** JPEG, PNG, WebP and PDF up to 20 MB. Photos have a preview. A file is always downloaded, never opened as a
   page. A file that was refused stays chosen, so that it can be sent again. Deleting asks first.
+- **Manuals:** below the files stand the manuals in force of exactly the brand and model, or the reason why there is none. For an
+  asset in use, `ManageWorkOrders` in the site asks here for steps from one of them, and the answer opens on its own page (ADR-0086).
 - **Who:** editing, copying, adding a part, the operating status, taking out of use, and adding or deleting a file need
   `ManageAssets` in the site.
 - **Refused:** an asset with active parts cannot be taken out of use, and the page tells how many there are. The status of
@@ -376,7 +379,7 @@ connection shows.
   it is stored. It hides as soon as a number changes. An asset in use is asked for another site here, see `/assets/transfers`.
 - **Compliance:** a tab with the controls, the certificates and the measurements of the asset. An asset that is out of use keeps
   them and takes no new ones.
-- **Tests:** `assetLife.test.tsx`, `costs.spec.ts`, `connections.test.tsx`, `fieldRules.test.tsx`, `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
+- **Tests:** `manualSteps.test.tsx`, `assetLife.test.tsx`, `costs.spec.ts`, `connections.test.tsx`, `fieldRules.test.tsx`, `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
   `maintenance.spec.ts`, `screens.spec.ts`.
 
 ## `/assets/:id/downtime` Downtime of one asset
@@ -392,7 +395,77 @@ connection shows.
 - **Record:** start, end, planned or not, failure mode, reason, effect, root cause and the work on the asset. Without an end
   the downtime is still going on, and an asset has at most one of these.
 - **Correct:** needs a reason. The values before stay in the details.
+- **Opened by a machine:** the list marks such a downtime. Its details name the machine, the source system and the code instead of a person, and
+  say that the end signal of the machine ends the downtime but does not approve the work.
 - **Tests:** `reliability.test.tsx`, `stretches.test.ts`, `reliability.spec.ts`, `screens.spec.ts`.
+
+## `/assets/:id/health` Health of one asset
+
+- **Who:** everybody with `ViewAssets` in the site. The check against the past needs `ViewReports` there.
+- **Assessment:** Good, Watch it, Poor or Unknown, with the confidence in a word, the last sensor value and the method with its version. With too
+  little data no assessment is shown, and the page says that unknown does not mean well.
+- **What it rests on:** each comparison with its finding, its reason and the observations beside the usual value. A comparison without enough data
+  reads "Not known", never "Nothing stands out". A stretch without values is hatched and called unknown.
+- **Check against the past:** false alarms and missed failures first, then the other counts, for a chosen period of at most 366 days. No rate is
+  made of them. With too few failures the page says that the counts prove nothing.
+- **Way to the pilot runs:** a link to the pilot runs of the asset, only for a person with `ManageWorkOrders` in the site.
+- **Tests:** `health.test.tsx`, `pilots.test.tsx`, `screens.spec.ts`.
+
+## `/assets/:id/condition-pilots` Pilot runs of an asset
+
+- **Who:** `ManageWorkOrders` in the site, as for the interval proposals. Anybody else reads why the page is empty, and no request is sent.
+- **Each run:** its sensor, its days, whether the data was enough, when it was started and by whom. The page of the list stands in the address.
+- **Limits:** the page says that a run is a pilot, forecasts no remaining life and changes no plan and no work.
+- **Sample asset:** the page says that its values and failures are made up, and offers no new run.
+- **Tests:** `pilots.test.tsx`, `pilots.spec.ts`, `screens.spec.ts`.
+
+## `/assets/:id/condition-pilots/new` New pilot run
+
+- **Who:** as for the list. A sample asset gets the reason instead of the form.
+- **Sensor:** only channels of this asset whose values come from a sensor. A counter and readings by hand are left out. A channel that is out of use
+  stays, because it has the values from before. Without such a channel the page says so instead of an empty choice.
+- **Days:** whole days in UTC, at most 730, and the last one before today. The server checks them, and the refusal stands at the day.
+- **Refused:** a run that is there already leads to the list. A channel without sensor values is refused at the field of the sensor.
+- **After the start:** the page of the run opens. A second try after a lost answer makes no second run and opens the list.
+- **Tests:** `pilots.test.tsx`, `pilots.spec.ts`, `screens.spec.ts`.
+
+## `/assets/:id/condition-pilots/:pilotId` One pilot run
+
+- **Who:** as for the list. Anybody else reads why the page is empty, and no request is sent.
+- **First what was looked at:** the days, the sensor, the learning part and the test part, the method with its version, who started the run and
+  when. When repairs did not enter because of the rights of that person, the page says so.
+- **The signal:** the hours with values in all days and in the test part, the hours without values and the longest gaps. Hours without values are
+  called unknown, never normal.
+- **Without a result:** a table of what a run needs and what was found. No figure and no chart stands in the place of a result.
+- **With a result:** a table with the false alarms, also for 30 days, the missed failures, those that were found, those without values before
+  them, the alarms that are not decided yet and the shortest and the median time from an alarm to its failure. The limit alarm of the channel
+  has a column of its own that is named a comparison.
+- **Limits:** the page says that a run is a pilot, forecasts no remaining life and changes no plan and no work. The interval proposals of the asset
+  are the only way to a plan, and a link leads to them.
+- **Tests:** `pilots.test.tsx`, `pilots.spec.ts`, `screens.spec.ts`.
+
+## `/assets/:id/production` Production and effectiveness of an asset
+
+- **Who:** `ViewAssets` for the records, `ViewReports` for the effectiveness; without it the page says why the figures are missing. Recording and
+  withdrawing need `ManageAssets`, and only an active asset takes new records.
+- **Effectiveness:** availability, performance, quality and their product for chosen days. When one part is missing no figure is shown and the part
+  is named. A performance above 100 % stays as it is, with a hint to check the ideal rate.
+- **Records:** time, planned time, amounts and ideal rate. An unknown amount is called unknown, never zero. A withdrawn record stays with its reason.
+- **Tests:** `production.test.tsx`, `intervals.spec.ts`, `screens.spec.ts`.
+
+## `/assets/:id/signals` Signals of one asset
+
+- **Open alarms:** code with its meaning, kind, machine, and since when on the clocks of the site. An alarm that opened a downtime leads to the
+  downtimes of the asset and to the work, with the state of the work in words. The newest alarms are shown, and the page says when there are more.
+- **Last values:** each channel of the asset with its last value and unit, the quality in words, when it was measured, and whether the
+  channel sends. A channel without a value says so, never zero.
+- **Submeters:** the use of each submeter of the asset in the last 7 days, until now. The use inside gaps stands apart, a gap is named
+  with its length, and a submeter without values says so, never zero. The part is missing when the asset has no submeter.
+- **End the alarm:** a dialog that needs a reason. It says that this ends neither the downtime nor the work.
+- **ProteoFM only reads:** a sentence says that it never sends a command to a machine.
+- **Who:** `ViewAssets` in the site reads it. Ending an alarm needs `ManageWorkOrders` there.
+- **API:** `GET /assets/{id}/signals`, `POST /machine-alarms/{id}/end`.
+- **Tests:** `signals.test.tsx`, `machines.spec.ts`, `screens.spec.ts`.
 
 ## `/locations/:id/label` Label of a location
 
@@ -742,6 +815,113 @@ connection shows.
   with `POST /orgs/{orgId}/translations/{id}/retry`. After an error or a change of the original only the original stands there.
 - **Tests:** `translations.test.tsx`, `reviewTranslations.test.tsx`, `translatedText.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `TranslationSettingsTests`.
 
+## `/suggestions` Suggestions for work, `/suggestions/new` New suggestion
+
+- **Who:** `ManageWorkOrders`. A suggestion shows only to those who may plan work at its site. A category with sensitive content
+  shows it only to the team that handles it.
+- **List:** title, state, how far the machine came, source, site and time. The address keeps the filter for the state.
+- **Start:** from text, from a recording or from a picture. The last two need `CreateRequests` as well, because the files belong to
+  requests. The machine never guesses the site. The words of a recording are corrected first, and the corrected ones are the source.
+- **Also started from:** a finding without work and an alarm of a measurement without work. When there is work by then, the way leads
+  to that work.
+- **API:** `GET` and `POST /orgs/{orgId}/suggestions`, `/orgs/{orgId}/transcripts`, `/orgs/{orgId}/request-catalog/files`.
+- **Tests:** `suggestions.test.tsx`, `assistance.spec.ts`, `screens.spec.ts`, `problems.test.tsx`, `SuggestionTests`.
+
+## `/suggestions/:id` One suggestion, `/suggestions/:id/edit` Correct the suggestion
+
+- **Who:** `ManageWorkOrders` at the site. A suggestion from a finding needs `ViewWorkOrders` too, one from an alarm `ViewAssets`.
+- **Source:** the words, the picture or the way to the finding, with the version that the machine read. A source that has changed since
+  blocks the approval, and the page says to start a new suggestion.
+- **Fields:** each one names its origin (source, machine or person), how sure it is and what was proposed before. A field below 80 %
+  carries the words "Uncertain, check it", never only a color.
+- **Asset:** when two fit or the match is uncertain, nothing is chosen beforehand and the approval waits for the choice.
+- **Fault:** symptom, suggested class, grounds and confirmed cause stand apart. The confirmed cause cannot be filled in here.
+- **Preview:** team, department, possible person, start and expected end. It assigns nobody and books nothing.
+- **Approve:** nobody is assigned unless the planner names a person, a team or a department, or books a person at a time. The rules for
+  new work are asked here as well. Afterwards the work opens.
+- **Reject:** needs a reason and makes no work. A decided suggestion shows the decision and the way to the work, and cannot be corrected.
+- **API:** `GET` and `PUT /orgs/{orgId}/suggestions/{id}`, `GET .../preview`, `POST .../approve`, `POST .../reject`.
+- **Tests:** `suggestion.test.tsx`, `suggestionDecision.test.tsx`, `assistance.spec.ts`, `screens.spec.ts`, `problems.test.tsx`,
+  `SuggestionDraftTests`, `SuggestionAssetTests`, `SuggestionSourceTests`.
+
+## `/manuals` Manuals
+
+- **Who:** `ViewAssets` reads. `ManageCategories` for the whole organization adds a manual.
+- **List:** every edition with its brand and model, whether it is in force, the days and the file with the state of its check. An
+  edition is in force, in force until the next one starts, not in force yet, ended, replaced or withdrawn, and the page says so in words.
+- **Search and filter:** by title, brand or model, and by whether an edition is in force. Both stand in the address.
+- **New manual:** title, brand, model, edition, the first day in force, and if known the first day out of force and the number of pages.
+- **API:** `GET` and `POST /orgs/{orgId}/manuals`.
+- **Tests:** `manuals.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `ManualTests`.
+
+## `/manual-suggestions/:id` Steps from a manual
+
+- **Who:** `ManageWorkOrders` in the site of the asset. It opens from the files of the asset. There is no list of them.
+- **States:** the server still reads, the help is off, it failed, no step has a page and a quote, or steps were found. While the server
+  reads, the page asks again by itself.
+- **Steps:** each with the edition, the page and the quote, and in words whether anybody compared the quote with the manual. The
+  manual can always be opened from here.
+- **Copy:** with `ManageCategories` for the whole organization, chosen steps go into a new draft or into the draft of a procedure in
+  use. No step is chosen in advance, it works once for each suggestion, and nothing is published. Others see who can copy. The steps
+  of a manual that ended can only be read.
+- **API:** `GET /orgs/{orgId}/assets/{id}/manuals`, `POST /orgs/{orgId}/manual-suggestions`, `GET /orgs/{orgId}/manual-suggestions/{id}`,
+  `POST .../{id}/copy`.
+- **Tests:** `manualSteps.test.tsx`, `manuals.spec.ts`, `screens.spec.ts`, `problems.test.tsx`, `ManualSuggestionTests`, `ManualCopyTests`.
+
+## `/manuals/:id` One edition of a manual
+
+- **Who:** `ViewAssets` reads. `ManageCategories` for the whole organization changes, and sees the procedures.
+- **File:** one PDF for each edition. It opens only after the check, and before that the page says what holds it back.
+- **Next edition:** only from the newest one. The edition before it ends when the next one starts.
+- **Withdraw:** needs a reason, takes the edition out of force at once and cannot be undone. The page shows when and why.
+- **Editions:** all of the same manual. **Procedures:** the drafts and published versions with steps from this edition, and which of
+  them wait for a review (ADR-0086).
+- **API:** `GET /orgs/{orgId}/manuals/{id}`, `POST .../editions`, `POST .../withdraw`, `POST .../files`, `GET .../procedures`.
+- **Tests:** `manuals.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `ManualTests`.
+
+## `/insights/new` What would be sent for an explanation
+
+- **Who:** `ManageWorkOrders` at the site for a measurement and an inspection. A report needs only the rights that open it.
+- **Way in:** "Look for explanations" at a measurement, at an open report and at an inspection, only while the organization has
+  explanations turned on. The address carries the source and the filter that the person saw: `measurement`, `inspection` or `report`,
+  with `from`, `to`, `site`, `team` and `asset`.
+- **Preview:** the source as a link, the days, the unit, the filter, the time at which the data was read, the facts, the questions
+  without an answer, and word for word the text that would be sent. There is no field for a question.
+- **Start:** only the button at the end sends it. With too little data, or with sensitive data that stays here, there is no button and
+  the page says why. When the data has changed since, nothing is sent and the page reads the data again on request.
+- **API:** `POST /orgs/{orgId}/insights/preview`, `POST /orgs/{orgId}/insights`. Only an administrator can read the settings, so the
+  page asks `GET /orgs/{orgId}/insights/offer`, which tells every member whether explanations are on (ADR-0085).
+- **Tests:** `newInsight.test.tsx`, `screens.spec.ts`, `problems.test.tsx`.
+
+## `/insights/:id` One explanation
+
+- **Who:** only the person who started it, as long as that person can see the source.
+- **Shows:** the source as a link, the days, the unit, the filter, the time of the data, the model and the version of the instructions.
+- **Facts and explanations:** two parts with headings of their own. The second one says in words that a machine made it and that nobody
+  has checked it, never by color alone. Questions without an answer are listed as unanswered.
+- **States:** waiting, failed, thrown away, switched off and withheld are each said in words, and the facts stay. A waiting page looks
+  again by itself. When explanations are switched off in the organization, the page says so and shows nothing else.
+- **Edit, reject, accept as a note:** only while the answer is there and nobody has decided. Rejecting needs a reason. The dialog for
+  accepting says first that no work order, no task, no closure and no change in the building comes from it.
+- **In the way:** when the data has changed since, the dialog says so and leads to a new explanation. When somebody has decided
+  already, it loads that decision. A decision is final, and the page leads to a new explanation.
+- **API:** `GET` and `PUT /orgs/{orgId}/insights/{id}`, `POST .../accept`, `POST .../reject`.
+- **Tests:** `insight.test.tsx`, `insightDecision.test.tsx`, `screens.spec.ts`, `problems.test.tsx`, `InsightTests`.
+
+## `/settings/assistance` Machine help
+
+- **Who:** `ManageOrgSettings` for the whole organization.
+- **Settings:** writing down recordings and drafting work are turned on apart. Each has its own server and key, and both are off at
+  first, which the page says. Explanations of data are a third switch, also off at first. They use the server for drafts, so that
+  needs an address then, also while it drafts nothing (ADR-0085). A stored key is never shown, only that there is one. An address that the operator has not approved is
+  refused beside its field (ADR-0080).
+- **Steps from manuals:** a switch of their own, off at first. It uses the server for drafts and needs only its address. While it is
+  off, the page says that no steps are suggested and that manuals can still be kept and opened (ADR-0086).
+- **What may leave the installation:** the page names what each server gets. Content in a sensitive category, or without a category,
+  stays here until the organization allows it.
+- **API:** `GET` and `PUT /orgs/{orgId}/settings/assistance`.
+- **Tests:** `settings.test.tsx`, `screens.spec.ts`, `problems.test.tsx`.
+
 ## `/admin/organization` Organization
 
 - **Who:** `ManageOrgSettings`. Every member sees the name and the logo in the navigation.
@@ -882,17 +1062,18 @@ connection shows.
 - **Who:** people with `ManageIntegrations`, which counts for the whole organization only.
 - **List:** each connection with the outside system, its sites, what it may do, and its state in words with the day of the end. A
   person who may not see places reads how many sites there are. Each row also leads to its failed entries.
-- **Sections:** links at the top lead to what came in, what went out and the part numbers.
+- **Sections:** links at the top lead to what came in, what went out, the part numbers and the people.
 - **New connection:** name, system, what it may do, sites and days. The dialog says that sites and rights never change afterwards.
-  "Read costs" can only be chosen together with "Read data sets". The key is shown once, and Escape does not close that dialog.
+  "Read costs" can only be chosen together with "Read data sets". Booking costs in a ledger and sending availability and certificates each
+  say in words what leaves or comes in. The key is shown once, and Escape does not close that dialog.
 - **API:** `GET` and `POST /integrations/connectors`, `GET /integrations/events` for the number of failed entries.
 - **Tests:** `connections.test.tsx`, `screens.spec.ts`.
 
 ## `/integrations/events` What came in
 
 - **Who:** as above.
-- **List:** orders, price lists and stock of the outside systems. The filters by state and connection stand in the address. A version that
-  comes again counts once and gets no row of its own; an older one that comes late is marked "Out of order".
+- **List:** orders, price lists, stock, availability and certificates of the outside systems. The filters by state and connection stand in
+  the address. A version that comes again counts once and gets no row of its own; an older one that comes late is marked "Out of order".
 - **One entry:** opens in a dialog with its state in words, the reason of a failure and the fields that did not fit. The content is plain
   text: never HTML, and no address in it can be opened.
 - **Failed:** "Replay" tries it again, "Dismiss" asks first and closes it without applying it. Somebody else was faster: the dialog says
@@ -921,6 +1102,17 @@ connection shows.
   forgets the chosen part, and the person decides again. The list is read again when the number has another state or is gone.
 - **API:** `GET /integrations/sku-reviews`, `GET …/{id}`, `POST …/{id}/map`, `POST …/{id}/dismiss`.
 - **Tests:** `reviews.test.tsx`, `integrations.spec.ts`, `screens.spec.ts`.
+
+## `/integrations/people` People of outside systems
+
+- **Who:** people with `ManageIntegrations`. Choosing a member needs `ViewMembers` as well; without it the dialog says so.
+- **List:** each number of an outside system with the member it stands for. The filter by system stands in the address.
+- **New match:** the system, the number there and a member. Only systems whose open connection may send availability and certificates
+  can be chosen. Afterwards a link leads to the entries that came before the match and wait for a decision.
+- **Removal:** asks first and says that the absences and certificates of this number go with it, and that the system can send them again
+  after a new match.
+- **API:** `GET` and `POST /integrations/people`, `DELETE /integrations/people/{id}`, `GET /integrations/connectors`, `GET /members`.
+- **Tests:** `outsidePeople.test.tsx`, `outside-people.spec.ts`, `screens.spec.ts`.
 
 ## `/integrations/:connectorId` Connection
 
@@ -1018,6 +1210,9 @@ connection shows.
 - **Files of the procedure:** pictures, PDF documents and MP4 videos, at most 20 MB each and 100 per procedure. Both limits
   stand at the upload. A file shows the state of its check, and which fields of the draft use it. Deleting asks first. A file that
   the draft in the editor uses is not offered for it, and the server refuses one that the saved draft or a version uses.
+- **Steps from a manual:** a field that was copied from a manual names the edition, the page and the quote. When a manual ended, a
+  list at the top says what happened to it and which steps wait. The person compares them, corrects the draft, saves it and
+  confirms the review. Publishing with an open review leads there. When the draft or a manual changed meanwhile, both are read again.
 - **Contents of a step:** a note, a web address, a document, a video, a responsible role or person, and an asset. The picture is a
   field of its own that asks nothing, and its label is the text for people who cannot see it. Pictures and other files appear in
   the order of the fields.
@@ -1025,7 +1220,7 @@ connection shows.
 - **Web address:** it has to start with `https://`. When the person leaves the input, and before saving, it is written in its plain
   form: `xn--` for international names, percent form for other letters. A text that is no such address stays as typed.
   An address that is too long is not cut: the input says how long it is and how long it can be.
-- **Tests:** `procedureEditor.test.tsx`, `procedureFiles.test.tsx`, `webAddress.test.ts`, `procedureDraft.test.ts`, `procedures.spec.ts`.
+- **Tests:** `procedureEditor.test.tsx`, `manualReview.test.tsx`, `manuals.spec.ts`, `procedureFiles.test.tsx`, `webAddress.test.ts`, `procedureDraft.test.ts`, `procedures.spec.ts`.
 
 ## `/procedures/:id/preview`
 
@@ -1241,8 +1436,12 @@ connection shows.
 - **Fields:** place or asset, category, subject and description. All are required. Photos follow on the next page.
 - **Field rules:** the form shows what the type for requests asks for: a confirmation, the place, or who may create the work.
   The place is measured only when the person presses the button. The server checks everything when the form is sent.
+- **Recording:** both forms take a recording of the microphone or a sound file. It leaves the computer when the person asks for
+  the words, or when the request is sent. The words of the machine come after what was typed, and the page says that a machine
+  wrote them. Sending the request confirms them. A machine that is off, that failed or that may not hear the subject is named,
+  and the request goes on with typed text.
 - **Unsaved:** leaving a filled form asks first.
-- **Tests:** `requests.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `RequestTests`, `FieldRulePlaceTests`.
+- **Tests:** `requests.test.tsx`, `recording.test.tsx`, `requests.spec.ts`, `assistance.spec.ts`, `screens.spec.ts`, `RequestTests`, `FieldRulePlaceTests`.
 - **Catalog:** as soon as a service is open to the person, the page asks for the place, then for a service by category or
   search, then for its form, and shows a summary before sending. "None of these fits" leads to the simple form.
 - **Form:** hidden fields are not sent. A photo of the form is sent once, and the request once, however often it is tried.
@@ -1305,8 +1504,10 @@ connection shows.
 - "Download the PDF" gives the inspection as it is now, with its photos and signatures, in the chosen language.
 - An inspection of a round has a link back to the round.
 - A finished inspection shows its findings and its maintenance records, when there are any that the person may see.
+- Whoever manages work can look for possible explanations, when the organization has turned them on. The accepted notes stand on the
+  page for everybody who can open it, also after explanations were turned off. Without a note there is no such part.
 - **Tests:** `answerQueue.test.ts`, `fillInspection.test.tsx`, `evidenceOfInspection.test.tsx`, `handIn.test.tsx`,
-  `printInspection.test.tsx`, `inspections.spec.ts`, `screens.spec.ts`.
+  `printInspection.test.tsx`, `newInsight.test.tsx`, `insightNotes.test.tsx`, `inspections.spec.ts`, `screens.spec.ts`.
 
 ## `/inspections/:id/result` Result of an inspection
 
@@ -1504,8 +1705,12 @@ connection shows.
 - **Parts:** needed, reserved, used and available are separate numbers. Whoever plans the work sets the need, reserves from a
   bin of the site and releases. Handing out and taking back need `IssueStock`.
 - **Costs:** with `ViewStockCosts` in the site, time, parts and extra costs stand as lines of their own, with the sums of the server. Labour
-  that the reader may not see is named as left out. A link leads to every cost of the work.
-- **Tests:** `workCosts.test.tsx`, `conditions.test.tsx`, `support.test.tsx`, `SupportRequestTests`, `workOrders.test.tsx`, `board.test.tsx`, `week.test.ts`, `weekStrip.test.tsx`, `savedFilters.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `connections.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
+  that the reader may not see is named as left out. Links lead to every cost of the work and to its ledger lines.
+- **Ledger:** `ManageCosts` in the site sends the costs to the ledger of an outside system. The person chooses the connection. Afterwards the
+  page says how many lines are new, how many other costs stay here, and whether labour is missing because the person may not read its rate.
+- **Recording:** work that began with a recording lets people hear it, and shows the confirmed words apart from those of the
+  machine.
+- **Tests:** `workCosts.test.tsx`, `sendToLedger.test.tsx`, `ledger.spec.ts`, `conditions.test.tsx`, `support.test.tsx`, `SupportRequestTests`, `workOrders.test.tsx`, `board.test.tsx`, `week.test.ts`, `weekStrip.test.tsx`, `savedFilters.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `connections.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
   `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`,
   `workParts.test.tsx`, `workMaterials.test.tsx`, `parts.spec.ts`, `materials.spec.ts`, `WorkPartTests`.
 
@@ -1647,7 +1852,9 @@ connection shows.
 - **No data:** a share or an average without anything to hold it against reads "No data", never 0. Missing labour costs and
   records without a value are said above the figures.
 - **Files:** CSV, Excel and PDF with the same filter, in the language of the person.
-- **Tests:** `result.test.tsx`, `catalogue-reports.spec.ts`, `screens.spec.ts`.
+- **Explanations:** when the organization has turned them on, a link takes the filter to the preview. The accepted notes at a report
+  are only those of the person, each with its own days.
+- **Tests:** `result.test.tsx`, `newInsight.test.tsx`, `insightNotes.test.tsx`, `catalogue-reports.spec.ts`, `screens.spec.ts`.
 
 ## `/reports/operations` Operation reports
 
@@ -1855,7 +2062,7 @@ connection shows.
   cannot be moved. It stands on the day and at the hour at which it began. A pause ends it.
 - **First day:** the week and the month begin on the first day of the profile.
 - **Load:** each shift shows its booked minutes and what is left, or how much is too much. An absence and work that the person may
-  not see also take time. A shift that goes on after midnight stands on the day on which it starts.
+  not see also take time. An absence that an outside system sent says so. A shift that goes on after midnight stands on the day on which it starts.
 - **Open work:** without a person, or with a person but without a time. When nobody fits, a warning says so and the reason
   stands beside the work.
 - **Move:** by mouse, or from the menu of the work, also with the keyboard. Both open the same choice of person, time and length with the
@@ -1896,6 +2103,19 @@ connection shows.
 - **New rate:** counts from its first day until a later one begins. It cannot be withdrawn.
 - **API:** `GET` and `POST /cost-rates`.
 - **Tests:** `budgets.test.tsx`, `screens.spec.ts`, `CostTests`, `CostAccessTests`.
+
+## `/ledger-lines` Ledger lines
+
+- **Who:** `ViewStockCosts` for the site. A line of a work also needs the right to open that work, and a line of labour the right to
+  its rate. Only `ManageCosts` in the site shows the button that sends a line again.
+- **List:** kind, part, day, work, quantity with its unit, amount, cost centre and the answer of the ledger with its acceptance
+  number. A correction names the number of the first line, or says that it waits for it.
+- **Filter:** site and state stand in the address, `work` comes from a work order.
+- **Problems:** closed period, unknown cost centre, refusal, no answer and a connection that ended. Each one says what to do next. After no
+  answer the page says when the server tries again by itself, or that a person has to do it.
+- **Send again:** only for a refused or a failed line. The other lines stay as they are, and the ledger never books a line twice.
+- **API:** `GET /ledger-lines`, `POST /ledger-lines/{id}/repeat`.
+- **Tests:** `ledger.test.tsx`, `ledger.spec.ts`, `screens.spec.ts`, `LedgerLineTests`, `LedgerAccessTests`.
 
 ## `/budgets` Budgets
 
@@ -1968,7 +2188,7 @@ connection shows.
   the page stand in the address, so the way back from a call finds the same list. One button clears them. CSV and Excel
   files have the same rows as the list.
 - **Day plan:** the people of one site on one day, their visits and the work that nobody has, all with the same filter. A person
-  shows shifts, absences, what they work on and the last place that they gave, always with its time and age. The page does not
+  shows shifts, absences (also whether an outside system sent them), what they work on and the last place that they gave, always with its time and age. The page does not
   read again by itself: it says of which time it is, and a button reads it again. It is a list, because no map service is
   connected.
 - **My visits:** the open or the past visits of the signed-in person. It needs neither a place of the device nor a map.
@@ -2019,6 +2239,7 @@ connection shows.
   drawn, the server refuses and the dialog loads the current version.
 - **Requests for support:** what waits for a planner of the site, each with a link to the page of the work.
 - **People:** who can do work at the site, with skills, types of work and absences. An absence is removed after a question.
+  An absence from an outside system says so and can only be changed there.
 - **Shifts:** start, end, days and members. A shift that ends before it starts goes on after midnight, and the page says so.
 - **Qualifications:** in the menu of a person: what the person has proof of, from which day to which, with one document.
   A renewal is a new entry. A day that cannot be read is refused, so it never counts as "no end".
@@ -2034,9 +2255,26 @@ connection shows.
 - **My leave and qualifications:** the person asks for days, sees the decision and cancels. The page asks for no reason. Only a
   technician can ask, and the server refuses everybody else.
 - **Own absence:** when another planner has to decide, the refusal links to the own leave.
+- **Links:** to the work schedule and to the contradictions from outside systems, for people who plan work.
 - **Who:** `ManageWorkOrders`. Changing skills needs `ManageCategories`. The own part needs only `ViewWorkOrders`, and who plans
   nothing sees nothing else.
 - **Tests:** `workBoard.test.tsx`, `moves.test.ts`, `WorkDistributionTests`, `workforce.spec.ts`, `workforce.test.tsx`, `zones.test.tsx`, `qualifications.test.tsx`, `leave.test.tsx`, `leave.spec.ts`, `screens.spec.ts`.
+
+## `/outside-people/conflicts` Contradictions from outside systems
+
+- **Shows:** what an outside system sent about the people of a site and what does not fit our plan: who, why, when, and beside it what
+  our plan says: the absence, the waiting request for leave, the shift or the proof of the same skill. Times stand on the clock of the site.
+- **Filters:** the site, and open, accepted or refused. At first only what is open.
+- **Decision:** accept lets the entry count when work is assigned, refuse leaves our plan alone. Neither changes a shift, a leave or a proof.
+  A decided entry can be decided the other way.
+- **Own entry:** the server refuses the decision about oneself, and the page links to the own leave.
+- **Not shown:** the reason of an absence, the name of the outside system and its number for the person.
+- **Limit:** the server sends only the entry from outside. Our side is read with the lists of the site, so a shift of another site does not
+  appear, and the page says so.
+- **Who:** `ManageWorkOrders`. Who plans no site sees that instead.
+- **API:** `GET /outside-people/conflicts`, `POST /outside-people/conflicts/{id}/decide`, `GET /workforce`, `GET /shifts`, `GET /leave-requests`,
+  `GET /workforce/{id}/qualifications`.
+- **Tests:** `conflicts.test.tsx`, `outside-people.spec.ts`, `screens.spec.ts`.
 
 ## `/cleaning/rounds` Cleaning rounds
 
@@ -2112,8 +2350,11 @@ connection shows.
   an estimated part is named.
 - **Filters:** the period and the step of the course. They stand in the address, in the time zone of the site.
 - **Who:** `ViewAssets` reads and enters readings. Decisions and limits need `ManageWorkOrders`.
+- **Explanations:** when the organization has turned them on, whoever manages work can take the chosen days to the preview. Accepted
+  notes stand below the course with the facts behind them, also after explanations were turned off.
 - **Not there yet:** the page of a work order has no link to its measurement.
-- **Tests:** `measurements.test.tsx`, `series.test.tsx`, `gaps.test.ts`, `measurements.spec.ts`, `screens.spec.ts`.
+- **Tests:** `measurements.test.tsx`, `series.test.tsx`, `gaps.test.ts`, `newInsight.test.tsx`, `insightNotes.test.tsx`,
+  `measurements.spec.ts`, `insights.spec.ts`, `screens.spec.ts`.
 
 ## `/energy` Energy use
 
@@ -2122,6 +2363,88 @@ connection shows.
 - **Filters:** the site and the period, at most 31 days. They stand in the address.
 - **Who:** `ViewAssets`. Vendors see nothing.
 - **Tests:** `series.test.tsx`, `energy.spec.ts`, `screens.spec.ts`.
+
+## `/reliability` Risks of assets
+
+- **Who:** everybody with `ViewAssets` in a site, for the risks of its assets. Observations that count repairs are shown only to a person with
+  `ManageWorkOrders` in the site.
+- **Shows:** a timeline of the unusual sensor values on this page of the list, and a table with the asset, the kind of risk, the confidence, the
+  horizon, the proposed action and the time. The confidence is a word: Low, Medium, High or Insufficient. No probability is shown anywhere.
+- **Filters:** site, kind, confidence, open or ended, and the asset of a link. All of them stand in the address.
+- **Tests:** `risks.test.tsx`, `timeline.test.ts`, `screens.spec.ts`.
+
+## `/reliability/risks/:id` One risk
+
+- **Who:** like the list.
+- **Shows:** the kind, the state, the confidence with its reason, the horizon, the method with its version, the observations beside the usual
+  value, and the sensors, downtimes and repairs behind them. A stretch without values is hatched and called unknown, never normal. The server
+  knows how many hours are missing, not when, so the bar shows a share.
+- **Action:** a proposal in words. A person with `ManageWorkOrders` gets the way to a new work order. Nothing is ordered by itself.
+- **Tests:** `risks.test.tsx`, `screens.spec.ts`.
+
+## `/reliability/intervals` Interval proposals
+
+- **Who:** `ManageWorkOrders`, for the plans of its sites.
+- **Shows:** asset, present and proposed interval, state, confidence in a word and the time of the proposal.
+- **Filters:** site, state, and the asset or the plan of a link. All of them stand in the address.
+- **Ask for one:** on the page of an active maintenance plan without a draft. A plan has at most one open proposal, and the page leads to it.
+- **Tests:** `intervals.test.tsx`, `intervals.spec.ts`, `screens.spec.ts`.
+
+## `/reliability/intervals/:id` One interval proposal
+
+- **Who:** like the list. Costs are shown to a person with `ViewStockCosts`; the page says when they, or the labour in them, are left out.
+- **Shows:** the present plan beside the proposed one by interval, work, downtime and cost of a year, and what the proposal rests on.
+- **Accept:** says what changes, and that nothing has changed yet. Only the interval of the plan changes, as a new version with the reason.
+- **Reject:** needs a reason. The plan stays as it is.
+- **Refused:** every change of the plan, also a draft, makes an open proposal impossible to accept. The page then says to publish the draft, to
+  reject this proposal and to ask for a new one, and it leaves out the button.
+- **Tests:** `intervals.test.tsx`, `intervals.spec.ts`, `screens.spec.ts`.
+
+## `/reliability/analyses` Failure analyses
+
+- **Who:** `ViewAssets`. Adding and changing need `ManageAssets` in the site of the asset, and for the whole organization when the analysis is
+  about a category.
+- **Shows:** kind of failure, asset or category, effect, cause, control and three ratings. Their product orders the list and is no probability.
+- **Filters:** site, asset, category and state. With an asset the list also holds what is said about its category.
+- **Dialogs:** a new analysis, a change with its reason, and the history with the values before each change.
+- **Tests:** `analyses.test.tsx`, `screens.spec.ts`.
+
+## `/machine-codes` Codes of machines
+
+- **Shows:** code with its system, meaning, what it opens, work type, category and priority. "Without a meaning" is a word. The page says
+  that a code which a machine sends for the first time comes here by itself.
+- **Filters:** with or without a meaning. It stands in the address.
+- **New and change:** a dialog. System and code never change. It says that only the mark "Downtime" opens a downtime and one work order,
+  and that the work is not assigned to anybody. Work type, category and priority are asked only with this mark.
+- **Refused:** a code of the same system that is in the table already. The reason stands at the field.
+- **Who:** `ManageWorkOrders` in any site reads. New and change need it in the whole organization, and the page says so.
+- **API:** `GET` and `POST /machine-codes`, `PUT /machine-codes/{id}`.
+- **Tests:** `codes.test.tsx`, `machines.spec.ts`, `screens.spec.ts`.
+
+## `/machine-devices` Connected machines
+
+- **Shows:** key of the machine with its system, asset, in use or not. The page says that ProteoFM only reads and never sends a command to
+  a machine.
+- **Filters:** site. It stands in the address.
+- **Connect a machine:** a dialog with site, asset, system and key. The asset of a connection never changes: a wrong one is taken out of use,
+  and then the key can be connected again.
+- **Out of use and back:** both ask first.
+- **Refused:** a key of the same system that is in use already. The reason stands at the key.
+- **Who:** `ViewAssets` in the site of the asset. Connecting and the actions of a row need `ManageWorkOrders` there.
+- **API:** `GET` and `POST /machine-devices`, `PUT /machine-devices/{id}`.
+- **Tests:** `devices.test.tsx`, `machines.spec.ts`, `screens.spec.ts`.
+
+## `/machine-events` Machine messages
+
+- **Shows:** code with its meaning, asset with the key of the machine, start or end and the kind, when it happened and when it was received.
+  Both times are those of the site, and the page says so. The newest message stands first.
+- **Needs a look:** each reason stands in words together with what to do next. A message that was checked names the person, the time and the
+  note.
+- **Filters:** site, and "Needs a look". Both stand in the address.
+- **Mark as checked:** a dialog that needs a note. It changes neither the alarm nor the downtime, and says so.
+- **Who:** `ViewAssets` in the site of the asset. The check needs `ManageWorkOrders` there.
+- **API:** `GET /machine-events`, `POST /machine-events/{id}/review`.
+- **Tests:** `events.test.tsx`, `machines.spec.ts`, `screens.spec.ts`.
 
 ## `/channels` Sensor channels
 
@@ -2135,10 +2458,15 @@ connection shows.
 
 - **Asks for:** the meter or the measurement, name, what is measured, unit, the source, and whether another meter of the site
   counts the same use. A machine and a gateway also have a system, a name in it and the time between two values.
+- **Since when:** a machine and a gateway may name the moment since which the sensor is at this machine.
+- **A sensor from another machine:** the address names its last channel. The form then knows the system, the name in it, the unit
+  and the time between two values, and says that the values so far stay with the last machine. The moment is needed, and one
+  before the removal is refused at the field. A sensor that is still at its machine leads to its channel instead.
 - **Wrong unit:** the server refuses it, and the reason stands at the field.
 - **Later:** meter, source and unit stay as they are after the first save. A channel can be put out of use, and its values stay.
+  A channel whose sensor was removed stays out of use, and the form says so in place of the choice.
 - **Who:** `ManageWorkOrders`.
-- **Tests:** `channels.test.tsx`, `channels.spec.ts`, `screens.spec.ts`.
+- **Tests:** `channels.test.tsx`, `sensors.test.tsx`, `channels.spec.ts`, `pilots.spec.ts`, `screens.spec.ts`.
 
 ## `/channels/:id` Channel
 
@@ -2146,14 +2474,22 @@ connection shows.
   meter counts, since when, by whom and why.
 - **Choice:** another channel counts only after a question and a reason. The question says that two channels of one meter never
   count twice.
+- **Where the sensor was:** each place with its machine, from when to when, who removed the sensor and why. When a place belongs
+  to a site that the person may not see, one sentence says only that there are such places.
+- **Removing the sensor:** asks for the moment and the reason, and says before that the values until then stay with this machine
+  and that later ones are refused. After that the channel says when the sensor left, leads to the
+  form for its next machine, and has no test, no example and no removal.
 - **Reset:** a counter that shows less than its last reading leads to the entry of a reset at the meter.
 - **Test of the connection:** a button asks for the state. Eight states stand in words, each with the next step. The page says that
   the connection only reads and never sends a command to a machine.
+- **Lost connections:** noticed as lost, back since and the last value before, one that still lasts first. The page says that
+  missing values do not mean that the machine stood still, and that a counter goes on where it was. A connection that nobody
+  waited for any more says when the channel went out of use.
 - **Example:** a person enters values as the source would send them, and reads what would happen with each. Nothing is stored.
 - **Values:** the values of the source by page, the newest first, with their quality in words. Single values are kept for 90 days.
 - **Filters:** the quality. It stands in the address.
-- **Who:** `ViewAssets` reads. The choice, the test and the example need `ManageWorkOrders`.
-- **Tests:** `channels.test.tsx`, `channels.spec.ts`, `screens.spec.ts`.
+- **Who:** `ViewAssets` reads. The choice, the removal, the test and the example need `ManageWorkOrders`.
+- **Tests:** `channels.test.tsx`, `sensors.test.tsx`, `channels.spec.ts`, `pilots.spec.ts`, `screens.spec.ts`.
 
 ## `/security/patrols` Patrols
 

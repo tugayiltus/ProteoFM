@@ -48,6 +48,25 @@ public sealed record ChannelItem(
 public sealed record ChannelChoiceItem(
     Guid ChannelId, string ChannelName, DateTimeOffset ValidFrom, string? ChosenBy, string? Reason);
 
+/// <param name="ChannelId">The channel that holds what the sensor measured there.</param>
+/// <param name="Meter">What it measured, with the machine.</param>
+/// <param name="InstalledAt">From when. Empty when it was there from the beginning.</param>
+/// <param name="RemovedAt">Until when. Empty while it is there.</param>
+/// <param name="RemovedBy">Who recorded that it left.</param>
+/// <param name="Reason">Why it left.</param>
+public sealed record SensorPlacement(
+    Guid ChannelId, ChannelMeter Meter, DateTimeOffset? InstalledAt, DateTimeOffset? RemovedAt, string? RemovedBy,
+    string? Reason);
+
+/// <summary>A time in which the values of a channel did not come. It says nothing about the machine.</summary>
+/// <param name="Id">The event.</param>
+/// <param name="LastSampleAt">The time of the last value before it.</param>
+/// <param name="OpenedAt">When the silence was noticed.</param>
+/// <param name="EndedAt">When it was over. Empty while no value comes.</param>
+/// <param name="NextSampleAt">The time of the first value after it. Empty when the channel went out of use instead.</param>
+public sealed record ConnectionEvent(
+    Guid Id, DateTimeOffset LastSampleAt, DateTimeOffset OpenedAt, DateTimeOffset? EndedAt, DateTimeOffset? NextSampleAt);
+
 /// <param name="Channel">What the list shows.</param>
 /// <param name="Version">Send it back with a change.</param>
 /// <param name="NeedsReset">
@@ -55,5 +74,8 @@ public sealed record ChannelChoiceItem(
 /// the reset there.
 /// </param>
 /// <param name="Choices">Which channel of the meter counted, the newest decision first.</param>
+/// <param name="Placements">The machines at which the sensor was, the latest first. Empty for readings by hand.</param>
+/// <param name="HidesPlacements">True when the sensor was also at a machine that the person may not see.</param>
 public sealed record ChannelDetails(
-    ChannelItem Channel, int Version, bool NeedsReset, IReadOnlyList<ChannelChoiceItem> Choices);
+    ChannelItem Channel, int Version, bool NeedsReset, IReadOnlyList<ChannelChoiceItem> Choices,
+    IReadOnlyList<SensorPlacement> Placements, bool HidesPlacements);

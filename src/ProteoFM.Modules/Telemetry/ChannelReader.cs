@@ -37,7 +37,25 @@ public sealed class ChannelReader(
     public Task<ChannelDetails> ReadAsync(ActiveSession active, Guid id, CancellationToken cancellationToken) =>
         access.ExecuteAsync(
             active, Permission.ViewAssets,
-            async (scope, token) => await DescribeAsync(await FindAsync(scope, id, token), token), cancellationToken);
+            async (scope, token) => await DescribeAsync(scope, await FindAsync(scope, id, token), token), cancellationToken);
+
+    /// <summary>The times in which the values of a channel stopped coming, the newest first.</summary>
+    public Task<Page<ConnectionEvent>> ListConnectionEventsAsync(
+        ActiveSession active, Guid id, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteAsync(active, Permission.ViewAssets, async (scope, token) =>
+        {
+            var channel = await FindAsync(scope, id, token);
+            var matches = context.ChannelOutages.AsNoTracking().Where(row => row.ChannelId == channel.Id);
+            var rows = await matches.OrderByDescending(row => row.OpenedAt).ThenBy(row => row.Id)
+                .Skip(page.Offset).Take(page.Size).ToListAsync(token);
+            return new Page<ConnectionEvent>(
+                rows.ConvertAll(row => new ConnectionEvent(
+                    row.Id, row.LastSampleAt, row.OpenedAt, row.EndedAt, row.NextSampleAt)),
+                await matches.CountAsync(token));
+        }, cancellationToken);
+    }
 
     /// <summary>The meters and the measurements whose asset or location stands in a site of the person now.</summary>
     internal IQueryable<Meter> Meters(AccessScope scope, Guid? facilityId = null)
@@ -56,7 +74,8 @@ public sealed class ChannelReader(
             ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
     }
 
-    internal async Task<ChannelDetails> DescribeAsync(Channel channel, CancellationToken cancellationToken)
+    internal async Task<ChannelDetails> DescribeAsync(
+        AccessScope scope, Channel channel, CancellationToken cancellationToken)
     {
         var item = (await ReadItemsAsync([channel], cancellationToken))[0];
         var choices = await (
@@ -66,11 +85,39 @@ public sealed class ChannelReader(
             orderby choice.ValidFrom descending, choice.Id descending
             select new { choice.ChannelId, chosen.Name, choice.ValidFrom, choice.ChosenBy, choice.Reason })
             .ToListAsync(cancellationToken);
-        var users = await names.ReadUsersAsync(choices.Select(row => (Guid?)row.ChosenBy), cancellationToken);
+        var (placed, hides) = await ReadPlacementsAsync(scope, channel, cancellationToken);
+        var places = await ReadMetersAsync([.. placed.Select(row => row.MeterId).Distinct()], cancellationToken);
+        var users = await names.ReadUsersAsync(
+            choices.Select(row => (Guid?)row.ChosenBy).Concat(placed.Select(row => row.RemovedBy)), cancellationToken);
         return new ChannelDetails(
             item, channel.Version, item.Counts && await NeedsResetAsync(channel, cancellationToken),
             choices.ConvertAll(row => new ChannelChoiceItem(
-                row.ChannelId, row.Name, row.ValidFrom, users.GetValueOrDefault(row.ChosenBy), row.Reason)));
+                row.ChannelId, row.Name, row.ValidFrom, users.GetValueOrDefault(row.ChosenBy), row.Reason)),
+            placed.ConvertAll(row => new SensorPlacement(
+                row.Id, places[row.MeterId].Meter, row.InstalledAt, row.RemovedAt,
+                row.RemovedBy is { } person ? users.GetValueOrDefault(person) : null, row.RemovalReason)),
+            hides);
+    }
+
+    /// <summary>
+    /// The machines of the sensor, the present one first. One at a site that the person does not see is left out, and the
+    /// person learns that the list is not complete.
+    /// </summary>
+    private async Task<(List<Channel> Rows, bool Hides)> ReadPlacementsAsync(
+        AccessScope scope, Channel channel, CancellationToken cancellationToken)
+    {
+        if (channel.Source is ChannelSource.Manual)
+        {
+            return ([], false);
+        }
+
+        var seen = Meters(scope);
+        var all = context.Channels.AsNoTracking()
+            .Where(row => row.SourceSystem == channel.SourceSystem && row.Key == channel.Key);
+        var rows = await all.Where(row => seen.Any(meter => meter.Id == row.MeterId)).ToListAsync(cancellationToken);
+        return (
+            [.. rows.OrderByDescending(row => row.InstalledAt ?? DateTimeOffset.MinValue).ThenBy(row => row.Id)],
+            await all.CountAsync(cancellationToken) > rows.Count);
     }
 
     internal async Task<IReadOnlyList<ChannelItem>> ReadItemsAsync(

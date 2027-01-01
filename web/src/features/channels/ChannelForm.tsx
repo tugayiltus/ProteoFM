@@ -13,13 +13,14 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { useDates } from '../../shell/useDates';
 import { useForm, type Form } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
 import { oneOf, useOrgId, type Entry } from '../assets/assets';
-import { NumberField } from '../meters/MeterInputs';
+import { NumberField, TimeField } from '../meters/MeterInputs';
 import { useMeterFields } from '../meters/useMeterFields';
-import { SOURCES, type ChannelItem, type NewChannel, type QuantityUnits } from './channels';
+import { SOURCES, usePlaceName, type ChannelItem, type NewChannel, type QuantityUnits } from './channels';
 import { SECONDS, SPAN_UNITS, splitSpan } from './spans';
 
 const BAD_REQUEST = 400;
@@ -34,6 +35,10 @@ interface Props {
   units: readonly QuantityUnits[];
   /** The channel that is being changed. It keeps its meter, its source and its unit. */
   edited?: ChannelItem;
+  /** The sensor of the edited channel has left its place, so nobody can use this channel again. */
+  isRemoved?: boolean;
+  /** The channel that a sensor had at its last machine, and when it left. The new channel takes over what belongs to the sensor. */
+  moved?: { channel: ChannelItem; removedAt: string };
   onSave: (entry: ChannelEntry) => Promise<unknown>;
   onReload?: () => void;
 }
@@ -76,26 +81,33 @@ function MeterPicker({ value, onChange, status }: { value: Entry | null; onChang
 }
 
 /** Which source gives the values of a meter, in which unit and how often. */
-export function ChannelForm({ units, edited, onSave, onReload }: Props) {
+export function ChannelForm({ units, edited, isRemoved = false, moved, onSave, onReload }: Props) {
   const { t } = useTranslation();
+  const { dateTime } = useDates();
+  const placeName = usePlaceName();
   const fields = useMeterFields();
+  const known = edited ?? moved?.channel;
   const [meter, setMeter] = useState<Entry | null>(null);
   const [isSubmeter, setIsSubmeter] = useState(edited?.isSubmeter ?? false);
   const [isActive, setIsActive] = useState(edited?.isActive ?? true);
-  const span = edited?.expectedSeconds ? splitSpan(edited.expectedSeconds) : FIRST_SPAN;
+  const span = known?.expectedSeconds ? splitSpan(known.expectedSeconds) : FIRST_SPAN;
   const form = useForm({
     initial: {
       meterId: edited?.meter.id ?? '',
       name: edited?.name ?? '',
-      quantity: edited?.quantity ?? '',
-      unit: edited?.unit ?? '',
-      source: edited?.source ?? 'Machine',
-      sourceSystem: edited?.sourceSystem ?? '',
-      key: edited?.key ?? '',
+      quantity: known?.quantity ?? '',
+      unit: known?.unit ?? '',
+      source: known?.source ?? 'Machine',
+      sourceSystem: known?.sourceSystem ?? '',
+      key: known?.key ?? '',
       every: span.count.toString(),
       everyUnit: span.unit,
+      installedAt: moved ? fields.now : '',
     },
-    required: ({ source }) => ['meterId', 'name', 'quantity', 'unit', 'source', ...(source === 'Manual' ? [] : ['sourceSystem', 'key', 'every'] as const)],
+    required: ({ source }) => [
+      'meterId', 'name', 'quantity', 'unit', 'source',
+      ...(source === 'Manual' ? [] : ['sourceSystem', 'key', 'every', ...(moved ? ['installedAt'] as const : [])] as const),
+    ],
     serverNames: { every: 'expectedSeconds' },
     submit: async (values) => {
       const quantity = units.find((one) => one.quantity === values.quantity)?.quantity ?? edited?.quantity;
@@ -107,10 +119,15 @@ export function ChannelForm({ units, edited, onSave, onReload }: Props) {
       const isManual = source === 'Manual';
       const expectedSeconds = Number(values.every) * SECONDS[oneOf(SPAN_UNITS, values.everyUnit) ?? 'second'];
       if (!isManual) {
-        fields.check(['every']);
+        fields.check(['every', 'installedAt']);
         if (expectedSeconds < SHORTEST || expectedSeconds > LONGEST) {
           throw new ApiError(BAD_REQUEST, 'validation.failed', { expectedSeconds: ['invalid'] });
         }
+      }
+
+      const installedAt = isManual || !values.installedAt ? null : fields.instantFrom('installedAt', values.installedAt);
+      if (moved && installedAt && Date.parse(installedAt) < Date.parse(moved.removedAt)) {
+        throw new ApiError(BAD_REQUEST, 'validation.failed', { installedAt: ['invalid'] });
       }
 
       await onSave({
@@ -124,6 +141,7 @@ export function ChannelForm({ units, edited, onSave, onReload }: Props) {
         expectedSeconds: isManual ? null : expectedSeconds,
         isSubmeter,
         isActive,
+        ...(installedAt && { installedAt }),
       });
     },
   });
@@ -191,6 +209,15 @@ export function ChannelForm({ units, edited, onSave, onReload }: Props) {
               <>
                 <TextInput {...form.field('sourceSystem')} label={t('channels.system')} description={t('channels.systemHelp')} />
                 <TextInput {...form.field('key')} label={t('channels.key')} description={t('channels.keyHelp')} />
+                <TimeField
+                  name="installedAt"
+                  label={t('channels.installedAt')}
+                  description={moved
+                    ? t('channels.leftAt', { place: placeName(moved.channel.meter), time: dateTime(moved.removedAt) })
+                    : t('channels.installedHelp')}
+                  field={form.field('installedAt')}
+                  fields={fields}
+                />
               </>
             )}
             {source === 'Manual' && <Text>{t('channels.manualHelp')}</Text>}
@@ -214,7 +241,8 @@ export function ChannelForm({ units, edited, onSave, onReload }: Props) {
           </SettingsGroup>
           <SettingsGroup title={t('channels.counting')} help={t('channels.submeterHelp')}>
             <CheckboxInput label={t('channels.isSubmeter')} value={isSubmeter} onChange={setIsSubmeter} />
-            {edited && <CheckboxInput label={t('channels.inUse')} value={isActive} onChange={setIsActive} />}
+            {edited && !isRemoved && <CheckboxInput label={t('channels.inUse')} value={isActive} onChange={setIsActive} />}
+            {isRemoved && <Text>{t('channels.staysOut')}</Text>}
           </SettingsGroup>
           <HStack gap={2}>
             <Button type="submit" variant="primary" label={t('common.save')} isLoading={form.isPending} />

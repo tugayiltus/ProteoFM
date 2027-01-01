@@ -70,13 +70,13 @@ export function AbsencesDialog({ person: { id, name, absences }, timeZone, onClo
         {absences.length === 0 && <Text color="secondary">{t('workforce.noAbsence')}</Text>}
         {absences.length > 0 && (
           <List aria-label={t('workforce.absences')} density="compact" hasDividers>
-            {absences.map(({ id: absenceId, startsAt, endsAt }) => {
+            {absences.map(({ id: absenceId, startsAt, endsAt, isOutside }) => {
               const from = dateTimeIn(timeZone, startsAt);
               return (
                 <ListItem
                   key={absenceId}
                   label={t('workforce.fromTo', { from, to: dateTimeIn(timeZone, endsAt) })}
-                  description={(
+                  description={isOutside ? t('workforce.outside.absence') : (
                     <ConfirmButton
                       label={t('workforce.removeAbsence', { from })}
                       question={t('workforce.removeAbsenceHelp')}

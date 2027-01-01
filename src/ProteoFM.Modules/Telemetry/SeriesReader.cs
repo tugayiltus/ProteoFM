@@ -18,6 +18,8 @@ public sealed class SeriesReader(
     /// <summary>The energy report reads the samples of many meters at once.</summary>
     private const int MostDaysOfEnergy = 31;
 
+    private const int DaysOfSubmeters = 7;
+
     /// <summary>One channel alone, also one that is only for comparison.</summary>
     public Task<Series> ReadChannelAsync(
         ActiveSession active, Guid id, DateOnly from, DateOnly to, SeriesStep step, CancellationToken cancellationToken) =>
@@ -29,7 +31,7 @@ public sealed class SeriesReader(
             var zone = await context.FindZoneAsync(place.Meter.FacilityId, token);
             var (start, end) = period.In(zone.Id, clock.GetUtcNow());
             return await ReadAsync(
-                place.Meter, zone, period, step, [new ChannelSpan(channel, place.Meter, place.IntervalDays, start, end)], token);
+                place.Meter, zone, period, step, [ChannelSpan.Of(channel, place.Meter, place.IntervalDays, start, end)], token);
         }, cancellationToken);
 
     /// <summary>The meter with the channel that counted at each time. Another channel never adds something (A25).</summary>
@@ -105,6 +107,36 @@ public sealed class SeriesReader(
                 ]);
         }, cancellationToken);
 
+    /// <summary>What each submeter of an asset counted in the last days, until now. A meter without a channel in use is left out.</summary>
+    internal async Task<IReadOnlyList<SubmeterUse>> ReadSubmetersAsync(
+        AccessScope scope, Guid assetId, CancellationToken cancellationToken)
+    {
+        var ids = await channels.Meters(scope)
+            .Where(meter => meter.AssetId == assetId && meter.Kind == MeterKind.Counter
+                && context.Channels.Any(row => row.MeterId == meter.Id && row.IsActive))
+            .Select(meter => meter.Id).ToListAsync(cancellationToken);
+        var history = await ReadHistoryAsync(ids, cancellationToken);
+        var places = await channels.ReadMetersAsync(
+            [.. history.Where(row => row.Last().Channel.IsSubmeter).Select(row => row.Key)], cancellationToken);
+        var end = clock.GetUtcNow();
+        var start = end.AddDays(-DaysOfSubmeters);
+        var uses = new List<SubmeterUse>();
+        foreach (var unit in places.Values.GroupBy(row => row.Meter.Unit))
+        {
+            var spans = unit.SelectMany(row => SpansOf(history[row.Meter.Id], row.Meter, row.IntervalDays, start, end)).ToList();
+            var sums = await calculator.SumAsync(spans, [start, end], unit.Key, cancellationToken);
+            uses.AddRange(spans.Zip(sums, (span, parts) => (span.Meter, Sum: parts[0])).GroupBy(row => row.Meter, row => row.Sum)
+                .Select(row =>
+                {
+                    var sum = Totals.Of(row);
+                    return new SubmeterUse(
+                        row.Key.Id, row.Key.Name, unit.Key, sum.Use, sum.UseInGaps, sum.GapSeconds, sum.IsComplete);
+                }));
+        }
+
+        return [.. uses.OrderBy(row => row.Name, StringComparer.Ordinal).ThenBy(row => row.Id)];
+    }
+
     private static int MostDaysOf(SeriesStep step) => step is SeriesStep.Hour ? MostDaysByHour : MostDaysByDay;
 
     private static WorkPeriod Check(DateOnly from, DateOnly to, int mostDays)
@@ -131,7 +163,7 @@ public sealed class SeriesReader(
             var until = index + 1 < choices.Count && choices[index + 1].ValidFrom < end ? choices[index + 1].ValidFrom : end;
             if (from < until)
             {
-                spans.Add(new ChannelSpan(choices[index].Channel, meter, intervalDays, from, until));
+                spans.Add(ChannelSpan.Of(choices[index].Channel, meter, intervalDays, from, until));
             }
         }
 
@@ -196,7 +228,7 @@ public sealed class SeriesReader(
     /// <param name="Use">Empty when nothing is known.</param>
     /// <param name="UseInGaps">What the counters went on during gaps.</param>
     /// <param name="GapSeconds">The longest gap of one of them, because the gaps of two meters are the same hours.</param>
-    /// <param name="IsComplete">Something is known, and there is no gap.</param>
+    /// <param name="IsComplete">Something is known, there is no gap, and no channel was off.</param>
     private sealed record Totals(decimal? Use, decimal UseInGaps, long GapSeconds, bool IsComplete)
     {
         public static Totals Of(IEnumerable<SeriesSum> sums)
@@ -206,7 +238,7 @@ public sealed class SeriesReader(
             var gap = rows.Sum(row => row.GapSeconds);
             return new Totals(
                 known.Count == 0 ? null : SeriesSum.Rounded(known.Sum()),
-                SeriesSum.Rounded(rows.Sum(row => row.UseInGaps))!.Value, gap, known.Count > 0 && gap == 0);
+                SeriesSum.Rounded(rows.Sum(row => row.UseInGaps))!.Value, gap, known.Count > 0 && gap == 0 && !rows.Exists(row => row.IsPartlyOff));
         }
 
         public static Totals Of(IEnumerable<EnergyOfMeter> meters)

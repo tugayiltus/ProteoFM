@@ -6,7 +6,7 @@ import { useNavigate, useParams } from 'react-router';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { ChannelForm } from './ChannelForm';
-import { channelAddress, useChannel, useChannelChanges, type ChannelDetails, type QuantityUnits } from './channels';
+import { channelAddress, removalOf, useChannel, useChannelChanges, type ChannelDetails, type QuantityUnits } from './channels';
 
 /** The unit stays, so the form needs no list of units. */
 const NO_UNITS: readonly QuantityUnits[] = [];
@@ -21,6 +21,7 @@ function EditChannel({ details, onReload }: { details: ChannelDetails; onReload:
     <ChannelForm
       units={NO_UNITS}
       edited={start.channel}
+      isRemoved={removalOf(start) !== null}
       onReload={onReload}
       onSave={async ({ name, expectedSeconds = null, isSubmeter, isActive }) => {
         await change({ version: start.version, name, expectedSeconds, isSubmeter, isActive });

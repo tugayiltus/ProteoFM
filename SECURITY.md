@@ -28,22 +28,41 @@ include real personal data. You get an answer within 7 days.
   provider offers no logout message, a session here can outlive the one there until these limits end it.
 - **Separation of organizations.** Filters in the application and row level security in PostgreSQL (ADR-0003). The
   roles of API and worker own no tables and cannot go around the policies.
+- **Rights.** Everything that is not granted is denied. An organization can make roles of its own, but such a role never
+  holds the right to manage members or settings (ADR-0065). A limit to kinds of work narrows lists, search, counts, files
+  and exports together (ADR-0054). A person of a vendor reaches only the vendor portal, and the database hides all other
+  rows (ADR-0063).
+- **Files.** An upload stays closed until the scanner has passed it. Without the scanner it stays closed (ADR-0027). Images
+  are decoded in a container without settings, secrets or a way out (ADR-0031).
+- **Guests.** People without an account reach only the request form of a link that an administrator opened, with limits
+  for each address, link and organization (ADR-0049).
+- **Outside systems.** A connection has a key of its own with named scopes, fixed sites and an end. What it sends waits in
+  an inbox, and nothing uncertain is applied by itself. Outgoing messages are signed and go only to hosts that the
+  operator approved (ADR-0076).
+- **Assistance and translation.** Off until an organization names a server of its own on a host that the operator
+  approved. Content of sensitive categories is not sent unless the organization allows it. No answer changes data
+  before a person accepts it (ADR-0070, ADR-0080, ADR-0085, ADR-0086).
+- **Personal data.** A person can ask for correction or deletion and can close the account (ADR-0025). Positions are shared
+  only by the person, only during a shift, and are deleted after the time that the organization has published (ADR-0074).
 - **Transport and browser.** HTTPS only, strict transport security, a content security policy that allows scripts
   only from the site. Styles may be inline, because the design system needs it.
-- **Limits.** Per client address at the gateway, per account in the API, 1 MB per request.
+- **Limits.** Per client address at the gateway, per account in the API, 1 MB per request apart from uploads.
 - **Secrets.** Generated at setup into `deploy/.secrets`, outside Git, and given to the containers as files. The logs
   hold no passwords, codes, mail addresses, link tokens, search texts or file names; tests check this. The shared keys
   for cookies, reset links and stored secrets are encrypted on the disk (ADR-0030).
 - **Mail.** StartTLS or TLS with a verified certificate. If that fails, nothing is sent.
 - **Start.** Without `Installation__Development=true` the API and the worker refuse the settings of the example, such as
   the mail box for development, mail without encryption or known passwords (ADR-0030).
+- **Backups.** Each one is encrypted with a key of its own and signed. A restore checks the signature first and never writes
+  into an installation that has data (ADR-0033).
 - **Containers.** The gateway, API and worker do not run as root and have a read-only file system. Only the gateway is
   reachable from other machines. Each pair of services that talk to each other has its own network, and the database
   and the file storage have no way out.
 
-Known limits: the project has had no independent security review and no test against live providers.
+Known limits: the project has had no independent security review and no test against live providers, outside systems or
+models. Text messages have a test adapter only. `main` has no branch protection on GitHub.
 
 ## Dependencies
 
 Versions are pinned and lock files are committed. A build fails on a known vulnerability in a NuGet package. A new
-version needs its own change and a green `tools/verify.sh`. Major versions never come along with another change.
+version needs its own change and a green run of `tools/verify.sh`. Major versions never come along with another change.

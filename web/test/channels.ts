@@ -8,6 +8,7 @@ import { NORTH } from './people';
 
 type Schemas = components['schemas'];
 type Channel = Schemas['ChannelDetails'];
+type Placement = Schemas['SensorPlacement'];
 
 const id = (last: string) => `0199b3a0-0000-7000-8000-00000000${last}`;
 
@@ -23,6 +24,11 @@ const meterOf = ({ meter: { id: meterId, name, unit, kind, asset, facilityId } }
   { id: meterId, name, unit, kind, asset, facilityId, isMeasurement: false, location: null }
 );
 
+/** A sensor that has been at its place from the beginning and is still there. */
+const placed = (channelId: string, meter: Schemas['ChannelMeter'], more: Partial<Placement> = {}): Placement => (
+  { channelId, meter, installedAt: null, removedAt: null, removedBy: null, reason: null, ...more }
+);
+
 /** The controller of the pump counts its cycles every 15 minutes. */
 export const COUNTING: Channel = {
   channel: {
@@ -32,6 +38,7 @@ export const COUNTING: Channel = {
   },
   version: 5, needsReset: false,
   choices: [{ channelId: id('e411'), channelName: 'Pump controller', validFrom: '2026-12-01T08:00:00Z', chosenBy: null, reason: null }],
+  placements: [placed(id('e411'), meterOf(CYCLES))], hidesPlacements: false,
 };
 /** The same cycles, read by people. It is there to compare. */
 export const BY_HAND: Channel = {
@@ -39,26 +46,44 @@ export const BY_HAND: Channel = {
     ...COUNTING.channel, id: id('e412'), name: 'Cycles by hand', source: 'Manual', sourceSystem: null, key: null, expectedSeconds: null,
     counts: false, lastSampleAt: null,
   },
-  version: 2, needsReset: false, choices: COUNTING.choices,
+  version: 2, needsReset: false, choices: COUNTING.choices, placements: [], hidesPlacements: false,
+};
+const COLD_METER: Schemas['ChannelMeter'] = {
+  ...meterOf(HEAT), id: COLD_STORE.measurement.id, name: COLD_STORE.measurement.name, unit: '°C', isMeasurement: true, asset: null,
+  location: COLD_STORE.measurement.location,
 };
 /** A gateway in the cold store that has stopped sending. */
 export const SILENT: Channel = {
   channel: {
     ...COUNTING.channel, id: id('e413'), name: 'Cold store sensor', source: 'Gateway', sourceSystem: 'gateway-1', key: 'cold.temperature',
     quantity: 'Temperature', unit: '°C', expectedSeconds: 60,
-    meter: {
-      ...meterOf(HEAT), id: COLD_STORE.measurement.id, name: COLD_STORE.measurement.name, unit: '°C', isMeasurement: true, asset: null,
-      location: COLD_STORE.measurement.location,
-    },
+    meter: COLD_METER,
     lastSampleAt: '2026-12-29T08:00:00Z', isSilent: true,
   },
-  version: 1, needsReset: false, choices: [],
+  version: 1, needsReset: false, choices: [], placements: [placed(id('e413'), COLD_METER)], hidesPlacements: false,
 };
 /** A sensor that is not used any more. */
 export const REMOVED: Channel = {
   ...COUNTING, channel: { ...COUNTING.channel, id: id('e414'), name: 'Old sensor', isActive: false, counts: false, isSubmeter: true },
+  placements: [placed(id('e414'), meterOf(CYCLES))],
 };
-const ALL_CHANNELS = [COUNTING, BY_HAND, SILENT, REMOVED];
+/** A sensor that was in the cold store first, and was taken off the pump afterwards. */
+export const TAKEN_OFF: Channel = {
+  ...COUNTING,
+  channel: {
+    ...COUNTING.channel, id: id('e415'), name: 'Bearing sensor', key: 'pump.bearing', quantity: 'Temperature', unit: '°C', meter: meterOf(HEAT),
+    isActive: false, counts: false,
+  },
+  version: 7, choices: [],
+  placements: [
+    placed(id('e415'), meterOf(HEAT), {
+      installedAt: '2026-12-10T08:00:00Z', removedAt: '2026-12-28T08:00:00Z', removedBy: BORA.displayName, reason: 'The bearing is replaced',
+    }),
+    placed(id('e416'), COLD_METER, { removedAt: '2026-12-10T07:00:00Z', reason: 'Needed at the pump' }),
+  ],
+  hidesPlacements: true,
+};
+const ALL_CHANNELS = [COUNTING, BY_HAND, SILENT, REMOVED, TAKEN_OFF];
 
 /** After somebody has let the readings by hand count. */
 export const CHOSEN: Channel = {
@@ -79,6 +104,21 @@ const sample = (time: string, value: number, quality: Schemas['ChannelSample']['
 );
 /** The newest values, the newest first. */
 export const SAMPLES = [sample('08:00', 41_000, 'Good'), sample('07:45', 40_990, 'Uncertain'), sample('07:30', 0, 'Bad')];
+
+type Break = Schemas['ConnectionEvent'];
+/** The gateway of the cold store is lost now, and was lost for a night before. */
+export const LOST_NOW: Break = {
+  id: id('e451'), lastSampleAt: '2026-12-29T06:00:00Z', openedAt: '2026-12-29T07:00:00Z', endedAt: null, nextSampleAt: null,
+};
+export const LOST_BEFORE: Break = {
+  id: id('e452'), lastSampleAt: '2026-12-20T18:00:00Z', openedAt: '2026-12-20T19:00:00Z', endedAt: '2026-12-21T06:00:05Z',
+  nextSampleAt: '2026-12-21T06:00:00Z',
+};
+/** Nobody waited for values any more, because the sensor was removed. */
+export const LOST_UNTIL_REMOVED: Break = {
+  ...LOST_BEFORE, id: id('e453'), endedAt: '2026-12-28T08:00:00Z', nextSampleAt: null,
+};
+const BREAKS = new Map([[SILENT, [LOST_NOW, LOST_BEFORE]], [TAKEN_OFF, [LOST_UNTIL_REMOVED]]]);
 
 const part = (day: string, use: number | null, more: Partial<Schemas['SeriesPart']> = {}): Schemas['SeriesPart'] => ({
   startAt: `2026-12-${day}T21:00:00Z`, endAt: `2026-12-${Number(day) + 1}T21:00:00Z`, use, isEstimated: false, average: null, lowest: null,
@@ -101,6 +141,9 @@ export const COLD_SERIES: Schemas['Series'] = {
   ],
 };
 
+/** Nobody measured the heat of the motor in this time. */
+const HEAT_SERIES: Schemas['Series'] = { ...COLD_SERIES, meter: meterOf(HEAT), parts: [] };
+
 /** A submeter of the pump, and a second site whose values are incomplete. */
 export const ENERGY: Schemas['EnergyReport'] = {
   from: '2026-12-01', to: '2026-12-07', unit: 'kWh',
@@ -119,18 +162,25 @@ export function onChannels(api: FakeApi) {
   api.on({
     [`GET ${CHANNELS}`]: (_body, _path, query) => {
       const meterId = query?.get('meterId');
-      const items = ALL_CHANNELS.map(({ channel }) => channel).filter(({ meter }) => !meterId || meter.id === meterId);
+      const assetId = query?.get('assetId');
+      const items = ALL_CHANNELS.map(({ channel }) => channel)
+        .filter(({ meter }) => (!meterId || meter.id === meterId) && (!assetId || meter.asset?.id === assetId));
       return { items, total: items.length };
     },
     [`GET ${CHANNELS}/units`]: () => UNITS,
     [`GET /orgs/${NORTH.id}/energy`]: () => ENERGY,
     [`GET ${METERS}/${CYCLES.meter.id}/series`]: () => CYCLES_SERIES,
     [`GET ${METERS}/${COLD_STORE.measurement.id}/series`]: () => COLD_SERIES,
+    [`GET ${METERS}/${HEAT.meter.id}/series`]: () => HEAT_SERIES,
   });
   for (const one of ALL_CHANNELS) {
     api.on({
       [`GET ${CHANNELS}/${one.channel.id}`]: () => one,
       [`GET ${CHANNELS}/${one.channel.id}/samples`]: () => ({ items: SAMPLES, total: 60 }),
+      [`GET ${CHANNELS}/${one.channel.id}/connection-events`]: () => {
+        const items = BREAKS.get(one) ?? [];
+        return { items, total: items.length };
+      },
     });
   }
   return api;

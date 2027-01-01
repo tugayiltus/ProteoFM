@@ -2,6 +2,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
+import { HEARD, onRecording, TRANSCRIPTS } from '../../../test/assistance';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { CREATE_READ } from '../../../test/fieldRules';
 import { chosenFile } from '../../../test/files';
@@ -605,4 +606,21 @@ test('a sent request is read in the words of its own version, also when a newer 
   expect(screen.getByText('Device number')).toBeInTheDocument();
   expect(screen.getByText(NO_POWER.label)).toBeInTheDocument();
   expect(server.asked(formRoute(POS_SERVICE))).toEqual([]);
+});
+
+test('a request with a service takes a recording too', async () => {
+  const confirm = `POST ${TRANSCRIPTS}/${HEARD.id}/confirm`;
+  const server = onRecording(portal({ [confirm]: () => Response.json(POS_REQUEST, { status: 201 }) }));
+  const app = await openApp(NEW, server);
+  await choosePlace(app);
+  await chooseService(app);
+  await app.user.upload(screen.getByLabelText(/^Sound file/, { selector: 'input[type=file]' }), chosenFile('leak.ogg', 'audio/ogg'));
+  await press(app, 'Write the words down');
+  await waitFor(async () => expect(await box(/^Description/)).toHaveValue(HEARD.text));
+  await app.user.type(await box(/^Device number/), 'POS-17');
+  await app.user.click(screen.getByRole('radio', { name: NO_POWER.label }));
+  await check(app);
+  await press(app, 'Send the request');
+  await waitFor(() => expect(server.sent(confirm)).toMatchObject([{ version: HEARD.version, request: { description: HEARD.text } }]));
+  expect(server.sent(CREATE)).toEqual([]);
 });

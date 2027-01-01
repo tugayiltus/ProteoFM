@@ -32,6 +32,17 @@ public abstract class AnnualBudgetTestBase(DatabaseFixture database) : CostTestB
         return budget;
     }
 
+    /// <summary>
+    /// A bound amount moves on with the day. So a test that lets days pass starts in the new year when it would cross its first day.
+    /// </summary>
+    protected async Task KeepYearAsync(int days)
+    {
+        if (Today.AddDays(days).Year != Today.Year)
+        {
+            await GoToAsync(At(new DateOnly(Today.Year + 1, 1, 1)));
+        }
+    }
+
     protected static async Task<JsonElement> FiguresAsync(OrganizationClient person, Guid budget, string query = "")
     {
         ArgumentNullException.ThrowIfNull(person);
@@ -50,7 +61,8 @@ public abstract class AnnualBudgetTestBase(DatabaseFixture database) : CostTestB
         Assert.Single(RowsOf(figures, "kinds"), row => TextOf(row, "kind") == kind).GetProperty("figure");
 
     /// <summary>An order that is sent and was approved by somebody else.</summary>
-    protected async Task<Guid> OrderAsync(decimal quantity, decimal price, string currency = Lira)
+    /// <param name="request">The request to buy that the order fulfils, if there is one.</param>
+    protected async Task<Guid> OrderAsync(decimal quantity, decimal price, string currency = Lira, Guid? request = null)
     {
         if (buyer is null)
         {
@@ -73,6 +85,7 @@ public abstract class AnnualBudgetTestBase(DatabaseFixture database) : CostTestB
                     {
                         partId = Filter,
                         quantity,
+                        requestId = request,
                         price = new { packSize = 1, packPrice = price, discountPercent = 0, taxPercent = 20, carriage = 0 },
                     },
                 },

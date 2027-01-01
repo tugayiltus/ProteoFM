@@ -67,13 +67,9 @@ public sealed class ChannelCheckService(
         {
             request.Check();
             var channel = await channels.FindAsync(scope, id, token);
-            var known = new Dictionary<string, KnownChannel>(StringComparer.Ordinal);
-            if (channel is { IsActive: true, Key: { } key })
-            {
-                var meters = await channels.ReadMetersAsync([channel.MeterId], token);
-                known.Add(key, new KnownChannel(channel, meters[channel.MeterId].Meter));
-            }
-
+            var meters = await channels.ReadMetersAsync([channel.MeterId], token);
+            var known = new[] { new KnownChannel(channel, meters[channel.MeterId].Meter) }
+                .Where(row => row.Channel.Key is not null).ToLookup(row => row.Channel.Key!, StringComparer.Ordinal);
             return (await intake.JudgeAsync(known, request, token)).Answer;
         }, cancellationToken);
     }

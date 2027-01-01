@@ -69,6 +69,9 @@ public sealed class PersonTimeReader(ProteoDbContext context)
         var absences = (await context.Absences.AsNoTracking()
             .Where(row => people.Contains(row.MembershipId) && row.EndsAt > begin && row.StartsAt < end)
             .ToListAsync(cancellationToken)).ToLookup(row => row.MembershipId);
+        var outside = (await context.OutsideAvailabilities.AsNoTracking().Where(OutsidePlan.IsAway)
+            .Where(row => people.Contains(row.MembershipId) && row.EndsAt > begin && row.StartsAt < end)
+            .ToListAsync(cancellationToken)).ToLookup(row => row.MembershipId);
         var bookings = (await context.Bookings.AsNoTracking()
             .Where(row => people.Contains(row.MembershipId) && row.ReleasedAt == null
                 && row.EndsAt > begin && row.StartsAt < end)
@@ -78,7 +81,10 @@ public sealed class PersonTimeReader(ProteoDbContext context)
         return people.Distinct().ToDictionary(id => id, id => new PersonTime(
             [.. members[id].SelectMany(shift => occurrences[shift])
                 .OrderBy(row => row.Time.StartsAt).ThenBy(row => row.Shift.Id)],
-            [.. absences[id].Select(row => new TimeSlot(row.StartsAt, row.EndsAt))],
+            [
+                .. absences[id].Select(row => new TimeSlot(row.StartsAt, row.EndsAt)),
+                .. outside[id].Select(row => new TimeSlot(row.StartsAt, row.EndsAt)),
+            ],
             [.. bookings[id].Select(row => new BookedSlot(row.Id, new TimeSlot(row.StartsAt, row.EndsAt)))]));
     }
 }

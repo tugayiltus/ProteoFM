@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, type Browser, type Page } from '@playwright/test';
-import { CHECKED, picture, sessionFile, test } from './installation';
-import { choose, join, made } from './people';
+import { CHECKED, picture, test } from './installation';
+import { administer, choose, closeWork, join, made, submit, type Row, type Rows } from './people';
 
 const PLANNED = 'Check the lift';
 const REQUESTED = 'Drum does not turn';
@@ -12,8 +12,6 @@ const MILLISECONDS_OF_A_DAY = 86_400_000;
 // The worker looks for due plans every fifteen seconds.
 const PLANNED_SOON = { timeout: 45_000 };
 
-interface Row { id: string; version: number }
-interface Rows<T> { items: T[] }
 interface Finding { version: number; item: { state: string; correctiveWork: { details: { workOrderId: string } | null } | null } }
 
 /** The day in UTC, so many days from now. */
@@ -26,13 +24,7 @@ const recurring = {
 
 /** The administrator prepares a site with a lift and a laundry, a team and four invitations. */
 async function prepare(browser: Browser, organization: string) {
-  const context = await browser.newContext({ storageState: sessionFile(organization) });
-  const { request } = context;
-  const { organization: { id } } = await (await request.get('/api/v1/me')).json() as { organization: { id: string } };
-  const base = `/api/v1/orgs/${id}`;
-  const read = async <T>(address: string) => await (await request.get(`${base}/${address}`)).json() as T;
-  const add = <T = Row>(address: string, data: unknown) => made<T>(request, 'POST', `${base}/${address}`, data);
-  const put = (address: string, data: unknown) => made(request, 'PUT', `${base}/${address}`, data);
+  const { context, base, read, add, put, memberOf } = await administer(browser, organization);
 
   const facility = await add('locations', { kind: 'Facility', parentId: null, code: 'QUAY', name: 'Quay', timeZone: 'Europe/Istanbul' });
   const zone = await add('locations', { kind: 'Building', parentId: facility.id, code: 'WING', name: 'North wing' });
@@ -47,10 +39,6 @@ async function prepare(browser: Browser, organization: string) {
     await add('invitations', { email: `${name}@${organization}.test`, grants: [{ role, facilityId: facility.id }] });
   }
 
-  const memberOf = async (name: string) => {
-    const { items: [member] } = await read<Rows<{ id: string }>>(`members?search=${name}@${organization}.test`);
-    return member?.id ?? '';
-  };
   const publishProcedure = async (procedureCode: string, title: string, fields: unknown[]) => {
     const { id: procedure, version } = await add('procedures', { code: procedureCode, title });
     await put(`procedures/${procedure}/draft`, { version, definition: { sections: [{ id: randomUUID(), title: 'Work', fields }] } });
@@ -133,21 +121,6 @@ const expectNotified = (page: Page, text: string) => expect(async () => {
   await page.goto('/notifications');
   await expect(page.getByText(text).first()).toBeVisible({ timeout: 2_000 });
 }).toPass({ timeout: 30_000 });
-
-async function submit(page: Page, solution: string) {
-  await page.getByRole('button', { name: 'Submit for review' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Submit for review' });
-  await dialog.getByRole('textbox', { name: /^What was done\?/ }).fill(solution);
-  await dialog.getByRole('button', { name: 'Submit for review' }).click();
-  await expect(dialog).toBeHidden();
-  await expect(page.getByText('The work waits for a review.')).toBeVisible();
-}
-
-async function closeWork(page: Page, work: string) {
-  await page.goto(`/work-orders/${work}`);
-  await page.getByRole('button', { name: 'Close the work' }).click();
-  await expect(page.getByRole('button', { name: 'Reopen the work' })).toBeVisible();
-}
 
 /** Work without conditions: started, handed in, and closed by somebody else. */
 async function finishWork(technician: Page, supervisor: Page, work: string, solution: string) {

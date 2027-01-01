@@ -13,6 +13,12 @@ public enum InboxKind
 
     /// <summary>What the outside system has in stock.</summary>
     Stock,
+
+    /// <summary>A period in which a person is there or away.</summary>
+    Availability,
+
+    /// <summary>The proof of a skill of a person.</summary>
+    Certificate,
 }
 
 public enum InboxState

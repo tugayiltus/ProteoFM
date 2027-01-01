@@ -460,7 +460,7 @@ public sealed class WorkOrderReader(
     }
 
     /// <summary>Reads a number such as 2026-00012. Anything else matches no record.</summary>
-    private static (int Year, int Sequence) ReadNumber(string text)
+    internal static (int Year, int Sequence) ReadNumber(string text)
     {
         var parts = text.Split('-');
         return parts.Length == 2

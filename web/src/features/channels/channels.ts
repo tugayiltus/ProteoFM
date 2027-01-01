@@ -1,7 +1,9 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { sendOnce } from '../../api/sendOnce';
+import { sampleName } from '../../shell/samples';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
 import { measurementAddress } from '../measurements/measurements';
@@ -18,6 +20,8 @@ export type QuantityUnits = Schemas['QuantityUnits'];
 export type ChannelSample = Schemas['ChannelSample'];
 export type NewSample = Schemas['NewSample'];
 export type SampleResult = Schemas['SampleResult'];
+export type ConnectionEvent = Schemas['ConnectionEvent'];
+export type SensorPlacement = Schemas['SensorPlacement'];
 export type ConnectionState = Schemas['ChannelConnection']['state'];
 export type Quality = ChannelSample['quality'];
 
@@ -37,6 +41,20 @@ export const editChannelAddress = (id: string) => `${channelAddress(id)}/edit`;
 
 /** The page of the meter of a channel. A measurement has pages of its own. */
 export const addressOfMeter = ({ id, isMeasurement }: Schemas['ChannelMeter']) => (isMeasurement ? measurementAddress(id) : meterAddress(id));
+
+/** When the sensor of a channel left its place. Empty while it is there, and for readings by hand. */
+export const removalOf = ({ channel, placements }: ChannelDetails) => (
+  placements.find(({ channelId }) => channelId === channel.id)?.removedAt ?? null
+);
+
+/** Where the sensor of a removed channel gets its next one. */
+export const moveAddress = (id: string) => `${NEW_CHANNEL_ADDRESS}?from=${id}`;
+
+/** The name of the asset or the place of a meter, for a sentence. */
+export function usePlaceName() {
+  const { t } = useTranslation();
+  return ({ asset, location, name }: Schemas['ChannelMeter']) => (asset ? sampleName(t, asset) : location?.name ?? name);
+}
 
 export function useRefreshChannels() {
   const orgId = useOrgId();
@@ -120,6 +138,9 @@ export function useChannelChanges(id: string) {
     count: (body: Schemas['ChannelCount']) => send('count', body, (headers) => (
       unwrap(api.POST('/api/v1/orgs/{orgId}/channels/{id}/count', { params: { path }, headers, body }))
     )),
+    remove: (body: Schemas['SensorRemoval']) => send('remove', body, (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/channels/{id}/remove', { params: { path }, headers, body }))
+    )),
     /** Says what would happen with these values. Nothing is stored, so nothing is read again either. */
     check: (samples: NewSample[]) => unwrap(api.POST('/api/v1/orgs/{orgId}/channels/{id}/samples/check', { params: { path }, body: { samples } })),
     refresh,
@@ -132,6 +153,19 @@ export function useChannelSamples(id: string, quality: Quality | null, page: num
   return useQuery({
     queryKey: [...channelRoot(orgId), 'channel', id, 'samples', query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/channels/{id}/samples', { params: { path: { orgId, id }, query }, signal })),
+    placeholderData: (previous) => previous,
+  });
+}
+
+/** When the values of a channel stayed away. One that still lasts comes first. */
+export function useConnectionEvents(id: string, page: number) {
+  const orgId = useOrgId();
+  const query = { page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...channelRoot(orgId), 'channel', id, 'events', query],
+    queryFn: ({ signal }) => (
+      unwrap(api.GET('/api/v1/orgs/{orgId}/channels/{id}/connection-events', { params: { path: { orgId, id }, query }, signal }))
+    ),
     placeholderData: (previous) => previous,
   });
 }

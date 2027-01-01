@@ -15,6 +15,9 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { UnreadEntries, useUnreadEntries } from '../../shell/unreadEntries';
+import { FieldSource } from '../manuals/FieldSource';
+import { ManualReview } from '../manuals/ManualReview';
+import { useManualSources } from '../manuals/manualSources';
 import { AttachmentsGroup } from './AttachmentsGroup';
 import { ClosedNote, type Closed } from './ClosedNote';
 import { ConflictDialog } from './ConflictDialog';
@@ -70,6 +73,10 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
   const [place, setPlace] = useState<Place>({ sectionId: null, fieldId: null, add: null, visit: 0 });
   // Counts the questions, so that publishing can be asked for again after a refusal. Zero means that nobody asks.
   const [publishing, setPublishing] = useState(0);
+  const sources = useManualSources(procedure.id);
+  const [reviewVisit, setReviewVisit] = useState(0);
+  const toReview = () => setReviewVisit((last) => last + 1);
+  const askToPublish = () => setPublishing((last) => last + 1);
   const { section, field } = placeOf(definition, place);
   const go = (sectionId: string | null, fieldId: string | null, add: Place['add'] = null) => (
     setPlace(({ visit }) => ({ sectionId, fieldId, add, visit: visit + 1 }))
@@ -82,7 +89,7 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
       actions={(
         <>
           <Button label={t('common.save')} variant="primary" isDisabled={!isUnsaved || hasUnread || closed !== null} isLoading={editor.isSaving} onClick={editor.save} />
-          <Button label={t('procedures.step.publish.action')} isDisabled={!canPublish} onClick={() => setPublishing((last) => last + 1)} />
+          <Button label={t('procedures.step.publish.action')} isDisabled={!canPublish} onClick={sources.data?.needsReview ? toReview : askToPublish} />
           <Link href={procedureAddress(procedure.id)}>{t('procedures.toProcedure')}</Link>
         </>
       )}
@@ -103,6 +110,7 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
           procedure={{ id: procedure.id, title: procedure.title, version: saved.version }}
           onDone={() => void navigate(procedureAddress(procedure.id))}
           onConflict={editor.readAgain}
+          onReview={toReview}
           onClose={() => setPublishing(0)}
         />
       )}
@@ -120,6 +128,19 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
         {isUnsaved ? t('procedures.saveFirst') : t('procedures.editorHelp')}
       </Text>
       {!isUnsaved && saved.faults.length === 0 && <Link href={previewAddress(procedure.id)}>{t('procedures.previewDraft')}</Link>}
+      {!closed && <ProblemBanner error={sources.error} />}
+      {sources.data && !closed && (
+        <ManualReview
+          procedureId={procedure.id}
+          sources={sources.data}
+          version={saved.version}
+          obstacle={isUnsaved || hasUnread || editor.isSaving ? t('manualSteps.review.saveFirst') : null}
+          visit={reviewVisit}
+          hasField={(id) => definition.sections.some(({ fields }) => fields.some((one) => one.id === id))}
+          onChoose={(id) => go(null, id)}
+          onConflict={editor.readAgain}
+        />
+      )}
       <FaultList definition={definition} faults={saved.faults} isUnsaved={isUnsaved} onChoose={go} />
       <UnreadEntries value={report}>
         <Grid columns={{ minWidth: COLUMN_WIDTH, max: 2 }} gap={6} align="start">
@@ -160,6 +181,7 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
               faults={saved.faults.filter(({ fieldId }) => fieldId === field.id)}
               files={files.data}
               visit={place.visit}
+              source={<FieldSource sources={sources.data} fieldId={field.id} />}
               onChange={(next) => change(changeField(definition, next, section.id))}
               onMove={(sectionId) => change(changeField(definition, field, sectionId))}
               onRemove={() => {

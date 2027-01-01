@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using ProteoFM.Modules.Integrations;
+using ProteoFM.Modules.Machines;
 using ProteoFM.Modules.Telemetry;
 
 namespace ProteoFM.Api.Integrations;
@@ -26,6 +27,7 @@ internal static class OutsideSystemEndpoints
         integrations.MapPost("/events/compare", CompareAsync).WithName("CompareIntegrationEvents");
         integrations.MapPost("/samples", ReceiveSamplesAsync).WithName("SendSamples");
         integrations.MapPost("/samples/check", CheckSamplesAsync).WithName("CheckSamples");
+        integrations.MapPost("/machine-events", ReceiveMachineEventsAsync).WithName("SendMachineEvents");
     }
 
     private static ValueTask<object?> NeverKeepAsync(EndpointFilterInvocationContext invocation, EndpointFilterDelegate next)
@@ -69,4 +71,9 @@ internal static class OutsideSystemEndpoints
         [FromHeader(Name = KeyHeader)] string? key, NewSamples input, SampleService service,
         CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.CheckAsync(key, input, cancellationToken));
+
+    private static async Task<Ok<MachineEventAnswer>> ReceiveMachineEventsAsync(
+        [FromHeader(Name = KeyHeader)] string? key, NewMachineEvents input, MachineEventService service,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.ReceiveAsync(key, input, cancellationToken));
 }

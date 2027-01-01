@@ -15,11 +15,13 @@ export const problem = (status: number, code: string, more: object = {}, headers
   Response.json({ status, code, ...more }, { status, headers });
 
 /** What a server answers when nobody wrote a field rule, no place has a center, no work needs a last control, support or a permit, none went to a
- * vendor, no template gave materials, no piece has a number, no source sends to a meter, nothing has cost anything, translation has nothing to say and no operation view is offered. */
+ * vendor, no template gave materials, no piece has a number, no source sends to a meter, nothing has cost anything, translation has nothing to say, no operation view is offered and nobody accepted a note. */
 const WITHOUT_RULES: readonly [RegExp, Reply][] = [
   [/^GET \/orgs\/[^/]+\/field-rules\/(conflicts|creation)$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/field-conditions$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/last-controls$/, []],
+  // Hardly any work begins with a recording.
+  [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/transcript$/, undefined],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/support-requests$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/vendor-jobs$/, []],
   [
@@ -29,6 +31,8 @@ const WITHOUT_RULES: readonly [RegExp, Reply][] = [
       canRequestPurchase: false, followUp: null,
     },
   ],
+  [/^GET \/orgs\/[^/]+\/assets\/[^/]+\/manuals$/, { manufacturer: null, model: null, reason: 'manual.asset_without_model', manuals: [] }],
+  [/^GET \/orgs\/[^/]+\/procedures\/[^/]+\/manual-sources$/, { version: 1, needsReview: false, manuals: [], steps: [] }],
   [/^GET \/orgs\/[^/]+\/stock\/serials$/, { items: [], total: 0 }],
   [/^GET \/orgs\/[^/]+\/channels$/, { items: [], total: 0 }],
   [/^GET \/orgs\/[^/]+\/costs$/, { items: [], total: 0, isWithoutLabour: false }],
@@ -40,6 +44,9 @@ const WITHOUT_RULES: readonly [RegExp, Reply][] = [
   [/^GET \/orgs\/[^/]+\/(locations|assets)\/[^/]+\/center$/, { latitude: null, longitude: null, version: 0 }],
   [/^POST \/orgs\/[^/]+\/translations\/read$/, []],
   [/^GET \/orgs\/[^/]+\/reports\/operations$/, []],
+  // The question by which a page finds out whether explanations are on. They are off at first.
+  [/^GET \/orgs\/[^/]+\/insights\/offer$/, { isOffered: false }],
+  [/^GET \/orgs\/[^/]+\/insights\/notes$/, []],
 ];
 
 /** Answers like the server, for unit tests and for browser tests. A call without a handler is an error. */
@@ -106,8 +113,8 @@ export class FakeApi {
     const isFile = type !== null && type !== 'application/json';
     const body: unknown = isFile ? { type, text } : text === '' ? undefined : JSON.parse(text);
     this.calls.push({ route, query: url.search.slice(1), body, headers: request.headers });
-    const usual = WITHOUT_RULES.find(([pattern]) => pattern.test(route))?.[1];
-    const handler = this.routes.get(route) ?? (usual && (() => usual));
+    const usual = WITHOUT_RULES.find(([pattern]) => pattern.test(route));
+    const handler = this.routes.get(route) ?? (usual && (() => usual[1]));
     if (!handler) {
       throw new Error(`The test has no answer for ${route}`);
     }
