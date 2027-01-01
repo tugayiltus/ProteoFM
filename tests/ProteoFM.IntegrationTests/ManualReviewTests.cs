@@ -7,6 +7,7 @@ namespace ProteoFM.IntegrationTests;
 /// <summary>
 /// A30-T: a draft from a document that is not in force any more is looked at before it is published (ADR-0086).
 /// </summary>
+[Collection(nameof(RunsAlone))]
 public sealed class ManualReviewTests(DatabaseFixture database, StorageFixture storage, MailFixture mail)
     : ManualTestBase(database, storage, mail), IClassFixture<StorageFixture>, IClassFixture<MailFixture>
 {
