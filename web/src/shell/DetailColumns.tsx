@@ -1,10 +1,8 @@
 import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack';
-import { useMediaQuery } from '@astryxdesign/core/hooks';
 import type { ReactNode } from 'react';
 import { StackedGroups, TakenWidth } from './groupForm';
+import { useWideScreen } from './useWideScreen';
 
-/** From here on the facts fit beside the content. */
-const WIDE_SCREEN = '(min-width: 64rem)';
 const FACTS_WIDTH = 320;
 /** The menu, the space at the edges of the page and the space between the columns. */
 const MENU_AND_SPACE = 312;
@@ -17,7 +15,7 @@ const KEEPS_WIDTH = { flexShrink: 0 };
  * their title above their content. On a narrower screen the facts come first and what is rarely needed comes last.
  */
 export function DetailColumns({ facts, rest, children }: { facts?: ReactNode; rest?: ReactNode; children: ReactNode }) {
-  const isWide = useMediaQuery(WIDE_SCREEN);
+  const isWide = useWideScreen();
   return (
     <StackedGroups value>
       {isWide

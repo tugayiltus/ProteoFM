@@ -17,6 +17,7 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
+import { useWideScreen } from '../../shell/useWideScreen';
 import { oneOf } from '../assets/assets';
 import type { ReportItem } from '../reportCatalogue/catalogue';
 import { CardDialog } from './CardDialog';
@@ -24,7 +25,6 @@ import { CardGrid } from './CardFrame';
 import { EditorCard } from './EditorCard';
 import type { DashboardCard } from './dashboards';
 import { MOST_CARDS, moved, resized, type DashboardContent } from './draft';
-import { useWideScreen } from './useWideScreen';
 
 /** The cards that an error of the server names, by their place in what was sent. */
 const refusedCards = (error: unknown, cards: readonly DashboardCard[]) => (

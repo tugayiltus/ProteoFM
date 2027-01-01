@@ -6,8 +6,8 @@ import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import type { DragEvent, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useWideScreen } from '../../shell/useWideScreen';
 import type { DashboardCard } from './dashboards';
-import { useWideScreen } from './useWideScreen';
 
 const COLUMNS = 4;
 const NARROW_CARD = 280;

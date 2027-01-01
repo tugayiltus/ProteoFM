@@ -8,6 +8,7 @@ import { FakeEventSource, say } from '../../../test/live';
 import { BORA, CEM, CONVERSATIONS, DIRECT, message, ONE, onMessages, SELF, THREAD, WORKSHOP } from '../../../test/messages';
 import { openApp } from '../../../test/openApp';
 import { account, administrator, NORTH, WHOLE_ORGANIZATION } from '../../../test/people';
+import { screenWith } from '../../../test/screens';
 import { giveMicrophone, giveSound, takeSound } from '../../../test/sound';
 import { PUMP_CHECK } from '../../../test/workOrders';
 
@@ -48,6 +49,21 @@ test('a search without a hit can be cleared', async () => {
   await app.user.click(await screen.findByRole('button', { name: 'Clear the search' }));
   await waitFor(() => expect(app.address()).toBe(LIST));
   expect(screen.getByRole('searchbox', { name: 'Search conversations' })).toHaveValue('');
+});
+
+test('a wide screen shows the other conversations beside the open one, and the search stays', async () => {
+  screenWith('(min-width: 64rem)');
+  await openApp(`${PAGE}?search=o`, signedIn());
+  await thread();
+  const list = within(await screen.findByRole('list', { name: 'Messages' }));
+  expect(list.getByRole('link', { current: true })).toHaveAccessibleName(/Bora Kaya/);
+  expect(list.getByRole('link', { current: false })).toHaveAttribute('href', `${LIST}/${WORKSHOP.id}?search=o`);
+});
+
+test('a narrow screen shows the open conversation alone', async () => {
+  await openApp(PAGE, signedIn());
+  await thread();
+  expect(screen.queryByRole('list', { name: 'Messages' })).not.toBeInTheDocument();
 });
 
 test('a new conversation is opened with a person or with an own department', async () => {

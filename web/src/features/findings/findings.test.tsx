@@ -8,7 +8,7 @@ import { CORRECTED, DOCUMENTS, FINDING_HISTORY, FINDING_LIST, FINDINGS, LEAKING,
 import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, administrator, NORTH } from '../../../test/people';
-import { chooseEntry, listOf, rowOf } from '../../../test/queries';
+import { chooseEntry, groupOf, listOf, rowOf } from '../../../test/queries';
 import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { CAN, JOB, PUMP_CHECK } from '../../../test/workOrders';
 import type { FindingDetails } from './findings';
@@ -99,6 +99,19 @@ test('a finding from an inspection shows no measurement', async () => {
   await openApp(`/findings/${LEAKING.id}`, serverOf(LEAKING));
   expect(await screen.findByText('Found during')).toBeInTheDocument();
   expect(screen.queryByText('Measurement outside of the limit')).not.toBeInTheDocument();
+});
+
+test('what can be done with a finding stands together at the top', async () => {
+  const { unmount } = await openApp(`/findings/${CORRECTED.id}`, serverOf(CORRECTED));
+  await screen.findByRole('heading', { level: 1, name: CORRECTED.item.title });
+  expect((await groupOf('Next step')).getAllByRole('button').map(({ textContent }) => textContent)).toEqual(['Verify the correction']);
+  unmount();
+
+  // Whoever corrected it waits for a second person, and has nothing to press.
+  await openApp(`/findings/${CORRECTED.id}`, serverOf({ ...CORRECTED, canVerify: false }));
+  const waiting = await groupOf('Next step');
+  expect(waiting.getByText('Another person has to verify this correction.')).toBeInTheDocument();
+  expect(waiting.queryByRole('button')).toBeNull();
 });
 
 test('each queue is asked for by itself, for a site and a program', async () => {
