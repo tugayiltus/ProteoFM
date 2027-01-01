@@ -12,7 +12,8 @@ public sealed class SuggestionAssetTests(DatabaseFixture database, StorageFixtur
 {
     private const string Words = "The hydraulic press loses oil.";
     private const string Press = "Hydraulic press";
-    private const int Estimate = 30;
+    /// <summary>Two of them, one after the other, have to end within the hour that is left of the shift.</summary>
+    private const int Estimate = 15;
 
     [Fact]
     public async Task TwoPressesOfTheSameNameNeedTheChoiceOfAPerson()
