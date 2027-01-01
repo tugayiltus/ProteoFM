@@ -23,7 +23,7 @@ import { INCIDENTS_ADDRESS } from './incidents';
 const TITLE_WIDTH = 180;
 const CELL_WIDTH = 140;
 /** As wide as the longest text of a badge. */
-const STATE_WIDTH = 160;
+const STATE_WIDTH = 172;
 const SITE_RIGHTS = ['HandleIncidents'] as const;
 
 /** Who gave a shift to whom, the newest first. */

@@ -24,7 +24,7 @@ import { TRANSFER_STATUSES, useAssetTransfers, type AssetTransferItem } from './
 const NAME_WIDTH = 180;
 const TEXT_WIDTH = 220;
 
-const BADGES = { Requested: 'info', Completed: 'success', Refused: 'neutral', Cancelled: 'neutral' } as const;
+const BADGES = { Requested: 'warning', Completed: 'success', Refused: 'error', Cancelled: 'neutral' } as const;
 
 interface Chosen { transfer: AssetTransferItem; step: 'from' | 'to' | 'refuse' | 'cancel' }
 

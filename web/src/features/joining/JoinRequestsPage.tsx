@@ -26,7 +26,7 @@ import { RoleLines } from '../members/RoleLines';
 import { CreateLinkDialog } from './CreateLinkDialog';
 import { JoinLinks } from './JoinLinks';
 import { NewLink } from './NewLink';
-import { REQUEST_STATUSES, useJoinRequests, useRefreshJoining, type CreatedJoinLink, type JoinRequestItem } from './joining';
+import { REQUEST_COLORS, REQUEST_STATUSES, useJoinRequests, useRefreshJoining, type CreatedJoinLink, type JoinRequestItem } from './joining';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const PERSON_WIDTH = 220;
@@ -126,7 +126,7 @@ export default function JoinRequestsPage() {
                   <Text weight="semibold">{item.displayName}</Text>
                   <Text color="secondary">{item.email}</Text>
                   {item.phone && <Text color="secondary">{item.phone}</Text>}
-                  <HStack><Badge label={t(`join.${item.status}`)} /></HStack>
+                  <HStack><Badge variant={REQUEST_COLORS[item.status]} label={t(`join.${item.status}`)} /></HStack>
                 </VStack>
               ),
             },

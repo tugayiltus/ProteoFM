@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useDates } from '../../shell/useDates';
 import type { DataFieldState, DataRequest, OwnDataRequest } from './personalData';
 
-const COLORS = { Open: 'info', Approved: 'success', Rejected: 'neutral' } as const;
+const COLORS = { Open: 'warning', Approved: 'success', Rejected: 'error' } as const;
 
 /** The state of a request, the reason of the decision, and what was cleared, waits or stays. */
 export function RequestResult({ request }: { request: DataRequest | OwnDataRequest }) {

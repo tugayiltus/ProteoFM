@@ -18,7 +18,7 @@ import { HOLD_COLORS, HOLD_STATES, holdAddress, useHolds, type QualityHoldItem }
 const NAME_WIDTH = 200;
 const CELL_WIDTH = 140;
 /** As wide as the longest text of a badge. */
-const STATE_WIDTH = 170;
+const STATE_WIDTH = 180;
 
 /** The batches that wait for a decision, the oldest first, and those that got one. */
 export default function QualityHoldsPage() {

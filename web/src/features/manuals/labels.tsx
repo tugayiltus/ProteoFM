@@ -1,7 +1,7 @@
-import { Badge, type BadgeProps } from '@astryxdesign/core/Badge';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Link } from '@astryxdesign/core/Link';
 import { VStack } from '@astryxdesign/core/Stack';
+import { StatusDot, type StatusDotProps } from '@astryxdesign/core/StatusDot';
 import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import type { ReactNode } from 'react';
@@ -13,8 +13,8 @@ import { FileLink } from '../files/FileLink';
 import { todayIn } from '../maintenance/maintenance';
 import { manualAddress, manualLabel, stateOfManual, type ManualItem, type ManualState } from './manuals';
 
-const VARIANTS: Record<ManualState, BadgeProps['variant']> = {
-  inForce: 'success', ending: 'warning', upcoming: 'info', ended: 'neutral', replaced: 'neutral', withdrawn: 'error',
+const VARIANTS: Record<ManualState, StatusDotProps['variant']> = {
+  inForce: 'success', ending: 'warning', upcoming: 'accent', ended: 'neutral', replaced: 'neutral', withdrawn: 'error',
 };
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
@@ -28,7 +28,8 @@ export function ManualBadge({ manual }: { manual: ManualItem }) {
   const { t } = useTranslation();
   const { organization } = useSignedIn();
   const state = stateOfManual(manual, todayIn(organization.timeZone));
-  return <Badge variant={VARIANTS[state]} label={t(`manuals.state.${state}`)} />;
+  const name = t(`manuals.state.${state}`);
+  return <Text><StatusDot variant={VARIANTS[state]} label={name} /> {name}</Text>;
 }
 
 /** Editions of manuals, each with its days and its file. */

@@ -8146,7 +8146,7 @@
     "endedAt": "Fin",
     "running": "En curso",
     "track": "Posiciones",
-    "showTrack": "Mostrar posiciones",
+    "showTrack": "Mostrar",
     "showTrackOf": "Mostrar posiciones: {{time}}",
     "noTrack": "No se conserva ninguna posición",
     "measuredAt": "Medida",

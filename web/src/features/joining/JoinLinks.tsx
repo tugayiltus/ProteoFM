@@ -19,7 +19,7 @@ import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { RoleLines } from '../members/RoleLines';
-import { useJoinLinks, useJoinMailLimit, useRefreshJoining, type JoinLinkItem } from './joining';
+import { LINK_COLORS, useJoinLinks, useJoinMailLimit, useRefreshJoining, type JoinLinkItem } from './joining';
 
 const ROLE_WIDTH = 220;
 const TIME_WIDTH = 150;
@@ -68,7 +68,7 @@ export function JoinLinks({ siteName }: { siteName: (id: string) => string }) {
               renderCell: ({ role, facilityId, status }) => (
                 <VStack gap={0}>
                   <RoleLines grants={[{ role, facilityId }]} siteName={siteName} />
-                  <HStack><Badge label={t(`join.${status}`)} /></HStack>
+                  <HStack><Badge variant={LINK_COLORS[status]} label={t(`join.${status}`)} /></HStack>
                 </VStack>
               ),
             },

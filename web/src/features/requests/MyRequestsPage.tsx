@@ -20,7 +20,7 @@ import { newRequestAddress, requestAddress, STATUS_COLORS, useMyRequests, type P
 const TITLE_WIDTH = 200;
 const CELL_WIDTH = 140;
 /** As wide as the longest text of a badge. */
-const STATE_WIDTH = 170;
+const STATE_WIDTH = 180;
 
 /** The way of a request that is not rejected or cancelled. */
 const STEPS: PortalRequestItem['status'][] = ['Waiting', 'Accepted', 'InProgress', 'Done'];

@@ -22,7 +22,7 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { useLocationTree } from '../locations/locations';
 import { RoleLines } from '../members/RoleLines';
 import { InviteDialog } from './InviteDialog';
-import { receiverOf, STATUSES, useInvitations, useRefreshInvitations, type InvitationItem } from './invitations';
+import { STATUS_COLORS, receiverOf, STATUSES, useInvitations, useRefreshInvitations, type InvitationItem } from './invitations';
 
 /** The narrowest columns, in pixels. Wider ones keep the same ratio. On a phone the table scrolls inside its own frame. */
 const ADDRESS_WIDTH = 200;
@@ -117,7 +117,7 @@ export default function InvitationsPage() {
                 <VStack gap={0}>
                   <Text weight="semibold">{receiverOf(item)}</Text>
                   {item.phone && item.email && <Text color="secondary">{item.email}</Text>}
-                  <HStack><Badge label={t(`invitations.${item.status}`)} /></HStack>
+                  <HStack><Badge variant={STATUS_COLORS[item.status]} label={t(`invitations.${item.status}`)} /></HStack>
                 </VStack>
               ),
             },

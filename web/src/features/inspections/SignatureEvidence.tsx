@@ -1,5 +1,5 @@
-import { Badge } from '@astryxdesign/core/Badge';
-import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { VStack } from '@astryxdesign/core/Stack';
+import { StatusDot } from '@astryxdesign/core/StatusDot';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { useDates } from '../../shell/useDates';
@@ -15,14 +15,10 @@ export function SignatureEvidence({ piece: { file, signature, createdByName }, z
   const { t } = useTranslation();
   const { dateTimeIn } = useDates();
   const orgId = useOrgId();
+  const state = t(signature?.isCurrent ? 'inspections.signature.current' : 'inspections.signature.outdated');
   return signature && (
     <VStack gap={2} role="group" aria-label={t('inspections.signature.of', { role: signature.role })}>
-      <HStack>
-        <Badge
-          variant={signature.isCurrent ? 'success' : 'warning'}
-          label={t(signature.isCurrent ? 'inspections.signature.current' : 'inspections.signature.outdated')}
-        />
-      </HStack>
+      <Text type="body"><StatusDot variant={signature.isCurrent ? 'success' : 'warning'} label={state} /> {state}</Text>
       {file?.scanState === 'Clean'
         ? (
           <img

@@ -14,7 +14,7 @@ import { INCIDENT_COLORS, incidentAddress, type IncidentItem } from './incidents
 const TITLE_WIDTH = 200;
 const CELL_WIDTH = 150;
 /** As wide as the longest text of a badge. */
-const STATE_WIDTH = 160;
+const STATE_WIDTH = 172;
 
 /** Incidents one below the other, in the list and in a handover. */
 export function IncidentTable({ label, incidents }: { label: string; incidents: readonly IncidentItem[] }) {
