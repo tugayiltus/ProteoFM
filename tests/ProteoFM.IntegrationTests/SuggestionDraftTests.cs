@@ -7,6 +7,7 @@ using ProteoFM.Modules.Platform;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>What the server that drafts work gets, and what of its answer counts (I3, A22). The server is a fake.</summary>
+[Collection(nameof(RunsAlone))]
 public sealed class SuggestionDraftTests(DatabaseFixture database, StorageFixture storage, MailFixture mail)
     : SuggestionTestBase(database, storage, mail), IClassFixture<StorageFixture>, IClassFixture<MailFixture>
 {

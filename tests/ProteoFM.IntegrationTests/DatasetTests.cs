@@ -5,6 +5,7 @@ using ProteoFM.IntegrationTests.Support;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>What an analysis tool reads with its key: the figures of the reports, frozen for the time of one reading.</summary>
+[Collection(nameof(RunsAlone))]
 public sealed class DatasetTests(DatabaseFixture database) : WebhookTestBase(database)
 {
     private const string Datasets = "analytics/datasets";
