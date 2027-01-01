@@ -7,6 +7,7 @@ import { useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError, unwrap } from '../../api/client';
 import { ConfirmButton } from '../../shell/ConfirmButton';
+import { Done } from '../../shell/Done';
 import { EditDialog } from '../../shell/EditDialog';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useDates } from '../../shell/useDates';
@@ -65,6 +66,7 @@ export function AbsencesDialog({ person: { id, name, absences }, timeZone, onClo
       onClose={onClose}
     >
       <Unconfirmed error={form.error} />
+      {form.isDone && <Done text={t('workforce.absenceAdded')} />}
       {(isOwnLeave(form.error) || isOwnLeave(remove.error)) && <Link href={OWN_ADDRESS}>{t('workforce.toOwnLeave')}</Link>}
       <VStack ref={present} role="group" aria-label={t('workforce.absences')} tabIndex={-1}>
         {absences.length === 0 && <Text color="secondary">{t('workforce.noAbsence')}</Text>}

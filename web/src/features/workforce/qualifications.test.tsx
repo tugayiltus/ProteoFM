@@ -44,6 +44,7 @@ test('a qualification without a last day has no end', async () => {
   await user.type(dialog.getByLabelText(/^Valid from/), '2027-01-31{Enter}');
   await user.click(dialog.getByRole('button', { name: 'Add qualification' }));
   await waitFor(() => expect(server.sent(route)).toEqual([{ skillId: ELECTRICAL.id, validFrom: '2027-01-31', validUntil: null }]));
+  expect(await dialog.findByText('The qualification is recorded.')).toBeInTheDocument();
 });
 
 test('a last day that cannot be read is not taken for no end', async () => {

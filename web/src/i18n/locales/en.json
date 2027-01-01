@@ -342,7 +342,7 @@
     "phoneRemove": "Remove the number",
     "phoneRemoveQuestion": "The number is deleted from your profile.",
     "view": "Date view",
-    "viewHelp": "This changes only what you see. Due times stay as they are.",
+    "viewHelp": "Each choice is saved at once. This changes only what you see. Due times stay as they are.",
     "viewSaved": "Your view is saved.",
     "dateFormat": "Date format",
     "weekStart": "First day of the week",
@@ -3267,6 +3267,8 @@
     "dayBefore": "Day before a failure against normal days"
   },
   "workforce": {
+    "absenceAdded": "The absence is recorded.",
+    "qualificationAdded": "The qualification is recorded.",
     "title": "Workforce",
     "sections": "Sections of the workforce",
     "people": "People",

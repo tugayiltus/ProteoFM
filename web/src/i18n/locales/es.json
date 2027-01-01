@@ -342,7 +342,7 @@
     "phoneRemove": "Quitar el número",
     "phoneRemoveQuestion": "El número se borra de su perfil.",
     "view": "Vista de fechas",
-    "viewHelp": "Esto solo cambia lo que usted ve. Los vencimientos siguen igual.",
+    "viewHelp": "Cada elección se guarda al momento. Esto solo cambia lo que usted ve. Los vencimientos siguen igual.",
     "viewSaved": "Su vista se ha guardado.",
     "dateFormat": "Formato de fecha",
     "weekStart": "Primer día de la semana",
@@ -3299,6 +3299,8 @@
     "dayBefore": "Víspera de un fallo frente a días normales"
   },
   "workforce": {
+    "absenceAdded": "La ausencia está registrada.",
+    "qualificationAdded": "La cualificación está registrada.",
     "title": "Personal",
     "sections": "Secciones del personal",
     "people": "Personas",

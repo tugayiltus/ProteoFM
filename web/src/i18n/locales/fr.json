@@ -342,7 +342,7 @@
     "phoneRemove": "Retirer le numéro",
     "phoneRemoveQuestion": "Le numéro est supprimé de votre profil.",
     "view": "Affichage des dates",
-    "viewHelp": "Cela ne change que votre affichage. Les échéances restent les mêmes.",
+    "viewHelp": "Chaque choix est enregistré aussitôt. Cela ne change que votre affichage. Les échéances restent les mêmes.",
     "viewSaved": "Votre affichage est enregistré.",
     "dateFormat": "Format de date",
     "weekStart": "Premier jour de la semaine",
@@ -3299,6 +3299,8 @@
     "dayBefore": "Veille d’une panne comparée aux jours normaux"
   },
   "workforce": {
+    "absenceAdded": "L’absence est enregistrée.",
+    "qualificationAdded": "La qualification est enregistrée.",
     "title": "Personnel",
     "sections": "Sections du personnel",
     "people": "Personnes",

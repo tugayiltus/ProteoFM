@@ -342,7 +342,7 @@
     "phoneRemove": "Numarayı kaldır",
     "phoneRemoveQuestion": "Numara profilinizden silinir.",
     "view": "Tarih görünümü",
-    "viewHelp": "Bu yalnızca sizin gördüğünüzü değiştirir. Termin saatleri aynı kalır.",
+    "viewHelp": "Her seçim hemen kaydedilir. Bu yalnızca sizin gördüğünüzü değiştirir. Termin saatleri aynı kalır.",
     "viewSaved": "Görünümünüz kaydedildi.",
     "dateFormat": "Tarih biçimi",
     "weekStart": "Haftanın ilk günü",
@@ -3267,6 +3267,8 @@
     "dayBefore": "Arızadan önceki gün ile normal günlerin karşılaştırması"
   },
   "workforce": {
+    "absenceAdded": "Yokluk kaydedildi.",
+    "qualificationAdded": "Yeterlilik kaydedildi.",
     "title": "İş gücü",
     "sections": "İş gücü bölümleri",
     "people": "Kişiler",

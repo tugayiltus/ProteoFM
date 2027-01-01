@@ -342,7 +342,7 @@
     "phoneRemove": "Nummer entfernen",
     "phoneRemoveQuestion": "Die Nummer wird aus Ihrem Profil gelöscht.",
     "view": "Datumsansicht",
-    "viewHelp": "Das ändert nur Ihre Ansicht. Fälligkeiten bleiben, wie sie sind.",
+    "viewHelp": "Jede Auswahl wird sofort gespeichert. Das ändert nur Ihre Ansicht. Fälligkeiten bleiben, wie sie sind.",
     "viewSaved": "Ihre Ansicht ist gespeichert.",
     "dateFormat": "Datumsformat",
     "weekStart": "Erster Tag der Woche",
@@ -3267,6 +3267,8 @@
     "dayBefore": "Tag vor einem Ausfall gegen normale Tage"
   },
   "workforce": {
+    "absenceAdded": "Die Abwesenheit ist eingetragen.",
+    "qualificationAdded": "Die Qualifikation ist eingetragen.",
     "title": "Personal",
     "sections": "Bereiche des Personals",
     "people": "Personen",
