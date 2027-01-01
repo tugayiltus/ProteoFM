@@ -10,7 +10,7 @@ import { PlanForm } from './PlanForm';
 import { newestRevision, planAddress, usePlan, type PlanDetails } from './maintenance';
 import { usePlanChanges } from './usePlanChanges';
 
-function EditPlan({ plan, tree, onReload }: { plan: PlanDetails; tree: LocationItem[]; onReload: () => void }) {
+function EditPlan({ plan, tree, onReload }: { plan: PlanDetails; tree: LocationItem[]; onReload: () => Promise<unknown> }) {
   const navigate = useNavigate();
   // What the person saw stays the base, also when the plan is read again behind the form.
   const [start] = useState(plan);
@@ -37,8 +37,10 @@ export default function EditPlanPage() {
   const tree = useLocationTree();
   const problem = error ?? tree.error;
   const reload = async () => {
-    await refetch();
-    setRound((count) => count + 1);
+    // When the reading fails, the entries stay, and the page says why.
+    if ((await refetch()).isSuccess) {
+      setRound((count) => count + 1);
+    }
   };
   return (
     <Page
@@ -47,7 +49,7 @@ export default function EditPlanPage() {
     >
       <ProblemBanner error={problem} />
       {!(data && tree.data) && !problem && <Spinner label={t('common.loading')} />}
-      {data && tree.data && <EditPlan key={`${id}/${round}`} plan={data} tree={tree.data} onReload={() => void reload()} />}
+      {data && tree.data && <EditPlan key={`${id}/${round}`} plan={data} tree={tree.data} onReload={reload} />}
     </Page>
   );
 }

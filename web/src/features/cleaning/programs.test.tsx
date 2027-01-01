@@ -104,7 +104,7 @@ test('a new program needs its zone first and then a place, and keeps the order o
   await user.click(save);
   expect(api.sent(CREATE)).toEqual([]);
 
-  await addPlace(user, 'Laboratory / Entrance hall', ECE.name);
+  await addPlace(user, 'Laboratory › Entrance hall', ECE.name);
   await addPlace(user, 'Laboratory', CAN.name);
   expect(places().getAllByRole('listitem')).toHaveLength(2);
   await user.click(save);
@@ -118,6 +118,30 @@ test('a new program needs its zone first and then a place, and keeps the order o
     }) as unknown,
     cleaning,
   }]);
+});
+
+test('another site asks first, because it takes the zone and the places away', async () => {
+  const { user } = await openApp(`/cleaning/programs/new?site=${SITE.id}`, server());
+  const site = await screen.findByRole('button', { name: /^Site/ });
+  await choose(user, screen.getByRole('button', { name: /^Zone/ }), 'Laboratory');
+  await addPlace(user, 'Laboratory', CAN.name);
+
+  await choose(user, site, OTHER_SITE.name);
+  const question = within(await screen.findByRole('alertdialog', { name: 'Change the site' }));
+  await user.click(question.getByRole('button', { name: 'Cancel' }));
+  expect(site).toHaveTextContent(SITE.name);
+  expect(places().getAllByRole('listitem')).toHaveLength(1);
+
+  await choose(user, site, OTHER_SITE.name);
+  await user.click(within(await screen.findByRole('alertdialog', { name: 'Change the site' })).getByRole('button', { name: 'Change the site' }));
+  await waitFor(() => expect(site).toHaveTextContent(OTHER_SITE.name));
+  expect(screen.queryByRole('list', { name: 'Places' })).not.toBeInTheDocument();
+  expect(screen.getByText('Choose the zone first.')).toBeInTheDocument();
+
+  // Nothing is left that could be lost, so the way back asks nothing.
+  await choose(user, site, SITE.name);
+  await waitFor(() => expect(site).toHaveTextContent(SITE.name));
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
 });
 
 test('a site of samples is not offered, because real cleaning does not belong there', async () => {
@@ -143,6 +167,19 @@ test('only free places inside the zone are offered', async () => {
   // The site is outside the zone, the cold room is not in use, and the two others are in the round already.
   const names = (await listOf(field).findAllByRole('option', { hidden: true })).map(({ textContent }) => textContent);
   expect(names).toEqual([BUILDING.name]);
+});
+
+test('another zone says which places do not belong to it', async () => {
+  const { user } = await openApp(`${PAGE}/edit`, server());
+  const zone = await screen.findByRole('button', { name: /^Zone/ });
+  const wrong = 'Outside the zone. Choose another place or remove this one.';
+  expect(screen.queryByText(wrong)).not.toBeInTheDocument();
+  await choose(user, zone, 'Laboratory › Entrance hall');
+  expect(await screen.findByText('2 places are outside this zone. Change them before you save.')).toBeInTheDocument();
+  expect(places().getAllByText(wrong)).toHaveLength(2);
+
+  await choose(user, zone, 'Laboratory');
+  await waitFor(() => expect(screen.queryByText(wrong)).not.toBeInTheDocument());
 });
 
 test('a change sends the version, and a removed place leaves the others in their order', async () => {

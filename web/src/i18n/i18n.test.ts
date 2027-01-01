@@ -29,6 +29,11 @@ test('the texts of the client are complete in the five languages, and each in it
   expect(problemsOf(catalogues())).toEqual([]);
 });
 
+test('a French sign never stands alone at the start of a line', () => {
+  const textsOf = (value: Tree[string]): string[] => (typeof value === 'string' ? [value] : Object.values<Tree[string]>(value).flatMap(textsOf));
+  expect(textsOf(read('fr')).filter((text) => / [:;?!»%]|« /.test(text))).toEqual([]);
+});
+
 test.each([
   ['Mail/account-mails.json', []],
   ['Mail/notification-mails.json', []],
@@ -73,6 +78,14 @@ test('the check of the pictures finds a missing variant, words for everybody and
   expect(check(['pictures/empty.svg'], words)).toEqual(['pictures/empty.svg: words in a picture for all languages']);
   expect(check(['shell/empty.svg'])).toEqual(['shell/empty.svg: outside pictures/']);
   expect(check(['pictures/welcome.it.png'])).toEqual(['pictures/welcome.it.png: no English key with a known language']);
+});
+
+test('no two entries of the menu have the same name', () => {
+  for (const locale of LOCALES) {
+    const names = Object.values(read(locale).nav ?? {});
+    expect(names).not.toEqual([]);
+    expect(names.filter((name, at) => names.indexOf(name) !== at), locale).toEqual([]);
+  }
 });
 
 test('every problem code of the server has a text', () => {

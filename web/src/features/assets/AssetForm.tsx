@@ -5,15 +5,16 @@ import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isConflict } from '../../api/queries';
 import { isAllowedIn } from '../../api/session';
+import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { namedOption } from '../../shell/samples';
-import { useForm } from '../../shell/useForm';
+import { focusFirstWrong, useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import type { AttributeItem, CategoryItem } from '../categories/categories';
 import { placesIn, type LocationItem } from '../locations/locations';
@@ -45,7 +46,8 @@ interface Props {
   /** The asset that is being edited. It keeps its site, and the values of its earlier categories. */
   editedId?: string;
   onSave: (input: AssetInput, site: string) => Promise<unknown>;
-  onReload?: () => void;
+  /** Starts again from the current state after another person has changed it. */
+  onReload?: () => Promise<unknown>;
 }
 
 /** The card of a new or an existing asset. */
@@ -55,6 +57,8 @@ export function AssetForm({ start, category: firstCategory, tree, editedId, onSa
   const account = useSignedIn();
   const formId = useId();
   const [category, setCategory] = useState(firstCategory);
+  const [reset, setReset] = useState<string[]>([]);
+  const card = useRef<HTMLElement>(null);
   const [seen, setSeen] = useState<Pick<AttributeItem, 'id' | 'label' | 'type' | 'unit'>[]>(
     start.attributes.map(({ definitionId, label, type, unit }) => ({ id: definitionId, label, type, unit })),
   );
@@ -109,6 +113,13 @@ export function AssetForm({ start, category: firstCategory, tree, editedId, onSa
       }, values.facilityId);
     },
   });
+  const { error } = form;
+  // The department and the people stand outside the form, and a refusal can concern them alone.
+  useEffect(() => {
+    if (error) {
+      focusFirstWrong(card.current);
+    }
+  }, [error]);
   const site = form.values.facilityId;
   const sites = tree.filter(({ id, kind, isActive }) => kind === 'Facility' && isActive && isAllowedIn(account, 'ManageAssets', id));
   const fitting = new Set(fields.map(({ id }) => id));
@@ -131,6 +142,11 @@ export function AssetForm({ start, category: firstCategory, tree, editedId, onSa
   };
   // Place, parent and people belong to the site.
   const changeSite = (id: string) => {
+    setReset([
+      ...(form.values.locationId ? [t('assets.location')] : []),
+      ...(parent ? [t('assets.parent')] : []),
+      ...PEOPLE.filter((task) => people[task]).map((task) => t(`assets.${task}`)),
+    ]);
     form.set('facilityId', id);
     form.set('locationId', '');
     form.set('parentId', '');
@@ -139,12 +155,13 @@ export function AssetForm({ start, category: firstCategory, tree, editedId, onSa
       setPerson(task, null);
     }
   };
-  const reload = onReload && isConflict(form.error) ? <Button label={t('common.reload')} onClick={onReload} /> : undefined;
+  const reload = onReload && isConflict(form.error)
+    ? <ConfirmButton label={t('common.reload')} question={t('unsaved.text')} onConfirm={onReload} />
+    : undefined;
   const location = form.field('locationId');
   return (
-    <VStack gap={6}>
+    <VStack gap={6} ref={card}>
       <UnsavedChanges isUnsaved={form.isUnsaved} />
-      <ProblemBanner error={form.error} endContent={reload} />
       <form id={formId} {...form.formProps}>
         <VStack gap={6}>
           <SettingsGroup title={t('locations.details')} help={t('assets.detailsHelp')}>
@@ -167,6 +184,7 @@ export function AssetForm({ start, category: firstCategory, tree, editedId, onSa
                 placeholder={t('common.choose')}
                 options={sites.map((item) => namedOption(t, item))}
                 onChange={changeSite}
+                description={reset.length > 0 ? t('assets.resetWithSite', { fields: reset.join(', ') }) : undefined}
                 hasSearch
               />
             )}
@@ -251,6 +269,7 @@ export function AssetForm({ start, category: firstCategory, tree, editedId, onSa
         ))}
         {site && !isAllowedIn(account, 'ViewMembers', site) && <Text color="secondary">{t('assets.peopleFixed')}</Text>}
       </SettingsGroup>
+      <ProblemBanner error={form.error} endContent={reload} />
       <HStack><Button type="submit" form={formId} variant="primary" label={t('common.save')} isLoading={form.isPending} /></HStack>
     </VStack>
   );

@@ -9,6 +9,10 @@ export type InvitationStatus = components['schemas']['InvitationStatus'];
 
 export const STATUSES = ['Pending', 'Accepted', 'Revoked', 'Expired'] as const satisfies readonly InvitationStatus[];
 
+export const STATUS_COLORS = {
+  Pending: 'info', Accepted: 'success', Revoked: 'neutral', Expired: 'neutral',
+} as const satisfies Record<InvitationStatus, string>;
+
 const root = (orgId: string) => ['orgs', orgId, 'invitations'] as const;
 
 interface Filter { search: string; status: InvitationStatus | null; page: number }

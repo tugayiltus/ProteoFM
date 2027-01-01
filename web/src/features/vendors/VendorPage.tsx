@@ -13,10 +13,12 @@ import { useParams } from 'react-router';
 import type { components } from '../../api/schema';
 import { isAllowed, isAllowedSomewhere } from '../../api/session';
 import { ConfirmButton } from '../../shell/ConfirmButton';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress, oneOf } from '../assets/assets';
@@ -48,46 +50,51 @@ function Details({ vendor }: { vendor: VendorDetails }) {
   const { website } = vendor;
   const hasContact = Boolean(vendor.contactName ?? vendor.contactEmail ?? vendor.contactPhone);
   return (
-    <VStack gap={6}>
+    <DetailColumns
+      facts={(
+        <>
+          <SettingsGroup title={t('vendors.vendor')}>
+            <MetadataList label={HALF_FOR_LABELS}>
+              <MetadataListItem label={t('vendors.kind')}>{t(`vendors.kinds.${vendor.kind}`)}</MetadataListItem>
+              <MetadataListItem label={t('vendors.externalCode')}>{vendor.externalCode ?? '–'}</MetadataListItem>
+              <MetadataListItem label={t('vendors.website')}>
+                {website
+                  ? <Link href={website} isExternalLink referrerPolicy="no-referrer" style={{ overflowWrap: 'anywhere' }}>{website}</Link>
+                  : '–'}
+              </MetadataListItem>
+              <MetadataListItem label={t('vendors.address')}>{vendor.address ?? '–'}</MetadataListItem>
+            </MetadataList>
+          </SettingsGroup>
+          <SettingsGroup title={t('vendors.contact')}>
+            <MetadataList label={HALF_FOR_LABELS}>
+              <MetadataListItem label={t('vendors.contactName')}>{vendor.contactName ?? '–'}</MetadataListItem>
+              <MetadataListItem label={t('vendors.contactEmail')}>{vendor.contactEmail ?? '–'}</MetadataListItem>
+              <MetadataListItem label={t('vendors.contactPhone')}>{vendor.contactPhone ?? '–'}</MetadataListItem>
+            </MetadataList>
+            {hasContact && isAllowed(account, 'ManagePersonalData') && (
+              <HStack>
+                <ConfirmButton
+                  label={t('vendors.clearContact')}
+                  question={t('vendors.clearContactHelp')}
+                  onConfirm={() => clearContact(vendor.id, { version: vendor.version })}
+                  isRepeatable
+                />
+              </HStack>
+            )}
+          </SettingsGroup>
+        </>
+      )}
+    >
       <VendorFigures id={vendor.id} />
-      <SettingsGroup title={t('vendors.vendor')}>
-        <MetadataList>
-          <MetadataListItem label={t('vendors.kind')}>{t(`vendors.kinds.${vendor.kind}`)}</MetadataListItem>
-          <MetadataListItem label={t('vendors.externalCode')}>{vendor.externalCode ?? '–'}</MetadataListItem>
-          <MetadataListItem label={t('vendors.website')}>
-            {website
-              ? <Link href={website} isExternalLink referrerPolicy="no-referrer" style={{ overflowWrap: 'anywhere' }}>{website}</Link>
-              : '–'}
-          </MetadataListItem>
-          <MetadataListItem label={t('vendors.address')}>{vendor.address ?? '–'}</MetadataListItem>
-        </MetadataList>
-      </SettingsGroup>
-      <SettingsGroup title={t('vendors.contact')}>
-        <MetadataList>
-          <MetadataListItem label={t('vendors.contactName')}>{vendor.contactName ?? '–'}</MetadataListItem>
-          <MetadataListItem label={t('vendors.contactEmail')}>{vendor.contactEmail ?? '–'}</MetadataListItem>
-          <MetadataListItem label={t('vendors.contactPhone')}>{vendor.contactPhone ?? '–'}</MetadataListItem>
-        </MetadataList>
-        {hasContact && isAllowed(account, 'ManagePersonalData') && (
-          <HStack>
-            <ConfirmButton
-              label={t('vendors.clearContact')}
-              question={t('vendors.clearContactHelp')}
-              onConfirm={() => clearContact(vendor.id, { version: vendor.version })}
-              isRepeatable
-            />
-          </HStack>
-        )}
-      </SettingsGroup>
       <SettingsGroup title={t('vendors.coverage')}>
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('vendors.sites')}><Names records={vendor.sites} none="–" /></MetadataListItem>
           <MetadataListItem label={t('vendors.services')}><Names records={vendor.categories} none={t('vendors.everyService')} /></MetadataListItem>
           <MetadataListItem label={t('vendors.serviceArea')}>{vendor.serviceArea ?? '–'}</MetadataListItem>
         </MetadataList>
       </SettingsGroup>
       <SettingsGroup title={t('vendors.links')}>
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('vendors.parts')}>
             <Names records={vendor.parts} none="–" addressOf={isAllowedSomewhere(account, 'ViewStock') && partAddress} />
           </MetadataListItem>
@@ -96,7 +103,7 @@ function Details({ vendor }: { vendor: VendorDetails }) {
           </MetadataListItem>
         </MetadataList>
       </SettingsGroup>
-    </VStack>
+    </DetailColumns>
   );
 }
 

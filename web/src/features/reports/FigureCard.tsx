@@ -11,10 +11,12 @@ interface Props {
   note?: string;
   /** The records behind the figure. */
   href?: string;
+  /** The list shows these records now. */
+  isCurrent?: boolean;
 }
 
 /** One figure. With an address the whole card is a link whose name says the figure. */
-export function FigureCard({ name, value, note, href }: Props) {
+export function FigureCard({ name, value, note, href, isCurrent = false }: Props) {
   const { t } = useTranslation();
   const content = (
     <VStack gap={1}>
@@ -24,6 +26,14 @@ export function FigureCard({ name, value, note, href }: Props) {
     </VStack>
   );
   return href
-    ? <ClickableCard label={t('dashboard.figure', { name, count: value })} href={href}>{content}</ClickableCard>
+    ? (
+      <ClickableCard
+        label={t('dashboard.figure', { name, count: value })}
+        href={href}
+        {...(isCurrent && { 'aria-current': 'true' as const, variant: 'muted' as const })}
+      >
+        {content}
+      </ClickableCard>
+    )
     : <Card>{content}</Card>;
 }

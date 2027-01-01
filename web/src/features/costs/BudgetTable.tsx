@@ -1,11 +1,12 @@
 import { Button } from '@astryxdesign/core/Button';
 import { Collapsible } from '@astryxdesign/core/Collapsible';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowedIn } from '../../api/session';
+import { RecordTable } from '../../shell/RecordTable';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { useLocationTree } from '../locations/locations';
@@ -13,7 +14,7 @@ import { useMoney } from '../purchasing/useMoney';
 import { ChangeBudgetDialog } from './ChangeBudgetDialog';
 import type { BudgetItem } from './rates';
 
-/** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
+/** The narrowest columns, in pixels. */
 const NAME_WIDTH = 200;
 const AMOUNT_WIDTH = 170;
 
@@ -51,7 +52,7 @@ export function BudgetTable({ budgets }: { budgets: readonly BudgetItem[] }) {
   const canChange = ({ facilityId }: BudgetItem) => isAllowedIn(account, 'ManageCosts', facilityId);
   return (
     <>
-      <Table<BudgetItem & Record<string, unknown>>
+      <RecordTable<BudgetItem & Record<string, unknown>>
         aria-label={t('budgets.title')}
         data={[...budgets]}
         idKey="id"
@@ -104,7 +105,7 @@ export function BudgetTable({ budgets }: { budgets: readonly BudgetItem[] }) {
             header: t('members.actions'),
             width: proportional(1, { minWidth: AMOUNT_WIDTH }),
             renderCell: (budget: BudgetItem) => canChange(budget) && (
-              <Button label={t('budgets.changeOne', { name: budget.departmentName })} size="sm" onClick={() => setChanged(budget)} />
+              <Button label={t('budgets.changeOne', { name: budget.departmentName })} size="sm" onClick={() => setChanged(budget)}>{t('rowActions.change')}</Button>
             ),
           }] : []),
         ]}

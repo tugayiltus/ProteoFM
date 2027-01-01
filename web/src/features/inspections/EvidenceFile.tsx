@@ -34,7 +34,7 @@ export function EvidenceFile({ piece: { file, originalId, marks, createdByName, 
       {originalId && <Text type="supporting" color="secondary">{t('inspections.evidence.withMarks')}</Text>}
       {marks.length > 0 && (
         <List aria-label={t('evidence.marks')} density="compact">
-          {fromData(marks).map((mark, index) => <ListItem key={mark.id} label={nameOf(mark, index)} description={describe(mark)} />)}
+          {fromData(marks).map((mark, index) => <ListItem key={mark.id} label={nameOf(mark, index)} description={<Text type="supporting">{describe(mark)}</Text>} />)}
         </List>
       )}
       <Text type="supporting" color="secondary">

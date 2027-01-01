@@ -2,7 +2,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +11,7 @@ import { ConfirmButton } from '../../shell/ConfirmButton';
 import { Done } from '../../shell/Done';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -32,6 +33,7 @@ export default function PeoplePage() {
   const account = useSignedIn();
   const address = useAddressFilter();
   const system = address.text('system') || null;
+  const { error: connectionsError } = useAllConnections();
   const { data, error } = useMatches(system, address.page);
   const canManage = isAllowed(account, 'ManageIntegrations');
   const remove = useRemoveMatch();
@@ -49,10 +51,10 @@ export default function PeoplePage() {
         address={address}
         filters={canManage && <SystemFilter value={system} onChange={(value) => address.change('system', value)} />}
         none={t('integrations.people.none')}
-        error={error}
+        error={error ?? connectionsError}
         data={data}
       >
-        <Table<MatchRow>
+        <RecordTable<MatchRow>
           aria-label={t('integrations.people.title')}
           idKey="id"
           data={data?.items.map((item) => ({ ...item })) ?? []}

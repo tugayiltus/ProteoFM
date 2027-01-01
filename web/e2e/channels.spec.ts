@@ -75,7 +75,7 @@ test('another channel of the meter is chosen with the keyboard and a reason', as
   await expect(dialog.getByText(/Two channels of one meter never count twice/)).toBeVisible();
   await dialog.getByRole('textbox', { name: /^Reason/ }).fill('The sensor is broken');
   await fits(page);
-  await dialog.getByRole('button', { name: 'Save' }).click();
+  await dialog.getByRole('button', { name: 'Let this channel count' }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText('The sensor is broken', { exact: true })).toBeVisible();
   await expect(opener).toBeHidden();

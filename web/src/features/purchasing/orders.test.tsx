@@ -8,7 +8,8 @@ import { openApp } from '../../../test/openApp';
 import { MAIN_STORE, onParts, SMALL_SEAL } from '../../../test/parts';
 import { account, NORTH } from '../../../test/people';
 import {
-  APPROVING, BUYING, DRAFT, DRAFT_DETAILS, FIRST_VERSION, onPurchases, ORDER, ORDERS, PACK_OFFER, SENT_DETAILS, WORK_REQUEST,
+  APPROVING, BUYING, COMPARED, COMPARISONS, DRAFT, DRAFT_DETAILS, FIRST_VERSION, onPurchases, ORDER, ORDERS, PACK_OFFER, SENT_DETAILS, SINGLE_OFFER,
+  WORK_REQUEST,
 } from '../../../test/purchasing';
 import { listOf, rowOf, typeOverAndLeave } from '../../../test/queries';
 import { PUMP_CARE } from '../../../test/vendors';
@@ -242,4 +243,23 @@ test('a request leads to an order that takes it over', async () => {
   await waitFor(() => expect(app.address()).toContain(`request=${WORK_REQUEST.id}`));
   expect(await screen.findByRole('spinbutton', { name: /^Quantity/ })).toHaveValue('4');
   expect(await line(1).findByRole('combobox', { name: /^For the request/ })).toHaveTextContent(`4 pcs · ${WORK_REQUEST.workOrderNumber} · Bora Kaya`);
+});
+
+test('an offer in another currency changes the order only after a question', async () => {
+  const foreign = { ...PACK_OFFER, offerId: SINGLE_OFFER.offerId, quoteLineId: SINGLE_OFFER.quoteLineId, vendorCode: 'PC-EU', currency: 'EUR' };
+  const server = purchases({ [`GET ${COMPARISONS}`]: () => ({ ...COMPARED, offers: [PACK_OFFER, foreign] }) });
+  const { user } = await openApp(`${ORDER_PAGE}/edit`, server);
+  const source = await screen.findByRole('combobox', { name: /^Price from/ });
+  const currency = screen.getByRole('button', { name: /^Currency/ });
+  const choose = async () => {
+    await user.click(source);
+    await user.click(await listOf(source).findByRole('option', { name: /PC-EU/, hidden: true }));
+    return within(await screen.findByRole('alertdialog', { name: 'Another currency' }));
+  };
+  await user.click((await choose()).getByRole('button', { name: 'Back' }));
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+  expect(currency).toHaveTextContent('TRY');
+  await user.click((await choose()).getByRole('button', { name: 'Change the currency' }));
+  await waitFor(() => expect(currency).toHaveTextContent('EUR'));
+  expect(source).toHaveTextContent('PC-EU');
 });

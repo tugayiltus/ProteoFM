@@ -53,8 +53,8 @@ export function SetupTour() {
         {tour.data.steps.map(({ step, isDone }) => (
           <ListItem
             key={step}
-            label={t(`onboarding.${step}`)}
-            description={t(`onboarding.${step}Help`)}
+            label={<Text>{t(`onboarding.${step}`)}</Text>}
+            description={<Text type="supporting">{t(`onboarding.${step}Help`)}</Text>}
             href={TOUR_PAGES[step]}
             endContent={<Badge variant={isDone ? 'success' : 'neutral'} label={t(isDone ? 'organization.done' : 'organization.open')} />}
           />

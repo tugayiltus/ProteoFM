@@ -2,7 +2,7 @@ import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -12,7 +12,9 @@ import { isAllowed } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { RowMenu } from '../../shell/RowMenu';
+import { Turned } from '../../shell/Turned';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDebounced } from '../../shell/useDebounced';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -56,15 +58,17 @@ export default function FailureModesPage() {
       actions={canManage && <Button label={t('failureModes.add')} variant="primary" onClick={() => setOpen({ what: 'add' })} />}
     >
       <ProblemBanner error={state.error} />
+      <Turned by={state} />
       <ListFrame
         address={address}
         searchLabel={t('failureModes.search')}
         state={{ label: t('locations.state'), any: t('members.anyState'), names: { active: t('departments.active'), inactive: t('departments.inactive') } }}
         none={t('failureModes.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('failureModes.title')}
           data={data?.items ?? []}
           idKey="id"

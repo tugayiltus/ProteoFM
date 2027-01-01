@@ -2,12 +2,13 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { Token } from '@astryxdesign/core/Token';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { oneOf } from '../assets/assets';
@@ -17,8 +18,9 @@ import { PROGRAMS_ADDRESS } from './programs';
 import { ROUND_COLORS, ROUND_STATES, roundAddress, useRounds, type RoundItem } from './rounds';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
-const TITLE_WIDTH = 200;
+const TITLE_WIDTH = 190;
 const CELL_WIDTH = 150;
+const RESULT_WIDTH = 134;
 const MINE = 'mine';
 const SITE_RIGHTS = ['ViewWorkOrders'] as const;
 
@@ -67,7 +69,7 @@ export default function RoundsPage() {
         error={error}
         data={data}
       >
-        <Table<RoundItem & Record<string, unknown>>
+        <RecordTable<RoundItem & Record<string, unknown>>
           aria-label={t('inspectionRounds.title')}
           idKey="id"
           data={data?.items ?? []}
@@ -100,7 +102,7 @@ export default function RoundsPage() {
               renderCell: ({ settled, checkpoints }) => <Text>{t('inspectionRounds.settled', { settled, all: checkpoints })}</Text>,
             },
             {
-              key: 'score', header: t('inspections.result'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              key: 'score', header: t('inspections.result'), width: proportional(1, { minWidth: RESULT_WIDTH }),
               renderCell: ({ state: current, isNonconforming, score }) => (
                 current === 'Finished' ? <ResultBadge isNonconforming={isNonconforming} score={score} /> : <Text>–</Text>
               ),

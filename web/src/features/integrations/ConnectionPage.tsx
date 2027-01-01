@@ -8,14 +8,17 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { ConfirmButton } from '../../shell/ConfirmButton';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { CompareGroup } from './CompareGroup';
 import { ConnectionState } from './ConnectionState';
 import { FailedCount } from './FailedCount';
+import { IntegrationTabs } from './IntegrationTabs';
 import { ReplaceKeyDialog } from './ReplaceKeyDialog';
 import { SecretDialog } from './SecretDialog';
 import { SyncGroup } from './SyncGroup';
@@ -26,11 +29,12 @@ import { useSiteNames } from './useSiteNames';
 function Details({ connection }: { connection: ConnectorItem }) {
   const { t } = useTranslation();
   const dates = useDates();
-  const siteNames = useSiteNames();
+  const { siteNames, error } = useSiteNames();
   const { id, sourceSystem, facilityIds, scopes, createdAt } = connection;
   return (
     <SettingsGroup title={t('integrations.details')} help={t('integrations.fixed')}>
-      <MetadataList>
+      <ProblemBanner error={error} />
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('locations.state')}><ConnectionState connection={connection} /></MetadataListItem>
         <MetadataListItem label={t('integrations.system')}>{sourceSystem}</MetadataListItem>
         <MetadataListItem label={t('integrations.sites')}>{siteNames(facilityIds, facilityIds.length)}</MetadataListItem>
@@ -104,18 +108,18 @@ export default function ConnectionPage() {
   useFocusAfter(connection !== undefined && !isClosed);
   return (
     <Page title={connection?.name ?? t('integrations.connection')}>
+      <IntegrationTabs current="connections" />
       <ProblemBanner error={error} />
       {!connection && !error && <Spinner label={t('common.loading')} />}
       {connection && (
-        <VStack gap={8}>
+        <DetailColumns facts={<Details connection={connection} />}>
           {isClosed && <Banner status="info" container="card" title={t('integrations.closed')} />}
-          <Details connection={connection} />
           {!isClosed && <KeyGroup connection={connection} />}
           {!isClosed && <WebhookGroup connection={connection} />}
           {isSending && <SyncGroup connectionId={connection.id} />}
           {isSending && <CompareGroup connection={connection} />}
           {!isClosed && <CloseGroup connection={connection} />}
-        </VStack>
+        </DetailColumns>
       )}
     </Page>
   );

@@ -10,7 +10,9 @@ import { BUILDING, OTHER_SITE, ROOM, SITE, TREE } from '../../../test/locations'
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry, rowOf } from '../../../test/queries';
+import { SUMMARY } from '../../../test/reports';
 import { SENT_FORM } from '../../../test/requestCatalog';
+import { screenWith } from '../../../test/screens';
 import { NIGHT, TEAMS } from '../../../test/teams';
 import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { INSPECTION, WATER, WORK_TYPES } from '../../../test/workCatalog';
@@ -21,6 +23,7 @@ type CreationProof = components['schemas']['CreationProof'];
 
 const ORG = `/orgs/${NORTH.id}`;
 const LIST = `GET ${ORG}/work-orders`;
+const SUMMARY_OF_WORK = `GET ${ORG}/work-orders/summary`;
 const CREATE = `POST ${ORG}/work-orders`;
 const ONE = `${ORG}/work-orders/${PUMP_CHECK.id}`;
 const PLANNER = ['ViewLocations', 'ViewTeams', 'ViewAssets', 'ViewWorkOrders', 'ManageWorkOrders'] as const;
@@ -73,6 +76,53 @@ test('the filters go to the server, and the days become times of the person', as
   // Both days count in full.
   expect(Date.parse(asked.dueTo ?? '') - Date.parse(asked.dueFrom ?? '')).toBe(48 * 3_600_000);
   expect(asked).not.toHaveProperty('unassigned');
+});
+
+test('an asset chosen under the further filters keeps the focus and goes to the server', async () => {
+  const server = work();
+  const { user } = await openApp('/work-orders', server);
+  await user.click(await screen.findByRole('button', { name: /^More filters/ }));
+  await chooseEntry(user, await screen.findByRole('combobox', { name: /^Asset/ }), `${BOOSTER.name} (${BOOSTER.code})`);
+  await waitFor(() => expect(new URLSearchParams(server.asked(LIST).at(-1)).get('assetId')).toBe(BOOSTER.id));
+});
+
+test('the button of the further filters says how many of them are set', async () => {
+  await openApp(`/work-orders?team=${NIGHT.id}&dueFrom=2027-01-04&priority=High`, work());
+  expect(await screen.findByRole('button', { name: 'More filters (2)' })).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('each figure above the list opens the work that it has counted, at the same site and in the same view', async () => {
+  const server = work({ [SUMMARY_OF_WORK]: () => SUMMARY });
+  await openApp(`/work-orders?site=${SITE.id}&type=${INSPECTION.id}&measure=Overdue&priority=High&view=board`, server);
+  const figures = within(await screen.findByRole('group', { name: 'The work in figures' }));
+  const address = (measure: string) => `/work-orders?measure=${measure}&type=${INSPECTION.id}&site=${SITE.id}&view=board`;
+  const links = figures.getAllByRole('link');
+  expect(links.map((link) => link.getAttribute('href'))).toEqual(
+    ['Open', 'Overdue', 'DueToday', 'Unassigned', 'WaitingForApproval'].map(address),
+  );
+  expect(figures.getByText('1,240')).toBeInTheDocument();
+  expect(links.filter((link) => link.getAttribute('aria-current') === 'true')).toEqual([links[1]]);
+  expect(Object.fromEntries(new URLSearchParams(server.asked(SUMMARY_OF_WORK)[0]))).toEqual({ facilityId: SITE.id, workTypeId: INSPECTION.id });
+});
+
+test('whoever decides about no work sees no figure for it, and the list works without the figures', async () => {
+  const first = await openApp('/work-orders', work({ [SUMMARY_OF_WORK]: () => ({ ...SUMMARY, waitingForApproval: null }) }));
+  const figures = within(await screen.findByRole('group', { name: 'The work in figures' }));
+  expect(figures.getAllByRole('link')).toHaveLength(4);
+  first.unmount();
+  await openApp('/work-orders', work({ [SUMMARY_OF_WORK]: () => problem(500, 'server.error') }));
+  await rowOf(PUMP_CHECK.title);
+});
+
+test('on a narrow screen the filters stand behind one button that counts them', async () => {
+  screenWith('(max-width: 40rem)');
+  const { user } = await openApp(`/work-orders?priority=High&site=${SITE.id}&search=pump&page=2`, work());
+  const button = await screen.findByRole('button', { name: 'Filters (2)' });
+  expect(screen.getByRole('searchbox', { name: /^Search/ })).toHaveValue('pump');
+  expect(screen.queryByRole('combobox', { name: /^Priority/ })).not.toBeInTheDocument();
+  await user.click(button);
+  expect(await screen.findByRole('combobox', { name: /^Priority/ })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'More filters' })).toBeInTheDocument();
 });
 
 test('work without a person is a choice of its own', async () => {
@@ -148,8 +198,10 @@ test('the list shows who has the work and when it is due at the site', async () 
 
 test('whoever only does the work gets no button for new work and no filter for teams', async () => {
   const server = work({ 'GET /me': may(TECHNICIAN) });
-  await openApp('/work-orders', server);
+  const { user } = await openApp('/work-orders', server);
   await rowOf(PUMP_CHECK.title);
+  await user.click(screen.getByRole('button', { name: 'More filters' }));
+  expect(await screen.findByRole('button', { name: /^Work type/ })).toBeInTheDocument();
   expect(screen.queryByRole('link', { name: 'New work order' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /^Team/ })).not.toBeInTheDocument();
   expect(server.asked(`GET ${ORG}/teams`)).toEqual([]);
@@ -189,6 +241,7 @@ test('another site forgets the asset and the team of the site before', async () 
   expect(await screen.findByRole('button', { name: /P-1/ })).toBeInTheDocument();
   await chooseEntry(app.user, screen.getByRole('combobox', { name: /^Team/ }), NIGHT.name);
   await chooseSite(app, OTHER_SITE.name);
+  expect(screen.getByText(/^Not taken over: /)).toBeInTheDocument();
   await fillIn(app);
   await app.user.click(screen.getByRole('button', { name: 'Create the work order' }));
   await waitFor(() => expect(server.sent(CREATE)).toHaveLength(1));
@@ -365,7 +418,30 @@ test('a conflict offers the newest state', async () => {
   await app.user.type(await screen.findByRole('textbox', { name: /^Subject/ }), ' now');
   await app.user.click(screen.getByRole('button', { name: 'Save' }));
   await app.user.click(await screen.findByRole('button', { name: 'Load the current version' }));
-  await waitFor(() => expect(screen.getByRole('textbox', { name: /^Subject/ })).toHaveValue('Changed by somebody else'));
+  const question = within(await screen.findByRole('alertdialog'));
+  expect(screen.getByDisplayValue(`${PUMP_CHECK.title} now`)).toBeInTheDocument();
+  await app.user.click(question.getByRole('button', { name: 'Load the current version' }));
+  await waitFor(() => expect(screen.getByDisplayValue('Changed by somebody else')).toBeInTheDocument());
+});
+
+test('what was typed stays when the work ends meanwhile, and nothing can be saved any more', async () => {
+  let canEdit = true;
+  const server = work({
+    [`GET ${ONE}`]: () => ({ ...PUMP_CHECK, canEdit }),
+    [`PUT ${ONE}`]: () => {
+      canEdit = false;
+      return problem(409, 'version.conflict');
+    },
+  });
+  const app = await openApp(`/work-orders/${PUMP_CHECK.id}/edit`, server);
+  await app.user.type(await screen.findByRole('textbox', { name: /^Subject/ }), ' now');
+  await app.user.click(screen.getByRole('button', { name: 'Save' }));
+  await expectAlert('Someone else has changed this in the meantime.');
+  // The window comes back into view, so the page reads the work again.
+  window.dispatchEvent(new Event('visibilitychange'));
+  expect(await screen.findByText(/it cannot be changed here/)).toBeInTheDocument();
+  expect(screen.getByDisplayValue(`${PUMP_CHECK.title} now`)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('aria-disabled', 'true');
 });
 
 test('work that has ended cannot be changed by its address', async () => {
@@ -420,6 +496,9 @@ test('a cancellation needs a reason', async () => {
   const { user } = await openApp(`/work-orders/${PUMP_CHECK.id}`, server);
   await user.click(await screen.findByRole('button', { name: 'Cancel the work order' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Cancel the work order' }));
+  // "Cancel" beside "Cancel the work order" could be taken for the same.
+  expect(dialog.getByRole('button', { name: 'Do not cancel' })).toBeInTheDocument();
+  expect(dialog.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
   await user.click(dialog.getByRole('button', { name: 'Cancel the work order' }));
   expect(await dialog.findByText('Fill in this field.')).toBeInTheDocument();
   expect(server.sent(cancel)).toEqual([]);
@@ -435,7 +514,7 @@ test('a planner gives the work to a technician of the site', async () => {
   await user.click(await screen.findByRole('button', { name: 'Assign the work' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Assign the work' }));
   await chooseEntry(user, dialog.getByRole('combobox', { name: /^Person/ }), ECE.name);
-  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await user.click(dialog.getByRole('button', { name: 'Assign the work' }));
   await waitFor(() => expect(server.sent(`PUT ${ONE}/assignment`)).toEqual([
     { version: 4, assigneeId: ECE.id, teamId: NIGHT.id, departmentId: null },
   ]));
@@ -512,7 +591,7 @@ test('several records go to one technician, and the refused one stays chosen wit
   const dialog = within(await screen.findByRole('dialog', { name: 'Assign the work' }));
   expect(dialog.getByText('2 records chosen')).toBeInTheDocument();
   await chooseEntry(app.user, dialog.getByRole('combobox', { name: /^Person/ }), ECE.name);
-  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Assign the work' }));
 
   const refused = await screen.findByRole('list', { name: '1 record was not changed.' });
   expect(within(refused).getByText(DOOR.title)).toBeInTheDocument();
@@ -525,6 +604,26 @@ test('several records go to one technician, and the refused one stays chosen wit
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Assign the work' })).toBeNull());
   expect(screen.getByRole('checkbox', { name: `Select ${DOOR.title}` })).toBeChecked();
   expect(screen.getByRole('checkbox', { name: `Select ${PUMP_CHECK.title}` })).not.toBeChecked();
+});
+
+test('an empty choice takes the work away from nobody', async () => {
+  const server = work({ [LIST]: both, [BULK_ASSIGN]: () => [{ id: DOOR.id, isDone: true, code: null }] });
+  const app = await openApp('/work-orders', server);
+  await choose(app, DOOR.title);
+  await app.user.click(screen.getByRole('button', { name: 'Assign the work' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Assign the work' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Assign the work' }));
+  expect(await dialog.findByText('Fill in this field.')).toBeInTheDocument();
+  expect(server.sent(BULK_ASSIGN)).toEqual([]);
+
+  await app.user.click(dialog.getByRole('button', { name: 'Remove the assignment' }));
+  const question = within(await screen.findByRole('alertdialog'));
+  expect(question.getByText(/^Person, team and department are removed from 1 record\./)).toBeInTheDocument();
+  await app.user.click(question.getByRole('button', { name: 'Remove the assignment' }));
+  await waitFor(() => expect(server.sent(BULK_ASSIGN)).toEqual([
+    { items: [{ id: DOOR.id, version: 2 }], assigneeId: null, teamId: null, departmentId: null },
+  ]));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 });
 
 test('several records are cancelled for one reason', async () => {

@@ -11,6 +11,7 @@ import { useParams } from 'react-router';
 import { isAllowedIn } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -37,7 +38,7 @@ function Details({ details, canManage }: { details: MeterDetails; canManage: boo
           {canManage && kind === 'Counter' && present && <Button label={t('meters.reset')} onClick={() => setOpen('reset')} />}
         </HStack>
       )}
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         {!isActive && <MetadataListItem label={t('locations.state')}><Badge label={t('locations.inactive')} /></MetadataListItem>}
         <MetadataListItem label={t('requests.asset')}><Link href={assetAddress(asset.id)}>{sampleName(t, asset)}</Link></MetadataListItem>
         <MetadataListItem label={t('locations.kind')}>{t(`meters.kind.${kind}`)}</MetadataListItem>

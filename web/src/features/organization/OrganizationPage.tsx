@@ -1,5 +1,4 @@
 import { Badge } from '@astryxdesign/core/Badge';
-import { Button } from '@astryxdesign/core/Button';
 import { Heading } from '@astryxdesign/core/Heading';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
@@ -10,19 +9,21 @@ import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { accountKey, isConflict } from '../../api/queries';
 import type { components } from '../../api/schema';
 import { LOCALES } from '../../i18n';
 import { ConfirmButton } from '../../shell/ConfirmButton';
-import { Done } from '../../shell/Done';
 import { OrganizationLogo } from '../../shell/OrganizationLogo';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { ReloadButton } from '../../shell/ReloadButton';
+import { SaveButton } from '../../shell/SaveButton';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { timeZonesWith } from '../../shell/timeZones';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { useNumberEntries } from '../fieldRules/useNumberEntries';
@@ -37,8 +38,8 @@ type Step = components['schemas']['SetupStep'];
 const LOGO_SIZE = 96;
 
 /** Where a step is done. The logo is on this page. */
-const STEP_PAGES: Record<Step, string | undefined> = {
-  Logo: undefined, Locations: '/locations', Members: '/admin/invitations', Categories: '/admin/categories', Assets: '/assets',
+const STEP_PAGES: Record<Exclude<Step, 'Logo'>, string> = {
+  Locations: '/locations', Members: '/admin/invitations', Categories: '/admin/categories', Assets: '/assets',
 };
 
 /** The longest text that the server takes. */
@@ -63,7 +64,7 @@ function useRefresh() {
   ]);
 }
 
-function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: () => void }) {
+function SettingsForm({ settings, isSaved, onSaved }: { settings: Settings; isSaved: boolean; onSaved: () => void }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const refresh = useRefresh();
@@ -86,7 +87,7 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: () =
     },
   });
   const { status: repeatStatus } = form.field('repeatDays');
-  const reload = <Button label={t('common.reload')} onClick={() => void refresh()} />;
+  const reload = <ReloadButton isUnsaved={form.isUnsaved} onReload={() => void refresh()} />;
   return (
     <form {...form.formProps}>
       <UnsavedChanges isUnsaved={form.isUnsaved} />
@@ -108,7 +109,7 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: () =
             {...form.field('timeZone')}
             label={t('field.timeZone')}
             hasSearch
-            options={[...new Set([settings.timeZone, ...Intl.supportedValuesOf('timeZone')])]}
+            options={timeZonesWith(settings.timeZone)}
           />
         </SettingsGroup>
         <SettingsGroup title={t('organization.reports')} help={t('organization.reportsHelp')}>
@@ -128,13 +129,13 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: () =
         <SettingsGroup title={t('organization.dataNote')} help={t('organization.dataNoteHelp')}>
           <TextArea {...form.field('personalDataNote')} label={t('organization.dataNoteLabel')} maxLength={MAX_NOTE} />
         </SettingsGroup>
-        <HStack><Button label={t('common.save')} type="submit" variant="primary" isLoading={form.isPending} /></HStack>
+        <SaveButton isPending={form.isPending} isSaved={isSaved && !form.isPending && !form.isUnsaved} />
       </VStack>
     </form>
   );
 }
 
-function Logo({ settings: { logoId, logoState } }: { settings: Settings }) {
+function Logo({ settings: { logoId, logoState }, headingRef }: { settings: Settings; headingRef: Ref<HTMLHeadingElement> }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const refresh = useRefresh();
@@ -149,7 +150,7 @@ function Logo({ settings: { logoId, logoState } }: { settings: Settings }) {
     void client.invalidateQueries({ queryKey: accountKey });
   }, [client, logoId]);
   return (
-    <SettingsGroup title={t('organization.logo')} help={t('organization.logoWhere')}>
+    <SettingsGroup title={t('organization.logo')} help={t('organization.logoWhere')} headingRef={headingRef}>
       {logoId && <OrganizationLogo organizationId={orgId} logoId={logoId} size={LOGO_SIZE} alt={t('organization.currentLogo')} />}
       {logoState && logoState !== 'Clean' && <Text color="secondary">{t(`files.state.${logoState}`)}</Text>}
       <Upload
@@ -164,7 +165,7 @@ function Logo({ settings: { logoId, logoState } }: { settings: Settings }) {
   );
 }
 
-function SetupSteps() {
+function SetupSteps({ onLogo }: { onLogo: () => void }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const { data, error } = useQuery({
@@ -176,13 +177,14 @@ function SetupSteps() {
       <Heading level={3} accessibilityLevel={2}>{t('organization.steps')}</Heading>
       <Text type="supporting" color="secondary">{t('organization.stepsHelp')}</Text>
       <ProblemBanner error={error} />
+      {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
         <List aria-label={t('organization.steps')} hasDividers>
           {data.map(({ step, isDone }) => (
             <ListItem
               key={step}
               label={t(`organization.${step}`)}
-              href={STEP_PAGES[step]}
+              {...(step === 'Logo' ? { onClick: onLogo } : { href: STEP_PAGES[step] })}
               endContent={<Badge variant={isDone ? 'success' : 'neutral'} label={t(isDone ? 'organization.done' : 'organization.open')} />}
             />
           ))}
@@ -197,6 +199,7 @@ function SetupSteps() {
 export default function OrganizationPage() {
   const { t } = useTranslation();
   const orgId = useOrgId();
+  const logo = useRef<HTMLHeadingElement>(null);
   const [savedVersion, setSavedVersion] = useState<number>();
   const { data: settings, error } = useQuery({
     queryKey: settingsKey(orgId),
@@ -209,10 +212,14 @@ export default function OrganizationPage() {
       {!settings && !error && <Spinner label={t('common.loading')} />}
       {settings && (
         <>
-          <SetupSteps />
-          {savedVersion !== undefined && savedVersion !== settings.version && <Done text={t('common.saved')} />}
-          <SettingsForm key={settings.version} settings={settings} onSaved={() => setSavedVersion(settings.version)} />
-          <Logo settings={settings} />
+          <SetupSteps onLogo={() => logo.current?.focus()} />
+          <SettingsForm
+            key={settings.version}
+            settings={settings}
+            isSaved={savedVersion !== undefined && savedVersion !== settings.version}
+            onSaved={() => setSavedVersion(settings.version)}
+          />
+          <Logo settings={settings} headingRef={logo} />
         </>
       )}
     </Page>

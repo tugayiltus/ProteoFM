@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
+import { KINDS_ANSWER } from '../../../test/interventions';
 import { openApp } from '../../../test/openApp';
 import { operationServer, OPERATION_ROUTE, PRODUCTIVITY_ANSWER } from '../../../test/operationViews';
 import { listOf } from '../../../test/queries';
@@ -45,10 +46,25 @@ test('two teams with the same name stay two groups', async () => {
   expect(cellsOf(await screen.findByRole('table', { name: 'Completed by kind of work' }))).toEqual([[NIGHT_GROUP, '4'], [NIGHT_GROUP, '4']]);
 });
 
+test('the works of all floors and kinds of one building and one group of work are added up', async () => {
+  const [inspection, other] = KINDS_ANSWER.rows.items;
+  const items = inspection && other ? [inspection, { ...inspection, key: 'inspection-upstairs' }, other] : [];
+  const api = operationServer().on({ [`GET ${OPERATION_ROUTE}/V02`]: () => ({ ...KINDS_ANSWER, rows: { items, total: items.length } }) });
+  await openApp('/reports/operations/V02', api);
+  const table = await screen.findByRole('table', { name: 'Works by kind of work' });
+  expect(cellsOf(table)).toEqual([['Main site · Laboratory', '8', '2']]);
+  const drawing = screen.getByRole('img', { name: /^Works by kind of work: a drawing of 2 values/ });
+  expect([...drawing.querySelectorAll('title')].map(({ textContent }) => textContent)).toEqual([
+    'Main site · Laboratory · Inspection: 8', 'Main site · Laboratory · Other work: 2',
+  ]);
+});
+
 test('the comparison says that it holds only the rows of this page', async () => {
   const rows = { ...PRODUCTIVITY_ANSWER.rows, total: 40 };
   await openApp('/reports/operations/OP01', operationServer().on({ [ROUTE]: () => ({ ...PRODUCTIVITY_ANSWER, rows }) }));
   expect(await screen.findByText('The comparison shows the rows of this page.')).toBeInTheDocument();
+  // The cleaning of the west site can stand on another page, so nobody may say that there is none.
+  expect(cellsOf(screen.getByRole('table', { name: 'Completed by kind of work' }))[1]).toEqual([WEST_GROUP, '2', 'Not on this page']);
 });
 
 test('a view without a comparison shows none', async () => {

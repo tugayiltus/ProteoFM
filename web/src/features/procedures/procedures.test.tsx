@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { expectAlert } from '../../../test/alerts';
-import { CATEGORIES } from '../../../test/categories';
+import { alertText, expectAlert } from '../../../test/alerts';
+import { CATEGORIES, PUMP } from '../../../test/categories';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { galleryServer } from '../../../test/gallery';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH, WHOLE_ORGANIZATION } from '../../../test/people';
 import { CHECKS, FORM, NEW_ROUND, OLD_ROUND, PROCEDURES, procedureServer, PUMP_ROUND } from '../../../test/procedures';
-import { chooseAction, listOf, rowOf } from '../../../test/queries';
+import { chooseAction, chooseEntry, listOf, rowOf } from '../../../test/queries';
 import { WORK_TYPES } from '../../../test/workCatalog';
 
 const ORG = `/orgs/${NORTH.id}`;
@@ -46,6 +46,13 @@ test('the search and the filters of the address go to the server', async () => {
   expect(server.asked(`GET ${PROCEDURES}`)).toEqual(['search=pump&active=true&published=true&sector=Industry&subSector=Water&page=1&pageSize=25']);
 });
 
+test('a category chosen as a filter keeps the focus, also while the server has not named it yet', async () => {
+  const server = library({ [`GET ${ORG}/asset-categories/${PUMP.id}`]: () => new Promise<Reply>(() => undefined) });
+  const { user, address } = await openApp('/procedures', server);
+  await chooseEntry(user, await screen.findByRole('combobox', { name: /^Category/ }), PUMP.name);
+  await waitFor(() => expect(address()).toBe(`/procedures?category=${PUMP.id}`));
+});
+
 test('a procedure is archived after one question, with the version that the person saw', async () => {
   const server = library();
   const { user } = await openApp('/procedures', server);
@@ -70,6 +77,16 @@ test('a refused step says why, and can be asked for again', async () => {
   }
 
   expect(await screen.findByText('The procedure is archived.')).toBeInTheDocument();
+});
+
+test('a refusal can be closed', async () => {
+  const server = library({ [`POST ${ONE}/archive`]: () => problem(403, 'auth.forbidden') });
+  const { user } = await openApp('/procedures', server);
+  await chooseAction(user, 'Pump round', 'Archive');
+  await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Archive' }));
+  await expectAlert('You are not allowed to do this.');
+  await user.click(screen.getByRole('button', { name: 'Close' }));
+  await waitFor(() => expect(alertText()).toBe(''));
 });
 
 test('a copy gets its own code and only the form, and its page opens', async () => {

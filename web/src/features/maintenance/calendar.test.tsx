@@ -177,7 +177,20 @@ test('the card of an asset shows the last and the next maintenance and its plans
   await waitFor(() => expect(server.sent(suspend)).toEqual([{ version: 4, reason: 'In repair.' }]));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   await app.user.click(panel.getByRole('button', { name: 'Resume Grease the motor' }));
+  const question = within(await screen.findByRole('alertdialog', { name: 'Resume Grease the motor' }));
+  expect(server.sent(resume)).toEqual([]);
+  await app.user.click(question.getByRole('button', { name: 'Resume' }));
   await waitFor(() => expect(server.sent(resume)).toEqual([{ version: 7 }]));
+});
+
+test('a plan that cannot be read for its suspension says so above the plans, and the message can be closed', async () => {
+  const server = calendar({ [`GET ${PLANS}/${ACTIVE_PLAN.id}`]: () => problem(404, 'not_found') });
+  const app = await openApp(`/assets/${BOOSTER.id}?tab=maintenance`, server);
+  await app.user.click(await screen.findByRole('button', { name: 'Suspend Check the pump' }));
+  const close = await screen.findByRole('button', { name: 'Close' });
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  await app.user.click(close);
+  expect(close).not.toBeInTheDocument();
 });
 
 test('people who do not plan work read the maintenance of an asset only', async () => {

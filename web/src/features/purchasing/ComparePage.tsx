@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { isAllowedIn } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { READABLE_WIDTH } from '../../shell/groupForm';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useForm } from '../../shell/useForm';
@@ -20,7 +21,7 @@ import { NumberField, PartPicker } from '../parts/StockFields';
 import { partEntry, usePart, type PartEntry, type PartUnit } from '../parts/parts';
 import { useAmounts } from '../parts/useAmounts';
 import { useNumbers } from '../parts/useNumbers';
-import { PurchasingLinks } from './PurchasingLinks';
+import { PurchasingTabs } from './PurchasingTabs';
 import { SiteSelector } from './SiteSelector';
 import { NEW_ORDER_ADDRESS, useComparison, type ComparedOffer } from './purchasing';
 import { useMoney } from './useMoney';
@@ -51,7 +52,7 @@ function QuestionForm({ first, part: firstPart }: { first: Question; part: PartE
   });
   return (
     <form {...form.formProps}>
-      <VStack gap={4}>
+      <VStack gap={4} width="100%" maxWidth={READABLE_WIDTH}>
         <SiteSelector permissions={['ManagePurchases', 'ApprovePurchases']} field={form.field('facilityId')} />
         <PartPicker
           value={part}
@@ -203,7 +204,8 @@ export default function ComparePage() {
   const partId = address.id('part');
   const first = { facilityId: address.id('site'), partId, quantity: quantity > 0 && Number.isFinite(quantity) ? quantity : null };
   return (
-    <Page title={t('purchases.comparison')} actions={<PurchasingLinks />}>
+    <Page title={t('purchases.comparison')}>
+      <PurchasingTabs />
       <Text color="secondary">{t('purchases.comparisonHelp')}</Text>
       {partId ? <WithPart first={first} partId={partId} /> : <Comparison first={first} part={null} />}
     </Page>

@@ -3,6 +3,8 @@ import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { useAnnounce } from '@astryxdesign/core/hooks';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { Page } from '../../shell/Page';
@@ -73,6 +75,17 @@ export default function InsightPage() {
   const { t } = useTranslation();
   const { id = '' } = useParams();
   const { data, error } = useInsight(id);
+  const announce = useAnnounce();
+  const state = data?.state;
+  const last = useRef(state);
+  useEffect(() => {
+    // The other ends of a run stand in a notice that is read out by itself.
+    if (last.current === 'Waiting' && state === 'Done') {
+      announce(t('insights.ready'));
+    }
+
+    last.current = state;
+  }, [announce, state, t]);
   return (
     <Page title={t('insights.run')}>
       <ProblemBanner error={error} />

@@ -154,6 +154,14 @@ test('a finished inspection shows its result on a phone', async ({ page }) => {
   await expectUsable(page);
 });
 
+test('on a phone the button that hands in stays at the lower edge, and no question shows below it', async ({ page }) => {
+  await open(page, PAGE, server().on(inspectionServer().routes));
+  const bar = page.getByRole('button', { name: 'Hand in the inspection' }).locator('xpath=..');
+  await expect(bar).toBeInViewport();
+  const lowerEdge = await bar.evaluate((element) => Math.round(element.getBoundingClientRect().bottom));
+  expect(lowerEdge).toBe(NARROW_SCREEN.height);
+});
+
 test('on a phone the manual is confirmed, and a value outside the range takes the serial number along', async ({ page }) => {
   const { routes } = inspectionServer({
     definition: withManual(FULL_FORM), answers: [answered(DRY), answered(TOO_HIGH)],

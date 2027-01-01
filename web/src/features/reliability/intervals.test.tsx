@@ -50,10 +50,10 @@ test('the list shows the present interval beside the proposed one, and its filte
   await waitFor(() => expect(new URLSearchParams(server.asked(LIST).at(-1)).has('planId')).toBe(false));
 });
 
-test('a list without a match says so', async () => {
+test('an empty list says so', async () => {
   await openApp('/reliability/intervals', intervals({ [LIST]: () => ({ items: [], total: 0 }) }));
 
-  expect(await screen.findByText('No proposal matches.')).toBeVisible();
+  expect(await screen.findByText('There is nothing here yet.')).toBeVisible();
 });
 
 test('interval, work, downtime and cost stand side by side', async () => {

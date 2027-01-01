@@ -15,8 +15,10 @@ import { isConflict } from '../../api/queries';
 import type { Permission } from '../../api/session';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { READABLE_WIDTH } from '../../shell/groupForm';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
+import { useWideScreen } from '../../shell/useWideScreen';
 import { oneOf } from '../assets/assets';
 import type { ReportItem } from '../reportCatalogue/catalogue';
 import { CardDialog } from './CardDialog';
@@ -24,7 +26,6 @@ import { CardGrid } from './CardFrame';
 import { EditorCard } from './EditorCard';
 import type { DashboardCard } from './dashboards';
 import { MOST_CARDS, moved, resized, type DashboardContent } from './draft';
-import { useWideScreen } from './useWideScreen';
 
 /** The cards that an error of the server names, by their place in what was sent. */
 const refusedCards = (error: unknown, cards: readonly DashboardCard[]) => (
@@ -107,7 +108,7 @@ export function DashboardEditor({ initial, reports, onSave, onCatchUp }: Props) 
     <VStack gap={6}>
       {opened === null && <UnsavedChanges isUnsaved={isUnsaved} />}
       <form {...form.formProps}>
-        <VStack gap={4}>
+        <VStack gap={4} width="100%" maxWidth={READABLE_WIDTH}>
           <TextInput {...form.field('name')} label={t('locations.name')} />
           <Selector
             {...shared}
@@ -141,11 +142,7 @@ export function DashboardEditor({ initial, reports, onSave, onCatchUp }: Props) 
                 count={cards.length}
                 isRefused={refused.includes(card.id)}
                 isWide={isWide}
-                onMove={(to, button) => {
-                  move(position, to);
-                  // A card that moves in the page loses the focus.
-                  button.focus();
-                }}
+                onMove={(to) => move(position, to)}
                 onHold={(isHeld) => {
                   held.current = isHeld ? card.id : null;
                 }}

@@ -1,10 +1,11 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Link } from '@astryxdesign/core/Link';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import type { components } from '../../api/schema';
+import { RecordTable } from '../../shell/RecordTable';
 import { useDates } from '../../shell/useDates';
 import { useFigures } from '../reportCatalogue/useFigures';
 import { typeName } from '../workCatalog/workCatalog';
@@ -45,7 +46,7 @@ export function OperationWorksTable({ name, works, onStep }: { name: string; wor
   return (
     <VStack gap={2}>
       <Text type="supporting" color="secondary">{t('operationViews.siteTimes')}</Text>
-      <Table<OperationWork & Record<string, unknown>>
+      <RecordTable<OperationWork & Record<string, unknown>>
         aria-label={name}
         idKey="id"
         data={works}

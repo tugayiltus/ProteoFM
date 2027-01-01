@@ -1,9 +1,10 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { RecordTable } from '../../shell/RecordTable';
 import { useDates } from '../../shell/useDates';
 import { placeName } from '../assets/assets';
 import { workOrderAddress } from '../workOrders/workOrders';
@@ -12,13 +13,14 @@ import { permitAddress, permitTypeName, PERMIT_COLORS, type PermitItem } from '.
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TITLE_WIDTH = 200;
 const CELL_WIDTH = 150;
+const STATE_WIDTH = 185;
 
 /** Permits one below the other. On the page of the work its title is known. */
 export function PermitTable({ label, permits, isOfOneWork = false }: { label: string; permits: readonly PermitItem[]; isOfOneWork?: boolean }) {
   const { t } = useTranslation();
   const { dateTimeIn } = useDates();
   return (
-    <Table<PermitItem & Record<string, unknown>>
+    <RecordTable<PermitItem & Record<string, unknown>>
       aria-label={label}
       idKey="id"
       data={[...permits]}
@@ -42,7 +44,7 @@ export function PermitTable({ label, permits, isOfOneWork = false }: { label: st
           ),
         }]),
         {
-          key: 'state', header: t('requests.status'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          key: 'state', header: t('requests.status'), width: proportional(1, { minWidth: STATE_WIDTH }),
           renderCell: ({ state }) => <HStack><Badge variant={PERMIT_COLORS[state]} label={t(`permits.states.${state}`)} /></HStack>,
         },
         {

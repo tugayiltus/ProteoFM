@@ -12,11 +12,13 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { assetEntry, placeName } from '../assets/assets';
@@ -110,7 +112,7 @@ function Checkpoints({ round: { item, checkpoints } }: { round: RoundDetails }) 
         {checkpoints.map((one) => (
           <ListItem
             key={one.id}
-            label={`${one.position}. ${placeName(one.path)}`}
+            label={<Text>{`${one.position}. ${placeName(one.path)}`}</Text>}
             {...(one.inspectionId && { href: inspectionAddress(one.inspectionId) })}
             description={(
               <VStack gap={1}>
@@ -138,7 +140,7 @@ function Facts({ round: { item, createdByName } }: { round: RoundDetails }) {
       </HStack>
       {state === 'Finished' && <ResultBadge isNonconforming={item.isNonconforming} score={item.score} />}
       {state === 'Finished' && item.score === null && <Text color="secondary">{t('inspectionRounds.noScore')}</Text>}
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('inspectionPrograms.one')}><Link href={programAddress(programId)}>{programName}</Link></MetadataListItem>
         <MetadataListItem label={t('members.site')}>{facilityName}</MetadataListItem>
         {teamName && <MetadataListItem label={t('approvals.team')}>{teamName}</MetadataListItem>}
@@ -168,17 +170,18 @@ function Round({ id }: { id: string }) {
         <VStack gap={6}>
           {hasSettled && <Done text={t('common.saved')} />}
           {data.item.state === 'Missed' && <Banner status="warning" container="card" title={t('inspectionRounds.missedHelp')} />}
-          {next && (
-            <NextStep
-              round={id}
-              checkpoint={next}
-              isSettling={isSettling}
-              onSettling={setIsSettling}
-              onSettled={() => setHasSettled(true)}
-            />
-          )}
-          <Checkpoints round={data} />
-          <Facts round={data} />
+          <DetailColumns rest={<Facts round={data} />}>
+            {next && (
+              <NextStep
+                round={id}
+                checkpoint={next}
+                isSettling={isSettling}
+                onSettling={setIsSettling}
+                onSettled={() => setHasSettled(true)}
+              />
+            )}
+            <Checkpoints round={data} />
+          </DetailColumns>
         </VStack>
       )}
     </Page>

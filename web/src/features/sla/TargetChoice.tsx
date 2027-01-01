@@ -3,6 +3,7 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowed } from '../../api/session';
+import { ProblemBanner } from '../../shell/ProblemBanner';
 import type { Form } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { PeoplePicker, type PersonItem } from '../members/PeoplePicker';
@@ -26,7 +27,7 @@ export function TargetChoice({ fields, labels, form, facilityId }: Props) {
   const canSeePeople = isAllowed(account, 'ViewMembers');
   const kind = form.values[fields.kind];
   const personId = form.values[fields.person] ?? '';
-  const { data: teams } = useAllTeams(canSeeTeams && kind === TEAM);
+  const { data: teams, error } = useAllTeams(canSeeTeams && kind === TEAM);
   /** The person as it was chosen here. The rules hold only the id. */
   const [chosen, setChosen] = useState<PersonItem | null>(null);
   const known = useMemberName(chosen?.id === personId || !personId ? null : personId);
@@ -35,6 +36,7 @@ export function TargetChoice({ fields, labels, form, facilityId }: Props) {
   const { status: personStatus } = form.field(fields.person);
   return (
     <VStack gap={2}>
+      <ProblemBanner error={error} />
       <Selector
         label={labels.kind}
         value={kind || null}

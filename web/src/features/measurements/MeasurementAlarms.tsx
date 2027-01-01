@@ -1,10 +1,11 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowedIn } from '../../api/session';
+import { RecordTable } from '../../shell/RecordTable';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { useSuggestFrom } from '../assistance/suggestions';
@@ -15,6 +16,7 @@ import { useMeasurementAlarms, type MeasurementAlarm, type MeasurementItem } fro
 
 /** The narrowest column, in pixels. On a phone the table scrolls inside its own frame. */
 const CELL_WIDTH = 150;
+const WORK_WIDTH = 245;
 
 /** Every alarm from its first reading outside the limits to the first one that is in order again. */
 export function MeasurementAlarms({ measurement: { id, unit, facilityId } }: { measurement: MeasurementItem }) {
@@ -27,7 +29,7 @@ export function MeasurementAlarms({ measurement: { id, unit, facilityId } }: { m
   const suggestion = useSuggestFrom('Measurement');
   return (
     <HistoryPart title={t('measurements.alarms')} none={t('measurements.noAlarms')} data={data} error={error ?? suggestion.error} page={page} onPage={setPage}>
-      <Table<MeasurementAlarm & Record<string, unknown>>
+      <RecordTable<MeasurementAlarm & Record<string, unknown>>
         aria-label={t('measurements.alarms')}
         idKey="id"
         data={data?.items ?? []}
@@ -47,7 +49,7 @@ export function MeasurementAlarms({ measurement: { id, unit, facilityId } }: { m
             ),
           },
           {
-            key: 'work', header: t('meters.work'), width: proportional(1, { minWidth: CELL_WIDTH }),
+            key: 'work', header: t('meters.work'), width: proportional(1, { minWidth: WORK_WIDTH }),
             renderCell: ({ id: alarmId, startedAt, work }) => {
               if (work) {
                 return <WorkLink work={work} />;

@@ -1,9 +1,10 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { RecordTable } from '../../shell/RecordTable';
 import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { assetAddress } from '../assets/assets';
@@ -14,6 +15,8 @@ import { measurementAddress, type MeasurementItem } from './measurements';
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 200;
 const CELL_WIDTH = 150;
+/** As wide as the longest text of a badge. */
+const STATE_WIDTH = 190;
 
 /** The place of a measurement as a link. */
 export function PlaceLink({ asset, location }: { asset: MeasurementItem['asset']; location: { id: string; name: string } | null }) {
@@ -39,8 +42,8 @@ function State({ item: { isActive, isOverdue, alarmSince, waitingReadings } }: {
           <Text type="supporting">{t('measurements.since', { at: dateTime(alarmSince) })}</Text>
         </HStack>
       )}
-      {isOverdue && <HStack><Badge variant="warning" label={t('measurements.late')} /></HStack>}
-      {waitingReadings > 0 && <HStack><Badge variant="info" label={t('measurements.waitingCount', { count: waitingReadings })} /></HStack>}
+      {isOverdue && <HStack><Badge variant="error" label={t('measurements.late')} /></HStack>}
+      {waitingReadings > 0 && <HStack><Badge variant="warning" label={t('measurements.waitingCount', { count: waitingReadings })} /></HStack>}
       {!isActive && <HStack><Badge label={t('locations.inactive')} /></HStack>}
       {isQuiet && <Text>{t('measurements.inOrder')}</Text>}
     </VStack>
@@ -53,13 +56,13 @@ export function MeasurementTable({ label, items, hasPlace = true }: { label: str
   const { dateTime } = useDates();
   const amount = useAmounts();
   return (
-    <Table<MeasurementItem & Record<string, unknown>>
+    <RecordTable<MeasurementItem & Record<string, unknown>>
       aria-label={label}
       idKey="id"
       data={items}
       columns={[
         {
-          key: 'name', header: t('locations.name'), width: proportional(2, { minWidth: NAME_WIDTH }),
+          key: 'name', header: t('locations.name'), width: proportional(1.8, { minWidth: NAME_WIDTH }),
           renderCell: ({ id, name, kind }) => (
             <VStack gap={0}>
               <Link href={measurementAddress(id)}>{name}</Link>
@@ -77,7 +80,7 @@ export function MeasurementTable({ label, items, hasPlace = true }: { label: str
           ),
         },
         {
-          key: 'state', header: t('locations.state'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          key: 'state', header: t('locations.state'), width: proportional(1, { minWidth: STATE_WIDTH }),
           renderCell: (item) => <State item={item} />,
         },
         ...(hasPlace ? [{

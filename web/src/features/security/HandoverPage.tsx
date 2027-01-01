@@ -10,10 +10,12 @@ import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { ConfirmButton } from '../../shell/ConfirmButton';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { IncidentTable } from './IncidentTable';
@@ -66,23 +68,28 @@ function Handover({ id }: { id: string }) {
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
         <VStack gap={6}>
-          <SettingsGroup title={t('handovers.one')}>
-            <HStack><Badge variant={HANDOVER_COLORS[data.item.state]} label={t(`handovers.states.${data.item.state}`)} /></HStack>
-            <MetadataList>
-              <MetadataListItem label={t('members.site')}>{data.item.facilityName}</MetadataListItem>
-              <MetadataListItem label={t('handovers.from')}>{data.item.fromName ?? t('workPage.formerMember')}</MetadataListItem>
-              <MetadataListItem label={t('handovers.to')}>{data.item.toName ?? t('workPage.formerMember')}</MetadataListItem>
-              <MetadataListItem label={t('handovers.givenAt')}>{time(data.item.createdAt)}</MetadataListItem>
-              {data.item.acceptedAt && <MetadataListItem label={t('handovers.acceptedAt')}>{time(data.item.acceptedAt)}</MetadataListItem>}
-            </MetadataList>
-            {data.note && <Text style={WRITTEN}>{data.note}</Text>}
-          </SettingsGroup>
-          <VStack gap={3}>
-            <Heading level={3} accessibilityLevel={2}>{t('handovers.incidents')}</Heading>
-            {data.incidents.length === 0 && <Text color="secondary">{t('handovers.noIncidents')}</Text>}
-            {data.incidents.length > 0 && <IncidentTable label={t('handovers.incidents')} incidents={data.incidents} />}
-          </VStack>
-          {canAct && <Steps handover={data} />}
+          <DetailColumns
+            facts={(
+              <SettingsGroup title={t('handovers.one')}>
+                <HStack><Badge variant={HANDOVER_COLORS[data.item.state]} label={t(`handovers.states.${data.item.state}`)} /></HStack>
+                <MetadataList label={HALF_FOR_LABELS}>
+                  <MetadataListItem label={t('members.site')}>{data.item.facilityName}</MetadataListItem>
+                  <MetadataListItem label={t('handovers.from')}>{data.item.fromName ?? t('workPage.formerMember')}</MetadataListItem>
+                  <MetadataListItem label={t('handovers.to')}>{data.item.toName ?? t('workPage.formerMember')}</MetadataListItem>
+                  <MetadataListItem label={t('handovers.givenAt')}>{time(data.item.createdAt)}</MetadataListItem>
+                  {data.item.acceptedAt && <MetadataListItem label={t('handovers.acceptedAt')}>{time(data.item.acceptedAt)}</MetadataListItem>}
+                </MetadataList>
+                {data.note && <Text style={WRITTEN}>{data.note}</Text>}
+              </SettingsGroup>
+            )}
+          >
+            <VStack gap={3}>
+              <Heading level={3} accessibilityLevel={2}>{t('handovers.incidents')}</Heading>
+              {data.incidents.length === 0 && <Text color="secondary">{t('handovers.noIncidents')}</Text>}
+              {data.incidents.length > 0 && <IncidentTable label={t('handovers.incidents')} incidents={data.incidents} />}
+            </VStack>
+            {canAct && <Steps handover={data} />}
+          </DetailColumns>
         </VStack>
       )}
     </Page>

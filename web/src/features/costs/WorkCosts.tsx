@@ -1,5 +1,6 @@
 import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
+import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
@@ -18,7 +19,10 @@ import { ServiceDialog } from './ServiceDialog';
 import { COSTS_ADDRESS, useCosts } from './costs';
 import { ledgerOfWork } from './ledger';
 
-/** Only a job of a vendor has hours from outside, so without one there is nothing to add here. */
+/**
+ * Only a job of a vendor has hours from outside, so without one there is nothing to add here. The part of the vendors on the
+ * same page says when the jobs cannot be read.
+ */
 function AddService({ workOrder }: { workOrder: WorkOrderDetails }) {
   const { t } = useTranslation();
   const { data } = useWorkVendorJobs(workOrder.id);
@@ -40,6 +44,7 @@ function Costs({ workOrder }: { workOrder: WorkOrderDetails }) {
   return (
     <SettingsGroup title={t('costs.title')} help={t('costs.ofWorkHelp')}>
       <ProblemBanner error={error} />
+      {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.total === 0 && <Text color="secondary">{t('costs.noneOfWork')}</Text>}
       {data && data.items.length > 0 && <CostTable label={t('costs.title')} costs={data.items} hasPlace={false} />}
       <CostTotals filter={{ workOrderId: id }} />

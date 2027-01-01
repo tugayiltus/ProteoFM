@@ -7,23 +7,25 @@ import { Link } from '@astryxdesign/core/Link';
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { Spinner } from '@astryxdesign/core/Spinner';
-import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListSearch } from '../../shell/ListSearch';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { problemText } from '../../shell/problemText';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useDebounced } from '../../shell/useDebounced';
+import { useMeasures } from '../fieldService/useMeasures';
 import { workOrderAddress } from '../workOrders/workOrders';
 import { POOL_KINDS, usePool, type PoolItem, type PoolKind, type ScheduleFilter } from './schedule';
 import type { ScheduleActions } from './scheduleActions';
 import { useAssignmentPolicy, WORKFORCE_ADDRESS } from './workforce';
 
-/** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
+/** The narrowest columns, in pixels. */
 const WORK_WIDTH = 240;
 const TEXT_WIDTH = 170;
 const ACTIONS_WIDTH = 130;
@@ -31,17 +33,22 @@ const ACTIONS_WIDTH = 130;
 type Row = PoolItem & Record<string, unknown>;
 
 /** Open work that waits for a person or for a time. A person drags it to the board, plans it in a dialog, or asks for proposals. */
-export function Pool({ filter, workType, kind, onKind, hold, onPlan, onPropose }: {
+export function Pool({ filter, timeZone, workType, kind, onKind, hold, isBeside, onPlan, onPropose }: {
   filter: ScheduleFilter;
+  /** The one of the site, which is what its work counts in. */
+  timeZone: string;
   workType: string | null;
   kind: PoolKind;
   onKind: (kind: PoolKind) => void;
   hold: ScheduleActions['hold'];
+  /** It stands in a narrow part of the page, beside the people. */
+  isBeside: boolean;
   onPlan: (item: PoolItem) => void;
   onPropose: (workOrderIds: string[]) => void;
 }) {
   const { t } = useTranslation();
-  const { dateTime } = useDates();
+  const { workTime } = useMeasures();
+  const { dateTimeIn } = useDates();
   const [{ search, page }, setAsked] = useState({ search: '', page: 1 });
   const [chosen, setChosen] = useState<readonly string[]>([]);
   const { data, error } = usePool(filter, kind, workType, useDebounced(search), page);
@@ -74,14 +81,16 @@ export function Pool({ filter, workType, kind, onKind, hold, onPlan, onPropose }
         </VStack>
       )}
       {canPropose && (
-        <HStack>
+        <HStack gap={3} vAlign="center" wrap="wrap">
           <Button label={t('schedule.propose', { count: asked.length })} isDisabled={asked.length === 0} onClick={() => onPropose(asked)} />
+          {lastPage > 1 && <Text color="secondary">{t('schedule.choiceOfPage')}</Text>}
         </HStack>
       )}
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.total === 0 && <EmptyState title={t('schedule.poolEmpty')} />}
       {items.length > 0 && (
-        <Table<Row>
+        <RecordTable<Row>
+          isFolded={isBeside}
           aria-label={t('schedule.pool')}
           data={items.map((item) => ({ ...item, id: item.work.id }))}
           idKey="id"
@@ -100,7 +109,7 @@ export function Pool({ filter, workType, kind, onKind, hold, onPlan, onPropose }
                   }}
                   onDragEnd={() => hold(null)}
                 >
-                  <VStack gap={1}>
+                  <HStack gap={2} vAlign="start">
                     {canPropose && (
                       <CheckboxInput
                         label={t('schedule.chooseWork', { work: item.work.title })}
@@ -109,10 +118,14 @@ export function Pool({ filter, workType, kind, onKind, hold, onPlan, onPropose }
                         onChange={(isChosen) => setChosen(isChosen ? [...chosen, item.work.id] : chosen.filter((id) => id !== item.work.id))}
                       />
                     )}
-                    <Link href={workOrderAddress(item.work.id)}>{`${item.work.number} ${item.work.title}`}</Link>
-                    <Text>{t(`priority.${item.work.priority}`)}</Text>
-                    {item.work.dueAt && <Text color="secondary">{t('schedule.due', { time: dateTime(item.work.dueAt) })}</Text>}
-                  </VStack>
+                    <StackItem size="fill">
+                      <VStack gap={1}>
+                        <Link href={workOrderAddress(item.work.id)}>{`${item.work.number} ${item.work.title}`}</Link>
+                        <Text>{t(`priority.${item.work.priority}`)}</Text>
+                        {item.work.dueAt && <Text color="secondary">{t('schedule.due', { time: dateTimeIn(timeZone, item.work.dueAt) })}</Text>}
+                      </VStack>
+                    </StackItem>
+                  </HStack>
                 </Card>
               ),
             },
@@ -120,7 +133,7 @@ export function Pool({ filter, workType, kind, onKind, hold, onPlan, onPropose }
               key: 'needs', header: t('schedule.needs'), width: proportional(1, { minWidth: TEXT_WIDTH }),
               renderCell: ({ estimateMinutes, skills }) => (
                 <VStack gap={0}>
-                  <Text>{estimateMinutes === null ? t('schedule.noEstimate') : t('schedule.minutes', { minutes: estimateMinutes })}</Text>
+                  <Text>{estimateMinutes === null ? t('schedule.noEstimate') : workTime(estimateMinutes)}</Text>
                   {skills.length > 0 && <Text>{skills.join(', ')}</Text>}
                 </VStack>
               ),
@@ -142,7 +155,7 @@ export function Pool({ filter, workType, kind, onKind, hold, onPlan, onPropose }
         />
       )}
       {data && data.total > PAGE_SIZE && (
-        <Pagination page={page} onChange={(next) => setAsked({ search, page: next })} totalItems={data.total} pageSize={PAGE_SIZE} />
+        <Pagination label={t('checks.pages', { list: t('schedule.pool') })} page={page} onChange={(next) => setAsked({ search, page: next })} totalItems={data.total} pageSize={PAGE_SIZE} />
       )}
     </VStack>
   );

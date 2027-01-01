@@ -2,11 +2,12 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowedIn, type Permission } from '../../api/session';
+import { RecordTable } from '../../shell/RecordTable';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress } from '../assets/assets';
@@ -25,12 +26,14 @@ const AMOUNT_WIDTH = 140;
 function Origin({ cost: { minutes, quantity, unitPrice, currency } }: { cost: CostItem }) {
   const { t, i18n } = useTranslation();
   const { unitPrice: price } = useMoney();
+  const number = new Intl.NumberFormat(i18n.language);
   if (minutes !== null) {
-    return <Text>{unitPrice === null ? t('costs.minutes', { minutes }) : t('costs.time', { minutes, price: price(unitPrice, currency) })}</Text>;
+    const time = number.format(minutes);
+    return <Text>{unitPrice === null ? t('costs.minutes', { minutes: time }) : t('costs.time', { minutes: time, price: price(unitPrice, currency) })}</Text>;
   }
 
   if (quantity !== null && unitPrice !== null) {
-    return <Text>{t('costs.quantity', { quantity: new Intl.NumberFormat(i18n.language).format(quantity), price: price(unitPrice, currency) })}</Text>;
+    return <Text>{t('costs.quantity', { quantity: number.format(quantity), price: price(unitPrice, currency) })}</Text>;
   }
 
   return null;
@@ -71,7 +74,7 @@ export function CostTable({ label, costs, hasPlace = true }: {
   const canReverse = (cost: CostItem) => isReversible(cost) && isAllowedIn(account, 'ManageCosts', cost.facilityId);
   return (
     <>
-      <Table<CostItem & Record<string, unknown>>
+      <RecordTable<CostItem & Record<string, unknown>>
         aria-label={label}
         data={[...costs]}
         idKey="id"
@@ -107,7 +110,7 @@ export function CostTable({ label, costs, hasPlace = true }: {
             header: t('members.actions'),
             width: proportional(1, { minWidth: AMOUNT_WIDTH }),
             renderCell: (cost: CostItem) => canReverse(cost) && (
-              <Button label={t('costs.reverseOne', { amount: money(cost.amount, cost.currency) })} size="sm" onClick={() => setTaken(cost)} />
+              <Button label={t('costs.reverseOne', { amount: money(cost.amount, cost.currency) })} size="sm" onClick={() => setTaken(cost)}>{t('rowActions.reverse')}</Button>
             ),
           }] : []),
         ]}

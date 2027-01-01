@@ -11,10 +11,12 @@ import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { isAllowedIn } from '../../api/session';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { placeName } from '../assets/assets';
@@ -56,7 +58,7 @@ function Terms({ program: { item, terms } }: { program: ProgramDetails }) {
   return (
     <SettingsGroup title={t('inspectionPrograms.terms')}>
       <HStack><Badge variant={isActive ? 'success' : 'neutral'} label={t(isActive ? 'inspectionPrograms.active' : 'inspectionPrograms.inactive')} /></HStack>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('members.site')}>{facilityName}</MetadataListItem>
         <MetadataListItem label={t('approvals.team')}>{teamName ?? '–'}</MetadataListItem>
         <MetadataListItem label={t('inspectionPrograms.next')}>{nextAt ? dateTimeIn(timeZone, nextAt) : '–'}</MetadataListItem>
@@ -84,7 +86,7 @@ function Checkpoints({ program: { terms, labels } }: { program: ProgramDetails }
             // The same place can stand in a program twice, so only the position tells them apart.
             <ListItem
               key={`${index}`}
-              label={`${index + 1}. ${placeName(path)}`}
+              label={<Text>{`${index + 1}. ${placeName(path)}`}</Text>}
               description={(
                 <VStack gap={0}>
                   <Text type="supporting">{[asset?.name, procedureTitle, assigneeName].filter(Boolean).join(' · ')}</Text>
@@ -118,7 +120,7 @@ export default function ProgramPage() {
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
-        <VStack gap={6}>
+        <DetailColumns rest={<Terms program={data} />}>
           {data.canStart && <StartRound key={id} id={id} />}
           <HStack gap={4} wrap="wrap">
             <Link href={`${ROUNDS_ADDRESS}?program=${id}`}>{t('inspectionPrograms.rounds')}</Link>
@@ -127,8 +129,7 @@ export default function ProgramPage() {
             )}
           </HStack>
           <Checkpoints program={data} />
-          <Terms program={data} />
-        </VStack>
+        </DetailColumns>
       )}
     </Page>
   );

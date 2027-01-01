@@ -38,13 +38,17 @@ test('on a phone a dashboard is put together with the keyboard and saved', async
   await addCard(page, ON_TIME.name, FIRST);
   await addCard(page, COMPLETED_WORK.name, SECOND);
 
-  const later = cardOf(page, FIRST).getByRole('button', { name: 'Move later' });
-  await later.focus();
-  await page.keyboard.press('Enter');
+  const menu = cardOf(page, FIRST).getByRole('button', { name: `Actions for ${FIRST}` });
+  const choose = async (action: string) => {
+    await menu.focus();
+    await page.keyboard.press('Enter');
+    await page.getByRole('menuitem', { name: action }).focus();
+    await page.keyboard.press('Enter');
+  };
+  await choose('Move later');
   await expect(cardOf(page, FIRST).getByText('Card 2 of 2, width: Medium')).toBeVisible();
-  await expect(later).toBeFocused();
-  await cardOf(page, FIRST).getByRole('button', { name: 'Wider' }).focus();
-  await page.keyboard.press('Enter');
+  await expect(menu).toBeFocused();
+  await choose('Wider');
   await expect(cardOf(page, FIRST).getByText('Card 2 of 2, width: Wide')).toBeVisible();
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);

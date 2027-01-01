@@ -1,25 +1,27 @@
 import { Badge } from '@astryxdesign/core/Badge';
+import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowedSomewhere } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
-import { oneOf, type Entry } from '../assets/assets';
-import { PurchasingLinks } from './PurchasingLinks';
+import { oneOf } from '../assets/assets';
+import { PurchasingTabs } from './PurchasingTabs';
 import { VendorPicker } from './VendorPicker';
 import {
   NEW_ORDER_ADDRESS, ORDER_COLORS, ORDER_STATES, orderAddress, useOrders, usePurchaseQueues, type Order,
 } from './purchasing';
 import { useMoney } from './useMoney';
+import { useVendorFilter } from './useVendorFilter';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 200;
@@ -33,14 +35,17 @@ export default function OrdersPage() {
   const { money } = useMoney();
   const address = useAddressFilter();
   const queues = usePurchaseQueues();
-  const [vendor, setVendor] = useState<Entry | null>(null);
+  const vendor = useVendorFilter(address);
   const state = oneOf(ORDER_STATES, address.text('state'));
   const queueId = address.id('queue');
   const { data, error } = useOrders({ state, queueId, vendorId: address.id('vendor'), facilityId: null }, address.page);
   return (
-    <Page title={t('purchases.orders')} actions={<PurchasingLinks />}>
+    <Page
+      title={t('purchases.orders')}
+      actions={isAllowedSomewhere(account, 'ManagePurchases') && <Button label={t('purchases.addOrder')} variant="primary" href={NEW_ORDER_ADDRESS} />}
+    >
+      <PurchasingTabs />
       <Text color="secondary">{t('purchases.ordersHelp')}</Text>
-      {isAllowedSomewhere(account, 'ManagePurchases') && <Link href={NEW_ORDER_ADDRESS}>{t('purchases.addOrder')}</Link>}
       {!error && <ProblemBanner error={queues.error} />}
       <ListFrame
         address={address}
@@ -64,21 +69,16 @@ export default function OrdersPage() {
               hasSearch
             />
             {isAllowedSomewhere(account, 'ViewVendors') && (
-              <VendorPicker
-                value={vendor}
-                onChange={(next) => {
-                  setVendor(next);
-                  address.change('vendor', next?.id ?? null);
-                }}
-              />
+              <VendorPicker {...vendor} />
             )}
           </>
         )}
         none={t('purchases.noOrders')}
+        isNoneForFilters
         error={error}
         data={data}
       >
-        <Table<Order & Record<string, unknown>>
+        <RecordTable<Order & Record<string, unknown>>
           aria-label={t('purchases.orders')}
           data={data?.items ?? []}
           idKey="id"

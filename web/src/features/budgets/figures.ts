@@ -2,6 +2,9 @@ import type { AnnualFigures, BudgetCell, BudgetFigure } from './annual';
 
 /** The numbers of a plan in their fixed order. The colors of the drawing follow it too. */
 export const SERIES = ['planned', 'actual', 'openCommitment', 'available', 'forecast'] as const satisfies readonly (keyof BudgetFigure)[];
+/** What the drawing compares: the plan in one bar, what is spent and ordered together in the other. */
+export const PARTS = ['actual', 'openCommitment'] as const satisfies readonly Series[];
+export const DRAWN = ['planned', ...PARTS] as const satisfies readonly Series[];
 export type Series = typeof SERIES[number];
 
 export const GROUPS = ['month', 'kind', 'site'] as const;

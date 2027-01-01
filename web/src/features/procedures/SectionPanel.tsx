@@ -75,9 +75,9 @@ export function SectionPanel({ section, definition, chosen, faults, visit, addVi
               key={field.id}
               itemKey={field.id}
               label={field.label.trim() || t('procedures.unnamedField')}
-              description={[
+              description={<Text type="supporting">{[
                 field.itemCode, t(`procedures.type.${typeOf(field)}`), t(`procedures.phase.${field.phase}`), field.isRequired && t('procedures.part.isRequired'),
-              ].filter(Boolean).join(' · ')}
+              ].filter(Boolean).join(' · ')}</Text>}
               isSelected={field.id === chosen}
               onClick={() => onChoose(field.id)}
               {...(faults.some(({ fieldId }) => fieldId === field.id) && { endContent: <Badge variant="warning" label={t('procedures.fault')} /> })}

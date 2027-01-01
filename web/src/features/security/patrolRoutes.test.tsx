@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { FakeApi, type Handler, type Reply } from '../../../test/fakeApi';
+import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { BUILDING, SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
@@ -123,6 +123,23 @@ test('a change sends the version, and a place can stand twice in a route', async
   await user.click(screen.getByRole('button', { name: 'Save the route' }));
   await waitFor(() => expect(address()).toBe(PAGE));
   expect(api.sent(CHANGE)).toEqual([{ version: 3, terms, patrol: { ...patrol, shift: 'Late' } }]);
+});
+
+test('the current version is loaded only after a question, because it takes the changes away', async () => {
+  const api = server({ [CHANGE]: () => problem(409, 'version.conflict') });
+  const { user } = await openApp(`${PAGE}/edit`, api);
+  const shift = await screen.findByRole('textbox', { name: /^Shift/ });
+  await user.clear(shift);
+  await user.type(shift, 'Late');
+  await user.click(screen.getByRole('button', { name: 'Save the route' }));
+  const name = 'Load the current version';
+  await user.click(await screen.findByRole('button', { name }));
+  await user.click(within(await screen.findByRole('alertdialog', { name })).getByRole('button', { name: 'Cancel' }));
+  expect(screen.getByRole('textbox', { name: /^Shift/ })).toHaveValue('Late');
+
+  await user.click(screen.getByRole('button', { name }));
+  await user.click(within(await screen.findByRole('alertdialog', { name })).getByRole('button', { name }));
+  await waitFor(() => expect(screen.getByRole('textbox', { name: /^Shift/ })).toHaveValue('Night'));
 });
 
 test.each([

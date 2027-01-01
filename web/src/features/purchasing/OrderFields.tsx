@@ -1,11 +1,11 @@
 import { Button } from '@astryxdesign/core/Button';
 import { HStack } from '@astryxdesign/core/Stack';
 import { TextArea } from '@astryxdesign/core/TextArea';
-import { TextInput } from '@astryxdesign/core/TextInput';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import type { Form } from '../../shell/useForm';
+import { CurrencyField } from '../parts/CurrencyField';
 import type { PartEntry } from '../parts/parts';
 import type { Numbers } from '../parts/useNumbers';
 import { OrderLineFields } from './OrderLineFields';
@@ -55,7 +55,7 @@ export function OrderFields({ form, numbers, lines: { lines, add, remove }, faci
         <HStack><Button ref={addButton} label={t('purchases.addLine')} onClick={add} /></HStack>
       </SettingsGroup>
       <SettingsGroup title={t('purchases.terms')}>
-        <TextInput {...form.field('currency')} label={t('parts.currency')} description={t('parts.currencyHelp')} />
+        <CurrencyField field={form.field('currency')} />
         <TextArea {...form.field('deliveryAddress')} label={t('purchases.deliveryAddress')} />
         <TextArea {...form.field('invoiceAddress')} label={t('purchases.invoiceAddress')} />
         <TextArea {...form.field('note')} label={t('purchases.vendorNote')} description={t('purchases.vendorNoteHelp')} />

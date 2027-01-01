@@ -12,6 +12,7 @@ import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 import { oneOf } from '../assets/assets';
+import { CurrencyField } from './CurrencyField';
 import { NumberField } from './StockFields';
 import { PART_UNITS, type PartContent, type PartItem } from './parts';
 import { refused, useNumbers } from './useNumbers';
@@ -34,6 +35,7 @@ export function PartForm({ edited, onSave, onReload }: {
   const first = edited?.properties ?? [];
   const [rows, setRows] = useState(() => first.map((_property, index) => index));
   const nextRow = useRef(first.length);
+  const addButton = useRef<HTMLButtonElement>(null);
   const [isActive, setIsActive] = useState(edited?.isActive ?? true);
   const form = useForm<string>({
     initial: {
@@ -97,6 +99,8 @@ export function PartForm({ edited, onSave, onReload }: {
     setRows((current) => current.filter((other) => other !== row));
     form.set(nameField(row), '');
     form.set(valueField(row), '');
+    // The button to take a property away goes with it.
+    addButton.current?.focus();
   };
   return (
     <>
@@ -128,14 +132,14 @@ export function PartForm({ edited, onSave, onReload }: {
                 <HStack><Button label={t('parts.removeProperty', { number: index + 1 })} variant="ghost" onClick={() => removeRow(row)} /></HStack>
               </VStack>
             ))}
-            {rows.length < MAX_PROPERTIES && <HStack><Button label={t('parts.addProperty')} onClick={addRow} /></HStack>}
+            <HStack><Button ref={addButton} label={t('parts.addProperty')} isDisabled={rows.length >= MAX_PROPERTIES} onClick={addRow} /></HStack>
           </SettingsGroup>
           <SettingsGroup title={t('parts.purchase')} help={t('parts.purchaseHelp')}>
             <TextInput {...form.field('supplierName')} label={t('parts.supplier')} />
             <TextInput {...form.field('supplierCode')} label={t('parts.supplierCode')} />
             <NumberField label={t('parts.leadTime')} field={form.field('leadTimeDays')} numbers={numbers} units={t('join.days')} isInteger />
             <NumberField label={t('parts.unitCost')} field={form.field('unitCost')} numbers={numbers} />
-            <TextInput {...form.field('currency')} label={t('parts.currency')} description={t('parts.currencyHelp')} />
+            <CurrencyField field={form.field('currency')} />
           </SettingsGroup>
           <SettingsGroup title={t('parts.levels')} help={t('parts.levelsHelp')}>
             {AMOUNTS.map((name) => (

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowedSomewhere } from '../../api/session';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetEntry, useAsset } from '../assets/assets';
@@ -15,6 +16,7 @@ import { resultAddress } from '../reportCatalogue/result';
 import { usePeriodText } from '../reports/usePeriodText';
 import { useAllTeams } from '../teams/teams';
 import type { InsightSubject } from './insights';
+import { useUnreadLabel } from './useUnreadLabel';
 
 interface Fact { label: string; value: ReactNode }
 
@@ -47,11 +49,14 @@ function useFilterFacts({ facilityId, teamId, assetId }: InsightSubject): Fact[]
   const tree = useLocationTree();
   const teams = useAllTeams(Boolean(teamId) && isAllowedSomewhere(account, 'ViewTeams'));
   const asset = useAsset(assetId && isAllowedSomewhere(account, 'ViewAssets') ? assetId : null);
-  const hidden = t('insights.hiddenChoice');
+  const unread = useUnreadLabel();
+  const nameOf = (name: string | undefined, { isLoading, error }: { isLoading: boolean; error: Error | null }) => (
+    name ?? (isLoading || error ? unread(error) : t('insights.hiddenChoice'))
+  );
   const chosen: Fact[] = [
-    ...(facilityId ? [{ label: t('members.site'), value: tree.data?.find(({ id }) => id === facilityId)?.name ?? hidden }] : []),
-    ...(teamId ? [{ label: t('approvals.team'), value: teams.data?.find(({ id }) => id === teamId)?.name ?? hidden }] : []),
-    ...(assetId ? [{ label: t('requests.asset'), value: asset.data ? assetEntry(t, asset.data).label : hidden }] : []),
+    ...(facilityId ? [{ label: t('members.site'), value: nameOf(tree.data?.find(({ id }) => id === facilityId)?.name, tree) }] : []),
+    ...(teamId ? [{ label: t('approvals.team'), value: nameOf(teams.data?.find(({ id }) => id === teamId)?.name, teams) }] : []),
+    ...(assetId ? [{ label: t('requests.asset'), value: nameOf(asset.data && assetEntry(t, asset.data).label, asset) }] : []),
   ];
   return chosen.length > 0 ? chosen : [{ label: t('insights.filter'), value: t('insights.noFilter') }];
 }
@@ -60,7 +65,7 @@ function Facts({ facts }: { facts: readonly Fact[] }) {
   const { t } = useTranslation();
   return (
     <SettingsGroup title={t('insights.scope')} help={t('insights.scopeHelp')}>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         {facts.map(({ label, value }) => <MetadataListItem key={label} label={label}>{value}</MetadataListItem>)}
       </MetadataList>
     </SettingsGroup>

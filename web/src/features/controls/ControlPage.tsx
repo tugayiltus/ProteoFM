@@ -4,15 +4,18 @@ import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList'
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { isAllowedIn } from '../../api/session';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -24,7 +27,7 @@ import { CHECKS_ADDRESS, useControl, useControlRecords, useControls, type Contro
 import { AssetLink, Inspector, Notice, Outcome, PlanState } from './labels';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
-const NOTE_WIDTH = 220;
+const NOTE_WIDTH = 205;
 const CELL_WIDTH = 140;
 
 function Records({ id }: { id: string }) {
@@ -38,7 +41,7 @@ function Records({ id }: { id: string }) {
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.total === 0 && <Text color="secondary">{t('checks.noRecords')}</Text>}
       {data && data.items.length > 0 && (
-        <Table<ControlRecordItem & Record<string, unknown>>
+        <RecordTable<ControlRecordItem & Record<string, unknown>>
           aria-label={t('checks.records')}
           idKey="id"
           data={data.items}
@@ -76,7 +79,7 @@ function Records({ id }: { id: string }) {
           ]}
         />
       )}
-      {data && data.total > PAGE_SIZE && <Pagination page={page} onChange={setPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
+      {data && data.total > PAGE_SIZE && <Pagination label={t('checks.pages', { list: t('checks.records') })} page={page} onChange={setPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
     </VStack>
   );
 }
@@ -88,7 +91,7 @@ function Details({ plan }: { plan: ControlPlanItem }) {
   return (
     <SettingsGroup title={t('requests.status')} help={t('checks.siteDay')}>
       <HStack><PlanState state={state} /></HStack>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('requests.asset')}><AssetLink asset={asset} /></MetadataListItem>
         <MetadataListItem label={t('checks.typeLabel')}>{t(`checks.type.${type}`)}</MetadataListItem>
         <MetadataListItem label={t('checks.standard')}>{standard ?? '–'}</MetadataListItem>
@@ -127,13 +130,14 @@ export default function ControlPage() {
         </>
       )}
     >
-      <ProblemBanner error={error} />
+      <ProblemBanner error={error ?? mine.error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
         <>
           <Notice />
-          <Details plan={data} />
-          <SettingsGroup title={t('checks.records')} help={t('checks.recordsHelp')}><Records key={id} id={id} /></SettingsGroup>
+          <DetailColumns facts={<Details plan={data} />}>
+            <SettingsGroup title={t('checks.records')} help={t('checks.recordsHelp')}><Records key={id} id={id} /></SettingsGroup>
+          </DetailColumns>
           {open === 'record' && <RecordDialog plan={data} onClose={close} />}
           {open === 'change' && <ControlDialog plan={data} onClose={close} />}
         </>

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem } from '../../../test/fakeApi';
@@ -42,6 +42,11 @@ test('a change by somebody else is not overwritten', async () => {
   await user.click(screen.getByRole('button', { name: 'Save' }));
 
   await user.click(await screen.findByRole('button', { name: 'Load the current version' }));
+  const question = within(await screen.findByRole('alertdialog', { name: 'Load the current version?' }));
+  await user.click(question.getByRole('button', { name: 'Keep editing' }));
+  expect(screen.getByRole('textbox', { name: /^Name/ })).toHaveValue('Ada Yılmazx');
+  await user.click(screen.getByRole('button', { name: 'Load the current version' }));
+  await user.click(question.getByRole('button', { name: 'Replace and load' }));
   await waitFor(() => expect(screen.getByRole('textbox', { name: /^Name/ })).toHaveValue('Ada from elsewhere'));
 });
 

@@ -1,5 +1,5 @@
 import { Typeahead, type SearchSource } from '@astryxdesign/core/Typeahead';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import type { Form } from '../../shell/useForm';
@@ -19,7 +19,17 @@ interface Props<T extends Entry = Entry> {
 export function RecordPicker<T extends Entry>({ label, placeholder, none, find, value, onChange, status, isRequired = false }: Props<T> & {
   label: string; placeholder: string; none: string; find: (search: string) => Promise<T[]>; isRequired?: boolean;
 }) {
-  const source = useMemo((): SearchSource<T> => ({ search: (text) => find(text), bootstrap: () => find('') }), [find]);
+  const { t } = useTranslation();
+  // The list does not open without entries, so the field itself says why nothing happens.
+  const [isEmpty, setIsEmpty] = useState(false);
+  const source = useMemo((): SearchSource<T> => ({
+    search: (text) => find(text),
+    bootstrap: async () => {
+      const entries = await find('');
+      setIsEmpty(entries.length === 0);
+      return entries;
+    },
+  }), [find]);
   return (
     <Typeahead
       label={label}
@@ -32,6 +42,7 @@ export function RecordPicker<T extends Entry>({ label, placeholder, none, find, 
       hasEntriesOnFocus
       isRequired={isRequired}
       hasClear
+      {...(isEmpty && value === null && { description: t('common.nothingToChoose') })}
       {...(status && { status })}
     />
   );

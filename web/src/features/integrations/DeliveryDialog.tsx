@@ -7,6 +7,7 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { DeliveryState } from './DeliveryState';
@@ -56,7 +57,7 @@ export function DeliveryDialog({ id, onClose }: { id: string; onClose: () => voi
           {item.state === 'Failed' && (
             <HStack><Button label={t('integrations.outbox.again')} isLoading={again.isPending} onClick={() => again.mutate(item.version)} /></HStack>
           )}
-          <MetadataList>
+          <MetadataList label={HALF_FOR_LABELS}>
             <MetadataListItem label={t('locations.state')}><VStack ref={stateRef} tabIndex={-1}><DeliveryState message={item} /></VStack></MetadataListItem>
             {item.state === 'Failed' && <MetadataListItem label={t('integrations.inbox.error')}>{reasonOf(t, item)}</MetadataListItem>}
             <MetadataListItem label={t('integrations.system')}>{item.sourceSystem}</MetadataListItem>

@@ -1,9 +1,10 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { RecordTable } from '../../shell/RecordTable';
 import { obligationAddress, type ObligationItem } from './environment';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
@@ -16,7 +17,7 @@ const Count = ({ value }: { value: number }) => (value > 0 ? <HStack><Badge vari
 export function ObligationTable({ obligations }: { obligations: readonly ObligationItem[] }) {
   const { t } = useTranslation();
   return (
-    <Table<ObligationItem & Record<string, unknown>>
+    <RecordTable<ObligationItem & Record<string, unknown>>
       aria-label={t('environment.title')}
       idKey="id"
       data={[...obligations]}

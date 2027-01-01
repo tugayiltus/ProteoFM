@@ -62,7 +62,11 @@ test('a wrong day is told before anything is sent, then the calendar is added', 
   await app.user.click(await screen.findByRole('button', { name: 'Add a calendar' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Add a calendar' }));
   await app.user.type(dialog.getByRole('textbox', { name: /Name/ }), ' Office ');
+  await app.user.clear(dialog.getByRole('textbox', { name: 'Tuesday' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Copy Monday to the days until Friday' }));
+  expect(dialog.getByRole('textbox', { name: 'Sunday' })).toHaveValue('');
   for (const day of ['Tuesday', 'Wednesday', 'Thursday', 'Friday']) {
+    expect(dialog.getByRole('textbox', { name: day })).toHaveValue('08:00-17:00');
     await app.user.clear(dialog.getByRole('textbox', { name: day }));
   }
 
@@ -109,6 +113,7 @@ test('a draft is published only after a question', async () => {
   expect(api.sent(publish)).toEqual([]);
   await app.user.click(question.getByRole('button', { name: 'Publish' }));
   await waitFor(() => expect(api.sent(publish)).toEqual([{ version: 3 }]));
+  expect(await screen.findByText('Your changes are saved.')).toBeInTheDocument();
 });
 
 test('a draft is deleted with its version', async () => {

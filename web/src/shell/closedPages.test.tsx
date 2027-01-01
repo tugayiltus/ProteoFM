@@ -40,3 +40,26 @@ test('some pages stay open by a link for those who may read them on the server',
   expect(isClosedPage(may('ViewAssets'), '/inspection-programs')).toBe(true);
   expect(isClosedPage(TECHNICIAN, '/inspection-programs')).toBe(false);
 });
+
+test('a form is closed for a person whose lists do not offer it', async () => {
+  const server = new FakeApi({ 'GET /me': TECHNICIAN });
+  await openApp('/maintenance/plans/new', server);
+  expect(await screen.findByRole('heading', { level: 1, name: 'This page is not open to you' })).toBeInTheDocument();
+  expect(isClosedPage(may('ManageWorkOrders'), '/maintenance/plans/new')).toBe(false);
+  expect(isClosedPage(may('ViewAssets'), '/assets/new')).toBe(true);
+  expect(isClosedPage(may('ManageAssets'), '/assets/new')).toBe(false);
+  expect(isClosedPage(TECHNICIAN, '/integrations/events')).toBe(true);
+  expect(isClosedPage(may('ManageIntegrations'), '/integrations/events')).toBe(false);
+});
+
+test('a section is closed together with the entry that leads to it', () => {
+  expect(isClosedPage(may('CreateRequests'), '/stock/slow')).toBe(true);
+  expect(isClosedPage(may('ViewStock'), '/stock/slow')).toBe(false);
+  expect(isClosedPage(may('CreateRequests'), '/assets/critical')).toBe(true);
+  expect(isClosedPage(may('ViewAssets'), '/assets/critical')).toBe(false);
+  expect(isClosedPage(TECHNICIAN, '/ready-forms')).toBe(true);
+  expect(isClosedPage(may('ManageWorkOrders'), '/ready-forms')).toBe(false);
+  // Somebody who only receives goods has the orders as an entry of their own.
+  expect(isClosedPage(may('ReceiveStock'), '/purchasing/orders')).toBe(false);
+  expect(isClosedPage(may('CreateRequests'), '/purchasing/orders')).toBe(true);
+});

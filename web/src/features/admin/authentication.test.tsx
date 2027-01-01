@@ -6,6 +6,7 @@ import { LDAP, OIDC, type ProviderView } from '../../../test/connections';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
 import { account, administrator, NORTH } from '../../../test/people';
+import { screenOf } from '../../../test/screens';
 
 const ORG = `/orgs/${NORTH.id}`;
 const LIST = `${ORG}/auth-providers`;
@@ -33,6 +34,15 @@ test('the list shows the state of every connection', async () => {
   expect(screen.getByRole('heading', { name: 'Emergency access' })).toBeInTheDocument();
 });
 
+test('on a phone the facts of a connection stand below its name', async () => {
+  screenOf(390);
+  await openApp('/admin/authentication', administration([OIDC, LDAP]));
+  const directory = (await screen.findByText('North directory')).closest('td') as HTMLElement;
+  expect(within(directory).getByText('On')).toBeVisible();
+  expect(within(directory).getByText('Dec 24, 2026, 12:30 PM')).toBeVisible();
+  expect(within(directory).getByRole('link', { name: 'Open North directory' })).toHaveAttribute('href', at(LDAP));
+});
+
 test('a member without the permission is refused', async () => {
   const server = new FakeApi({
     'GET /me': account(), [`GET ${LIST}`]: problem(403, 'auth.forbidden'), [`GET ${ORG}/link-requests`]: problem(403, 'auth.forbidden'),
@@ -49,8 +59,9 @@ test('a directory connection is created and opened', async () => {
     [`GET ${LIST}/${LDAP.id}/events`]: () => [], [`GET ${LIST}/${LDAP.id}/identities`]: () => [],
   });
   const app = await openApp('/admin/authentication?connection=new', server);
-  await app.user.click(await screen.findByRole('radio', { name: 'Directory (LDAP)' }));
-  await app.user.type(screen.getByRole('textbox', { name: /^Name/ }), 'North directory');
+  await app.user.type(await screen.findByRole('textbox', { name: /^Name/ }), 'North directory');
+  await app.user.click(screen.getByRole('radio', { name: 'Directory (LDAP)' }));
+  expect(screen.getByRole('textbox', { name: /^Name/ })).toHaveValue('North directory');
   await app.user.type(screen.getByRole('textbox', { name: /^Servers/ }), 'ldap1.north.test:636\n ldap2.north.test:636 \n');
   await app.user.type(screen.getByRole('textbox', { name: /^Account for searches/ }), 'cn=reader');
   await app.user.type(screen.getByLabelText(/^Password of that account/), 'secret');
@@ -98,6 +109,20 @@ test('a failed test names the reason', async () => {
   const { user } = await openApp(at(OIDC), server);
   await user.click(await screen.findByRole('button', { name: 'Run the test' }));
   await expectAlert('The provider reports another issuer address.');
+});
+
+test('a test waits until the changed settings are saved', async () => {
+  const server = administration([LDAP]);
+  const { user } = await openApp(at(LDAP), server);
+  const name = await screen.findByRole('textbox', { name: /^Name/ });
+  const start = screen.getByRole('button', { name: 'Run the test' });
+  await user.type(name, 'x');
+  expect(await screen.findByText('Save the changes above first. The test uses the saved settings.')).toBeInTheDocument();
+  expect(start).toHaveAttribute('aria-disabled', 'true');
+  await user.type(screen.getByRole('textbox', { name: /^User name for a preview/ }), 'can{Enter}');
+  expect(server.sent(`POST ${LIST}/${LDAP.id}/test`)).toHaveLength(0);
+  await user.type(name, '{Backspace}');
+  await waitFor(() => expect(start).not.toHaveAttribute('aria-disabled'));
 });
 
 test('a passed test of a directory shows a preview of a person', async () => {
@@ -204,6 +229,25 @@ test('a waiting person is connected to a member by email address', async () => {
 
   await waitFor(() => expect(screen.queryByRole('form', { name: 'Can Demir with North Entra' })).toBeNull());
   expect(server.sent(`POST ${ORG}/link-requests/${request.id}/approve`)).toEqual([{ email: 'can@north.test' }]);
+  expect(await screen.findByText('Can Demir is connected now.')).toBeInTheDocument();
+});
+
+test('a waiting person is turned away after a question', async () => {
+  const request = {
+    id: '0199b3a0-0000-7000-8000-0000000000e2', providerId: OIDC.id, providerName: 'North Entra', subjectId: 's-2',
+    email: null, displayName: 'Can Demir', expiresAt: '2026-12-31T08:00:00Z',
+  };
+  const route = `POST ${ORG}/link-requests/${request.id}/reject`;
+  let requests = [request];
+  const server = administration([OIDC], { [`GET ${ORG}/link-requests`]: () => requests, [route]: () => { requests = []; return undefined; } });
+  const { user } = await openApp('/admin/authentication', server);
+  await user.click(await screen.findByRole('button', { name: 'Reject: Can Demir' }));
+  const question = within(await screen.findByRole('alertdialog'));
+  expect(server.sent(route)).toEqual([]);
+  await user.click(question.getByRole('button', { name: 'Reject: Can Demir' }));
+
+  expect(await screen.findByText('The request of Can Demir is rejected.')).toBeInTheDocument();
+  expect(server.sent(route)).toHaveLength(1);
 });
 
 test('a change by somebody else is reported, and the current version can be loaded', async () => {
@@ -235,4 +279,5 @@ test('a provider connection shows the addresses that the provider must know', as
   await openApp(at(OIDC), administration([OIDC]));
   expect(await screen.findByText(`${window.location.origin}/api/v1/auth/oidc/${OIDC.id}/callback`)).toBeInTheDocument();
   expect(screen.getByText(`${window.location.origin}/api/v1/auth/oidc/${OIDC.id}/backchannel-logout`)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Copy: Return address after sign-in' })).toBeInTheDocument();
 });

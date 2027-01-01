@@ -12,7 +12,7 @@ import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { oneOf } from '../assets/assets';
 import { SiteFilter } from '../reports/SiteFilter';
-import { CostLinks } from './CostLinks';
+import { CostTabs } from './CostTabs';
 import { LedgerTable } from './LedgerTable';
 import { LEDGER_ADDRESS, LEDGER_STATES, useLedgerLines, useRepeatLine } from './ledger';
 
@@ -28,8 +28,8 @@ export default function LedgerPage() {
   useFocusAfter(repeat.isPending);
   return (
     <Page title={t('ledger.title')}>
+      <CostTabs />
       <Text color="secondary">{t('ledger.help')}</Text>
-      <CostLinks />
       {workOrderId && (
         <HStack gap={2} wrap="wrap">
           <Text>{t('ledger.oneWork')}</Text>
@@ -54,6 +54,7 @@ export default function LedgerPage() {
           </>
         )}
         none={t('ledger.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >

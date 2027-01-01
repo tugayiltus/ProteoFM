@@ -2,11 +2,12 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { oneOf } from '../assets/assets';
@@ -16,6 +17,8 @@ import { HOLD_COLORS, HOLD_STATES, holdAddress, useHolds, type QualityHoldItem }
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 200;
 const CELL_WIDTH = 140;
+/** As wide as the longest text of a badge. */
+const STATE_WIDTH = 180;
 
 /** The batches that wait for a decision, the oldest first, and those that got one. */
 export default function QualityHoldsPage() {
@@ -44,7 +47,7 @@ export default function QualityHoldsPage() {
         error={error}
         data={data}
       >
-        <Table<QualityHoldItem & Record<string, unknown>>
+        <RecordTable<QualityHoldItem & Record<string, unknown>>
           aria-label={t('nav.qualityHolds')}
           idKey="id"
           data={data?.items ?? []}
@@ -59,7 +62,7 @@ export default function QualityHoldsPage() {
               ),
             },
             {
-              key: 'state', header: t('requests.status'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              key: 'state', header: t('requests.status'), width: proportional(1, { minWidth: STATE_WIDTH }),
               renderCell: (hold) => <Badge variant={HOLD_COLORS[hold.state]} label={t(`qualityHolds.state.${hold.state}`)} />,
             },
             {

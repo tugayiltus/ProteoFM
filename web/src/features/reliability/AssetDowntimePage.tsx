@@ -6,7 +6,7 @@ import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList'
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,8 @@ import { isAllowedIn } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { sampleName } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
@@ -35,6 +37,7 @@ import { useAssetReliability, useDowntimes, type DowntimeItem } from './reliabil
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const CELL_WIDTH = 160;
+const END_WIDTH = 205;
 const TEXT_WIDTH = 220;
 const ACTIONS_WIDTH = 90;
 
@@ -69,7 +72,7 @@ function Downtimes({ asset }: { asset: AssetDetails }) {
         )}
       </HStack>
       <ListFrame address={address} none={t('reliability.none')} error={error} data={data}>
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('reliability.downtimes')}
           data={data?.items ?? []}
           idKey="id"
@@ -79,7 +82,7 @@ function Downtimes({ asset }: { asset: AssetDetails }) {
               renderCell: ({ values }) => time(values.startedAt),
             },
             {
-              key: 'endedAt', header: t('fieldWork.endedAt'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              key: 'endedAt', header: t('fieldWork.endedAt'), width: proportional(1, { minWidth: END_WIDTH }),
               renderCell: ({ values }) => (values.endedAt ? time(values.endedAt) : <Badge variant="warning" label={t('reliability.goingOn')} />),
             },
             {
@@ -135,7 +138,7 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
       title={t('reliability.title', { name: sampleName(t, asset) })}
       actions={<Link href={assetAddress(asset.id)}>{t('reliability.backToAsset')}</Link>}
     >
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('assets.operatingStatus')}><OperatingState asset={asset} /></MetadataListItem>
       </MetadataList>
       <VStack gap={4}>

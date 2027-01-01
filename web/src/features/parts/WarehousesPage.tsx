@@ -3,13 +3,15 @@ import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { isPassing } from '../../api/queries';
 import { isAllowedSomewhere } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { namedOption } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -28,19 +30,19 @@ export default function WarehousesPage() {
   const address = useAddressFilter();
   const site = address.id('site');
   const { data, error } = useWarehouses(site, address.state && address.state === 'active', address.page);
-  const { data: tree } = useLocationTree();
+  const { data: tree, error: treeError } = useLocationTree();
   const [isAdding, setIsAdding] = useState(false);
   return (
     <Page
       title={t('warehouses.title')}
       actions={(
         <HStack gap={3} vAlign="center" wrap="wrap">
-          <Link href={PROPOSALS_ADDRESS}>{t('proposals.title')}</Link>
-          <Link href={SLOW_ADDRESS}>{t('slow.title')}</Link>
-          <Link href={WINDOW_NEEDS_ADDRESS}>{t('windowNeeds.title')}</Link>
           {isAllowedSomewhere(account, 'ManageParts') && (
             <Button label={t('warehouses.add')} variant="primary" onClick={() => setIsAdding(true)} />
           )}
+          <Link href={PROPOSALS_ADDRESS}>{t('proposals.title')}</Link>
+          <Link href={SLOW_ADDRESS}>{t('slow.title')}</Link>
+          <Link href={WINDOW_NEEDS_ADDRESS}>{t('windowNeeds.title')}</Link>
         </HStack>
       )}
     >
@@ -59,10 +61,10 @@ export default function WarehousesPage() {
           />
         )}
         none={t('warehouses.none')}
-        error={error}
+        error={error ?? (isPassing(treeError) ? treeError : null)}
         data={data}
       >
-        <Table<WarehouseItem & Record<string, unknown>>
+        <RecordTable<WarehouseItem & Record<string, unknown>>
           aria-label={t('warehouses.title')}
           data={data?.items ?? []}
           idKey="id"

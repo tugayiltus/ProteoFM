@@ -2,12 +2,13 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowedIn } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -22,6 +23,7 @@ import { useAmounts } from './useAmounts';
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 200;
 const TEXT_WIDTH = 150;
+const KIND_WIDTH = 215;
 const AMOUNT_WIDTH = 120;
 
 type Row = MovementItem & Record<string, unknown>;
@@ -54,10 +56,11 @@ export function MovementList({ about, id }: { about: 'part' | 'warehouse'; id: s
           />
         )}
         none={t('stock.noMovements')}
+        isNoneForFilters
         error={error}
         data={data}
       >
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('stock.movements')}
           data={data?.items ?? []}
           idKey="id"
@@ -71,12 +74,12 @@ export function MovementList({ about, id }: { about: 'part' | 'warehouse'; id: s
             {
               key: 'kind',
               header: t('stock.kind'),
-              width: proportional(1, { minWidth: TEXT_WIDTH }),
+              width: proportional(1, { minWidth: KIND_WIDTH }),
               renderCell: (item) => (
                 <VStack gap={1}>
                   <HStack><Badge label={t(`stock.kinds.${item.kind}`)} /></HStack>
                   {mayReturn(item) && (
-                    <HStack><Button label={t('stock.returnOf', { sku: item.sku })} variant="ghost" onClick={() => setReturned(item)} /></HStack>
+                    <HStack><Button label={t('stock.returnOf', { sku: item.sku })} variant="ghost" onClick={() => setReturned(item)}>{t('rowActions.takeBack')}</Button></HStack>
                   )}
                 </VStack>
               ),

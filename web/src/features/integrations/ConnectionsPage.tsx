@@ -1,11 +1,12 @@
 import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { ConnectionState } from './ConnectionState';
@@ -27,7 +28,7 @@ export default function ConnectionsPage() {
   const { t } = useTranslation();
   const address = useAddressFilter();
   const { data, error } = useConnections(address.page);
-  const siteNames = useSiteNames();
+  const { siteNames, error: sitesError } = useSiteNames();
   const [isCreating, setIsCreating] = useState(false);
   /** The key of the new connection. It lives here only as long as its dialog is open. */
   const [key, setKey] = useState<string | null>(null);
@@ -39,8 +40,8 @@ export default function ConnectionsPage() {
     >
       <IntegrationTabs current="connections" />
       <Text>{t('integrations.help')}</Text>
-      <ListFrame address={address} none={t('integrations.none')} error={error} data={data}>
-        <Table<ConnectionRow>
+      <ListFrame address={address} none={t('integrations.none')} error={error ?? sitesError} data={data}>
+        <RecordTable<ConnectionRow>
           aria-label={t('integrations.connections')}
           idKey="id"
           data={data?.items.map((item) => ({ ...item })) ?? []}

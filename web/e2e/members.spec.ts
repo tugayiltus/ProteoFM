@@ -11,7 +11,7 @@ const row = (page: Page) => page.getByRole('row', { name: new RegExp(BORA.displa
 test('a role is given for a further site with the keyboard only', async ({ page }) => {
   const api = server().on({ [ROLES]: () => BORA });
   await open(page, '/admin/roles', api);
-  await row(page).getByRole('button', { name: 'Change roles' }).focus();
+  await row(page).getByRole('button', { name: 'Change roles: Bora Kaya' }).focus();
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog', { name: `Roles of ${BORA.displayName}` });
   await expect(dialog).toBeVisible();
@@ -28,21 +28,23 @@ test('a role is given for a further site with the keyboard only', async ({ page 
   await expect(dialog).toBeHidden();
   const planner = [{ role: 'Planner', facilityId: SITE.id }, { role: 'Planner', facilityId: OTHER_SITE.id }];
   expect(api.sent(ROLES)).toEqual([{ version: BORA.version, grants: [...planner, { role: 'Technician', facilityId: OTHER_SITE.id }] }]);
-  await expect(row(page).getByRole('button', { name: 'Change roles' })).toBeFocused();
+  await expect(row(page).getByRole('button', { name: 'Change roles: Bora Kaya' })).toBeFocused();
 });
 
 test('the dialog fits a phone, and Escape does not lose a choice', async ({ page }) => {
   await page.setViewportSize(NARROW_SCREEN);
   await open(page, '/admin/roles', server());
-  await row(page).getByRole('button', { name: 'Change roles' }).click();
+  await row(page).getByRole('button', { name: 'Change roles: Bora Kaya' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('checkbox', { name: /Organization administrator/ }).check();
   await page.keyboard.press('Escape');
+  await page.getByRole('alertdialog', { name: 'Close without saving?' }).getByRole('button', { name: 'Keep editing' }).click();
   await expect(dialog.getByRole('checkbox', { name: /Organization administrator/ })).toBeChecked();
   await expectNoSidewaysScroll(page);
   await expect(dialog.getByRole('button', { name: 'Save' })).toBeInViewport();
   await page.screenshot({ path: process.env.SHOT ?? 'test-results/roles.png' });
   await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('alertdialog', { name: 'Close without saving?' }).getByRole('button', { name: 'Close without saving' }).click();
   await expect(dialog).toBeHidden();
 });
 

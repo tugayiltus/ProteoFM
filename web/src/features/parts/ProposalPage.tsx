@@ -13,6 +13,7 @@ import { useParams } from 'react-router';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useForm } from '../../shell/useForm';
@@ -63,7 +64,7 @@ export default function ProposalPage() {
           <HStack>
             <Badge variant={data.state === 'Open' ? 'warning' : 'neutral'} label={t(`proposals.states.${data.state}`)} />
           </HStack>
-          <MetadataList>
+          <MetadataList label={HALF_FOR_LABELS}>
             <MetadataListItem label={t('parts.part')}><PartName id={data.partId} sku={data.sku} name={data.partName} /></MetadataListItem>
             <MetadataListItem label={t('warehouses.warehouse')}>
               <Link href={warehouseAddress(data.warehouseId)}>{data.warehouseName}</Link>
@@ -78,7 +79,7 @@ export default function ProposalPage() {
             {data.decidedBy && <MetadataListItem label={t('proposals.decidedBy')}>{data.decidedBy}</MetadataListItem>}
             {data.reason && <MetadataListItem label={t('approvals.reason')}>{data.reason}</MetadataListItem>}
           </MetadataList>
-          <Text color="secondary">{t('proposals.acceptHelp')}</Text>
+          {data.state === 'Open' && <Text color="secondary">{t('proposals.acceptHelp')}</Text>}
           {data.state === 'Accepted' && canSeeRequests(account) && (
             <HStack><Link href={requestsOfPartAddress(data.partId)}>{t('proposals.request')}</Link></HStack>
           )}

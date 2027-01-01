@@ -50,7 +50,7 @@ test('a sensor is taken off, put at the next machine and looked back at in a pil
   const dialog = page.getByRole('dialog', { name: 'Remove the sensor' });
   await dialog.getByRole('textbox', { name: /^Reason/ }).fill('Needed at the motor');
   await fits(page);
-  await dialog.getByRole('button', { name: 'Save' }).click();
+  await dialog.getByRole('button', { name: 'Remove the sensor' }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText(/^The sensor left this place on /).first()).toBeVisible();
   await expect(page.getByText('Needed at the motor', { exact: true })).toBeVisible();
@@ -70,7 +70,8 @@ test('a sensor is taken off, put at the next machine and looked back at in a pil
   const main = page.getByRole('main');
   await main.getByRole('link', { name: MOTOR.name }).first().click();
   await title(page, MOTOR.name);
-  await main.getByRole('link', { name: 'Health', exact: true }).click();
+  await main.getByRole('button', { name: `Actions for ${MOTOR.name}` }).click();
+  await page.getByRole('menuitem', { name: 'Health', exact: true }).click();
   await title(page, `Health: ${MOTOR.name}`);
   await main.getByRole('link', { name: 'Pilot runs of the asset' }).click();
   await title(page, `Pilot runs: ${MOTOR.name}`);

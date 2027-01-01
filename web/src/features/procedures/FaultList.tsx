@@ -51,7 +51,7 @@ export function FaultList({ definition, faults, isUnsaved, onChoose }: Props) {
             <ListItem
               key={`${fault.kind} ${fault.sectionId} ${fault.fieldId}`}
               label={nameOf()}
-              description={t(`procedures.faults.${fault.kind}`)}
+              description={<Text type="supporting">{t(`procedures.faults.${fault.kind}`)}</Text>}
               {...(section && { onClick: () => onChoose(section.id, field?.id ?? null) })}
             />
           );

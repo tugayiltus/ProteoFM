@@ -3,13 +3,14 @@ import { Link } from '@astryxdesign/core/Link';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Selector } from '@astryxdesign/core/Selector';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf } from '../assets/assets';
@@ -77,7 +78,7 @@ export default function ProceduresPage() {
         noneActions={canWrite && !isFiltered && <Link href={READY_FORMS_ADDRESS}>{t('procedures.startReady')}</Link>}
       >
         {(items) => (
-          <Table<ProcedureItem & Record<string, unknown>>
+          <RecordTable<ProcedureItem & Record<string, unknown>>
             aria-label={t('procedures.title')}
             idKey="id"
             data={items}

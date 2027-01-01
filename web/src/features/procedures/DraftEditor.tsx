@@ -15,12 +15,14 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { UnreadEntries, useUnreadEntries } from '../../shell/unreadEntries';
+import { useWideScreen } from '../../shell/useWideScreen';
 import { FieldSource } from '../manuals/FieldSource';
 import { ManualReview } from '../manuals/ManualReview';
 import { useManualSources } from '../manuals/manualSources';
 import { AttachmentsGroup } from './AttachmentsGroup';
 import { ClosedNote, type Closed } from './ClosedNote';
 import { ConflictDialog } from './ConflictDialog';
+import { DraftPreview } from './DraftPreview';
 import { FaultList } from './FaultList';
 import { FieldPanel } from './FieldPanel';
 import { LastControlChoice } from './LastControlChoice';
@@ -83,6 +85,8 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
   );
   const visitOf = (add: Place['add']) => (place.add === add ? place.visit : 0);
   const canPublish = !closed && !isUnsaved && !hasUnread && !editor.isSaving && saved.faults.length === 0;
+  // The server tries out what is saved. On a narrow screen the preview would stand below the list, so it stays a page of its own.
+  const hasPreview = useWideScreen() && !closed && !isUnsaved && saved.faults.length === 0;
   return (
     <Page
       title={t('procedures.editTitle', { name: procedure.title })}
@@ -191,7 +195,10 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
               }}
             />
           )}
-          {section && !field && <EmptyState title={t(section.fields.length > 0 ? 'procedures.chooseField' : 'procedures.noFields')} />}
+          {section && !field && (hasPreview && files.data
+            ? <DraftPreview procedure={procedure} draft={saved} files={files.data} />
+            : <EmptyState title={t(section.fields.length > 0 ? 'procedures.chooseField' : 'procedures.noFields')} />
+          )}
         </Grid>
       </UnreadEntries>
       <LastControlChoice

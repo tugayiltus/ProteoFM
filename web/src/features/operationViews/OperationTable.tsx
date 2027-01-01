@@ -3,9 +3,10 @@ import { Grid } from '@astryxdesign/core/Grid';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Link } from '@astryxdesign/core/Link';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { FigureTable } from '../../shell/FigureTable';
 import { inspectionAddress } from '../inspections/inspections';
 import { PERIOD_COLORS } from '../maintenance/maintenance';
 import { FigureCard } from '../reports/FigureCard';
@@ -95,7 +96,7 @@ export function OperationTable({ name, view, address, onStep }: { name: string; 
   return (
     <VStack gap={2}>
       {columns.some(({ kind }) => kind === 'Time') && <Text type="supporting" color="secondary">{t('operationViews.siteTimes')}</Text>}
-      <Table<OperationRow & Record<string, unknown>>
+      <FigureTable<OperationRow & Record<string, unknown>>
         aria-label={name}
         idKey="key"
         data={rows.items}

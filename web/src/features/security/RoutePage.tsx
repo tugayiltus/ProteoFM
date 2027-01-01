@@ -10,10 +10,12 @@ import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { placeName } from '../assets/assets';
 import { timeOf } from '../workOrders/repetition';
@@ -55,7 +57,7 @@ function Terms({ route: { program: { item, terms }, patrol } }: { route: RouteDe
   return (
     <SettingsGroup title={t('patrolRoutes.terms')}>
       <HStack><Badge variant={isActive ? 'success' : 'neutral'} label={t(isActive ? 'cleaningPrograms.active' : 'cleaningPrograms.inactive')} /></HStack>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('members.site')}>{facilityName}</MetadataListItem>
         <MetadataListItem label={t('cleaningPrograms.shift')}>{patrol.shift}</MetadataListItem>
         <MetadataListItem label={t('approvals.team')}>{teamName ?? '–'}</MetadataListItem>
@@ -84,7 +86,7 @@ function Points({ route: { program: { terms, labels } } }: { route: RouteDetails
             // A route can pass the same place twice, so only the position tells them apart.
             <ListItem
               key={`${index}`}
-              label={`${index + 1}. ${placeName(path)}`}
+              label={<Text>{`${index + 1}. ${placeName(path)}`}</Text>}
               description={(
                 <VStack gap={0}>
                   <Text type="supporting">{[procedureTitle, assigneeName].filter(Boolean).join(' · ')}</Text>
@@ -117,12 +119,11 @@ export default function RoutePage() {
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
-        <VStack gap={6}>
+        <DetailColumns rest={<Terms route={data} />}>
           {data.program.canStart && <StartPatrol key={id} id={id} />}
           <Link href={patrolsOf(id)}>{t('patrolRoutes.patrols')}</Link>
           <Points route={data} />
-          <Terms route={data} />
-        </VStack>
+        </DetailColumns>
       )}
     </Page>
   );

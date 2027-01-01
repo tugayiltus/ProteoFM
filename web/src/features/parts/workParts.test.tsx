@@ -9,6 +9,7 @@ import { openApp } from '../../../test/openApp';
 import { HELD, ISSUED, LARGE_SEAL, NEEDED, NEEDS, ON_SHELF, onParts, SERIAL_OUT, SHELF, SMALL_SEAL, STOCK, WORK_PARTS } from '../../../test/parts';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry, listOf, rowOf } from '../../../test/queries';
+import { screenOf } from '../../../test/screens';
 import { JOB, PUMP_CHECK, sideRoutes, WORK_HISTORY } from '../../../test/workOrders';
 
 const ONE = `/orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}`;
@@ -40,6 +41,7 @@ const act = async ({ user }: App, action: string) => {
 const closed = () => waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
 test('what work needs, holds and has used stand beside each other', async () => {
+  screenOf(1600);
   await openApp(PAGE, work());
 
   const parts = await table();
@@ -84,6 +86,7 @@ test('a part that is planned already says so before its need is replaced', async
   expect(await screen.findByText('This part is already planned: 5 pcs. Saving replaces that quantity.')).toBeVisible();
 
   await send(app, 'Cancel');
+  await app.user.click(within(await screen.findByRole('alertdialog', { name: 'Close without saving?' })).getByRole('button', { name: 'Close without saving' }));
   await closed();
   await press(app, 'Add a needed part');
   await chooseEntry(app.user, inDialog().getByRole('combobox', { name: /^Part/ }), 'SEAL-40 · Shaft seal');
@@ -235,6 +238,7 @@ const job = (more: Record<string, Handler | Reply> = {}) => work({
 }, ['ViewWorkOrders', 'ViewStock']);
 
 test('the technician sees the parts of the own work and can neither hand them out nor take them back', async () => {
+  screenOf(1600);
   await openApp(JOB_PAGE, job({ [`GET ${STOCK}/movements`]: () => ({ items: [ISSUED], total: 1 }) }));
 
   const parts = await table();

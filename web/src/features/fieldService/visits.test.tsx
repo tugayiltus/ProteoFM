@@ -125,6 +125,14 @@ test('a step before the day of the visit is refused in plain words', async () =>
   expect(screen.getByRole('button', { name: 'I have arrived' })).toBeInTheDocument();
 });
 
+test('the message about an old visit goes away with the present one', async () => {
+  const { user } = await openApp(pageOf(MY_VISIT), moving({ [ARRIVE]: () => problem(409, 'version.conflict') }));
+  await user.click(await screen.findByRole('button', { name: 'I have arrived' }));
+  await user.click(await screen.findByRole('button', { name: 'Load the current version' }));
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Load the current version' })).not.toBeInTheDocument());
+  expect(screen.getByRole('button', { name: 'I have arrived' })).toBeInTheDocument();
+});
+
 test('a planner ends the visit of somebody else with a reason, and takes no step for them', async () => {
   const route = `POST ${VISITS}/${CAN_ON_SITE.id}/close`;
   const closed = { ...CAN_ON_SITE, state: 'Closed' as const, closing: 'ByPlanner' as const, closedAt: '2027-01-20T12:00:00Z', closedByName: 'Bora Kaya', closeReason: 'Can went home.' };
@@ -227,6 +235,8 @@ test('open work gets a person and a time with the keyboard only', async () => {
   const dialog = within(await screen.findByRole('dialog', { name: 'Plan a visit' }));
   await press(await dialog.findByRole('button', { name: `Choose ${ECE.name}` }));
   await waitFor(() => expect(dialog.getByRole('button', { name: /^Person/ })).toHaveTextContent(ECE.name));
+  // The field stands below the list of people, so the choice leads there.
+  expect(dialog.getByRole('button', { name: /^Person/ })).toHaveFocus();
   await press(dialog.getByRole('button', { name: 'Plan a visit' }));
   expect(await screen.findByText(`The visit for "${LAMP.work.title}" is planned.`)).toBeInTheDocument();
   expect(server.sent(route)).toMatchObject([{ workOrderId: LAMP.work.id, workOrderVersion: LAMP.work.version, membershipId: ECE.id, minutes: 60 }]);

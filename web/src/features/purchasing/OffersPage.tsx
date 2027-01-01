@@ -1,8 +1,9 @@
 import { Badge } from '@astryxdesign/core/Badge';
+import { Button } from '@astryxdesign/core/Button';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,18 +11,19 @@ import { isAllowedSomewhere } from '../../api/session';
 import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
-import type { Entry } from '../assets/assets';
 import { PartPicker } from '../parts/StockFields';
-import type { PartEntry } from '../parts/parts';
 import { useAmounts } from '../parts/useAmounts';
-import { PurchasingLinks } from './PurchasingLinks';
+import { PurchasingTabs } from './PurchasingTabs';
 import { VendorPicker } from './VendorPicker';
 import { NEW_OFFER_ADDRESS, usePurchaseChanges, useSupplierOffers, type SupplierOffer } from './purchasing';
 import { useMoney } from './useMoney';
+import { usePartFilter } from './usePartFilter';
+import { useVendorFilter } from './useVendorFilter';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 200;
@@ -68,40 +70,24 @@ export default function OffersPage() {
   const account = useSignedIn();
   const address = useAddressFilter();
   const { withdrawOffer } = usePurchaseChanges();
-  const [vendor, setVendor] = useState<Entry | null>(null);
-  const [part, setPart] = useState<PartEntry | null>(null);
+  const vendor = useVendorFilter(address);
+  const part = usePartFilter(address);
   const isWithdrawn = address.text('withdrawn') === 'true';
   const { data, error } = useSupplierOffers({ vendorId: address.id('vendor'), partId: address.id('part'), isWithdrawn }, address.page);
   // A withdrawn offer leaves the list, and its button with it. Only after that the question gives the focus back.
   const [isLeaving, setLeaving] = useState(false);
   useFocusAfter(isLeaving);
   return (
-    <Page title={t('purchases.offers')} actions={<PurchasingLinks />}>
+    <Page title={t('purchases.offers')} actions={<Button label={t('purchases.addOffer')} variant="primary" href={NEW_OFFER_ADDRESS} />}>
+      <PurchasingTabs />
       <Text color="secondary">{t('purchases.offersHelp')}</Text>
-      <HStack gap={4} wrap="wrap">
-        <Link href={NEW_OFFER_ADDRESS}>{t('purchases.addOffer')}</Link>
-        {isAllowedSomewhere(account, 'ImportData') && <Link href="/admin/imports">{t('purchases.importOffers')}</Link>}
-      </HStack>
+      {isAllowedSomewhere(account, 'ImportData') && <Link href="/admin/imports">{t('purchases.importOffers')}</Link>}
       <ListFrame
         address={address}
         filters={(
           <>
-            <VendorPicker
-              value={vendor}
-              onChange={(next) => {
-                setVendor(next);
-                address.change('vendor', next?.id ?? null);
-              }}
-            />
-            <PartPicker
-              value={part}
-              onChange={(next) => {
-                setPart(next);
-                address.change('part', next?.id ?? null);
-              }}
-              status={undefined}
-              isRequired={false}
-            />
+            <VendorPicker {...vendor} />
+            <PartPicker {...part} status={undefined} isRequired={false} />
             <CheckboxInput
               label={t('purchases.onlyWithdrawn')}
               value={isWithdrawn}
@@ -113,7 +99,7 @@ export default function OffersPage() {
         error={error}
         data={data}
       >
-        <Table<SupplierOffer & Record<string, unknown>>
+        <RecordTable<SupplierOffer & Record<string, unknown>>
           aria-label={t('purchases.offers')}
           data={data?.items ?? []}
           idKey="id"
@@ -144,7 +130,9 @@ export default function OffersPage() {
                       return withdrawOffer(id, version).finally(() => setLeaving(false));
                     }}
                     isRepeatable
-                  />
+                  >
+                    {t('rowActions.withdraw')}
+                  </ConfirmButton>
                 </HStack>
               )),
             },

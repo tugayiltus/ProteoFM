@@ -1,10 +1,9 @@
-import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { ApiError } from '../../api/client';
@@ -29,7 +28,8 @@ function besideItsField(error: unknown) {
     : error;
 }
 
-function CopyDialog({ location, onClose }: { location: LocationDetails; onClose: () => void }) {
+/** Copies a location with everything below it, and opens the copy. */
+export function CopyDialog({ location, onClose }: { location: LocationDetails; onClose: () => void }) {
   const { t } = useTranslation();
   const formId = useId();
   const navigate = useNavigate();
@@ -84,17 +84,5 @@ function CopyDialog({ location, onClose }: { location: LocationDetails; onClose:
         </form>
       )}
     </EditDialog>
-  );
-}
-
-/** Copies a location with everything below it, and opens the copy. */
-export function CopyLocation({ location }: { location: LocationDetails }) {
-  const { t } = useTranslation();
-  const [isOpen, setIsOpen] = useState(false);
-  return (
-    <>
-      <Button label={t('locations.copyTitle')} onClick={() => setIsOpen(true)} />
-      {isOpen && <CopyDialog location={location} onClose={() => setIsOpen(false)} />}
-    </>
   );
 }

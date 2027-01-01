@@ -4,10 +4,12 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import type { components } from '../../api/schema';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { oneOf } from '../assets/assets';
 import { PRIORITIES, typeName } from '../workCatalog/workCatalog';
 import { useFieldNames, useOrigin } from './useFieldNames';
+import { useSiteZone } from './useSiteZone';
 
 type Value = components['schemas']['SuggestionValue'];
 
@@ -17,9 +19,9 @@ const IDENTIFIERS = ['workTypeId', 'categoryId', 'assetId', 'locationId', 'depar
 const TONES: Readonly<Record<Value['by'], BadgeProps['variant']>> = { Source: 'neutral', Machine: 'info', Person: 'success' };
 
 /** Writes a value the way a person reads it. */
-function useValueText() {
+function useValueText(zone?: string) {
   const { t } = useTranslation();
-  const { dateTime } = useDates();
+  const { timeZone, dateTimeIn } = useDates();
   return ({ name, label }: Value, value: string | null) => {
     if (value === null) {
       return '–';
@@ -35,18 +37,18 @@ function useValueText() {
     }
 
     if (name === 'estimateMinutes') {
-      return `${value} ${t('workOrders.minutes')}`;
+      return t('maintenance.duration', { count: Number(value) });
     }
 
-    return name === 'dueAt' ? dateTime(value) : label ?? value;
+    return name === 'dueAt' ? dateTimeIn(zone ?? timeZone, value) : label ?? value;
   };
 }
 
 /** One field: its value, who it comes from, how sure that is and what stood there before. */
-export function SuggestedField({ field }: { field: Value }) {
+export function SuggestedField({ field, zone }: { field: Value; zone?: string }) {
   const { t, i18n } = useTranslation();
   const origin = useOrigin();
-  const textOf = useValueText();
+  const textOf = useValueText(zone);
   const { value, proposed, by, confidence, isChanged, name, sourceField } = field;
   const percent = new Intl.NumberFormat(i18n.language, { style: 'percent', maximumFractionDigits: 0 });
   const isMachine = by === 'Machine' && value !== null;
@@ -77,13 +79,14 @@ export function SuggestedField({ field }: { field: Value }) {
 /** The fields that stand with the fault and not with the work. */
 const OF_FAULT = ['symptom', 'categoryId'];
 
-/** The work as it would be made. */
-export function SuggestedFields({ fields }: { fields: Value[] }) {
+/** The work as it would be made. Its times are those of the site. */
+export function SuggestedFields({ fields, facilityId }: { fields: Value[]; facilityId: string }) {
+  const zone = useSiteZone(facilityId);
   const names = useFieldNames();
   return (
-    <MetadataList>
+    <MetadataList label={HALF_FOR_LABELS}>
       {fields.filter(({ name }) => !OF_FAULT.includes(name)).map((field) => (
-        <MetadataListItem key={field.name} label={names(field.name)}><SuggestedField field={field} /></MetadataListItem>
+        <MetadataListItem key={field.name} label={names(field.name)}><SuggestedField field={field} zone={zone} /></MetadataListItem>
       ))}
     </MetadataList>
   );

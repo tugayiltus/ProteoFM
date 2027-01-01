@@ -4,17 +4,19 @@ import { Link } from '@astryxdesign/core/Link';
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import type { components } from '../../api/schema';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { JOB_COLORS, useJobsOfVendor } from './vendors';
 
-const NAME_WIDTH = 220;
+const NAME_WIDTH = 185;
 const TEXT_WIDTH = 150;
+const STATE_WIDTH = 185;
 
 type Row = components['schemas']['VendorJobSummary'] & Record<string, unknown>;
 
@@ -33,7 +35,7 @@ export function VendorJobs({ id }: { id: string }) {
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.total === 0 && <EmptyState title={t('vendors.noJobs')} headingLevel={2} />}
       {data && data.items.length > 0 && (
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('vendors.tabs.jobs')}
           data={data.items}
           idKey="id"
@@ -50,7 +52,7 @@ export function VendorJobs({ id }: { id: string }) {
             {
               key: 'status',
               header: t('locations.state'),
-              width: proportional(1, { minWidth: TEXT_WIDTH }),
+              width: proportional(1, { minWidth: STATE_WIDTH }),
               renderCell: ({ status }) => <Badge variant={JOB_COLORS[status]} label={t(`vendorJobs.statuses.${status}`)} />,
             },
             column('facilityName', t('members.site'), ({ facilityName }) => facilityName),
@@ -62,7 +64,7 @@ export function VendorJobs({ id }: { id: string }) {
         />
       )}
       {data && data.total > PAGE_SIZE && (
-        <Pagination page={page} onChange={(next) => change('page', String(next))} totalItems={data.total} pageSize={PAGE_SIZE} />
+        <Pagination label={t('checks.pages', { list: t('vendors.tabs.jobs') })} page={page} onChange={(next) => change('page', String(next))} totalItems={data.total} pageSize={PAGE_SIZE} />
       )}
     </VStack>
   );

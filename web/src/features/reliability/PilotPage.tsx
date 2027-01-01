@@ -10,6 +10,7 @@ import { useParams } from 'react-router';
 import { isAllowedIn } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -33,7 +34,7 @@ function LookedAt({ pilot }: { pilot: Pilot }) {
     <VStack gap={3}>
       <Heading level={2}>{t('pilots.lookedAt')}</Heading>
       {isWithoutRepairs && <Banner status="warning" container="card" title={t('pilots.withoutRepairs')} />}
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('assets.asset')}><Link href={assetAddress(asset.id)}>{sampleName(t, asset)}</Link></MetadataListItem>
         <MetadataListItem label={t('pilots.sensor')}><Link href={channelAddress(channel.id)}>{channel.name}</Link></MetadataListItem>
         <MetadataListItem label={t('pilots.days')}>{t('period.span', { from: day(from), to: day(to) })}</MetadataListItem>

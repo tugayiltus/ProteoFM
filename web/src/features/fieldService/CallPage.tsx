@@ -9,12 +9,14 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { isAllowedIn } from '../../api/session';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SampleMark } from '../../shell/SampleMark';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -35,6 +37,8 @@ import { FIELD_SERVICE_ADDRESS, useCall, useVisitsOf, type ServiceCallDetails } 
 import { useContinue } from './useContinue';
 import { useMeasures } from './useMeasures';
 
+const WRITTEN = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } as const;
+
 const ENDED: readonly WorkOrderDetails['status'][] = ['PendingReview', 'Closed', 'Cancelled'];
 
 /** Who called. The number stands on this page only, and only for somebody who plans the work of the site. */
@@ -43,7 +47,7 @@ function Caller({ call: { call, source } }: { call: ServiceCallDetails }) {
   const { point } = useMeasures();
   return (
     <SettingsGroup title={t('fieldService.caller')}>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('fieldService.source')}>{t(`fieldService.sources.${source}`)}</MetadataListItem>
         {call && <MetadataListItem label={t('fieldService.callerName')}>{call.callerName}</MetadataListItem>}
         {call?.hasPhone && (
@@ -53,7 +57,7 @@ function Caller({ call: { call, source } }: { call: ServiceCallDetails }) {
         )}
         {call?.department && <MetadataListItem label={t('fieldService.callerDepartment')}>{call.department.name}</MetadataListItem>}
         {call?.documentNumber && <MetadataListItem label={t('fieldService.documentNumber')}>{call.documentNumber}</MetadataListItem>}
-        {call?.placeNote && <MetadataListItem label={t('fieldService.placeNote')}>{call.placeNote}</MetadataListItem>}
+        {call?.placeNote && <MetadataListItem label={t('fieldService.placeNote')}><Text style={WRITTEN}>{call.placeNote}</Text></MetadataListItem>}
         {call?.point && <MetadataListItem label={t('fieldService.faultPoint')}>{point(call.point)}</MetadataListItem>}
       </MetadataList>
     </SettingsGroup>
@@ -71,9 +75,9 @@ function Work({ workOrder }: { workOrder: WorkOrderDetails }) {
         <Badge variant={STATUS_COLORS[status]} label={statusName(status)} />
         {workOrder.isSample && <SampleMark />}
       </HStack>
-      {workOrder.cancelReason && <Text>{workOrder.cancelReason}</Text>}
+      {workOrder.cancelReason && <Text style={WRITTEN}>{workOrder.cancelReason}</Text>}
       <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{workOrder.description}</Text>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('requests.number')}>{workOrder.number}</MetadataListItem>
         <MetadataListItem label={t('requests.place')}>{placeName(workOrder.place)}</MetadataListItem>
         {asset && <MetadataListItem label={t('requests.asset')}>{assetEntry(t, asset).label}</MetadataListItem>}
@@ -142,10 +146,11 @@ function Call({ call }: { call: ServiceCallDetails }) {
         {workOrder.canCancel && <Button label={t('workOrders.cancel')} onClick={() => ask('cancel')} />}
       </HStack>
       <ReviewActions workOrder={workOrder} isCurrent />
-      <Caller call={call} />
-      <Work workOrder={workOrder} />
-      <Visits workOrder={workOrder} onPlan={canPlan ? () => ask('visit') : null} />
-      <Comments workOrder={workOrder} />
+      <DetailColumns facts={<Caller call={call} />}>
+        <Work workOrder={workOrder} />
+        <Visits workOrder={workOrder} onPlan={canPlan ? () => ask('visit') : null} />
+        <Comments workOrder={workOrder} />
+      </DetailColumns>
       {open === 'reassign' && <ReassignDialog workOrder={workOrder} onDone={saved} onClose={close} />}
       {open === 'hold' && <CallHoldDialog workOrder={workOrder} onDone={saved} onClose={close} />}
       {open === 'cancel' && <CancelDialog workOrder={workOrder} onClose={close} />}

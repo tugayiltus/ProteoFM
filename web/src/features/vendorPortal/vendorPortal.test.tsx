@@ -39,6 +39,31 @@ test('the frame leads only to the own account', async () => {
   await screen.findByRole('link', { name: OFFERED.title });
   const addresses = screen.getAllByRole('link').map((link) => link.getAttribute('href')).filter((href) => !href?.startsWith('#'));
   expect(new Set(addresses)).toEqual(new Set(['/vendor/jobs', '/vendor/orders', '/profile', '/profile/security', '/profile/data', PAGE]));
+  const pages = within(screen.getByRole('navigation', { name: 'Main navigation' }));
+  expect(pages.getByRole('link', { name: 'Your jobs' })).toHaveAttribute('aria-current', 'page');
+  expect(pages.getByRole('link', { name: 'Profile' })).not.toHaveAttribute('aria-current');
+});
+
+test.each([
+  ['/profile', 'Personal details'],
+  ['/profile/data', 'Your requests'],
+])('%s asks nothing that is only for members, so it shows no refusal', async (path, part) => {
+  const preferences = `GET /orgs/${NORTH.id}/user-preferences`;
+  const settings = `GET /orgs/${NORTH.id}/settings`;
+  const server = portal({
+    'GET /profile': { displayName: 'Nora Vale', email: 'nora@pump.test', locale: null, timeZone: null, version: 1 },
+    'GET /profile/security': { hasPassword: true, mfaEnabled: false, recoveryCodesLeft: 0 },
+    'GET /profile/data-requests': { items: [], total: 0 },
+    [preferences]: problem(403, 'auth.forbidden'),
+    [settings]: problem(403, 'auth.forbidden'),
+  });
+  await openApp(path, server);
+
+  await screen.findByRole('heading', { name: part });
+  expect(server.calls.map(({ route }) => route)).not.toEqual(expect.arrayContaining([preferences]));
+  expect(server.calls.map(({ route }) => route)).not.toEqual(expect.arrayContaining([settings]));
+  expect(screen.queryByText('You are not allowed to do this.')).not.toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Date view' })).not.toBeInTheDocument();
 });
 
 test('whoever belongs to two organizations can go to the other one', async () => {

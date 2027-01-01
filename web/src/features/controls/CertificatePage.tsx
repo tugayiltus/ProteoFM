@@ -8,9 +8,11 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
 import { isAllowedIn } from '../../api/session';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -42,7 +44,7 @@ function Version({ certificateId, version, canManage }: { certificateId: string;
   return (
     <SettingsGroup title={t('checks.versionNumber', { number })}>
       <HStack><CertificateBadge state={state} /></HStack>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('checks.documentNumber')}>{documentNumber}</MetadataListItem>
         <MetadataListItem label={t('checks.issuer')}>{issuer}</MetadataListItem>
         <MetadataListItem label={t('checks.validFrom')}>{day(validFrom)}</MetadataListItem>
@@ -89,12 +91,17 @@ export default function CertificatePage() {
       {data && (
         <>
           <Notice />
-          <MetadataList>
-            <MetadataListItem label={t('requests.status')}><CertificateBadge state={data.state} /></MetadataListItem>
-            <MetadataListItem label={t('requests.asset')}><AssetLink asset={data.asset} /></MetadataListItem>
-            <MetadataListItem label={t('checks.validUntil')}>{day(data.validUntil)}</MetadataListItem>
-          </MetadataList>
-          {data.versions.map((version) => <Version key={version.id} certificateId={id} version={version} canManage={canManage} />)}
+          <DetailColumns
+            facts={(
+              <MetadataList label={HALF_FOR_LABELS}>
+                <MetadataListItem label={t('requests.status')}><CertificateBadge state={data.state} /></MetadataListItem>
+                <MetadataListItem label={t('requests.asset')}><AssetLink asset={data.asset} /></MetadataListItem>
+                <MetadataListItem label={t('checks.validUntil')}>{day(data.validUntil)}</MetadataListItem>
+              </MetadataList>
+            )}
+          >
+            {data.versions.map((version) => <Version key={version.id} certificateId={id} version={version} canManage={canManage} />)}
+          </DetailColumns>
           {isRenewed && <CertificateDialog certificate={data} onClose={() => setIsRenewed(false)} />}
         </>
       )}

@@ -1,10 +1,11 @@
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
@@ -34,7 +35,7 @@ export function FindingHistory({ id }: { id: string }) {
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
-        <Table<FindingHistoryItem & Record<string, unknown>>
+        <RecordTable<FindingHistoryItem & Record<string, unknown>>
           aria-label={t('assets.history')}
           data={data.items}
           idKey="id"
@@ -60,7 +61,7 @@ export function FindingHistory({ id }: { id: string }) {
         />
       )}
       {data && data.total > PAGE_SIZE && (
-        <Pagination page={page} onChange={(next) => change('page', String(next))} totalItems={data.total} pageSize={PAGE_SIZE} />
+        <Pagination label={t('checks.pages', { list: t('assets.history') })} page={page} onChange={(next) => change('page', String(next))} totalItems={data.total} pageSize={PAGE_SIZE} />
       )}
     </SettingsGroup>
   );

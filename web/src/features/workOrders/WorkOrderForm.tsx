@@ -1,3 +1,4 @@
+import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Selector } from '@astryxdesign/core/Selector';
@@ -11,6 +12,7 @@ import { ApiError } from '../../api/client';
 import { isConflict } from '../../api/queries';
 import type { components } from '../../api/schema';
 import { isAllowedIn } from '../../api/session';
+import { ConfirmButton } from '../../shell/ConfirmButton';
 import { DateAndTimeInput } from '../../shell/DateAndTimeInput';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
@@ -51,7 +53,9 @@ export interface WorkOrderFormProps {
   /** The template that new work starts with. */
   template?: WorkOrderTemplateItem | null;
   onSave: (input: NewWorkOrder) => Promise<unknown>;
-  onReload?: () => void;
+  onReload?: () => Promise<unknown>;
+  /** The work cannot be changed any more. What was typed stays to be read and copied. */
+  isLocked?: boolean;
   /** Further fields before those of the work. `onSave` checks and sends them. */
   extra?: ReactNode;
   /** Whether something in the further fields would be lost by leaving. */
@@ -74,7 +78,8 @@ const departmentOf = (template: WorkOrderTemplateItem | null): Entry | null => (
 
 /** A new or an existing work order. */
 export function WorkOrderForm({
-  tree, edited, asset: firstAsset = null, place = null, template: firstTemplate = null, onSave, onReload, extra, isExtraUnsaved = false, saveLabel,
+  tree, edited, asset: firstAsset = null, place = null, template: firstTemplate = null, onSave, onReload, isLocked = false,
+  extra, isExtraUnsaved = false, saveLabel,
 }: WorkOrderFormProps) {
   const { t } = useTranslation();
   const account = useSignedIn();
@@ -171,9 +176,16 @@ export function WorkOrderForm({
   const creation = useCreationConditions(edited ? '' : form.values.workTypeId);
   const target = useTarget(form.set, { person: null, team: null, department: departmentOf(firstTemplate) });
   const site = form.values.facilityId;
+  /** What another site has cleared. */
+  const [lost, setLost] = useState<string[]>([]);
   const sites = tree.filter(({ id, kind, isActive }) => kind === 'Facility' && isActive && isAllowedIn(account, 'ManageWorkOrders', id));
   // Place, asset and people belong to the site.
   const changeSite = (value: string) => {
+    const { locationId, assetId, assigneeId, teamId } = form.values;
+    const held = [
+      [assetId, 'requests.asset'], [locationId, 'assets.location'], [assigneeId, 'approvals.person'], [teamId, 'approvals.team'],
+    ] as const;
+    setLost(held.filter(([chosen]) => chosen).map(([, label]) => t(label)));
     form.set('facilityId', value);
     form.set('locationId', '');
     form.set('assetId', '');
@@ -249,7 +261,9 @@ export function WorkOrderForm({
       <UnsavedChanges isUnsaved={form.isUnsaved || (isExtraUnsaved && !form.isPending)} />
       <ProblemBanner
         error={form.error}
-        endContent={onReload && isConflict(form.error) ? <Button label={t('common.reload')} onClick={onReload} /> : undefined}
+        endContent={onReload && isConflict(form.error) ? (
+          <ConfirmButton label={t('common.reload')} question={t('workOrders.reloadQuestion')} onConfirm={onReload} />
+        ) : undefined}
       />
       <form {...form.formProps}>
         <VStack gap={6}>
@@ -278,6 +292,9 @@ export function WorkOrderForm({
                 onChange={changeSite}
                 hasSearch
               />
+            )}
+            {lost.length > 0 && (
+              <Banner role="status" status="info" container="card" title={t('requests.entriesLost', { fields: lost.join(', ') })} />
             )}
             {site && (
               <>
@@ -352,7 +369,10 @@ export function WorkOrderForm({
           )}
           <CreationConditions creation={creation} error={form.error} />
           <HStack>
-            <Button type="submit" variant="primary" label={saveLabel ?? t(edited ? 'common.save' : 'workOrders.create')} isLoading={form.isPending} />
+            <Button
+              type="submit" variant="primary" label={saveLabel ?? t(edited ? 'common.save' : 'workOrders.create')}
+              isLoading={form.isPending} isDisabled={isLocked}
+            />
           </HStack>
         </VStack>
       </form>

@@ -9,16 +9,19 @@ import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useMutation } from '@tanstack/react-query';
-import { useEffect, useRef, useState, type FocusEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { api, ApiError, unwrap } from '../../api/client';
 import { isPassing } from '../../api/queries';
 import { sendOnce } from '../../api/sendOnce';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { StickyBar } from '../../shell/StickyBar';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { focusFirstWrong, isFieldError } from '../../shell/useForm';
+import { useStickyBar } from '../../shell/useStickyBar';
 import { useOrgId } from '../assets/assets';
 import { RecordedWordsField } from '../assistance/RecordedWordsField';
 import { withWords, type RecordedWords } from '../assistance/recording';
@@ -87,7 +90,7 @@ export function CatalogRequest({ draft, words, isReturn, onWithoutService }: Pro
   const [refused, setRefused] = useState(0);
   const heading = useFocusOnVisit(visit);
   const root = useRef<HTMLDivElement>(null);
-  const bar = useRef<HTMLDivElement>(null);
+  const { bar, uncover } = useStickyBar();
   // A file is sent once, however often the request is tried.
   const sentFiles = useRef(new Map<File, string>());
   /** The requests that were sent without an answer. Each of them may have arrived. */
@@ -273,12 +276,6 @@ export function CatalogRequest({ draft, words, isReturn, onWithoutService }: Pro
     setIsSummary(true);
     setVisit((count) => count + 1);
   };
-  /** The bar stays at the lower edge. An input that gets the focus behind it is moved to where it can be seen. */
-  const uncover = ({ target }: FocusEvent<HTMLElement>) => {
-    if (bar.current && !bar.current.contains(target) && target.getBoundingClientRect().bottom > bar.current.getBoundingClientRect().top) {
-      target.scrollIntoView({ block: 'center' });
-    }
-  };
   const sendNow = (what: Chosen) => {
     setIsAsking(false);
     setNotice(null);
@@ -379,17 +376,17 @@ export function CatalogRequest({ draft, words, isReturn, onWithoutService }: Pro
                 drop('title');
               }}
             />
-            <RecordedWordsField
-              words={words} categoryId={chosen.service.categoryId} needsCategory
-              onWords={(text) => {
-                setDescription(withWords(description, text));
-                drop('description');
-              }}
-            />
             <TextArea
               label={t('requests.description')} value={description} isRequired {...statusOf('description', description)}
               onChange={(next) => {
                 setDescription(next);
+                drop('description');
+              }}
+            />
+            <RecordedWordsField
+              words={words} categoryId={chosen.service.categoryId} needsCategory
+              onWords={(text) => {
+                setDescription(withWords(description, text));
                 drop('description');
               }}
             />
@@ -402,20 +399,22 @@ export function CatalogRequest({ draft, words, isReturn, onWithoutService }: Pro
               watch={watch}
             />
             <CreationConditions creation={creation} error={send.error} />
-            <HStack ref={bar} paddingBlock={3} style={{ position: 'sticky', bottom: 0, background: 'var(--color-background-surface)' }}>
+            <StickyBar bar={bar}>
               <Button type="submit" variant="primary" label={t('common.continue')} isDisabled={isBusy} />
-            </HStack>
+            </StickyBar>
           </VStack>
         </form>
       )}
       {chosen && isSummary && (
         <VStack gap={5}>
           <Heading level={3} accessibilityLevel={2} ref={heading} tabIndex={-1}>{t('requests.summary')}</Heading>
-          <MetadataList>
+          <MetadataList label={HALF_FOR_LABELS}>
             <MetadataListItem label={t('requests.service')}>{chosen.service.title}</MetadataListItem>
             <MetadataListItem label={t('requests.place')}>{place?.label}</MetadataListItem>
             <MetadataListItem label={t('requests.subject')}>{title}</MetadataListItem>
-            <MetadataListItem label={t('requests.description')}>{description}</MetadataListItem>
+            <MetadataListItem label={t('requests.description')}>
+              <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{description}</Text>
+            </MetadataListItem>
           </MetadataList>
           <FormAnswers fields={toAnsweredFields(chosen.definition, given)} />
           {isAsking && (

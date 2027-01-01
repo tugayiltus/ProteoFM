@@ -63,7 +63,7 @@ export function WorkSections({ dashboard: { dueToday, openByWorkType, repairTime
               <ListItem
                 key={id}
                 label={sampleName(t, { name: title, isSample })}
-                description={[number, placeName(place), dueAt && dateTimeIn(timeZone, dueAt)].filter(Boolean).join(' · ')}
+                description={<Text type="supporting">{[number, placeName(place), dueAt && dateTimeIn(timeZone, dueAt)].filter(Boolean).join(' · ')}</Text>}
                 href={workOrderAddress(id)}
               />
             ))}

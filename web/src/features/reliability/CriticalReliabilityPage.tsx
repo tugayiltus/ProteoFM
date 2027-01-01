@@ -1,10 +1,11 @@
 import { Link } from '@astryxdesign/core/Link';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { sampleName } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { PeriodFilter } from '../reports/PeriodFilter';
@@ -46,7 +47,7 @@ export default function CriticalReliabilityPage() {
         error={error}
         data={data}
       >
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('reliability.criticalTitle')}
           data={(data?.items ?? []).map((item) => ({ ...item, id: item.asset.id }))}
           idKey="id"

@@ -3,7 +3,7 @@ import { Collapsible } from '@astryxdesign/core/Collapsible';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
-import { RecordTable, ResultNotes, SliceCharts, SliceTable } from '../reportCatalogue/ReportResultView';
+import { ReportRecords, ResultNotes, SliceCharts, SliceTable } from '../reportCatalogue/ReportResultView';
 import type { ReportItem } from '../reportCatalogue/catalogue';
 import { MEASURES, type ReportFigure } from '../reportCatalogue/result';
 import { useFigures } from '../reportCatalogue/useFigures';
@@ -74,7 +74,7 @@ export function CardFigures({ card, report, answer, name }: { card: Shown; repor
       {dimension && sliceCount > slices.length && (
         <Text type="supporting">{t('reportResult.firstSlices', { shown: slices.length, count: sliceCount })}</Text>
       )}
-      {shape === 'Table' && (table || (!dimension && rows.items.length > 0 && <RecordTable report={report} rows={rows.items} />))}
+      {shape === 'Table' && (table || (!dimension && rows.items.length > 0 && <ReportRecords report={report} rows={rows.items} />))}
       {shape === 'Ring' && dimension && totals.map(({ unit }) => (
         <RingChart
           key={unit ?? ''}

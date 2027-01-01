@@ -8,6 +8,8 @@ import { Text } from '@astryxdesign/core/Text';
 import type { DragEvent, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { SampleMark } from '../../shell/SampleMark';
+import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { placeName } from '../assets/assets';
 import { useAmounts } from '../reports/useAmounts';
@@ -27,13 +29,12 @@ export function WorkCard({ item, onHold, children }: {
   const { t } = useTranslation();
   const statusName = useStatusName();
   const { lasting } = useAmounts();
-  const { title, number, status, priority, place, asset, assigneeName, queueName, createdByName, estimateMinutes, remainingMinutes } = item;
+  const { title, number, status, priority, place, asset, assigneeName, queueName, createdByName, estimateMinutes, remainingMinutes, isSample } = item;
+  const responsible = assigneeName ?? queueName;
   const facts = [
     [t('requestCategories.priority'), t(`priority.${priority}`)],
-    [t('requests.place'), placeName(place)],
-    ...(asset ? [[t('requests.asset'), asset.name]] : []),
-    [t('workOrders.responsible'), assigneeName ?? queueName ?? '–'],
-    [t('workOrders.enteredBy'), createdByName ?? '–'],
+    ...(responsible ? [[t('workOrders.responsible'), responsible]] : []),
+    ...(createdByName ? [[t('workOrders.enteredBy'), createdByName]] : []),
     ...(estimateMinutes === null ? [] : [[t('workOrders.estimate'), lasting(estimateMinutes)]]),
   ];
   const drag = onHold && {
@@ -55,8 +56,11 @@ export function WorkCard({ item, onHold, children }: {
         <HStack gap={2} wrap="wrap" vAlign="center">
           <Badge variant={STATUS_COLORS[status]} label={statusName(status)} />
           <RemainingTime minutes={remainingMinutes} />
+          {isSample && <SampleMark />}
         </HStack>
         <VStack gap={0}>
+          <Text type="supporting">{placeName(place)}</Text>
+          {asset && <Text type="supporting">{sampleName(t, asset)}</Text>}
           {facts.map(([name, value]) => <Text key={name} type="supporting">{`${name}: ${value}`}</Text>)}
         </VStack>
         <HStack gap={2} wrap="wrap">{children}</HStack>

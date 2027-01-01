@@ -7,7 +7,7 @@ import { COST_SUMMARY, MANAGING_COSTS, onCosts, SUMMARY_WITHOUT_LABOUR } from '.
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
-import { listOf } from '../../../test/queries';
+import { chooseEntry, listOf } from '../../../test/queries';
 
 const ROOT = `/orgs/${NORTH.id}/assets`;
 const LIFE = `/assets/${BOOSTER.id}?tab=life`;
@@ -97,7 +97,7 @@ test('an amount needs its currency', async () => {
   await app.user.type(dialog.getByLabelText(/^Day/), '2026-12-01{Enter}');
   await app.user.type(dialog.getByRole('spinbutton', { name: /^Amount/ }), '900');
   await app.user.click(dialog.getByRole('button', { name: 'Add a step' }));
-  await waitFor(() => expect(dialog.getByRole('textbox', { name: /^Currency/ })).toBeInvalid());
+  await waitFor(() => expect(dialog.getByRole('button', { name: /^Currency/ })).toBeInvalid());
   expect(server.sent(add)).toEqual([]);
 });
 
@@ -119,7 +119,7 @@ test('the loss of value is marked as a calculation and hides when a number chang
   expect(await screen.findByText('A calculation for planning, not accounting')).toBeVisible();
   const price = screen.getByRole('spinbutton', { name: /^Price of the asset/ });
   await app.user.type(price, '12000');
-  await app.user.type(screen.getByRole('textbox', { name: /^Currency/ }), 'eur');
+  await chooseEntry(app.user, screen.getByRole('button', { name: /^Currency/ }), 'EUR · Euro');
   await app.user.type(screen.getByRole('spinbutton', { name: /^Planned use in months/ }), '48');
   await press(app, 'Calculate');
   expect(await screen.findByRole('table', { name: 'Calculated loss of value' })).toBeVisible();
@@ -138,7 +138,7 @@ test('a wrong number of the calculation is said beside its field', async () => {
   let answer: Handler = () => problem(400, 'validation.failed', { errors: { residual: ['not_supported'] } });
   const app = await openApp(LIFE, life({ [`GET ${DEPRECIATION}`]: (...call) => answer(...call) }));
   await app.user.type(await screen.findByRole('spinbutton', { name: /^Price of the asset/ }), '100');
-  await app.user.type(screen.getByRole('textbox', { name: /^Currency/ }), 'EUR');
+  await chooseEntry(app.user, screen.getByRole('button', { name: /^Currency/ }), 'EUR · Euro');
   await app.user.type(screen.getByRole('spinbutton', { name: /^Planned use in months/ }), '12');
   await press(app, 'Calculate');
   const residual = screen.getByRole('spinbutton', { name: /^Value at the end/ });
@@ -152,7 +152,7 @@ test('a day that cannot be read stops the calculation', async () => {
   const server = life();
   const app = await openApp(LIFE, server);
   await app.user.type(await screen.findByRole('spinbutton', { name: /^Price of the asset/ }), '100');
-  await app.user.type(screen.getByRole('textbox', { name: /^Currency/ }), 'EUR');
+  await chooseEntry(app.user, screen.getByRole('button', { name: /^Currency/ }), 'EUR · Euro');
   await app.user.type(screen.getByRole('spinbutton', { name: /^Planned use in months/ }), '12');
   const day = screen.getByLabelText<HTMLInputElement>(/^Counted from/);
   await app.user.type(day, 'sometime', { initialSelectionStart: 0, initialSelectionEnd: day.value.length });

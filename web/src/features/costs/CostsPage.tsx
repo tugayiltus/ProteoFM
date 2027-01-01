@@ -12,15 +12,16 @@ import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { DayInput } from '../assets/DayInput';
 import { DepartmentPicker } from '../assets/RecordPicker';
-import { oneOf, type Entry } from '../assets/assets';
+import { oneOf } from '../assets/assets';
 import { SiteFilter } from '../reports/SiteFilter';
 import { periodAddress, periodOf, withDay } from '../reports/period';
 import { CostExport } from './CostExport';
-import { CostLinks } from './CostLinks';
 import { CostTable } from './CostTable';
+import { CostTabs } from './CostTabs';
 import { CostTotals } from './CostTotals';
 import { NewCostDialog } from './NewCostDialog';
 import { COST_KINDS, COSTS_ADDRESS, useCosts, useCostSummary, type CostFilter } from './costs';
+import { useDepartmentFilter } from './useDepartmentFilter';
 
 /** The code of a currency, as the server compares it. */
 const CURRENCY = /^[A-Z]{3}$/;
@@ -31,7 +32,8 @@ export default function CostsPage() {
   const account = useSignedIn();
   const address = useAddressFilter();
   const [isAdding, setIsAdding] = useState(false);
-  const [department, setDepartment] = useState<Entry | null>(null);
+  const canSeeDepartments = isAllowedSomewhere(account, 'ViewTeams');
+  const department = useDepartmentFilter(address, canSeeDepartments);
   const kind = oneOf(COST_KINDS, address.text('kind'));
   const assetId = address.id('asset');
   const workOrderId = address.id('work');
@@ -50,10 +52,12 @@ export default function CostsPage() {
     isRequired: false,
   });
   return (
-    <Page title={t('costs.title')}>
+    <Page
+      title={t('costs.title')}
+      actions={isAllowedSomewhere(account, 'ManageCosts') && <Button label={t('costs.add')} variant="primary" onClick={() => setIsAdding(true)} />}
+    >
+      <CostTabs />
       <Text color="secondary">{t('costs.help')}</Text>
-      <CostLinks />
-      {isAllowedSomewhere(account, 'ManageCosts') && <HStack><Button label={t('costs.add')} onClick={() => setIsAdding(true)} /></HStack>}
       {(assetId ?? workOrderId) && (
         <HStack gap={2} wrap="wrap">
           <Text>{t(assetId ? 'costs.oneAsset' : 'costs.oneWork')}</Text>
@@ -82,16 +86,7 @@ export default function CostsPage() {
               onChange={(value) => address.change('currency', value)}
               hasClear
             />
-            {isAllowedSomewhere(account, 'ViewTeams') && (
-              <DepartmentPicker
-                value={department}
-                onChange={(next) => {
-                  setDepartment(next);
-                  address.change('department', next?.id ?? null);
-                }}
-                status={undefined}
-              />
-            )}
+            {canSeeDepartments && <DepartmentPicker {...department} status={undefined} />}
             <DayInput label={t('period.from')} input={day('from')} />
             <DayInput label={t('period.to')} input={day('to')} />
           </>

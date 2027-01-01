@@ -148,7 +148,7 @@ test('a camera that is opened again takes no picture before it shows something',
   const picture = await condition('Picture with the camera');
   await user.click(picture.getByRole('button', { name: 'Open the camera' }));
   fireEvent.loadedMetadata(await picture.findByLabelText('What the camera shows'));
-  expect(picture.getByRole('button', { name: 'Take the picture' })).toBeEnabled();
+  expect(picture.getByRole('button', { name: 'Take the picture' })).not.toHaveAttribute('aria-disabled', 'true');
   await user.click(picture.getByRole('button', { name: 'Close the camera' }));
   await user.click(picture.getByRole('button', { name: 'Open the camera' }));
   expect(await picture.findByRole('button', { name: 'Take the picture' })).toHaveAttribute('aria-disabled', 'true');
@@ -164,6 +164,11 @@ test('a picture whose proof was not saved is sent again without a second upload'
   await user.click(picture.getByRole('button', { name: 'Open the camera' }));
   fireEvent.loadedMetadata(await picture.findByLabelText('What the camera shows'));
   await user.click(picture.getByRole('button', { name: 'Take the picture' }));
+  // The picture is not lost without a question.
+  await user.click(await picture.findByRole('button', { name: 'Take a new picture' }));
+  const question = within(await screen.findByRole('alertdialog', { name: 'Take a new picture' }));
+  expect(question.getByText('The picture was not sent yet and will be lost.')).toBeInTheDocument();
+  await user.click(question.getByRole('button', { name: 'Cancel' }));
   await user.click(await picture.findByRole('button', { name: 'Send the picture again' }));
   expect(await picture.findByText('Fulfilled')).toBeInTheDocument();
   expect(server.sent(FILES)).toHaveLength(1);
@@ -325,6 +330,9 @@ test('the reporting person signs, also with a typed name', async () => {
   await user.click(signature.getByRole('button', { name: 'Get the signature' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Get the signature' }));
   expect(dialog.getByText(new RegExp(`^I reported this problem .*${JOB.number}, ${JOB.title}$`))).toBeInTheDocument();
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  expect(await dialog.findByText('Draw the signature or type the name first.')).toBeInTheDocument();
+  expect(server.sent(FILES)).toEqual([]);
   await user.click(dialog.getByRole('button', { name: 'Type the name' }));
   await user.type(dialog.getByRole('textbox', { name: /^Full name/ }), 'Ece Arslan');
   await user.click(dialog.getByRole('button', { name: 'Save' }));

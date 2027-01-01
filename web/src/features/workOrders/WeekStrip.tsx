@@ -1,8 +1,8 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
+import { Collapsible } from '@astryxdesign/core/Collapsible';
 import { Grid } from '@astryxdesign/core/Grid';
-import { Heading } from '@astryxdesign/core/Heading';
 import { Link } from '@astryxdesign/core/Link';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
@@ -41,8 +41,9 @@ function Day({ day: { date, due, completed }, filter, isToday }: { day: WorkDay;
   );
 }
 
-/** Seven days with what is due and what was completed on each. Every number opens its work. */
-export function WeekStrip({ address, filter }: { address: ReturnType<typeof useAddressFilter>; filter: WorkFilter }) {
+interface Props { address: ReturnType<typeof useAddressFilter>; filter: WorkFilter }
+
+function Week({ address, filter }: Props) {
   const { t } = useTranslation();
   const { timeZone } = useDates();
   const [today] = useState(() => todayIn(timeZone));
@@ -51,7 +52,6 @@ export function WeekStrip({ address, filter }: { address: ReturnType<typeof useA
   return (
     <VStack gap={3} role="region" aria-label={t('workWeek.title')}>
       <HStack gap={2} wrap="wrap" vAlign="center">
-        <Heading level={2}>{t('workWeek.title')}</Heading>
         <Button label={t('workWeek.before')} size="sm" onClick={() => address.change('week', weeksAway(start, -1))} />
         <Button label={t('workWeek.current')} size="sm" onClick={() => address.change('week', null)} />
         <Button label={t('workWeek.next')} size="sm" onClick={() => address.change('week', weeksAway(start, 1))} />
@@ -65,5 +65,16 @@ export function WeekStrip({ address, filter }: { address: ReturnType<typeof useA
         </Grid>
       )}
     </VStack>
+  );
+}
+
+/** Seven days with what is due and what was completed on each. Every number opens its work. It is read when somebody opens it. */
+export function WeekStrip(props: Props) {
+  const { t } = useTranslation();
+  const [isOpen, setIsOpen] = useState(() => props.address.text('week') !== null);
+  return (
+    <Collapsible trigger={t('workWeek.title')} isOpen={isOpen} onOpenChange={setIsOpen}>
+      {isOpen && <Week {...props} />}
+    </Collapsible>
   );
 }

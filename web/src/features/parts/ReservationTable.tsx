@@ -1,11 +1,12 @@
 import { Button } from '@astryxdesign/core/Button';
 import { HStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowedIn } from '../../api/session';
 import { ConfirmButton } from '../../shell/ConfirmButton';
+import { RecordTable } from '../../shell/RecordTable';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { PartName, WorkName } from './PartName';
@@ -33,7 +34,7 @@ export function ReservationTable({ items, hasWork = false, canRelease }: {
   const hasActions = canRelease || items.some(mayIssue);
   return (
     <>
-      <Table<Row>
+      <RecordTable<Row>
         aria-label={t('stock.reservations')}
         data={items}
         idKey="id"

@@ -41,8 +41,13 @@ test('a visitor leaves once, and the row then shows the time', async () => {
   const { user } = await openApp('/security/visitors?presence=present', api);
   await rowOf(PRESENT_VISITOR.name);
   expect(Object.fromEntries(new URLSearchParams(api.asked(LIST)[0]))).toMatchObject({ present: 'true' });
-  await user.click(screen.getByRole('button', { name: `Sign out: ${PRESENT_VISITOR.name}` }));
-  await waitFor(() => expect(screen.queryByRole('button', { name: /^Sign out: / })).not.toBeInTheDocument());
+  const departure = `Record departure: ${PRESENT_VISITOR.name}`;
+  await user.click(screen.getByRole('button', { name: departure }));
+  const question = within(await screen.findByRole('alertdialog', { name: departure }));
+  expect(question.getByText('The present time is recorded as the end of the visit. This cannot be undone.')).toBeInTheDocument();
+  expect(api.calls.filter(({ route }) => route === LEAVE)).toHaveLength(0);
+  await user.click(question.getByRole('button', { name: departure }));
+  await waitFor(() => expect(screen.queryByRole('button', { name: /^Record departure: / })).not.toBeInTheDocument());
   expect(api.calls.filter(({ route }) => route === LEAVE)).toHaveLength(1);
 });
 

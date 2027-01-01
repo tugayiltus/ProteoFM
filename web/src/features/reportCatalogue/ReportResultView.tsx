@@ -3,9 +3,11 @@ import { Grid } from '@astryxdesign/core/Grid';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Link } from '@astryxdesign/core/Link';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { FigureTable } from '../../shell/FigureTable';
+import { RecordTable } from '../../shell/RecordTable';
 import { useDates } from '../../shell/useDates';
 import { FigureCard } from '../reports/FigureCard';
 import { SliceChart, type ChartShape } from './SliceChart';
@@ -53,7 +55,7 @@ export function SliceTable({ report, dimension, slices, label, measure = 'Value'
   const { t } = useTranslation();
   const { figures, basis, sliceName } = useFigures();
   return (
-    <Table<ReportSlice & Record<string, unknown>>
+    <FigureTable<ReportSlice & Record<string, unknown>>
       aria-label={label}
       idKey="key"
       data={slices.map((slice) => ({ ...slice }))}
@@ -125,7 +127,7 @@ export function ReportResultView({ report, dimension, result }: { report: Report
 }
 
 /** The records behind the figures, each with a link to its page where it has one. */
-export function RecordTable({ report, rows }: { report: ReportItem; rows: readonly ReportRow[] }) {
+export function ReportRecords({ report, rows }: { report: ReportItem; rows: readonly ReportRow[] }) {
   const { t } = useTranslation();
   const { day } = useDates();
   const { amount } = useFigures();
@@ -133,7 +135,7 @@ export function RecordTable({ report, rows }: { report: ReportItem; rows: readon
     key, header, width: proportional(1, { minWidth: TEXT_WIDTH }), renderCell: (row: ReportRow) => <Text>{row[key]}</Text>,
   });
   return (
-    <Table<ReportRow & Record<string, unknown>>
+    <RecordTable<ReportRow & Record<string, unknown>>
       aria-label={t('reportResult.records')}
       idKey="key"
       // One record can stand in a report more than once, such as a part with two movements.

@@ -39,7 +39,7 @@ export default function PortalJobsPage() {
                     <Badge variant={JOB_COLORS[status]} label={t(`vendorJobs.statuses.${status}`)} />
                     <Text>{number}</Text>
                   </HStack>
-                  <Text>{place.join(' / ')}</Text>
+                  <Text>{place.join(' › ')}</Text>
                   {serviceDueAt && <Text>{`${t('vendorJobs.serviceDue')}: ${dateTime(serviceDueAt)}`}</Text>}
                 </VStack>
               )}

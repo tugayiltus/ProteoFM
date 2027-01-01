@@ -15,6 +15,7 @@ import { isPassing } from '../../api/queries';
 import { EditDialog } from '../../shell/EditDialog';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useOrgId } from '../assets/assets';
 import { TemplatePicker, type TemplateEntry } from './TemplatePicker';
@@ -38,7 +39,7 @@ function valueText(t: TFunction, name: ValueName, values: TemplateValues): strin
     case 'description':
       return values.description || null;
     case 'estimateMinutes':
-      return values.estimateMinutes === null ? null : `${values.estimateMinutes} ${t('workOrders.minutes')}`;
+      return values.estimateMinutes === null ? null : t('maintenance.duration', { count: values.estimateMinutes });
     case 'procedure':
       return values.procedure && t('workProcedure.named', { name: values.procedure.title, number: values.procedure.number });
     default:
@@ -77,7 +78,7 @@ function Comparison({ difference, seen }: { difference: TemplateDifference; seen
               : <Badge variant={row.isReplaced ? 'warning' : 'info'} label={t(row.isReplaced ? 'workProcedure.replaced' : 'workProcedure.filled')} />}
             {row.isNew && <Badge variant="error" label={t('workProcedure.isNew')} />}
           </HStack>
-          <MetadataList>
+          <MetadataList label={HALF_FOR_LABELS}>
             <MetadataListItem label={t('workProcedure.before')}><Value text={row.before} /></MetadataListItem>
             <MetadataListItem label={t('workProcedure.after')}><Value text={row.after} /></MetadataListItem>
           </MetadataList>

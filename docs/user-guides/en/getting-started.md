@@ -1,6 +1,6 @@
 # Getting started
 
-This guide is for people who use ProteoFM. Words in bold are the labels on the screen.
+This guide is for people who use ProteoFM. Words in bold are the labels on the screen. The pictures show invented data.
 
 ## Sign in
 
@@ -12,6 +12,8 @@ This guide is for people who use ProteoFM. Words in bold are the labels on the s
    **Use a recovery code**.
 
 After five wrong passwords the account is locked for 15 minutes.
+
+![The sign-in page with the fields for the organization and the email address](../images/en/sign-in.webp)
 
 ## You forgot your password
 
@@ -25,6 +27,8 @@ If you sign in with an account of your organization, change that password there.
 ## Language, name and time zone
 
 Open **Profile**, change the values and choose **Save**. The new language appears at once.
+
+![The profile with name, email address, language and time zone](../images/en/profile.webp)
 
 ## Two-step sign-in
 

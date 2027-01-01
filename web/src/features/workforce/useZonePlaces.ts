@@ -18,7 +18,7 @@ export function useZonePlaces() {
       return null;
     }
 
-    const way = wayTo(byId, item).map((one) => sampleName(t, one)).join(' / ');
+    const way = wayTo(byId, item).map((one) => sampleName(t, one)).join(' › ');
     return item.kind === 'Facility' ? t('workforce.wholeSite', { site: way }) : way;
   };
   return {

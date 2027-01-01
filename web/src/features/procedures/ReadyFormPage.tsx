@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { typeName } from '../workCatalog/workCatalog';
@@ -28,7 +29,7 @@ function Details({ form, language }: { form: ReadyForm; language: string }) {
   return (
     <VStack gap={3}>
       <Text><span lang={language}>{form.description}</span></Text>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('procedures.origin')}>{t('procedures.shipped')}</MetadataListItem>
         <MetadataListItem label={t('locations.code')}>{form.code}</MetadataListItem>
         <MetadataListItem label={t('procedures.version')}>{form.version}</MetadataListItem>
@@ -54,7 +55,7 @@ function Contents({ definition, language }: { definition: Definition; language: 
           <Heading level={4} accessibilityLevel={3} id={`${id}${section.id}`}><span lang={language}>{section.title}</span></Heading>
           <List aria-labelledby={`${id}${section.id}`}>
             {section.fields.map((field) => (
-              <ListItem key={field.id} label={<span lang={language}>{field.label}</span>} description={t(`procedures.type.${typeOf(field)}`)} />
+              <ListItem key={field.id} label={<span lang={language}>{field.label}</span>} description={<Text type="supporting">{t(`procedures.type.${typeOf(field)}`)}</Text>} />
             ))}
           </List>
         </VStack>

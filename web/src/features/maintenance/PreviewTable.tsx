@@ -4,6 +4,7 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { placeName } from '../assets/assets';
@@ -22,7 +23,7 @@ export function PreviewTable({ preview, isOld }: { preview: PlanPreview; isOld: 
   return (
     <VStack gap={4}>
       {isOld && <Banner status="warning" title={t('maintenance.previewOld')} />}
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('requests.asset')}>{sampleName(t, asset)}</MetadataListItem>
         <MetadataListItem label={t('members.site')}>{facility.name}</MetadataListItem>
         <MetadataListItem label={t('requests.place')}>{placeName(location)}</MetadataListItem>
@@ -31,20 +32,22 @@ export function PreviewTable({ preview, isOld }: { preview: PlanPreview; isOld: 
         <MetadataListItem label={t('maintenance.maintainer')}><Maintainer of={maintainer} /></MetadataListItem>
       </MetadataList>
       {periods.length === 0 && <Text>{t('maintenance.noPeriods')}</Text>}
-      <Table<PlanPreview['periods'][number] & Record<string, unknown>>
-        aria-label={t('maintenance.preview')}
-        idKey="periodOn"
-        data={periods}
-        columns={[
-          {
-            key: 'periodOn', header: t('maintenance.period'), width: proportional(1, { minWidth: CELL_WIDTH }),
-            renderCell: ({ periodOn }) => <Text>{day(periodOn)}</Text>,
-          },
-          { key: 'startsAt', header: t('maintenance.start'), width: proportional(1, { minWidth: CELL_WIDTH }), renderCell: ({ startsAt }) => time(startsAt) },
-          { key: 'endsAt', header: t('maintenance.end'), width: proportional(1, { minWidth: CELL_WIDTH }), renderCell: ({ endsAt }) => time(endsAt) },
-          { key: 'workAt', header: t('maintenance.workAt'), width: proportional(1, { minWidth: CELL_WIDTH }), renderCell: ({ workAt }) => time(workAt) },
-        ]}
-      />
+      {periods.length > 0 && (
+        <Table<PlanPreview['periods'][number] & Record<string, unknown>>
+          aria-label={t('maintenance.preview')}
+          idKey="periodOn"
+          data={periods}
+          columns={[
+            {
+              key: 'periodOn', header: t('maintenance.period'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              renderCell: ({ periodOn }) => <Text>{day(periodOn)}</Text>,
+            },
+            { key: 'startsAt', header: t('maintenance.start'), width: proportional(1, { minWidth: CELL_WIDTH }), renderCell: ({ startsAt }) => time(startsAt) },
+            { key: 'endsAt', header: t('maintenance.end'), width: proportional(1, { minWidth: CELL_WIDTH }), renderCell: ({ endsAt }) => time(endsAt) },
+            { key: 'workAt', header: t('maintenance.workAt'), width: proportional(1, { minWidth: CELL_WIDTH }), renderCell: ({ workAt }) => time(workAt) },
+          ]}
+        />
+      )}
     </VStack>
   );
 }

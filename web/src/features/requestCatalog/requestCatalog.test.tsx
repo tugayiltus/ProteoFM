@@ -316,6 +316,15 @@ test('the preview asks the server for a role at a site and shows what it says', 
   expect(await screen.findByText(/still needs? a correct answer\./)).toBeInTheDocument();
 });
 
+test('the preview says that there is no site, and that the sites could not be read', async () => {
+  const server = catalog({ [`GET ${ORG}/locations/tree`]: () => [] });
+  const app = await openApp(`${SERVICE}/preview`, server);
+  expect(await screen.findByText('There is no place to try it at')).toBeInTheDocument();
+  app.unmount();
+  await openApp(`${SERVICE}/preview`, catalog({ [`GET ${ORG}/locations/tree`]: () => problem(403, 'auth.forbidden') }));
+  await expectAlert('You are not allowed to do this.');
+});
+
 test('the preview can be tried as a purchaser', async () => {
   const server = catalog();
   const app = await openApp(`${SERVICE}/preview`, server);

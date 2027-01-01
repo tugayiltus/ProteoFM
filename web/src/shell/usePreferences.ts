@@ -15,8 +15,10 @@ export const preferencesKey = (orgId: string) => ['orgs', orgId, 'user-preferenc
 
 /** How the signed-in person wants to see dates. Only this person changes it, so one answer lasts for the whole visit. */
 export function usePreferences() {
-  const orgId = useSignedIn().organization.id;
+  const { organization: { id: orgId }, vendorId } = useSignedIn();
   return useQuery({
+    // The server keeps these only for members. A person of a vendor sees dates as the language writes them.
+    enabled: vendorId === null,
     queryKey: preferencesKey(orgId),
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/user-preferences', { params: { path: { orgId } } })),
     staleTime: Infinity,

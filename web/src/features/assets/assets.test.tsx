@@ -5,12 +5,13 @@ import { expectAlert } from '../../../test/alerts';
 import { ASSETS, BOOSTER, HISTORY, itemOf, MOTOR, SCRAPPED, type AssetDetails } from '../../../test/assets';
 import { CATEGORIES, DRIVE, FAN, POWER, PUMP } from '../../../test/categories';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
-import { BUILDING, SITE, TREE } from '../../../test/locations';
+import { BUILDING, OTHER_SITE, SITE, TREE } from '../../../test/locations';
 import { BORA, MEMBERS } from '../../../test/members';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
-import { listOf, rowOf, typeOver } from '../../../test/queries';
+import { chooseEntry, listOf, rowOf, typeOver } from '../../../test/queries';
 import type { Permission } from '../../api/session';
+import en from '../../i18n/locales/en.json';
 
 const ORG = `/orgs/${NORTH.id}`;
 const ROOT = `${ORG}/assets`;
@@ -87,6 +88,20 @@ test('a chosen filter stands in the address, and an unknown one is left out', as
   await waitFor(() => expect(server.asked(`GET ${ROOT}`)).toEqual(['page=3&pageSize=25', 'criticality=Critical&page=1&pageSize=25']));
 });
 
+test('a category chosen as a filter keeps the focus, also while the server has not named it yet', async () => {
+  const server = assets({ [`GET ${ORG}/asset-categories/${PUMP.id}`]: () => new Promise<Reply>(() => undefined) });
+  const app = await openApp('/assets', server);
+  await chooseEntry(app.user, await screen.findByRole('combobox', { name: /^Category/ }), PUMP.name);
+  await waitFor(() => expect(app.address()).toBe(`/assets?category=${PUMP.id}`));
+  // Without the choice the field is empty again and can be typed in at once.
+  await app.user.keyboard('{Backspace}');
+  await waitFor(() => expect(app.address()).toBe('/assets'));
+  const field = screen.getByRole('combobox', { name: /^Category/ });
+  expect(field).toHaveFocus();
+  await app.user.keyboard('Fan');
+  expect(field).toHaveValue('Fan');
+});
+
 test('the critical assets have a list of their own', async () => {
   const server = assets({ [`GET ${ROOT}/critical`]: () => ({ items: [itemOf(BOOSTER)], total: 1 }) });
   await openApp('/assets/critical?status=Running', server);
@@ -128,6 +143,15 @@ test('every refused field tells why', async () => {
   expect(await screen.findByText('The end is before the start.')).toBeInTheDocument();
   expect(screen.getByText('This person has no role at the site.')).toBeInTheDocument();
   expect(screen.getByText('Choose a value from the list.')).toBeInTheDocument();
+});
+
+test('a new site says which entries it has taken away', async () => {
+  const app = await openApp(`/assets/new?parent=${BOOSTER.id}`, assets());
+  const site = await screen.findByRole('button', { name: /^Site/ });
+  expect(site).not.toHaveAccessibleDescription(/Reset because/);
+  await app.user.click(site);
+  await app.user.click(await screen.findByRole('option', { name: OTHER_SITE.name, hidden: true }));
+  await waitFor(() => expect(site).toHaveAccessibleDescription('Reset because the site has changed: Location in the site, Part of'));
 });
 
 test.each([
@@ -265,6 +289,11 @@ test('a changed form asks before it is left, and a conflict loads the current ve
   await save(app);
   current = { ...BOOSTER, name: 'Fire pump', version: 4 };
   await app.user.click(await screen.findByRole('button', { name: 'Load the current version' }));
+  // The entries would be gone, so nothing is read before the answer.
+  const reload = within(await screen.findByRole('alertdialog', { name: 'Load the current version' }));
+  expect(reload.getByText('Your changes on this page will be lost.')).toBeInTheDocument();
+  expect(await field(/^Name/)).toHaveValue('Booster pump 2');
+  await app.user.click(reload.getByRole('button', { name: 'Load the current version' }));
   await waitFor(async () => expect(await field(/^Name/)).toHaveValue('Fire pump'));
 });
 
@@ -292,6 +321,26 @@ test('the operating status changes, but not for an asset out of use', async () =
   await app.user.click(screen.getByRole('button', { name: 'Save the status' }));
   expect(server.sent(status(SCRAPPED))).toEqual([]);
   expect(screen.queryByRole('button', { name: 'Take out of use' })).toBeNull();
+});
+
+test('a status that is not saved yet is not lost without a question', async () => {
+  const app = await openApp(`/assets/${BOOSTER.id}`, assets());
+  await app.user.type(await screen.findByRole('textbox', { name: /^Reason/ }), 'Belt broke');
+  await app.user.click(screen.getByRole('tab', { name: 'History' }));
+  expect(await screen.findByRole('alertdialog', { name: 'Leave without saving?' })).toBeInTheDocument();
+  expect(app.address()).toBe(`/assets/${BOOSTER.id}`);
+});
+
+test('an asset out of use is put back where it was taken out of use', async () => {
+  const app = await openApp(`/assets/${SCRAPPED.id}`, assets());
+  await app.user.click(await screen.findByRole('button', { name: 'Put back into use' }));
+  expect(await screen.findByRole('dialog', { name: 'Put back into use' })).toBeInTheDocument();
+});
+
+test('the search for a person has the focus once it is open', async () => {
+  const app = await openApp(`/assets/${BOOSTER.id}/edit`, assets());
+  await app.user.click(await screen.findByRole('button', { name: `Choose: ${en.assets.responsible}` }));
+  await waitFor(() => expect(screen.getByRole('searchbox', { name: 'Search for a person' })).toHaveFocus());
 });
 
 test('an asset with active parts tells what stands in the way of taking it out of use', async () => {

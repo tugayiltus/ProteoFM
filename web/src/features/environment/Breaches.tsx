@@ -35,7 +35,7 @@ export function Breaches({ obligation: { breaches, documents } }: { obligation: 
           {breaches.map((one) => (
             <ListItem
               key={one.id}
-              label={t(`environment.breachKinds.${one.kind}`)}
+              label={<Text>{t(`environment.breachKinds.${one.kind}`)}</Text>}
               description={<Breach breach={one} documentName={documents.find(({ id }) => id === one.documentId)?.name} />}
             />
           ))}

@@ -1,5 +1,9 @@
 {
   "common": {
+    "filters": "Filtreler",
+    "filtersSet": "Filtreler ({{number}})",
+    "activated": "Etkinleştirildi: {{name}}",
+    "deactivated": "Pasifleştirildi: {{name}}",
     "save": "Kaydet",
     "cancel": "Vazgeç",
     "close": "Kapat",
@@ -19,7 +23,15 @@
     "choose": "Seç",
     "open": "Aç",
     "join": "Katıl",
-    "disconnect": "Bağlantısını kes"
+    "disconnect": "Bağlantısını kes",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı.",
+    "notCopied": "Tarayıcı kopyalamaya izin vermedi. Metni seçip elle kopyalayın.",
+    "actionFor": "{{action}}: {{name}}",
+    "noChanges": "Henüz değişiklik yok.",
+    "toStart": "Başlangıç sayfasına git",
+    "nothingToChoose": "Burada seçilecek bir kayıt henüz yok.",
+    "nothingYet": "Burada henüz kayıt yok."
   },
   "language": {
     "label": "Dil",
@@ -267,7 +279,12 @@
     "manuals": "Kılavuzlar",
     "risks": "Riskler",
     "intervals": "Aralık önerileri",
-    "analyses": "Arıza analizleri"
+    "analyses": "Arıza analizleri",
+    "work": "Talepler ve işler",
+    "upkeep": "Varlıklar ve bakım",
+    "safety": "Güvenlik ve emniyet",
+    "supply": "Stok, satın alma ve maliyet",
+    "evaluation": "Rakamlar ve raporlar"
   },
   "home": {
     "title": "Genel bakış",
@@ -277,7 +294,14 @@
     "profileHint": "Adınızı, dilinizi ve saat diliminizi ayarlayın.",
     "securityHint": "Parolanızı değiştirin ve iki adımlı girişi açın.",
     "authenticationHint": "Kuruluşu kendi dizinine veya kimlik sağlayıcısına bağlayın.",
-    "organizationHint": "Kuruluşun adını, logosunu, dilini ve saat dilimini ayarlayın."
+    "organizationHint": "Kuruluşun adını, logosunu, dilini ve saat dilimini ayarlayın.",
+    "nothingUrgent": "Süren, geciken veya bugün bitmesi gereken iş yok.",
+    "tasks": "Neler yapabilirsiniz",
+    "newRequestHint": "Bir arıza bildirin veya bir hizmet isteyin.",
+    "requestsHint": "Taleplerinizin ne durumda olduğunu görün.",
+    "myJobsHint": "Size atanan işler.",
+    "approvalsHint": "Karar bekleyen talepler.",
+    "notificationsHint": "Son girişinizden bu yana değişenler."
   },
   "menu": {
     "title": "Menü"
@@ -323,7 +347,7 @@
     "phoneRemove": "Numarayı kaldır",
     "phoneRemoveQuestion": "Numara profilinizden silinir.",
     "view": "Tarih görünümü",
-    "viewHelp": "Bu yalnızca sizin gördüğünüzü değiştirir. Termin saatleri aynı kalır.",
+    "viewHelp": "Her seçim hemen kaydedilir. Bu yalnızca sizin gördüğünüzü değiştirir. Termin saatleri aynı kalır.",
     "viewSaved": "Görünümünüz kaydedildi.",
     "dateFormat": "Tarih biçimi",
     "weekStart": "Haftanın ilk günü",
@@ -378,7 +402,11 @@
     "disconnect": "{{name}} bağlantısını kes",
     "disconnectConfirm": "Artık {{name}} ile giriş yapamazsınız. Onunla başlayan oturumlar kapanır.",
     "connect": "{{name}} bağla",
-    "connected": "Giriş bağlandı."
+    "connected": "Giriş bağlandı.",
+    "mfaStopped": "İki adımlı giriş şimdi kapatıldı.",
+    "copyKey": "Anahtarı kopyala",
+    "copyCodes": "Kodları kopyala",
+    "saveCodes": "Kodları dosya olarak kaydet"
   },
   "forgot": {
     "title": "Parolanızı sıfırlayın",
@@ -446,6 +474,7 @@
     "secretNew": "Adres değişince sırrı yeniden yazın.",
     "testTitle": "Test",
     "testHelp": "Test adresi, sertifikayı ve sırrı kontrol eder.",
+    "testAfterSave": "Önce yukarıdaki değişiklikleri kaydedin. Test, kayıtlı ayarları kullanır.",
     "sampleLogin": "Önizleme için kullanıcı adı",
     "sampleLoginHelp": "Dizinin bu kişi için verdiği bilgileri gösterir.",
     "test": "Testi çalıştır",
@@ -496,7 +525,10 @@
     "addressesHelp": "Bu adresleri sağlayıcının ayarlarına girin.",
     "returnAddress": "Oturum açtıktan sonra dönüş adresi",
     "leaveAddress": "Oturumu kapattıktan sonra dönüş adresi",
-    "endAddress": "Oturumları sonlandırma adresi (back-channel logout)"
+    "endAddress": "Oturumları sonlandırma adresi (back-channel logout)",
+    "approved": "{{name}} artık bağlı.",
+    "rejected": "{{name}} adlı kişinin isteği reddedildi.",
+    "rejectQuestion": "{{name}} bir üyeye bağlanmaz ve istek bu listeden çıkar."
   },
   "providerTest": {
     "authority_missing": "Dizin, hangi dizin olduğunu bildirmiyor.",
@@ -639,7 +671,9 @@
     "ownRolesFor": "{{name}} için özel roller",
     "ownRolesHelp": "Özel rol, diğer rollerin yanında kalır. Yalnız aynı yerde kendinizde olanı verirsiniz.",
     "ownRolesNone": "Bu kuruluşun henüz özel rolü yok.",
-    "wholeOrganization": "Tüm kuruluş"
+    "wholeOrganization": "Tüm kuruluş",
+    "closed": "{{name}} bu organizasyonu artık açamaz.",
+    "opened": "{{name}} bu organizasyonu yeniden açabilir."
   },
   "departments": {
     "title": "Departmanlar",
@@ -765,7 +799,8 @@
     "revokeByPhoneQuestion": "{{phone}} için gönderilen bütün bağlantılar hemen geçersiz olur.",
     "phoneIntro": "Hesabınız için e-posta adresinizi yazın. Devam etmeniz için size bir bağlantı göndeririz.",
     "phoneSent": "Bu adres kullanılabiliyorsa bağlantıyı içeren bir e-posta yola çıktı. Hiçbir şey gelmezse bir dakika sonra SMS içindeki bağlantıyı yeniden açın.",
-    "phoneLinkMissing": "Bu bağlantı eksik. SMS içindeki bağlantıyı yeniden açın."
+    "phoneLinkMissing": "Bu bağlantı eksik. SMS içindeki bağlantıyı yeniden açın.",
+    "revoked": "Davet geri çekildi."
   },
   "join": {
     "title": "Katılma istekleri",
@@ -820,7 +855,9 @@
     "knownIntro": "E-posta adresiniz doğrulandı. Şimdi isteğinizi gönderebilirsiniz.",
     "Withdrawn": "Geri çekildi",
     "mailLimit": "Yeni bir kuruluş ilk günlerinde yalnızca az sayıda adrese yazabildiği için bağlantılar şu anda e-posta göndermiyor. Yabancıların kullandığı bağlantıyı geri çekin.",
-    "phoneHelp": "Burayı boş bırakabilirsiniz. Karar veren kişi numarayı isteğinizle birlikte görür."
+    "phoneHelp": "Burayı boş bırakabilirsiniz. Karar veren kişi numarayı isteğinizle birlikte görür.",
+    "linkRevoked": "Bağlantı artık geçerli değil.",
+    "copyAddress": "Adresi kopyala"
   },
   "guests": {
     "title": "Talep gönder",
@@ -855,7 +892,8 @@
     "days_other": "{{count}} gün",
     "labelHelp": "QR kodunu yazdırıp o yere asın. Gelen talepler diğerleri gibi onaya düşer.",
     "actions": "{{place}} bağlantısı için işlemler",
-    "revokeQuestion": "Bağlantı ve QR kodu hemen çalışmaz olur. Daha önce gönderilen talepler sürer ve misafirler durumu görmeye devam eder."
+    "revokeQuestion": "Bağlantı ve QR kodu hemen çalışmaz olur. Daha önce gönderilen talepler sürer ve misafirler durumu görmeye devam eder.",
+    "anotherQuestion": "Bu adres yalnızca burada gösterilir. Adres olmadan talebinizin durumunu göremezsiniz. Saklamadan devam edilsin mi?"
   },
   "onboarding": {
     "registerTitle": "Kuruluş aç",
@@ -908,7 +946,16 @@
   "unsaved": {
     "title": "Kaydetmeden çıkılsın mı?",
     "text": "Bu sayfadaki değişiklikler kaybolur.",
-    "leave": "Çık"
+    "leave": "Çık",
+    "closeTitle": "Kaydetmeden kapatılsın mı?",
+    "closeText": "Buraya girdikleriniz kaydedilmedi.",
+    "close": "Kaydetmeden kapat",
+    "reloadTitle": "Güncel sürüm yüklensin mi?",
+    "reloadText": "Pencere kapanır ve buraya girdikleriniz kaydedilmez. İhtiyacınız olanı önce kopyalayın.",
+    "reload": "Kapat ve yükle",
+    "keepEditing": "Düzenlemeye devam et",
+    "reloadPageText": "Buraya girdiklerinizin yerini güncel sürüm alır. İhtiyacınız olanı önce kopyalayın.",
+    "reloadPage": "Değiştir ve yükle"
   },
   "error": {
     "pageTitle": "Bir sorun oluştu",
@@ -1498,7 +1545,8 @@
     "statusReason": "Neden",
     "compliance": "Uygunluk",
     "measurements": "Ölçümler",
-    "life": "Yaşam döngüsü"
+    "life": "Yaşam döngüsü",
+    "resetWithSite": "Tesis değiştiği için sıfırlandı: {{fields}}"
   },
   "files": {
     "choose": "Fotoğraf veya belge",
@@ -1786,7 +1834,8 @@
     "publishQuestion": "Yayımlanan sürüm artık değiştirilemez ve silinemez.",
     "delete": "Sil",
     "deleteTitle": "{{name}} taslağı silinsin mi?",
-    "deleteQuestion": "Taslak kalıcı olarak silinir. Yayımlanan sürümler kalır."
+    "deleteQuestion": "Taslak kalıcı olarak silinir. Yayımlanan sürümler kalır.",
+    "copyMonday": "Pazartesiyi cumaya kadar olan günlere kopyala"
   },
   "policies": {
     "title": "Hedef süreler",
@@ -1808,7 +1857,8 @@
     "none": "Henüz hedef süre yok.",
     "noneHelp": "Hedefler yayımlanana kadar işlerin hesaplanan son tarihi olmaz.",
     "calendarFirst": "Önce çalışma saatlerini yayımlayın.",
-    "publishQuestion": "Yeni işler artık bu hedefleri izler. Devam eden işler kendi hedefini korur. Yayımlanan sürüm artık değiştirilemez ve silinemez."
+    "publishQuestion": "Yeni işler artık bu hedefleri izler. Devam eden işler kendi hedefini korur. Yayımlanan sürüm artık değiştirilemez ve silinemez.",
+    "durationHelp": "Saat ve dakika, örneğin 4:30."
   },
   "escalations": {
     "title": "Yükseltmeler",
@@ -1857,7 +1907,8 @@
     "mode": "Arıza türü",
     "search": "Ada göre ara",
     "none": "Bu filtrelere uyan arıza türü yok.",
-    "question": "Bu arıza türü artık seçilemez. Kaydedilmiş duruşlar onu korur."
+    "question": "Bu arıza türü artık seçilemez. Kaydedilmiş duruşlar onu korur.",
+    "noneYet": "Henüz arıza türü yok. Önce arıza türleri listesine bir tane ekleyin."
   },
   "priority": {
     "None": "Yok",
@@ -1947,7 +1998,8 @@
     "onlyServices": "Burada isteyebileceğiniz her şeyin kendi hizmeti var. Geri dönüp birini seçin.",
     "maybeSent": "Yanıt gelmemiş olsa da ilk talebiniz ulaşmış olabilir. Önce taleplerinize bakın. Talep oradaysa yeniden göndermek ikinci bir talep oluşturur.",
     "sendChanged": "Değişen talebi gönder",
-    "alreadySent": "Bu talep zaten gönderildi. Taleplerinizde bulabilirsiniz."
+    "alreadySent": "Bu talep zaten gönderildi. Taleplerinizde bulabilirsiniz.",
+    "step": "Adım {{step}} / {{steps}}"
   },
   "approvals": {
     "title": "Onaylar",
@@ -2004,7 +2056,12 @@
     "stepReads": "Bunu talepleri yöneten kişiler okur.",
     "ruleTarget": "Burada kimseyi seçmezseniz iş kuralın hedefine gider.",
     "rule": "Kural",
-    "ruleOf": "{{name}} (sürüm {{number}})"
+    "ruleOf": "{{name}} (sürüm {{number}})",
+    "lapsed": "“{{name}}” artık burada beklemiyor. Bu arada biri karar verdi veya onu değiştirdi.",
+    "show": "Göster",
+    "showOn": "{{name}} kaydını göster",
+    "waitsSince_one": "{{count}} gündür bekliyor",
+    "waitsSince_other": "{{count}} gündür bekliyor"
   },
   "workStatus": {
     "PendingApproval": "Karar bekliyor",
@@ -2054,6 +2111,7 @@
     "create": "İş emri oluştur",
     "fixed": "Bu iş emri bitmiş ya da başkasına ait, bu yüzden buradan değiştirilemez.",
     "cancel": "İş emrini iptal et",
+    "keep": "İptal etme",
     "cancelHelp": "İş emri kalıcı olarak biter. Neden, sayfasında kalır.",
     "enteredBy": "Giren",
     "enteredAt": "Giriş zamanı",
@@ -2154,17 +2212,27 @@
     "anyCategory": "Tüm kategoriler",
     "anyDepartment": "Tüm departmanlar",
     "anyAsset": "Tüm varlıklar",
+    "figures": "Rakamlarla işler",
     "moreFilters": "Diğer filtreler",
+    "moreFiltersSet": "Diğer filtreler ({{number}})",
     "permitStopped": "İzni artık geçerli olmadığı için iş durdu",
     "permitsRequired": "Çalışma izni gerekli kılındı",
     "permitsKept": "Değişiklikten sonra da çalışma izni gerekli",
     "permitsLifted": "Çalışma izni artık gerekli değil",
-    "postpone": "İşi ertele"
+    "postpone": "İşi ertele",
+    "replacesTarget_one": "Bir kişi, ekip veya bölüm seçin. Seçim, {{count}} kaydın kişisinin, ekibinin ve bölümünün yerine geçer.",
+    "replacesTarget_other": "Bir kişi, ekip veya bölüm seçin. Seçim, {{count}} kaydın kişisinin, ekibinin ve bölümünün yerine geçer.",
+    "unassign": "Atamayı kaldır",
+    "unassignQuestion_one": "{{count}} kayıttan kişi, ekip ve bölüm kaldırılır. İş yeniden açık olur ve çalışan süre durur.",
+    "unassignQuestion_other": "{{count}} kayıttan kişi, ekip ve bölüm kaldırılır. İşler yeniden açık olur ve çalışan süreler durur.",
+    "reloadQuestion": "Güncel sürüm, bu sayfaya girdiklerinizin yerine geçer.",
+    "teamOrDepartment": "İş bir ekipte veya bir bölümde bekler. Birini seçmek diğerini boşaltır."
   },
   "fieldWork": {
     "title": "İşlerim",
     "none": "Size atanmış bitmemiş iş yok.",
     "all": "Tüm işlerim",
+    "other": "Diğer işler",
     "due": "Son tarih {{date}}",
     "overdue": "{{date}} tarihinden beri gecikmiş",
     "open": "Bu işi yap",
@@ -2360,7 +2428,10 @@
       "WorkPermitSubmitted": "Bir çalışma izni kararınızı bekliyor",
       "WorkPermitDecided": "Çalışma izniniz hakkında karar verildi",
       "WorkPermitEnded": "Bir çalışma izni artık geçerli değil, bu yüzden iş durmalı"
-    }
+    },
+    "allRead": "Tüm bildirimler okundu olarak işaretlendi.",
+    "noneUnread": "Okunmamış bildiriminiz yok.",
+    "linkAt": "{{what}}, {{time}}"
   },
   "preferences": {
     "title": "Bildirim ayarları",
@@ -2690,6 +2761,9 @@
     "zoneFirst": "Önce bölgeyi seçin.",
     "zone": "Bölge",
     "zoneHelp": "Tur bu bölgede kalır.",
+    "outsideZone": "Bölgenin dışında. Başka bir yer seçin veya bunu kaldırın.",
+    "outsideCount_one": "{{count}} yer bu bölgenin dışında. Kaydetmeden önce değiştirin.",
+    "outsideCount_other": "{{count}} yer bu bölgenin dışında. Kaydetmeden önce değiştirin.",
     "shift": "Vardiya",
     "shiftHelp": "Örneğin sabah vardiyası. Rapor buna göre sayar.",
     "supplies": "Ürünler ve ekipman",
@@ -2768,7 +2842,7 @@
     "suspendedAt": "Askıya alındığı zaman",
     "suspendedBy": "Askıya alan",
     "resume": "Devam ettir",
-    "resumeNamed": "{{name}} planını devam ettir",
+    "resumeNamed": "{{name}} planını sürdür",
     "conflicts": "Başka planlarla çakışmalar",
     "shared": "İki kez gereken",
     "thisPlan": "Bu planın zamanı",
@@ -2834,7 +2908,10 @@
       "week": "Hafta",
       "month": "Ay",
       "list": "Liste"
-    }
+    },
+    "publishQuestion": "Bu plan artık tarihlerinde iş emri açar.",
+    "publishChangeQuestion": "Değişiklik şimdiki sürümün yerine geçer. Sonraki iş emirleri buna göre açılır.",
+    "resumeQuestion": "Bu plan tarihlerinde yeniden iş emri açar."
   },
   "meters": {
     "new": "Yeni sayaç",
@@ -3053,7 +3130,7 @@
     "plan": "Bakım planı",
     "change": "Aralık",
     "fromTo": "{{present}}, önerilen: {{proposed}}",
-    "anyState": "Her durum",
+    "anyState": "Tüm durumlar",
     "stateOpen": "Açık",
     "stateAccepted": "Kabul edildi",
     "stateRejected": "Reddedildi",
@@ -3201,6 +3278,8 @@
     "dayBefore": "Arızadan önceki gün ile normal günlerin karşılaştırması"
   },
   "workforce": {
+    "absenceAdded": "Yokluk kaydedildi.",
+    "qualificationAdded": "Yeterlilik kaydedildi.",
     "title": "İş gücü",
     "sections": "İş gücü bölümleri",
     "people": "Kişiler",
@@ -3387,6 +3466,7 @@
     }
   },
   "schedule": {
+    "choiceOfPage": "Seçim, listenin bu sayfası için geçerlidir.",
     "title": "İş planı",
     "noSite": "Hiçbir tesisin işini planlamıyorsunuz.",
     "pool": "Açık işler",
@@ -3401,7 +3481,6 @@
     "needs": "Gerekenler",
     "due": "Son tarih {{time}}",
     "noEstimate": "Tahmini süre yok",
-    "minutes": "{{minutes}} dk",
     "nobody": "Kimse",
     "nobodyFits_one": "{{count}} iş kişisiz kaldı.",
     "nobodyFits_other": "{{count}} iş kişisiz kaldı.",
@@ -3415,9 +3494,9 @@
     "noProposal": "Bu işlere uyan kimse yok.",
     "searching": "Kişiler aranıyor",
     "assign": "Ata ({{count}})",
-    "startLength": "{{time}}, {{minutes}} dk",
+    "startLength": "{{time}}, {{length}}",
     "skillsFit": "Yetkinlikleri var: {{skills}}",
-    "nextTwoWeeks": "Önümüzdeki 14 günde {{minutes}} dk dolu",
+    "nextTwoWeeks": "Önümüzdeki 14 günde {{time}} dolu",
     "by": "Sütunlar",
     "groups": {
       "person": "Kişiye göre",
@@ -3442,14 +3521,14 @@
     "away": "{{from}} – {{to}} arasında yok",
     "goesOn": "{{work}} sürüyor",
     "otherWork": "Başka iş",
-    "automatic": "Otomatik atandı",
+    "automatic": "Otomatik",
     "noShift": "Vardiya yok",
-    "load": "{{minutes}} dakikanın {{booked}} dakikası dolu",
-    "left": "{{minutes}} dk boş",
-    "over": "{{minutes}} dk fazla",
+    "load": "Dolu: {{booked}} / {{whole}}",
+    "left": "{{time}} boş",
+    "over": "{{time}} fazla",
     "shiftOn": "{{shift}}, {{day}}",
-    "before": "Önce: {{minutes}} dakikanın {{booked}} dakikası",
-    "after": "Sonra: {{minutes}} dakikanın {{booked}} dakikası",
+    "before": "Önce: {{booked}} / {{whole}}",
+    "after": "Sonra: {{booked}} / {{whole}}",
     "loadChange": "Önceki ve sonraki yük",
     "source": "Şimdiki vardiya",
     "target": "Yeni vardiya",
@@ -3744,7 +3823,8 @@
     "lostSince": "Koptuğu anlaşıldı",
     "backSince": "Geri geldiği zaman",
     "stillLost": "Hâlâ kopuk",
-    "endedUnused": "Kanal {{time}} tarihinde kullanım dışı kaldı"
+    "endedUnused": "Kanal {{time}} tarihinde kullanım dışı kaldı",
+    "target": "Sayaç veya ölçüm"
   },
   "series": {
     "title": "Değerlerin seyri",
@@ -4116,7 +4196,8 @@
       "title": "Kaydedilmemiş değişiklikleriniz var",
       "text": "Düzenleyiciyi son kullandığınızda bu tarayıcı sekmesinde saklandılar.",
       "restore": "Değişiklikleri geri yükle",
-      "discard": "Değişiklikleri at"
+      "discard": "Değişiklikleri at",
+      "question": "Önceki ziyaretteki değişiklikler kaybolur. Kayıtlı taslak kalır."
     },
     "removal": {
       "title": "“{{name}}” kaldırılsın mı?",
@@ -4469,7 +4550,10 @@
     "previewHelp": "Bu, kayıtlı taslağın seçilen kişiye görünecek hâlidir. Hiçbir şey gönderilmez ya da saklanmaz.",
     "isOffered": "Bu seçimle portal hizmeti sunar.",
     "isNotOffered": "Bu seçimle portal hizmeti sunmaz.",
-    "check": "Yanıtları denetle"
+    "check": "Yanıtları denetle",
+    "limits": "En az {{least}}, en çok {{most}}.",
+    "noFacilities": "Denenecek bir yer yok",
+    "noFacilitiesHelp": "Önce bir tesis oluşturun. Sonra bir kişinin orada ne göreceğini burada görebilirsiniz."
   },
   "trial": {
     "title": "Ücretsiz deneme",
@@ -4726,7 +4810,7 @@
     "show": "Göster",
     "everything": "Tüm denetimler",
     "mine": "Benim denetimlerim",
-    "anyStatus": "Her durum",
+    "anyStatus": "Tüm durumlar",
     "states": {
       "Open": "Açık",
       "Late": "Gecikmiş",
@@ -4784,6 +4868,9 @@
       "failed": "Kaydedilmedi. Bağlantı kurulamadı.",
       "again": "Yeniden kaydet",
       "giveUp": "Yanıtımı sil",
+      "giveUpQuestion": "“{{answer}}” kaydedilmedi ve kaybolacak.",
+      "giveUpAll_one": "Kaydedilmemiş {{count}} yanıt kaybolacak.",
+      "giveUpAll_other": "Kaydedilmemiş {{count}} yanıt kaybolacak.",
       "notSaved_one": "{{count}} yanıt kaydedilmedi",
       "notSaved_other": "{{count}} yanıt kaydedilmedi",
       "stay": "Her şey kaydedilene kadar bu sayfayı açık tutun.",
@@ -4808,6 +4895,8 @@
       "saveNote": "Notu kaydet",
       "draw": "Fotoğrafa işaret koy",
       "saveMarks": "İşaretli fotoğrafı kaydet",
+      "discardMarks": "İşaretleri sil",
+      "discardMarksQuestion": "Çizdiğiniz işaretler kaybolur. Fotoğrafın kendisi kalır.",
       "withMarks": "İşaretli. Aslı saklanır.",
       "added": "Ekleyen: {{name}}, {{time}}",
       "removeQuestion": "Dosya artık bu denetimde sayılmaz. Yanıtların altındaki imza geçersiz olur.",
@@ -4819,6 +4908,7 @@
       "roleHelp": "Örneğin teknisyen ya da vardiya amiri",
       "sign": "İmzala",
       "saveFirst": "Tüm yanıtlar kaydedilince imzalayabilirsiniz.",
+      "completeFirst": "İmzalamak için imza veya göreviniz eksik.",
       "answersChanged": "Bu arada bir yanıt değişti. Yanıtları kontrol edip yeniden imzalayın.",
       "current": "Şimdiki yanıtlar için geçerli",
       "outdated": "Bir yanıt değiştiği için artık geçerli değil",
@@ -4836,7 +4926,9 @@
       "first": "Önce bu soruları tamamlayın.",
       "saveFirst": "Her şey kaydedilince teslim edebilirsiniz.",
       "send": "Denetimi teslim et",
-      "question": "Bundan sonra yanıtlar değiştirilemez."
+      "question": "Bundan sonra yanıtlar değiştirilemez.",
+      "left_one": "{{count}} soru açık",
+      "left_other": "{{count}} soru açık"
     },
     "ofWork": "Denetim",
     "missing": "İş, tamamlanmış bir denetim olmadan teslim edildi.",
@@ -4915,6 +5007,8 @@
     "name": "Ad",
     "siteHelp": "Yerler, ekip ve kişiler tesise bağlıdır.",
     "siteStays": "Program tesisinde kalır.",
+    "changeSite": "Tesisi değiştir",
+    "changeSiteQuestion": "Şu anki tesis için seçtikleriniz, örneğin ekip ve yerler, formdan kaldırılır.",
     "isActive": "Program tur oluşturur",
     "isActiveHelp": "Bu kapalıyken yeni tur gelmez. Var olan turlar kalır.",
     "dates": "Tarihler",
@@ -5041,7 +5135,6 @@
     "find": "Ada göre ara",
     "nothingFound": "Bu adda bir şey yok.",
     "groupsHelp": "Bu ekiplerden veya bölümlerden birinde olan herkes yapabilir.",
-    "unknownPerson": "Artık etkin olmayan bir kişi",
     "unknownGroup": "Bilinmiyor",
     "targetHelp": "Merkez, tesisin veya varlığın sayfasında belirlenir. Merkez yoksa kimse yerini doğrulayamaz.",
     "radiusHelp": "Bir cihaz yerini çoğu zaman ancak 20 m veya daha kötü bir doğrulukla bilir. Sınıra yakınken sonuç kesin değildir.",
@@ -5087,6 +5180,7 @@
     "isChanged": "Taslakta değişiklikler var. Yeni işler için hâlâ sürüm {{number}} geçerli.",
     "published": "Kurallar yayımlandı. Bundan sonra oluşturulan işler için geçerlidir.",
     "publish": "Kuralları yayımla",
+    "publishQuestion": "Kurallar bundan sonra oluşturulan işler için geçerlidir. Var olan işler kendi kurallarıyla kalır. Yayımlanan sürüm değiştirilemez.",
     "removeTitle": "{{name}} kaldırılsın mı?",
     "removeQuestion": "Taslak bunu artık istemez. Yayımlanan sürümler olduğu gibi kalır.",
     "center": "Saha kuralları için merkez",
@@ -5132,6 +5226,8 @@
     "takePicture": "Resmi çek",
     "cameraPicture": "Kameranın gösterdiği",
     "sendPictureAgain": "Resmi yeniden gönder",
+    "newPicture": "Yeni resim çek",
+    "newPictureQuestion": "Resim henüz gönderilmedi ve kaybolacak.",
     "device": {
       "camera": {
         "denied": "Tarayıcının kamerayı kullanma izni yok. Tarayıcı ayarlarından izin verip yeniden deneyin. Hiçbir şey kaydedilmedi.",
@@ -5150,9 +5246,12 @@
     "stopRecording": "Kaydı durdur ve gönder",
     "recording": "Mikrofon kaydediyor. {{minutes}} dakika sonra durur.",
     "sendSoundAgain": "Kaydı yeniden gönder",
+    "newRecording": "Yeniden kaydet",
+    "newRecordingQuestion": "Kayıt henüz gönderilmedi ve kaybolacak.",
     "soundFile": "Ses dosyası ekle",
     "soundFileHelp": "MP3, M4A, OGG veya WAV",
     "takeSignature": "İmza al",
+    "signFirst": "Önce imzayı çizin ya da adı yazın.",
     "signedText": "Bu sorunu ben bildirdim ve biten işi gördüm: {{number}}, {{title}}",
     "enterMeasurement": "Ölçümü gir",
     "unitShown": "Ölçü aletindeki birim",
@@ -5796,7 +5895,6 @@
     "leadTime": "Teslim süresi",
     "unitCost": "Birim maliyet",
     "currency": "Para birimi",
-    "currencyHelp": "EUR gibi üç harf.",
     "levels": "Stok seviyeleri",
     "levelsHelp": "Her depo için geçerlidir.",
     "minimumStock": "En az",
@@ -6038,7 +6136,12 @@
     "record": "Ses kaydet",
     "listen": "{{name}} dosyasını dinle",
     "stopListening": "{{name}} dosyasını durdur",
-    "cannotPlay": "Ses başlamadı. Yeniden deneyin veya başka bir tarayıcı kullanın."
+    "cannotPlay": "Ses başlamadı. Yeniden deneyin veya başka bir tarayıcı kullanın.",
+    "clearSearch": "Aramayı temizle",
+    "fileLoading": "Bir dosya hâlâ ekleniyor. Mesajı ondan sonra gönderebilirsiniz.",
+    "recordingWaits": "Kaydınız henüz mesajda değil. Göndermeden önce onu ekleyin veya silin.",
+    "throwAwayQuestion": "Mesaj ve dosyaları kaybolur. Kaldırılsın mı?",
+    "throwAwayUnconfirmed": "Mesaj yine de ulaşmış olabilir. Bu sayfadan kaldırılsın mı?"
   },
   "workColumn": {
     "New": "Yeni",
@@ -6505,6 +6608,9 @@
     "wholePacks": "{{size}} içeren tam paketler sipariş edin.",
     "offerChoice": "{{code}} · {{size}} için {{price}} · {{day}} tarihine kadar",
     "ownPrice": "Kendim girdiğim fiyat",
+    "otherCurrency": "Başka bir para birimi",
+    "otherCurrencyQuestion": "Sipariş {{before}}, bu teklif {{after}} para biriminde. Bu teklifle siparişin tamamı, diğer satırların fiyatları da dahil, {{after}} olur.",
+    "takeCurrency": "Para birimini değiştir",
     "keptPrice": "Bu siparişin fiyatı",
     "forRequest": "Hangi talep için",
     "forRequestHelp": "Sipariş bir talebi üstlenebilir; böylece kimse ikinci kez satın almaz.",
@@ -6604,7 +6710,8 @@
     "returnHelp": "Mallar depodan çıkar. Açık sipariş onları yeniden bekler.",
     "reverse": "Teslimatı geri al",
     "reverseHelp": "Teslimat yanlışlıkla kaydedildiyse kullanın. Teslimatın tamamı stoktan çıkar.",
-    "nothingToAsk": "İstenecek bir şey yok: bu parça artık iş için eksik değil ya da biri zaten istedi."
+    "nothingToAsk": "İstenecek bir şey yok: bu parça artık iş için eksik değil ya da biri zaten istedi.",
+    "sections": "Satın alma sayfaları"
   },
   "costs": {
     "title": "Maliyetler",
@@ -6634,8 +6741,8 @@
     "partTotal": "İşçiliğin tamamı olmadan toplam",
     "leftOut": "Dahil değil",
     "partOnly": "Yalnızca bir kısmı",
-    "uncounted_one": "{{count}} dakika işin henüz saat ücreti yok, bu yüzden toplamlarda yer almıyor.",
-    "uncounted_other": "{{count}} dakika işin henüz saat ücreti yok, bu yüzden toplamlarda yer almıyor.",
+    "uncounted_one": "{{minutes}} dakika işin henüz saat ücreti yok, bu yüzden toplamlarda yer almıyor.",
+    "uncounted_other": "{{minutes}} dakika işin henüz saat ücreti yok, bu yüzden toplamlarda yer almıyor.",
     "unpriced_one": "{{count}} parça hareketinin fiyatı yok, bu yüzden toplamlarda yer almıyor.",
     "unpriced_other": "{{count}} parça hareketinin fiyatı yok, bu yüzden toplamlarda yer almıyor.",
     "minutes": "{{minutes}} dk",
@@ -6663,7 +6770,8 @@
     "serviceAmount": "Tutar: {{amount}}",
     "anyCurrency": "Tüm para birimleri",
     "order": "Ait olduğu sipariş",
-    "orderHelp": "Siparişle gelen her şey kendiliğinden maliyet olur. Burada bir sipariş seçerseniz kayıt reddedilir; böylece hiçbir şey iki kez sayılmaz."
+    "orderHelp": "Siparişle gelen her şey kendiliğinden maliyet olur. Burada bir sipariş seçerseniz kayıt reddedilir; böylece hiçbir şey iki kez sayılmaz.",
+    "sections": "Maliyet sayfaları"
   },
   "rates": {
     "title": "Saat ücretleri",
@@ -6806,7 +6914,7 @@
     "newSerial": "Doğru seri numarası",
     "refuse": "Taşımayı reddet",
     "cancel": "Taşımayı iptal et",
-    "acceptOne": "{{name}} için {{site}} adına onayla",
+    "acceptOne": "{{site}} adına onayla: {{name}}",
     "refuseOne": "{{name}} taşımasını reddet",
     "cancelOne": "{{name}} taşımasını iptal et"
   },
@@ -6862,7 +6970,8 @@
         "description": "Yapılacak şey",
         "descriptionHelp": "Bunun önüne ilk işin numarası ve başlığı gelir. Yer, varlık ve kategori aynı kalır.",
         "priority": "Yeni işin önceliği",
-        "days": "Bitiş tarihine kadar gün"
+        "days": "Bitiş tarihine kadar gün",
+        "daysUnit": "gün"
       },
       "draft": "Taslak",
       "try": "Taslağı dene",
@@ -6902,7 +7011,8 @@
         "work_order_wrong_target": "Ekip, kişi, yer veya iş türü artık uymuyor.",
         "work_type_grant_not_allowed": "Kuralı yayımlayan kişi bu iş türünü göremez.",
         "unknown": "Sunucu buna izin vermedi."
-      }
+      },
+      "unreadName": "Ad okunamadı"
     },
     "roles": {
       "help": "Özel rol, izinlerin bir bölümünün sizin verdiğiniz adla toplanmış hâlidir. Uygulamanın rolleri aynı kalır. Özel rolleri Roller sayfasında verin.",
@@ -6974,7 +7084,8 @@
       "change": "Adları değiştir",
       "changeFor": "{{name}} adlarını değiştir",
       "editTitle": "{{name}} durumunun adları",
-      "editHelp": "Boş bırakılan dilde uygulamanın adı görünür."
+      "editHelp": "Boş bırakılan dilde uygulamanın adı görünür.",
+      "appName": "Uygulamadaki ad"
     }
   },
   "translations": {
@@ -7083,7 +7194,8 @@
       "description": "Açıklama",
       "instructions": "Talimat",
       "note": "Not"
-    }
+    },
+    "reloadQuestion": "Güncel sürüm, burada değiştirip kaydetmediklerinizin yerine geçer."
   },
   "assistance": {
     "title": "Makine yardımı",
@@ -7320,6 +7432,7 @@
     "filter": "Filtre",
     "noFilter": "Yok. Görebildiğiniz her şeyi kapsar.",
     "hiddenChoice": "Seçili, ancak adını göremiyorsunuz",
+    "unreadChoice": "Seçili, ancak adı okunamadı",
     "readAt": "Verilerin zamanı",
     "facts": "Bilgiler",
     "factsHelp": "Sunucu bunları verilerden okudu. Hiçbir makine bir şey eklemedi.",
@@ -7358,6 +7471,7 @@
     "possibleHelp": "Bunları bir makine yukarıdaki bilgilerden çıkardı. Yanlış olabilirler. Nedenin ne olduğunu yalnızca yerindeki bir kişi söyleyebilir.",
     "unchecked": "Makine yaptı, denetlenmedi",
     "again": "Yeni bir açıklama başlat",
+    "ready": "Açıklama hazır.",
     "editText": "Metni düzenle",
     "editTextHelp": "Nota sizin sözcükleriniz girer. Makinenin yazdığı bu sayfada kalır.",
     "noteText": "Notun metni",
@@ -7436,7 +7550,7 @@
     "help": "Bunları yalnızca tesiste güvenlik olaylarıyla ilgilenen kişiler görür. Bildirimlerde içerik yer almaz.",
     "none": "Burada olay yok.",
     "notClosed": "Kapanmamış olanlar",
-    "anySeverity": "Tüm önem dereceleri",
+    "anySeverity": "Tüm önemler",
     "record": "Olay kaydet",
     "wholeSite": "Tesisin tamamı",
     "severityHelp": "Kimse yanıt vermezse bir üst düzeye ne kadar sonra haber verileceğini belirler.",
@@ -7514,6 +7628,7 @@
     "from": "Devreden",
     "to": "Devralan",
     "toHelp": "Bu tesiste güvenlik olaylarıyla ilgilenen kişiler. Kişinin devri kabul etmesi gerekir.",
+    "nobody": "Bu tesiste olaylarla ilgilenen başka kimse yok. Vardiya devredilemez.",
     "note": "Not",
     "noteHelp": "Açık olaylar kendiliğinden devre eklenir. Onları burada tekrar yazmayın.",
     "incidents": "Devredilen olaylar",
@@ -7551,6 +7666,7 @@
     "clearAt": "Silinme zamanı",
     "leaves": "Çıkışını yaz",
     "leavesNow": "Çıkışını yaz: {{name}}",
+    "leavesQuestion": "Şu anki saat ziyaretin sonu olarak yazılır. Bu geri alınamaz.",
     "removeQuestion": "Ziyaret kaydı hemen silinir. Bu geri alınamaz."
   },
   "patrolReport": {
@@ -7593,11 +7709,13 @@
     "validUntil": "Geçerlilik bitişi",
     "crew": "Ekip",
     "crewHelp": "Bu izinle yalnızca bu kişiler çalışabilir.",
+    "crewGone": "İzin türü değiştiği için seçilen kişiler çıkarıldı. Kişileri yeniden seçin.",
     "noCrew": "Bu işi yapabilecek kimse yok.",
     "unqualified": "Bu iznin istediği bir belge eksik ya da süresi dolmuş.",
     "extraMeasures": "Ek önlemler",
     "extraMeasuresHelp": "Türün önlemlerine ek olarak bu yerin gerektirdikleri.",
     "note": "Not",
+    "signFirst": "Önce imzayı çizin ya da adı yazın.",
     "offline": "Bağlantı yok. Çalışma iznine sunucuda karar verilir; şimdi hiçbir adım sunulmaz ve sonra göndermek için hiçbir şey saklanmaz.",
     "otherPerson": "Sonraki adımı başka biri atmalı. İşte payı olan kişi, o işin iznine karar veremez.",
     "approvalText": "Riskleri ve önlemleri kontrol ettim; {{number}} için “{{type}}” iznini onaylıyorum.",
@@ -7654,6 +7772,7 @@
       "HandBack": "Yeri geri teslim et",
       "Close": "İzni kapat"
     },
+    "withdrawQuestion": "İzin geri çekilir ve yeniden kullanılamaz. İşe hâlâ ihtiyaç varsa yeni bir izin istenmesi gerekir.",
     "steps": {
       "Edit": "Değiştirildi",
       "Submit": "Sunuldu",
@@ -7824,7 +7943,7 @@
     "name": "Yükümlülüğün adı",
     "sourceHelp": "Örneğin bir izin, bir sözleşme veya kurumun bir kuralı.",
     "owner": "Kim sorumlu",
-    "ownerHelp": "Bir kişi ya da bir ekip seçin, ikisini birden değil.",
+    "ownerHelp": "Bir kişi ya da bir ekip seçin, ikisini birden değil. İkisinden biri gerekli.",
     "formHelp": "Her dönem doldurulan form ve formda sınırla karşılaştırılan sayı.",
     "noFields": "Bu formda birimi olan bir sayı yok. Başka bir form seçin.",
     "periodHelp": "Her döneme bir kayıt düşer. Günler tesisin günleridir.",
@@ -7832,6 +7951,7 @@
     "newLimitHelp": "En düşük değeri, en yüksek değeri ya da ikisini birden girin. Sınır ancak başka biri onayladıktan sonra geçerli olur.",
     "basisHelp": "Sınırın dayandığı belgeyi veya kararı yazın.",
     "approveLimit": "Sınırı onayla",
+    "approveLimitQuestion": "{{values}}. Yeni sonuçlar artık bu sınıra göre değerlendirilir. Onay geri alınamaz.",
     "refuseLimit": "Sınırı reddet",
     "otherPerson": "Bu sınırı başka biri onaylamalı.",
     "newDocument": "Belge ekle",
@@ -8023,9 +8143,8 @@
     "works": "İş emirleri",
     "workNeeds": "ihtiyaç: {{amount}}",
     "onOrder": "Siparişte",
-    "expected": "Beklenen teslimat",
+    "expected": "Beklenen gün: {{day}}",
     "noDay": "Gün bilinmiyor",
-    "overdue": "Gecikmiş",
     "late": "{{amount}} gecikti. Buna güvenmeyin."
   },
   "reportCatalogue": {
@@ -8145,7 +8264,7 @@
     "caughtUp": "Yazdıklarınız duruyor. Şimdi kaydederseniz yeni sürümün yerine geçer.",
     "shareWith": "Bu yetkisi olan herkesle paylaş",
     "shareHelp": "Okuyanlar kendi yetkilerinin rakamlarını görür. Panoyu yalnızca siz değiştirebilirsiniz.",
-    "editHelp": "Kartı başka bir yere sürükleyin ya da üzerindeki düğmeleri kullanın. Kartlar rakamlarını hemen gösterir. Kaydedene kadar hiçbir şey saklanmaz.",
+    "editHelp": "Kartı başka bir yere sürükleyin ya da menüsünü kullanın. Kartlar rakamlarını hemen gösterir. Kaydedene kadar hiçbir şey saklanmaz.",
     "full": "Bir pano 24 kart alır. Yenisini eklemeden önce birini kaldırın.",
     "addCard": "Kart ekle",
     "changeCard": "Kartı değiştir",
@@ -8275,7 +8394,11 @@
     },
     "refusedHelp": "Alıcı bu raporu artık açamıyordu. Kişi yetkiyi aldıktan sonra yeniden deneyin.",
     "noAddress": "Alıcının e-posta adresi yok. Adres eklendikten sonra yeniden deneyin.",
-    "lastError": "E-posta gönderilemedi. Son hata: {{error}}",
+    "mailUnknown": "E-posta gönderilemedi. Bir yönetici e-posta ayarlarını kontrol etmeli.",
+    "mailUnreachable": "E-posta sunucusuna ulaşılamadı. Daha sonra yeniden deneyin.",
+    "mailRefused": "E-posta sunucusu e-postayı reddetti. Alıcının adresi yanlış olabilir.",
+    "mailSignIn": "E-posta sunucusu oturum açmayı reddetti. Bir yönetici e-posta ayarlarını kontrol etmeli.",
+    "sentAgain": "Gönderim yeniden deneniyor. Sonucu listede görünür.",
     "attempts": "Deneme sayısı: {{number}}",
     "nextTry": "Sonraki deneme: {{time}}",
     "sentAt": "Gönderildi: {{time}}",
@@ -8814,9 +8937,6 @@
       "key": "Anahtar",
       "once": "Bir daha gösterilmez",
       "onceHelp": "Bunu şimdi dış sisteme kaydedin. Pencere kapanınca bu sayfa da sunucu da onu bir daha gösteremez.",
-      "copy": "Kopyala",
-      "copied": "Kopyalandı.",
-      "notCopied": "Tarayıcı kopyalamaya izin vermedi. Metni alandan seçip elle kopyalayın.",
       "done": "Kaydettim, kapat",
       "webhookTitle": "Mesajların gizli anahtarı",
       "webhook": "Gizli anahtar"
@@ -9180,7 +9300,7 @@
     "new": "Yeni kılavuz",
     "help": "Makinelerinizin kılavuzları. Bir prosedürün adımları yürürlükteki bir baskıdan gelebilir.",
     "search": "Başlık, marka veya modele göre ara",
-    "anyState": "Herhangi bir durum",
+    "anyState": "Tüm durumlar",
     "none": "Uyan kılavuz yok.",
     "notInForce": "Yürürlükte değil",
     "state": {
@@ -9364,5 +9484,19 @@
     "toProposals": "Bu varlığın aralık önerileri",
     "exists": "Bu sensör, bu günler ve aynı verilerle yapılmış bir pilot çalışma zaten var.",
     "see": "Pilot çalışmaları göster"
+  },
+  "rowActions": {
+    "takeBack": "Geri al",
+    "reverse": "Geri al",
+    "sendAgain": "Yeniden gönder",
+    "cancel": "İptal et",
+    "correct": "Düzelt",
+    "change": "Değiştir",
+    "assignAgain": "Yeniden ata",
+    "look": "Bak",
+    "accept": "Kabul et",
+    "refuse": "Reddet",
+    "withdraw": "Geri çek",
+    "delete": "Sil"
   }
 }

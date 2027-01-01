@@ -1,9 +1,8 @@
 import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
-import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { VStack } from '@astryxdesign/core/Stack';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
-import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowed } from '../../api/session';
@@ -12,7 +11,7 @@ import { Done } from '../../shell/Done';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
-import { Unconfirmed } from '../../shell/Unconfirmed';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -35,22 +34,10 @@ function Leaving({ visitor: { id, name, leftAt, timeZone } }: { visitor: Visitor
   const { t } = useTranslation();
   const { dateTimeIn } = useDates();
   const { signOut } = useVisitorSteps();
-  const leaving = useMutation({ mutationFn: () => signOut(id) });
-  useFocusAfter(leftAt === null);
   return leftAt ? <Text>{dateTimeIn(timeZone, leftAt)}</Text> : (
-    <VStack gap={1}>
-      <ProblemBanner error={leaving.error} />
-      <Unconfirmed error={leaving.error} />
-      <HStack>
-        <Button
-          label={t('visitors.leaves')}
-          aria-label={t('visitors.leavesNow', { name })}
-          size="sm"
-          isLoading={leaving.isPending}
-          onClick={() => leaving.mutate()}
-        />
-      </HStack>
-    </VStack>
+    <ConfirmButton label={t('visitors.leavesNow', { name })} question={t('visitors.leavesQuestion')} onConfirm={() => signOut(id)} isRepeatable isNeutral>
+      {t('visitors.leaves')}
+    </ConfirmButton>
   );
 }
 
@@ -60,7 +47,7 @@ export default function VisitorsPage() {
   const { dateTimeIn } = useDates();
   const account = useSignedIn();
   const address = useAddressFilter();
-  const { data: tree } = useLocationTree();
+  const { data: tree, error: treeError } = useLocationTree();
   const { remove } = useVisitorSteps();
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [hasSaved, setHasSaved] = useState(false);
@@ -86,6 +73,7 @@ export default function VisitorsPage() {
     >
       <Text color="secondary">{t('visitors.help')}</Text>
       {hasSaved && <Done text={t('common.saved')} />}
+      <ProblemBanner error={treeError} />
       <ListFrame
         address={address}
         filters={(
@@ -105,7 +93,7 @@ export default function VisitorsPage() {
         error={error}
         data={data}
       >
-        <Table<VisitorItem & Record<string, unknown>>
+        <RecordTable<VisitorItem & Record<string, unknown>>
           aria-label={t('visitors.title')}
           idKey="id"
           data={data?.items ?? []}
@@ -136,7 +124,7 @@ export default function VisitorsPage() {
               renderCell: ({ id, name, clearAt, timeZone }) => (
                 <VStack gap={1}>
                   <Text>{dateTimeIn(timeZone, clearAt)}</Text>
-                  {canRemove && <ConfirmButton label={t('files.delete', { name })} question={t('visitors.removeQuestion')} onConfirm={() => remove(id)} />}
+                  {canRemove && <ConfirmButton label={t('files.delete', { name })} question={t('visitors.removeQuestion')} onConfirm={() => remove(id)}>{t('rowActions.delete')}</ConfirmButton>}
                 </VStack>
               ),
             },

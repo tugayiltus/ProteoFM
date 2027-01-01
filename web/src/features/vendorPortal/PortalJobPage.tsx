@@ -16,6 +16,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useOrgId } from '../assets/assets';
@@ -54,9 +55,9 @@ function Job({ job }: { job: PortalJob }) {
         <HStack><Badge variant={JOB_COLORS[status]} label={t(`vendorJobs.statuses.${status}`)} /></HStack>
         {job.returnReason && isWorking && <Banner status="warning" container="card" title={t('portal.returned')} description={job.returnReason} />}
         <Text>{job.instructions}</Text>
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('requests.number')}>{job.number}</MetadataListItem>
-          <MetadataListItem label={t('requests.place')}>{job.place.join(' / ')}</MetadataListItem>
+          <MetadataListItem label={t('requests.place')}>{job.place.join(' › ')}</MetadataListItem>
           {job.assetName && <MetadataListItem label={t('requests.asset')}>{job.assetName}</MetadataListItem>}
           <MetadataListItem label={t('vendorJobs.dispatchedAt')}>{dateTime(job.dispatchedAt)}</MetadataListItem>
           {job.responseDueAt && <MetadataListItem label={t('vendorJobs.responseDue')}>{dateTime(job.responseDueAt)}</MetadataListItem>}
@@ -91,7 +92,7 @@ function Job({ job }: { job: PortalJob }) {
               <ListItem
                 key={file.id}
                 label={<FileName jobId={job.id} file={file} />}
-                description={`${t(file.isOwn ? 'portal.ownFile' : 'portal.sharedFile')} · ${dateTime(file.addedAt)}`}
+                description={<Text type="supporting">{`${t(file.isOwn ? 'portal.ownFile' : 'portal.sharedFile')} · ${dateTime(file.addedAt)}`}</Text>}
               />
             ))}
           </List>

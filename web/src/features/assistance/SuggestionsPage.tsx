@@ -1,12 +1,14 @@
 import { Badge } from '@astryxdesign/core/Badge';
+import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { oneOf } from '../assets/assets';
@@ -23,7 +25,7 @@ export default function SuggestionsPage() {
   const address = useAddressFilter();
   const state = oneOf(STATES, address.text('state'));
   const { data, error } = useSuggestions(state, address.page);
-  const start = <Link href={`${SUGGESTIONS_ADDRESS}/new`}>{t('suggestions.new')}</Link>;
+  const start = <Button label={t('suggestions.new')} href={`${SUGGESTIONS_ADDRESS}/new`} variant="primary" />;
   return (
     <Page title={t('suggestions.title')} actions={start}>
       <Text>{t('suggestions.help')}</Text>
@@ -40,10 +42,11 @@ export default function SuggestionsPage() {
           />
         )}
         none={t('suggestions.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >
-        <Table<SuggestionListItem & Record<string, unknown>>
+        <RecordTable<SuggestionListItem & Record<string, unknown>>
           aria-label={t('suggestions.title')}
           idKey="id"
           data={data?.items.map((item) => ({ ...item })) ?? []}

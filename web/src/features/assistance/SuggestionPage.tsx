@@ -10,6 +10,7 @@ import { useParams } from 'react-router';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useOrgId } from '../assets/assets';
 import { contentAddress, thumbnailAddress } from '../files/files';
@@ -47,7 +48,7 @@ function Source({ item: { source, facilityName, createdAt } }: { item: Suggestio
   return (
     <SettingsGroup title={t('suggestions.source')}>
       <VStack gap={3}>
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('suggestions.kind')}>{t(`suggestions.kinds.${kind}`)}</MetadataListItem>
           <MetadataListItem label={t('suggestions.version')}>{String(version)}</MetadataListItem>
           <MetadataListItem label={t('members.site')}>{facilityName}</MetadataListItem>
@@ -81,7 +82,7 @@ function Details({ item }: { item: SuggestionItem }) {
       <DraftNotice draft={item.draft} />
       <Source item={item} />
       {isOpen && item.assets.length > 0 && <AssetChoice item={item} />}
-      <SettingsGroup title={t('suggestions.work')} help={t('suggestions.workHelp')}><SuggestedFields fields={item.fields} /></SettingsGroup>
+      <SettingsGroup title={t('suggestions.work')} help={t('suggestions.workHelp')}><SuggestedFields fields={item.fields} facilityId={item.facilityId} /></SettingsGroup>
       <SuggestedFault item={item} />
       {isOpen && <SuggestionPreview item={item} />}
       {isOpen && <SuggestionQuestion item={item} />}

@@ -152,7 +152,7 @@ test('a person without the right only reads', async () => {
   await rowOf('Pumps');
   expect(screen.queryByRole('button', { name: 'Add a category' })).toBeNull();
   expect(screen.queryByRole('button', { name: /Actions for/ })).toBeNull();
-  expect(screen.queryByRole('link', { name: 'Asset categories' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Asset categories', hidden: true })).toBeNull();
 });
 
 test.each([

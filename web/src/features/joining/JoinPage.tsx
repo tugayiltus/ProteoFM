@@ -43,7 +43,12 @@ function MemberStep({ code, account }: { code: string; account: Account }) {
   const [isAsked, setIsAsked] = useState(false);
   const leave = useMutation({ mutationFn: () => signOut(account) });
   if (isAsked) {
-    return <Done text={t('join.asked')} />;
+    return (
+      <>
+        <Done text={t('join.asked')} />
+        <Link href="/">{t('common.toStart')}</Link>
+      </>
+    );
   }
 
   return (

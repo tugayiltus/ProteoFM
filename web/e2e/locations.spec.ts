@@ -82,8 +82,9 @@ test('on a screen of 320 px a location is copied with the keyboard only', async 
     },
   });
   await open(page, `/locations/${BUILDING.id}`, api);
-  await page.getByRole('button', { name: 'Copy this location' }).focus();
+  await page.getByRole('button', { name: `Actions for ${BUILDING.name}` }).focus();
   await page.keyboard.press('Enter');
+  await page.getByRole('menuitem', { name: 'Copy this location' }).press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Copy this location' });
   await dialog.getByRole('textbox', { name: /^Name/ }).focus();
   await page.keyboard.press('ControlOrMeta+a');

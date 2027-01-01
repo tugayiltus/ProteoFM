@@ -9,6 +9,7 @@ import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { ConfirmButton } from '../../shell/ConfirmButton';
+import { Done } from '../../shell/Done';
 import { EditDialog } from '../../shell/EditDialog';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
@@ -83,6 +84,7 @@ export function QualificationsDialog({ person: { id, name }, timeZone, onClose }
       onClose={onClose}
     >
       <Unconfirmed error={form.error} />
+      {form.isDone && <Done text={t('workforce.qualificationAdded')} />}
       <ProblemBanner error={error ?? skillsError} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       <VStack ref={present} role="group" aria-label={t('workforce.qualifications')} tabIndex={-1}>

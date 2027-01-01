@@ -201,3 +201,22 @@ test('a person who has gone on keeps the focus when the button goes', async () =
   await settle();
   expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus();
 });
+
+test('the body of a table is no place to go on from: the focus goes to the target of the page', async () => {
+  const rows = { body: null as HTMLElement | null };
+  function Page({ isBusy }: { isBusy: boolean }) {
+    const next = useRef<HTMLButtonElement>(null);
+    useFocusAfter(isBusy, next);
+    return (
+      <table>
+        <tbody ref={(body) => { rows.body = body; }} tabIndex={-1}>
+          <tr><td><button ref={next} type="button">{SECOND}</button></td></tr>
+        </tbody>
+      </table>
+    );
+  }
+  const { rerender } = render(<Page isBusy />);
+  act(() => rows.body?.focus());
+  rerender(<Page isBusy={false} />);
+  await waitFor(() => expect(screen.getByRole('button', { name: SECOND })).toHaveFocus());
+});

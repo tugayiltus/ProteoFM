@@ -22,7 +22,7 @@ export function AssignAgain({ piece, onOpen }: { piece: PlannedPiece; onOpen: (p
   const { t } = useTranslation();
   const { sites } = usePlannedSites();
   return sites?.some(({ id }) => id === piece.work.facilityId) && (
-    <HStack><Button label={t('workforce.assignAgain', { work: piece.work.title })} onClick={() => onOpen(piece)} /></HStack>
+    <HStack><Button label={t('workforce.assignAgain', { work: piece.work.title })} onClick={() => onOpen(piece)}>{t('rowActions.assignAgain')}</Button></HStack>
   );
 }
 

@@ -2,10 +2,11 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { RecordTable } from '../../shell/RecordTable';
 import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -17,6 +18,8 @@ import { useMeasurementReadings, type MeasurementItem, type MeasurementReading }
 
 /** The narrowest column, in pixels. On a phone the table scrolls inside its own frame. */
 const CELL_WIDTH = 150;
+/** The decision is a badge, which takes no second line. */
+const DECISION_WIDTH = 185;
 
 const isWaiting = ({ reviewReason, review }: MeasurementReading) => reviewReason !== null && review === null;
 
@@ -31,7 +34,7 @@ function Decision({ reading: { reviewReason, review } }: { reading: MeasurementR
   return (
     <VStack gap={1}>
       <HStack>
-        {!review && <Badge variant="info" label={t('measurements.waits')} />}
+        {!review && <Badge variant="warning" label={t('measurements.waits')} />}
         {review && <Badge {...(!review.isAccepted && { variant: 'warning' })} label={t(review.isAccepted ? 'measurements.accepted' : 'measurements.refused')} />}
       </HStack>
       <Text type="supporting">{t(`measurements.reviewReason.${reviewReason}`)}</Text>
@@ -78,7 +81,7 @@ export function MeasurementReadings({ measurement, canManage }: { measurement: M
         page={page}
         onPage={setPage}
       >
-        <Table<MeasurementReading & Record<string, unknown>>
+        <RecordTable<MeasurementReading & Record<string, unknown>>
           aria-label={t('meters.readings')}
           idKey="id"
           data={items}
@@ -92,7 +95,7 @@ export function MeasurementReadings({ measurement, canManage }: { measurement: M
               renderCell: ({ value }) => <Text>{amount(value, unit)}</Text>,
             },
             {
-              key: 'review', header: t('measurements.decision'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              key: 'review', header: t('measurements.decision'), width: proportional(1, { minWidth: DECISION_WIDTH }),
               renderCell: (reading) => <Decision reading={reading} />,
             },
             {
@@ -121,9 +124,9 @@ export function MeasurementReadings({ measurement, canManage }: { measurement: M
                   ? (
                     <VStack gap={1}>
                       {isActive && (
-                        <Button label={t('measurements.acceptNamed', named)} onClick={() => setOpen({ reading, isAccepted: true })} />
+                        <Button label={t('measurements.acceptNamed', named)} onClick={() => setOpen({ reading, isAccepted: true })}>{t('rowActions.accept')}</Button>
                       )}
-                      <Button label={t('measurements.refuseNamed', named)} onClick={() => setOpen({ reading, isAccepted: false })} />
+                      <Button label={t('measurements.refuseNamed', named)} onClick={() => setOpen({ reading, isAccepted: false })}>{t('rowActions.refuse')}</Button>
                     </VStack>
                   )
                   : <Text>–</Text>;

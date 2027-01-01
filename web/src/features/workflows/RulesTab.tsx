@@ -3,12 +3,13 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Link } from '@astryxdesign/core/Link';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { RuleDialog } from './RuleDialog';
 import { RuleState } from './RuleState';
 import { ruleAddress, useRules, type AutomationRule } from './workflows';
@@ -33,7 +34,7 @@ export function RulesTab() {
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.length === 0 && <EmptyState title={t('workflows.rules.none')} description={t('workflows.rules.noneHelp')} headingLevel={2} />}
       {data && data.length > 0 && (
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('workflows.tab.rules')}
           data={data}
           idKey="id"

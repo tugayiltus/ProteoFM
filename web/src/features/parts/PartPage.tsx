@@ -10,9 +10,11 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
 import { isAllowed, isAllowedSomewhere } from '../../api/session';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf, useOrgId } from '../assets/assets';
@@ -38,35 +40,44 @@ function Details({ details, canManage }: { details: PartDetails; canManage: bool
   const level = (value: number | null) => (value === null ? '–' : amount(value, part.unit));
   const unitCost = cost(part);
   return (
-    <VStack gap={6}>
-      <PartPhoto photoId={part.photoId} size={PHOTO} />
-      <MetadataList>
-        <MetadataListItem label={t('parts.sku')}>{part.sku}</MetadataListItem>
-        <MetadataListItem label={t('stock.onHand')}>{amount(part.onHand, part.unit)}</MetadataListItem>
-        <MetadataListItem label={t('stock.reserved')}>{amount(part.reserved, part.unit)}</MetadataListItem>
-        <MetadataListItem label={t('stock.available')}>{amount(freeOf(part), part.unit)}</MetadataListItem>
-        <MetadataListItem label={t('parts.category')}>{part.category ?? '–'}</MetadataListItem>
-        <MetadataListItem label={t('parts.barcode')}>{part.barcode ?? '–'}</MetadataListItem>
-        <MetadataListItem label={t('parts.supplier')}>{part.supplierName ?? '–'}</MetadataListItem>
-        <MetadataListItem label={t('parts.supplierCode')}>{part.supplierCode ?? '–'}</MetadataListItem>
-        <MetadataListItem label={t('parts.leadTime')}>
-          {part.leadTimeDays === null ? '–' : t('parts.leadDays', { count: part.leadTimeDays })}
-        </MetadataListItem>
-        {unitCost !== null && <MetadataListItem label={t('parts.unitCost')}>{unitCost}</MetadataListItem>}
-        <MetadataListItem label={t('parts.minimumStock')}>{level(part.minimumStock)}</MetadataListItem>
-        <MetadataListItem label={t('parts.reorderPoint')}>{level(part.reorderPoint)}</MetadataListItem>
-        <MetadataListItem label={t('parts.maximumStock')}>{level(part.maximumStock)}</MetadataListItem>
-      </MetadataList>
+    <DetailColumns
+      facts={(
+        <>
+          <PartPhoto photoId={part.photoId} size={PHOTO} />
+          <MetadataList label={HALF_FOR_LABELS}>
+            <MetadataListItem label={t('parts.sku')}>{part.sku}</MetadataListItem>
+            <MetadataListItem label={t('parts.category')}>{part.category ?? '–'}</MetadataListItem>
+            <MetadataListItem label={t('parts.barcode')}>{part.barcode ?? '–'}</MetadataListItem>
+            <MetadataListItem label={t('parts.supplier')}>{part.supplierName ?? '–'}</MetadataListItem>
+            <MetadataListItem label={t('parts.supplierCode')}>{part.supplierCode ?? '–'}</MetadataListItem>
+            <MetadataListItem label={t('parts.leadTime')}>
+              {part.leadTimeDays === null ? '–' : t('parts.leadDays', { count: part.leadTimeDays })}
+            </MetadataListItem>
+            {unitCost !== null && <MetadataListItem label={t('parts.unitCost')}>{unitCost}</MetadataListItem>}
+          </MetadataList>
+        </>
+      )}
+    >
+      <SettingsGroup title={t('parts.tabs.stock')}>
+        <MetadataList label={HALF_FOR_LABELS}>
+          <MetadataListItem label={t('stock.onHand')}>{amount(part.onHand, part.unit)}</MetadataListItem>
+          <MetadataListItem label={t('stock.reserved')}>{amount(part.reserved, part.unit)}</MetadataListItem>
+          <MetadataListItem label={t('stock.available')}>{amount(freeOf(part), part.unit)}</MetadataListItem>
+          <MetadataListItem label={t('parts.minimumStock')}>{level(part.minimumStock)}</MetadataListItem>
+          <MetadataListItem label={t('parts.reorderPoint')}>{level(part.reorderPoint)}</MetadataListItem>
+          <MetadataListItem label={t('parts.maximumStock')}>{level(part.maximumStock)}</MetadataListItem>
+        </MetadataList>
+      </SettingsGroup>
       <SettingsGroup title={t('parts.properties')}>
         {part.properties.length === 0 && <Text color="secondary">{t('parts.noProperties')}</Text>}
         {part.properties.length > 0 && (
-          <MetadataList>
+          <MetadataList label={HALF_FOR_LABELS}>
             {part.properties.map(({ name, value }) => <MetadataListItem key={name} label={name}>{value}</MetadataListItem>)}
           </MetadataList>
         )}
       </SettingsGroup>
       <PartLinks details={details} canManage={canManage} />
-    </VStack>
+    </DetailColumns>
   );
 }
 

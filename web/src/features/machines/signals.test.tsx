@@ -8,7 +8,8 @@ import { TREE } from '../../../test/locations';
 import { onMachines, PUMP_SIGNALS, SIGNALS, STOPPING, WARNING } from '../../../test/machines';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
-import { rowOf } from '../../../test/queries';
+import { rowOf, loadCurrentVersion } from '../../../test/queries';
+import { screenOf } from '../../../test/screens';
 import { PUMP_CHECK } from '../../../test/workOrders';
 import type { Permission } from '../../api/session';
 
@@ -97,14 +98,15 @@ test('an alarm is ended with a reason, and the question says what stays open', a
   const app = await openApp(PAGE, server);
   const dialog = await openEnd(app);
   expect(dialog.getByText(/It ends neither the downtime nor the work\./)).toBeInTheDocument();
-  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await app.user.click(dialog.getByRole('button', { name: 'End the alarm' }));
   await waitFor(() => expect(dialog.getByRole('textbox', { name: /^Reason/ })).toBeInvalid());
   expect(server.sent(END)).toEqual([]);
   await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'The sensor was replaced');
-  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await app.user.click(dialog.getByRole('button', { name: 'End the alarm' }));
   await waitFor(() => expect(server.sent(END)).toEqual([{ version: 6, reason: 'The sensor was replaced' }]));
   await waitFor(() => expect(screen.queryByText('F-12')).not.toBeInTheDocument());
-  await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: /^Signals/ })).toHaveFocus());
+  // The next alarm takes the place of the one that is over.
+  await waitFor(() => expect(screen.getByRole('button', { name: /^End the alarm: W-3/ })).toHaveFocus());
 });
 
 test('an alarm that is over already says so and offers the current state', async () => {
@@ -112,14 +114,15 @@ test('an alarm that is over already says so and offers the current state', async
   const app = await openApp(PAGE, server);
   const dialog = await openEnd(app);
   await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'The sensor was replaced');
-  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await app.user.click(dialog.getByRole('button', { name: 'End the alarm' }));
   await expectAlert('This alarm is over already.');
   const asked = server.asked(`GET ${SIGNALS}`).length;
-  await app.user.click(dialog.getByRole('button', { name: 'Load the current version' }));
+  await loadCurrentVersion(app.user);
   await waitFor(() => expect(server.asked(`GET ${SIGNALS}`).length).toBeGreaterThan(asked));
 });
 
 test('a person who only sees assets reads the signals and cannot end an alarm', async () => {
+  screenOf(1600);
   await openApp(PAGE, serverFor(['ViewAssets']));
   expect((await rowOf('F-12')).queryByRole('button')).not.toBeInTheDocument();
   expect(screen.queryByRole('columnheader', { name: 'Actions' })).not.toBeInTheDocument();

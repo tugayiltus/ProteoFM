@@ -14,16 +14,22 @@ type Credentials = components['schemas']['Credentials'];
 
 export interface Confirmation extends Credentials { login: string; directoryPassword: string }
 
-interface Props {
+export interface ConfirmFormProps {
   hasSecondFactor: boolean;
   /** The name of a directory whose own user name and password are needed as well. */
   directory?: string | undefined;
+  /** The name of the last button: what it does, and not only "Continue". */
+  action: string;
+  /** Whether that step cannot be taken back. */
+  isDestructive?: boolean;
+  /** Off where a warning above the form has the focus, so that it is read first. */
+  hasAutoFocus?: boolean;
   onConfirm: (confirmation: Confirmation) => Promise<unknown>;
   onCancel: () => void;
 }
 
 /** Asks for the password, and the second factor if there is one, before something important changes. */
-export function ConfirmForm({ hasSecondFactor, directory, onConfirm, onCancel }: Props) {
+export function ConfirmForm({ hasSecondFactor, directory, action, isDestructive = false, hasAutoFocus = true, onConfirm, onCancel }: ConfirmFormProps) {
   const { t } = useTranslation();
   const title = useId();
   const [factor, setFactor] = useState<SecondFactor>('code');
@@ -48,7 +54,7 @@ export function ConfirmForm({ hasSecondFactor, directory, onConfirm, onCancel }:
         <ProblemBanner error={form.error} />
         {directory && (
           <>
-            <TextInput {...form.field('login')} label={t('field.directoryLogin')} autoComplete="off" hasAutoFocus />
+            <TextInput {...form.field('login')} label={t('field.directoryLogin')} autoComplete="off" hasAutoFocus={hasAutoFocus} />
             <TextInput
               {...form.field('directoryPassword')}
               label={t('field.directoryPassword', { name: directory })}
@@ -62,11 +68,11 @@ export function ConfirmForm({ hasSecondFactor, directory, onConfirm, onCancel }:
           label={t('field.password')}
           type="password"
           autoComplete="current-password"
-          hasAutoFocus={!directory}
+          hasAutoFocus={hasAutoFocus && !directory}
         />
         {hasSecondFactor && <SecondFactorField form={form} kind={factor} onKindChange={setFactor} />}
         <HStack gap={2} wrap="wrap">
-          <Button label={t('common.continue')} type="submit" variant="primary" isLoading={form.isPending} />
+          <Button label={action} type="submit" variant={isDestructive ? 'destructive' : 'primary'} isLoading={form.isPending} />
           <Button label={t('common.cancel')} variant="ghost" onClick={onCancel} />
         </HStack>
       </VStack>

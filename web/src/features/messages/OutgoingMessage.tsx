@@ -4,6 +4,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { isPassing } from '../../api/queries';
+import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { MessageFrame, Small, Written } from './ThreadMessage';
 import type { Outgoing } from './outgoing';
@@ -37,7 +38,11 @@ export function OutgoingMessage({ message, onSendAgain, onChange, onRemove }: {
           <HStack gap={2} wrap="wrap" hAlign="end">
             <Button label={t('messages.sendAgain')} variant="primary" onClick={onSendAgain} />
             {!isUnconfirmed && <Button label={t('messages.change')} onClick={onChange} />}
-            <Button label={t('messages.throwAway')} variant="ghost" onClick={onRemove} />
+            <ConfirmButton
+              label={t('messages.throwAway')}
+              question={t(isUnconfirmed ? 'messages.throwAwayUnconfirmed' : 'messages.throwAwayQuestion')}
+              onConfirm={() => Promise.resolve(onRemove())}
+            />
           </HStack>
         </>
       )}

@@ -58,6 +58,7 @@ export function WebhookDialog({ connection, onSaved, onClose }: Props) {
             {...form.field('address')}
             label={t('integrations.webhook.address')}
             description={t('integrations.webhook.addressHelp')}
+            type="url"
             autoComplete="off"
             hasSpellCheck={false}
           />

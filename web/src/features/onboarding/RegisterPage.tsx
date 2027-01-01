@@ -3,12 +3,14 @@ import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { PublicPage } from '../../shell/PublicPage';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useForm } from '../../shell/useForm';
 import { useRegistrationStatus } from './onboarding';
 
@@ -19,8 +21,15 @@ function AddressForm() {
     required: ['email'],
     submit: ({ email }) => unwrap(api.POST('/api/v1/registration', { body: { email: email.trim(), locale: i18n.language } })),
   });
+  useFocusAfter(form.isPending);
   if (form.isDone) {
-    return <Done text={t('onboarding.mailSent')} />;
+    return (
+      <VStack gap={4} hAlign="stretch">
+        <Done text={t('onboarding.mailSent')} />
+        <Text>{form.values.email.trim()}</Text>
+        <Button label={t('signIn.change')} variant="ghost" onClick={form.reset} />
+      </VStack>
+    );
   }
 
   return (

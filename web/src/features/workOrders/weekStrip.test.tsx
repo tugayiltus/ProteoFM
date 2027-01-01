@@ -47,7 +47,11 @@ test('the week starts on the day that the person has chosen', async () => {
   expect(new URLSearchParams(server.asked(WEEK).at(-1)).get('from')).toBe('2027-01-03');
 });
 
-test('without the week the list still works', async () => {
-  await openApp('/work-orders', work({ [WEEK]: () => problem(500, 'server.error') }));
+test('the week is read when somebody opens it, and without it the list still works', async () => {
+  const server = work({ [WEEK]: () => problem(500, 'server.error') });
+  const { user } = await openApp('/work-orders', server);
+  expect(server.asked(WEEK)).toEqual([]);
+  await user.click(await screen.findByRole('button', { name: 'The week' }));
+  await waitFor(() => expect(server.asked(WEEK).length).toBeGreaterThan(0));
   await rowOf(PUMP_CHECK.title);
 });

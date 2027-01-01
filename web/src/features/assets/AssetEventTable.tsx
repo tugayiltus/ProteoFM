@@ -1,7 +1,8 @@
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { RecordTable } from '../../shell/RecordTable';
 import { useDates } from '../../shell/useDates';
 import { useMoney } from '../purchasing/useMoney';
 import type { AssetEventItem } from './assetEvents';
@@ -16,7 +17,7 @@ export function AssetEventTable({ events }: { events: readonly AssetEventItem[] 
   const { day } = useDates();
   const { money } = useMoney();
   return (
-    <Table<AssetEventItem & Record<string, unknown>>
+    <RecordTable<AssetEventItem & Record<string, unknown>>
       aria-label={t('assetLife.events')}
       data={[...events]}
       idKey="id"

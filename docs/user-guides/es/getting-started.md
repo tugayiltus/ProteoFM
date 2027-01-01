@@ -1,6 +1,7 @@
 # Primeros pasos
 
-Esta guía es para quienes usan ProteoFM. Las palabras en negrita son las de la pantalla.
+Esta guía es para quienes usan ProteoFM. Las palabras en negrita son las de la pantalla. Las imágenes muestran datos
+inventados.
 
 ## Iniciar sesión
 
@@ -14,6 +15,8 @@ Esta guía es para quienes usan ProteoFM. Las palabras en negrita son las de la 
 
 Después de cinco contraseñas incorrectas, la cuenta se bloquea durante 15 minutos.
 
+![La página de inicio de sesión con los campos de la organización y del correo electrónico](../images/es/sign-in.webp)
+
 ## Si olvidó la contraseña
 
 1. Elija **¿Olvidó su contraseña?** y escriba su organización y su dirección de correo.
@@ -26,6 +29,8 @@ Si entra con una cuenta de su organización, cambie esa contraseña allí.
 ## Idioma, nombre y zona horaria
 
 Abra **Perfil**, cambie los valores y elija **Guardar**. El nuevo idioma aparece enseguida.
+
+![El perfil con nombre, correo electrónico, idioma y zona horaria](../images/es/profile.webp)
 
 ## Inicio de sesión en dos pasos
 

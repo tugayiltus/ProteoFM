@@ -5,6 +5,7 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { EditDialog } from '../../shell/EditDialog';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useDowntime, type DowntimeItem, type DowntimeValues } from './reliability';
 
@@ -15,7 +16,7 @@ function Values({ values, timeZone }: { values: DowntimeValues; timeZone: string
   const { dateTimeIn } = useDates();
   const { isPlanned, startedAt, endedAt, failureMode, reason, effect, rootCause, work } = values;
   return (
-    <MetadataList>
+    <MetadataList label={HALF_FOR_LABELS}>
       <MetadataListItem label={t('reliability.kind')}>{t(isPlanned ? 'reliability.PlannedStop' : 'reliability.UnplannedStop')}</MetadataListItem>
       <MetadataListItem label={t('fieldWork.startedAt')}>{dateTimeIn(timeZone, startedAt)}</MetadataListItem>
       <MetadataListItem label={t('fieldWork.endedAt')}>{endedAt ? dateTimeIn(timeZone, endedAt) : t('reliability.goingOn')}</MetadataListItem>

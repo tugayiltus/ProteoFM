@@ -23,6 +23,7 @@ test.beforeEach(async ({ page }) => {
 test('on a phone the queue of missing signatures is opened', async ({ page }) => {
   await open(page, '/findings', server());
   await expect(page.getByRole('link', { name: LEAKING.item.title })).toBeVisible();
+  await page.getByRole('button', { name: /^Filters/ }).click();
   await page.getByRole('combobox', { name: 'Queue' }).click();
   await page.getByRole('option', { name: 'Signature missing' }).click();
   await expect(page.getByRole('table', { name: 'Signature missing' })).toContainText(UNSIGNED.procedure.title);
@@ -64,7 +65,7 @@ test('on a phone work for another team is opened', async ({ page }) => {
   await dialog.getByRole('textbox', { name: /^Diagnosis/ }).fill('The shaft is bent.');
   await dialog.getByRole('textbox', { name: /^Reason/ }).fill('The motor cannot turn.');
   await expectUsable(page);
-  await press(page, dialog.getByRole('button', { name: 'Save' }));
+  await press(page, dialog.getByRole('button', { name: 'Open work for another team' }));
   await expect(dialog).toBeHidden();
   expect(api.sent(add)).toEqual([expect.objectContaining({
     title: 'Change the shaft', assignment: { assigneeId: null, teamId: NIGHT.id, departmentId: null }, isRequired: true,

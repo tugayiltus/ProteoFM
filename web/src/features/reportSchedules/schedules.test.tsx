@@ -205,7 +205,7 @@ test('each delivery tells what became of it', async () => {
   await openApp(DELIVERIES, planning());
   const failed = await rowOf(FAILED_RUN.name);
   expect(failed.getByText('Failed')).toBeInTheDocument();
-  expect(failed.getByText('The mail could not be sent. Last error: SmtpProtocolException')).toBeInTheDocument();
+  expect(failed.getByText('The mail server could not be reached. Try again later.')).toBeInTheDocument();
   expect(failed.getByText('Attempts: 5')).toBeInTheDocument();
   expect((await rowOf(HOMELESS_RUN.name)).getByText(/^The recipient has no email address/)).toBeInTheDocument();
   expect((await rowOf(REFUSED_RUN.name)).getByText(/^The recipient could not open this report any more/)).toBeInTheDocument();
@@ -228,6 +228,7 @@ test('a failed delivery is tried again with its version', async () => {
   await chooseAction(user, FAILED_RUN.name, 'Try again');
   await waitFor(() => expect(server.sent(retry)).toEqual([{ version: FAILED_RUN.version }]));
   await waitFor(() => expect(server.asked(`GET ${RUNS}`)).toHaveLength(2));
+  expect(await screen.findByText('The delivery is tried again. The list shows what becomes of it.')).toBeVisible();
   expect(alertText()).toBe('');
 });
 
@@ -241,4 +242,16 @@ test('cancelling a sent delivery says that the link stops, and tells when it is 
   await user.click(question.getByRole('button', { name: 'Cancel delivery' }));
   await waitFor(() => expect(server.sent(cancel)).toEqual([{ version: SENT_RUN.version }]));
   await expectAlert('This is not possible any more, because the delivery has a result.');
+});
+
+test('a last day that cannot be read stops the plan', async () => {
+  const server = planning({ [CREATE]: () => WEEKLY_WORK });
+  const app = await openApp(PLANS, server);
+  const dialog = await plan(app);
+  const day = dialog.getByLabelText<HTMLInputElement>(/^Runs until/);
+  await app.user.type(day, 'sometime', { initialSelectionStart: 0, initialSelectionEnd: day.value.length });
+  await app.user.tab();
+  await save(app, dialog);
+  await waitFor(() => expect(day).toBeInvalid());
+  expect(server.sent(CREATE)).toEqual([]);
 });

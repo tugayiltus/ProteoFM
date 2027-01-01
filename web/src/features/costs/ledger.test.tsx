@@ -115,7 +115,7 @@ test('state, site and work order stand in the address', async () => {
 
 test('an empty list says so', async () => {
   await openApp(PAGE, costs(list()));
-  expect(await screen.findByRole('heading', { name: 'No ledger line matches.' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'There is nothing here yet.' })).toBeVisible();
 });
 
 test('without the right to costs the server refuses the page', async () => {
@@ -127,4 +127,7 @@ test('without the right to costs the server refuses the page', async () => {
 test('the costs lead to the ledger lines', async () => {
   await openApp('/costs', costs());
   expect(await screen.findByRole('link', { name: 'Ledger lines' })).toHaveAttribute('href', PAGE);
+  expect(screen.getByRole('link', { name: 'Ledger lines' })).not.toHaveAttribute('aria-current');
+  // The bar also names the page on which the person stands.
+  expect(within(screen.getByRole('navigation', { name: 'Cost pages' })).getByRole('link', { name: 'Costs' })).toHaveAttribute('aria-current');
 });

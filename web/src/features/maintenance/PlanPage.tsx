@@ -4,7 +4,7 @@ import { Link } from '@astryxdesign/core/Link';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,8 @@ import { useParams } from 'react-router';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { sampleName } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
@@ -44,7 +46,7 @@ function Terms({ title, revision }: { title: string; revision: PlanRevision }) {
     <VStack gap={3}>
       <Heading level={3} accessibilityLevel={2}>{title}</Heading>
       <Text>{terms.description}</Text>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('requests.subject')}>{terms.title}</MetadataListItem>
         <MetadataListItem label={t('approvals.workType')}>{typeName(t, workType)}</MetadataListItem>
         <MetadataListItem label={t('categories.category')}>{category.name}</MetadataListItem>
@@ -92,7 +94,7 @@ function Versions({ revisions }: { revisions: PlanRevision[] }) {
   return (
     <VStack gap={3}>
       <Heading level={3} accessibilityLevel={2}>{t('maintenance.versions')}</Heading>
-      <Table<PlanRevision & Record<string, unknown>>
+      <RecordTable<PlanRevision & Record<string, unknown>>
         aria-label={t('maintenance.versions')}
         idKey="number"
         data={revisions}
@@ -128,7 +130,7 @@ function Details({ plan }: { plan: PlanDetails }) {
   return (
     <VStack gap={6}>
       <PlanSteps plan={plan} />
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('locations.state')}><PlanBadge state={state} /></MetadataListItem>
         <MetadataListItem label={t('requests.asset')}><Link href={assetAddress(asset.id)}>{sampleName(t, asset)}</Link></MetadataListItem>
         <MetadataListItem label={t('maintenance.next')}>{nextDueAt && timeZone ? dateTimeIn(timeZone, nextDueAt) : '–'}</MetadataListItem>

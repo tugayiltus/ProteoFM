@@ -1,5 +1,4 @@
 import { Selector } from '@astryxdesign/core/Selector';
-import { TextInput } from '@astryxdesign/core/TextInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowed, isAllowedSomewhere } from '../../api/session';
@@ -9,6 +8,7 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { DayInput } from '../assets/DayInput';
 import { oneOf } from '../assets/assets';
 import { PeoplePicker, type PersonItem } from '../members/PeoplePicker';
+import { CurrencyField } from '../parts/CurrencyField';
 import { NumberField } from '../parts/StockFields';
 import { useNumbers } from '../parts/useNumbers';
 import { SiteSelector } from '../purchasing/SiteSelector';
@@ -86,7 +86,7 @@ export function NewRateDialog({ onClose }: { onClose: () => void }) {
       )}
       {owner === 'skill' && <SkillSelector field={form.field('skillId')} />}
       <NumberField label={t('rates.hourlyRate')} field={form.field('hourlyRate')} numbers={numbers} />
-      <TextInput {...form.field('currency')} label={t('parts.currency')} description={t('parts.currencyHelp')} />
+      <CurrencyField field={form.field('currency')} />
       <DayInput
         label={t('rates.startsOn')}
         description={t('rates.startsOnHelp')}

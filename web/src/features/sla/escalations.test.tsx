@@ -35,7 +35,7 @@ async function openNew(user: UserEvent) {
   await user.click(await screen.findByRole('button', { name: 'Add rules' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Add rules' }));
   return {
-    percent: (level: number) => dialog.getByRole('textbox', { name: new RegExp(`^Level ${level}: percent of the time`) }),
+    percent: (level: number) => dialog.getByRole('spinbutton', { name: new RegExp(`^Level ${level}: percent of the time`) }),
     recipient: (name: string) => dialog.getByRole('checkbox', { name }),
     save: () => user.click(dialog.getByRole('button', { name: 'Save' })),
   };
@@ -84,7 +84,7 @@ test('wrong levels are told before anything is sent, then the rules are added', 
   await app.user.click(form.recipient('Level 3: Planner'));
   await form.save();
   await waitFor(() => expect(form.percent(2)).toBeInvalid());
-  expect(form.percent(2)).toHaveAccessibleDescription('Fill in this field.');
+  expect(form.percent(2)).toHaveAccessibleDescription(/^Fill in this field\./);
   expect(api.sent(add)).toEqual([]);
 
   await app.user.type(form.percent(2), '100');
@@ -199,7 +199,7 @@ test('a target stays when only a percentage changes', async () => {
   const { user } = await openApp(PAGE, api);
   await choose(user, SITE.name, 'Edit');
   const dialog = within(await screen.findByRole('dialog', { name: `Edit rules for ${SITE.name}` }));
-  const percent = dialog.getByRole('textbox', { name: /^Level 1: percent of the time/ });
+  const percent = dialog.getByRole('spinbutton', { name: /^Level 1: percent of the time/ });
   await user.clear(percent);
   await user.type(percent, '120');
   await user.click(dialog.getByRole('button', { name: 'Save' }));

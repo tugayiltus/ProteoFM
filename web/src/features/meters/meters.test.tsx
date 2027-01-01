@@ -160,7 +160,7 @@ test('a reading that is sent again after a lost connection keeps its key, so it 
   await save(app);
   await waitFor(() => expect(server.sent(route)).toHaveLength(1));
   isOnline = true;
-  await waitFor(() => expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save' })).toBeEnabled());
+  await waitFor(() => expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save' })).not.toHaveAttribute('aria-disabled', 'true'));
   await save(app);
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
@@ -232,7 +232,7 @@ test('a reset can be corrected, and two lines with the same value have different
   const server = meters({ [`GET ${ONE}/history`]: () => ({ items: lines, total: lines.length }), [route]: () => CYCLES });
   const app = await openApp(pageOf(CYCLES), server);
 
-  const names = (await screen.findAllByRole('button', { name: /^Correct 0 cycles, read / })).map((button) => button.textContent);
+  const names = (await screen.findAllByRole('button', { name: /^Correct 0 cycles, read / })).map((button) => button.getAttribute('aria-label'));
   expect(new Set(names).size).toBe(2);
   await press(app, /^Correct 0 cycles, read .*21/);
   await app.user.type(screen.getByRole('spinbutton', { name: /^Right value/ }), '5');
@@ -351,6 +351,7 @@ test('an edited meter keeps the time that nobody changed, and a conflict can be 
   }]));
 
   await press(app, 'Load the current version');
+  await app.user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Load the current version' }));
   await waitFor(() => expect(screen.getByRole('spinbutton', { name: /^Time between readings/ })).toHaveValue('30'));
 });
 
@@ -373,6 +374,13 @@ test('a meter out of use shows its history but takes no reading', async () => {
 
 test('a list that cannot be read says why', async () => {
   await openApp('/meters', meters({ [`GET ${METERS}`]: () => problem(403, 'auth.forbidden') }));
+
+  await expectAlert('You are not allowed to do this.');
+});
+
+test('the list stays and says why when its filter cannot be read', async () => {
+  await openApp('/meters', meters({ [`GET ${ORG}/locations/tree`]: () => problem(403, 'auth.forbidden') }));
+  await rowOf(CYCLES.meter.name);
 
   await expectAlert('You are not allowed to do this.');
 });

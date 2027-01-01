@@ -4,6 +4,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useVendorOverview } from './vendors';
 
 const BEST_SCORE = 5;
@@ -21,7 +22,7 @@ export function VendorFigures({ id }: { id: string }) {
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('vendors.openJobs')}>{data.openJobs}</MetadataListItem>
           <MetadataListItem label={t('vendors.completedJobs')}>{data.completedJobs}</MetadataListItem>
           <MetadataListItem label={t('vendors.firstAnswer')}>{share(data.response)}</MetadataListItem>

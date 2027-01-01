@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { BOOSTER, itemOf } from '../test/assets';
 import { STEPS } from '../test/files';
+import { NO_FIGURES } from '../test/overview';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
 import { open, server } from './app';
 
@@ -28,6 +29,8 @@ test('an answer of the earlier organization never shows after a switch', async (
     [`GET ${south}/assets`]: () => ({ items: [LIFT], total: 1 }),
     [`GET ${south}/asset-categories`]: () => ({ items: [], total: 0 }),
     [`GET ${south}/locations/tree`]: () => [],
+    [`GET ${south}/work-orders/summary`]: () => NO_FIGURES,
+    [`GET ${south}/work-orders`]: () => ({ items: [], total: 0 }),
   });
   const answer = api.handle;
   api.handle = async (input, init) => {
@@ -43,10 +46,12 @@ test('an answer of the earlier organization never shows after a switch', async (
   const main = page.getByRole('main');
   await main.getByRole('link', { name: 'Assets', exact: true }).click();
   await expect(page).toHaveURL('/assets');
-  await page.getByRole('link', { name: 'Organizations' }).first().click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Menu', exact: true }).click();
+  await main.getByRole('link', { name: 'Organizations' }).click();
   await page.getByRole('button', { name: /South Clinic/ }).click();
   await expect(page).toHaveURL('/');
-  await page.getByRole('link', { name: 'Assets', exact: true }).first().click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Menu', exact: true }).click();
+  await main.getByRole('link', { name: 'Assets', exact: true }).click();
   await expect(page.getByText('Bed lift')).toBeVisible();
 
   release();

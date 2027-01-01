@@ -5,13 +5,15 @@ import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
-import { TextInput } from '@astryxdesign/core/TextInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useForm } from '../../shell/useForm';
+import { CurrencyField } from '../parts/CurrencyField';
 import { NumberField } from '../parts/StockFields';
 import { useNumbers } from '../parts/useNumbers';
 import { useMoney } from '../purchasing/useMoney';
@@ -34,7 +36,7 @@ function Scenario({ scenario: { currency, today, netValue, steps, renewal } }: {
     <VStack gap={4}>
       <Text weight="semibold">{t('depreciation.today', { day: day(today), amount: money(netValue, currency) })}</Text>
       {renewal && (
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('depreciation.valueThen', { day: day(renewal.renewsOn) })}>{money(renewal.netValue, currency)}</MetadataListItem>
           <MetadataListItem label={t('depreciation.monthlyNow')}>
             {renewal.monthlyCostUntilThen === null ? t('depreciation.noFullMonth') : money(renewal.monthlyCostUntilThen, currency)}
@@ -94,14 +96,17 @@ export function DepreciationForm({ asset }: { asset: AssetDetails }) {
       }, 'invalid');
     },
   });
+  // Nothing is stored here, so numbers with their answer on the page are no unsaved work.
+  const isAnswered = answer?.asked === JSON.stringify(form.values);
   return (
     <SettingsGroup title={t('depreciation.title')} help={t('depreciation.help')}>
       <Banner status="info" title={t('depreciation.onlyPlan')} description={t('depreciation.onlyPlanHelp')} />
       <ProblemBanner error={form.error} />
       <form {...form.formProps}>
+        <UnsavedChanges isUnsaved={form.isUnsaved && !isAnswered} />
         <VStack gap={4}>
           <NumberField label={t('depreciation.cost')} field={form.field('cost')} numbers={numbers} />
-          <TextInput {...form.field('currency')} label={t('parts.currency')} description={t('parts.currencyHelp')} />
+          <CurrencyField field={form.field('currency')} />
           <NumberField label={t('depreciation.residual')} description={t('depreciation.residualHelp')} field={form.field('residual')} numbers={numbers} />
           <NumberField
             label={t('depreciation.months')}
@@ -131,7 +136,7 @@ export function DepreciationForm({ asset }: { asset: AssetDetails }) {
           <HStack><Button type="submit" label={t('depreciation.calculate')} isLoading={form.isPending} /></HStack>
         </VStack>
       </form>
-      {answer?.asked === JSON.stringify(form.values) && <Scenario scenario={answer.scenario} />}
+      {isAnswered && <Scenario scenario={answer.scenario} />}
     </SettingsGroup>
   );
 }

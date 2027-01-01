@@ -2,6 +2,7 @@ import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Switch } from '@astryxdesign/core/Switch';
 import { useTranslation } from 'react-i18next';
+import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
@@ -30,6 +31,7 @@ export default function PreferencesPage() {
   return (
     <Page title={t('preferences.title')}>
       <ProblemBanner error={error ?? save.error} />
+      {save.isSuccess && <Done text={t('common.saved')} />}
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
         <VStack gap={6}>

@@ -1,5 +1,9 @@
 {
   "common": {
+    "filters": "Filtros",
+    "filtersSet": "Filtros ({{number}})",
+    "activated": "Activación realizada: {{name}}",
+    "deactivated": "Desactivación realizada: {{name}}",
     "save": "Guardar",
     "cancel": "Cancelar",
     "close": "Cerrar",
@@ -19,7 +23,15 @@
     "choose": "Elegir",
     "open": "Abrir",
     "join": "Unirse",
-    "disconnect": "Desconectar"
+    "disconnect": "Desconectar",
+    "copy": "Copiar",
+    "copied": "Copiado.",
+    "notCopied": "El navegador no permitió la copia. Seleccione el texto y cópielo a mano.",
+    "actionFor": "{{action}}: {{name}}",
+    "noChanges": "Todavía no hay cambios.",
+    "toStart": "Ir a la página de inicio",
+    "nothingToChoose": "Aún no hay nada que elegir aquí.",
+    "nothingYet": "Aún no hay nada aquí."
   },
   "language": {
     "label": "Idioma",
@@ -267,7 +279,12 @@
     "manuals": "Manuales",
     "risks": "Riesgos",
     "intervals": "Propuestas de intervalo",
-    "analyses": "Análisis de fallos"
+    "analyses": "Análisis de fallos",
+    "work": "Solicitudes y trabajo",
+    "upkeep": "Activos y mantenimiento",
+    "safety": "Seguridad y vigilancia",
+    "supply": "Existencias, compras y costes",
+    "evaluation": "Cifras e informes"
   },
   "home": {
     "title": "Resumen",
@@ -277,7 +294,14 @@
     "profileHint": "Ajuste su nombre, idioma y zona horaria.",
     "securityHint": "Cambie su contraseña y active el acceso en dos pasos.",
     "authenticationHint": "Conecte la organización con su propio directorio o proveedor de identidad.",
-    "organizationHint": "Defina el nombre, el logotipo, el idioma y la zona horaria de la organización."
+    "organizationHint": "Defina el nombre, el logotipo, el idioma y la zona horaria de la organización.",
+    "nothingUrgent": "No hay nada en curso, atrasado ni con vencimiento hoy.",
+    "tasks": "Lo que puede hacer",
+    "newRequestHint": "Comunique una avería o pida un servicio.",
+    "requestsHint": "Vea cómo van sus solicitudes.",
+    "myJobsHint": "El trabajo que tiene asignado.",
+    "approvalsHint": "Las solicitudes que esperan una decisión.",
+    "notificationsHint": "Lo que ha cambiado desde su última visita."
   },
   "menu": {
     "title": "Menú"
@@ -323,7 +347,7 @@
     "phoneRemove": "Quitar el número",
     "phoneRemoveQuestion": "El número se borra de su perfil.",
     "view": "Vista de fechas",
-    "viewHelp": "Esto solo cambia lo que usted ve. Los vencimientos siguen igual.",
+    "viewHelp": "Cada elección se guarda al momento. Esto solo cambia lo que usted ve. Los vencimientos siguen igual.",
     "viewSaved": "Su vista se ha guardado.",
     "dateFormat": "Formato de fecha",
     "weekStart": "Primer día de la semana",
@@ -379,7 +403,11 @@
     "disconnect": "Desconectar {{name}}",
     "disconnectConfirm": "Ya no podrá iniciar sesión con {{name}}. Las sesiones iniciadas así terminan.",
     "connect": "Conectar {{name}}",
-    "connected": "El acceso está conectado."
+    "connected": "El acceso está conectado.",
+    "mfaStopped": "El acceso en dos pasos se ha desactivado.",
+    "copyKey": "Copiar la clave",
+    "copyCodes": "Copiar los códigos",
+    "saveCodes": "Guardar los códigos en un archivo"
   },
   "forgot": {
     "title": "Restablecer la contraseña",
@@ -447,6 +475,7 @@
     "secretNew": "Escriba de nuevo el secreto tras cambiar la dirección.",
     "testTitle": "Prueba",
     "testHelp": "La prueba comprueba la dirección, el certificado y el secreto.",
+    "testAfterSave": "Guarde primero los cambios de arriba. La prueba usa los ajustes guardados.",
     "sampleLogin": "Nombre de usuario para una vista previa",
     "sampleLoginHelp": "Muestra los datos que el directorio devuelve para esta persona.",
     "test": "Ejecutar la prueba",
@@ -498,7 +527,10 @@
     "addressesHelp": "Introduzca estas direcciones en la configuración del proveedor.",
     "returnAddress": "Dirección de retorno tras iniciar sesión",
     "leaveAddress": "Dirección de retorno tras cerrar sesión",
-    "endAddress": "Dirección para finalizar sesiones (back-channel logout)"
+    "endAddress": "Dirección para finalizar sesiones (back-channel logout)",
+    "approved": "{{name}} ya tiene la conexión.",
+    "rejected": "La solicitud de {{name}} se ha rechazado.",
+    "rejectQuestion": "{{name}} no se conecta con ningún miembro y la solicitud sale de esta lista."
   },
   "providerTest": {
     "authority_missing": "El directorio no indica qué directorio es.",
@@ -644,7 +676,9 @@
     "ownRolesFor": "Roles propios de {{name}}",
     "ownRolesHelp": "Un rol propio se suma a los demás roles. Solo da lo que usted mismo tiene en el mismo lugar.",
     "ownRolesNone": "Esta organización aún no tiene roles propios.",
-    "wholeOrganization": "Toda la organización"
+    "wholeOrganization": "Toda la organización",
+    "closed": "{{name}} ya no puede abrir esta organización.",
+    "opened": "{{name}} puede volver a abrir esta organización."
   },
   "departments": {
     "title": "Departamentos",
@@ -771,7 +805,8 @@
     "revokeByPhoneQuestion": "Todos los enlaces enviados para {{phone}} dejan de funcionar de inmediato.",
     "phoneIntro": "Escriba el correo electrónico para su cuenta. Le enviamos un enlace para continuar.",
     "phoneSent": "Si esta dirección se puede usar, un correo con un enlace está en camino. Si no llega nada, abra de nuevo el enlace del SMS después de un minuto.",
-    "phoneLinkMissing": "Este enlace está incompleto. Abra de nuevo el enlace del SMS."
+    "phoneLinkMissing": "Este enlace está incompleto. Abra de nuevo el enlace del SMS.",
+    "revoked": "La invitación se ha retirado."
   },
   "join": {
     "title": "Solicitudes de ingreso",
@@ -826,7 +861,9 @@
     "knownIntro": "Su correo electrónico está confirmado. Ya puede enviar su solicitud.",
     "Withdrawn": "Retirada",
     "mailLimit": "Los enlaces no envían correos por ahora, porque una organización nueva solo puede escribir a pocas direcciones en sus primeros días. Retire un enlace que usen desconocidos.",
-    "phoneHelp": "Puede dejarlo vacío. Quien decide ve el número con su solicitud."
+    "phoneHelp": "Puede dejarlo vacío. Quien decide ve el número con su solicitud.",
+    "linkRevoked": "El enlace ya no es válido.",
+    "copyAddress": "Copiar la dirección"
   },
   "guests": {
     "title": "Enviar una solicitud",
@@ -862,7 +899,8 @@
     "days_other": "{{count}} días",
     "labelHelp": "Imprima el código QR y colóquelo en el lugar. Sus solicitudes pasan por la aprobación como todas las demás.",
     "actions": "Acciones para el enlace a {{place}}",
-    "revokeQuestion": "El enlace y su código QR dejan de funcionar enseguida. Las solicitudes ya enviadas siguen, y sus invitados todavía pueden ver el estado."
+    "revokeQuestion": "El enlace y su código QR dejan de funcionar enseguida. Las solicitudes ya enviadas siguen, y sus invitados todavía pueden ver el estado.",
+    "anotherQuestion": "Esta dirección solo se muestra aquí. Sin ella no puede ver el estado de su solicitud. ¿Continuar sin guardarla?"
   },
   "onboarding": {
     "registerTitle": "Abrir una organización",
@@ -915,7 +953,16 @@
   "unsaved": {
     "title": "¿Salir sin guardar?",
     "text": "Se perderán los cambios de esta página.",
-    "leave": "Salir"
+    "leave": "Salir",
+    "closeTitle": "¿Cerrar sin guardar?",
+    "closeText": "Lo que ha introducido aquí no está guardado.",
+    "close": "Cerrar sin guardar",
+    "reloadTitle": "¿Cargar la versión actual?",
+    "reloadText": "La ventana se cierra y lo que ha introducido aquí no se guarda. Copie antes lo que todavía necesite.",
+    "reload": "Cerrar y cargar",
+    "keepEditing": "Seguir editando",
+    "reloadPageText": "Lo que ha introducido aquí se reemplaza. Copie antes lo que todavía necesite.",
+    "reloadPage": "Reemplazar y cargar"
   },
   "error": {
     "pageTitle": "Algo ha salido mal",
@@ -1507,7 +1554,8 @@
     "statusReason": "Motivo",
     "compliance": "Conformidad",
     "measurements": "Mediciones",
-    "life": "Ciclo de vida"
+    "life": "Ciclo de vida",
+    "resetWithSite": "Restablecido porque ha cambiado el sitio: {{fields}}"
   },
   "files": {
     "choose": "Foto o documento",
@@ -1799,7 +1847,8 @@
     "publishQuestion": "Una versión publicada ya no se puede cambiar ni eliminar.",
     "delete": "Eliminar",
     "deleteTitle": "¿Eliminar el borrador de {{name}}?",
-    "deleteQuestion": "El borrador desaparece para siempre. Las versiones publicadas se quedan."
+    "deleteQuestion": "El borrador desaparece para siempre. Las versiones publicadas se quedan.",
+    "copyMonday": "Copiar el lunes a los días hasta el viernes"
   },
   "policies": {
     "title": "Plazos objetivo",
@@ -1821,7 +1870,8 @@
     "none": "Todavía no hay plazos.",
     "noneHelp": "El trabajo no tiene fecha límite calculada hasta que se publiquen plazos.",
     "calendarFirst": "Publique primero un horario laboral.",
-    "publishQuestion": "El trabajo nuevo sigue estos plazos desde ahora. El trabajo en curso conserva los suyos. Una versión publicada ya no se puede cambiar ni eliminar."
+    "publishQuestion": "El trabajo nuevo sigue estos plazos desde ahora. El trabajo en curso conserva los suyos. Una versión publicada ya no se puede cambiar ni eliminar.",
+    "durationHelp": "Horas y minutos, por ejemplo 4:30."
   },
   "escalations": {
     "title": "Escalaciones",
@@ -1870,7 +1920,8 @@
     "mode": "Tipo de fallo",
     "search": "Buscar por nombre",
     "none": "Ningún tipo de fallo coincide con estos filtros.",
-    "question": "Nadie podrá elegir más este tipo de fallo. Las paradas registradas lo conservan."
+    "question": "Nadie podrá elegir más este tipo de fallo. Las paradas registradas lo conservan.",
+    "noneYet": "Todavía no hay ningún tipo de fallo. Añada primero uno a la lista de tipos de fallo."
   },
   "priority": {
     "None": "Ninguna",
@@ -1960,7 +2011,8 @@
     "onlyServices": "Todo lo que puede pedir aquí tiene su propio servicio. Vuelva y elija uno.",
     "maybeSent": "Es posible que su primera solicitud haya llegado, aunque no hubo respuesta. Mire antes en sus solicitudes. Si está allí, al enviar de nuevo se crea una segunda.",
     "sendChanged": "Enviar la solicitud cambiada",
-    "alreadySent": "Esta solicitud ya se envió. La encontrará en sus solicitudes."
+    "alreadySent": "Esta solicitud ya se envió. La encontrará en sus solicitudes.",
+    "step": "Paso {{step}} de {{steps}}"
   },
   "approvals": {
     "title": "Aprobaciones",
@@ -2019,7 +2071,13 @@
     "stepReads": "Lo leen las personas que gestionan solicitudes.",
     "ruleTarget": "Si no elige a nadie aquí, el trabajo va al destino de la regla.",
     "rule": "Regla",
-    "ruleOf": "{{name}} (versión {{number}})"
+    "ruleOf": "{{name}} (versión {{number}})",
+    "lapsed": "«{{name}}» ya no espera aquí. Mientras tanto, alguien ha decidido o ha cambiado la solicitud.",
+    "show": "Mostrar",
+    "showOn": "Mostrar {{name}}",
+    "waitsSince_one": "Espera desde hace {{count}} día",
+    "waitsSince_other": "Espera desde hace {{count}} días",
+    "waitsSince_many": "Espera desde hace {{count}} días"
   },
   "workStatus": {
     "PendingApproval": "Pendiente de decisión",
@@ -2069,6 +2127,7 @@
     "create": "Crear la orden de trabajo",
     "fixed": "Esta orden de trabajo ha terminado o pertenece a otra persona, así que no se puede cambiar aquí.",
     "cancel": "Cancelar la orden de trabajo",
+    "keep": "No cancelar",
     "cancelHelp": "La orden de trabajo termina definitivamente. El motivo queda en su página.",
     "enteredBy": "Registrada por",
     "enteredAt": "Registrada",
@@ -2172,17 +2231,29 @@
     "anyCategory": "Cualquier categoría",
     "anyDepartment": "Cualquier departamento",
     "anyAsset": "Cualquier activo",
+    "figures": "El trabajo en cifras",
     "moreFilters": "Más filtros",
+    "moreFiltersSet": "Más filtros ({{number}})",
     "permitStopped": "Trabajo parado porque su permiso ya no es válido",
     "permitsRequired": "Permiso de trabajo exigido",
     "permitsKept": "Permiso de trabajo aún necesario tras el cambio",
     "permitsLifted": "Permiso de trabajo ya no necesario",
-    "postpone": "Aplazar el trabajo"
+    "postpone": "Aplazar el trabajo",
+    "replacesTarget_one": "Elija una persona, un equipo o un departamento. La elección sustituye a la persona, el equipo y el departamento de {{count}} registro.",
+    "replacesTarget_many": "Elija una persona, un equipo o un departamento. La elección sustituye a la persona, el equipo y el departamento de {{count}} registros.",
+    "replacesTarget_other": "Elija una persona, un equipo o un departamento. La elección sustituye a la persona, el equipo y el departamento de {{count}} registros.",
+    "unassign": "Quitar la asignación",
+    "unassignQuestion_one": "Se quitan la persona, el equipo y el departamento de {{count}} registro. El trabajo vuelve a estar abierto y se detiene el tiempo en curso.",
+    "unassignQuestion_many": "Se quitan la persona, el equipo y el departamento de {{count}} registros. El trabajo vuelve a estar abierto y se detienen los tiempos en curso.",
+    "unassignQuestion_other": "Se quitan la persona, el equipo y el departamento de {{count}} registros. El trabajo vuelve a estar abierto y se detienen los tiempos en curso.",
+    "reloadQuestion": "La versión actual sustituye lo que ha introducido en esta página.",
+    "teamOrDepartment": "El trabajo espera en un equipo o en un departamento. Al elegir uno se borra el otro."
   },
   "fieldWork": {
     "title": "Mis trabajos",
     "none": "No tiene asignado ningún trabajo pendiente.",
     "all": "Todos mis trabajos",
+    "other": "Otros trabajos",
     "due": "Vence {{date}}",
     "overdue": "Atrasado desde {{date}}",
     "open": "Hacer este trabajo",
@@ -2383,7 +2454,10 @@
       "WorkPermitSubmitted": "Un permiso de trabajo espera su decisión",
       "WorkPermitDecided": "Se ha decidido sobre su permiso de trabajo",
       "WorkPermitEnded": "Un permiso de trabajo ya no es válido, por lo que el trabajo debe detenerse"
-    }
+    },
+    "allRead": "Todas las notificaciones están marcadas como leídas.",
+    "noneUnread": "No tiene notificaciones sin leer.",
+    "linkAt": "{{what}}, {{time}}"
   },
   "preferences": {
     "title": "Ajustes de notificaciones",
@@ -2714,6 +2788,10 @@
     "zoneFirst": "Elija primero la zona.",
     "zone": "Zona",
     "zoneHelp": "Una ronda se queda en esta zona.",
+    "outsideZone": "Fuera de la zona. Elija otro lugar o quite este.",
+    "outsideCount_one": "{{count}} lugar está fuera de esta zona. Cámbielo antes de guardar.",
+    "outsideCount_many": "{{count}} lugares están fuera de esta zona. Cámbielos antes de guardar.",
+    "outsideCount_other": "{{count}} lugares están fuera de esta zona. Cámbielos antes de guardar.",
     "shift": "Turno",
     "shiftHelp": "Por ejemplo, el turno de mañana. El informe cuenta por turno.",
     "supplies": "Productos y equipos",
@@ -2860,7 +2938,10 @@
       "week": "Semana",
       "month": "Mes",
       "list": "Lista"
-    }
+    },
+    "publishQuestion": "A partir de ahora, este plan crea órdenes de trabajo en sus fechas.",
+    "publishChangeQuestion": "El cambio sustituye a la versión actual. Las próximas órdenes de trabajo lo siguen.",
+    "resumeQuestion": "Este plan vuelve a crear órdenes de trabajo en sus fechas."
   },
   "meters": {
     "new": "Nuevo medidor",
@@ -3230,6 +3311,8 @@
     "dayBefore": "Víspera de un fallo frente a días normales"
   },
   "workforce": {
+    "absenceAdded": "La ausencia está registrada.",
+    "qualificationAdded": "La cualificación está registrada.",
     "title": "Personal",
     "sections": "Secciones del personal",
     "people": "Personas",
@@ -3421,6 +3504,7 @@
     }
   },
   "schedule": {
+    "choiceOfPage": "La selección vale para esta página de la lista.",
     "title": "Plan de trabajo",
     "noSite": "No planifica el trabajo de ningún sitio.",
     "pool": "Trabajo abierto",
@@ -3435,7 +3519,6 @@
     "needs": "Necesita",
     "due": "Vence {{time}}",
     "noEstimate": "Sin estimación",
-    "minutes": "{{minutes}} min",
     "nobody": "Nadie",
     "nobodyFits_one": "{{count}} trabajo sigue sin persona.",
     "nobodyFits_many": "{{count}} trabajos siguen sin persona.",
@@ -3450,9 +3533,9 @@
     "noProposal": "Nadie es adecuado para este trabajo.",
     "searching": "Buscando personas",
     "assign": "Asignar ({{count}})",
-    "startLength": "{{time}}, {{minutes}} min",
+    "startLength": "{{time}}, {{length}}",
     "skillsFit": "Tiene las habilidades: {{skills}}",
-    "nextTwoWeeks": "{{minutes}} min reservados en los próximos 14 días",
+    "nextTwoWeeks": "Tiempo reservado en los próximos 14 días: {{time}}",
     "by": "Columnas",
     "groups": {
       "person": "Por persona",
@@ -3477,14 +3560,14 @@
     "away": "De ausencia del {{from}} al {{to}}",
     "goesOn": "{{work}} sigue",
     "otherWork": "Otro trabajo",
-    "automatic": "Asignado automáticamente",
+    "automatic": "Automático",
     "noShift": "Sin turno",
-    "load": "{{booked}} de {{minutes}} min reservados",
-    "left": "{{minutes}} min libres",
-    "over": "{{minutes}} min de más",
+    "load": "Tiempo reservado: {{booked}} de {{whole}}",
+    "left": "Tiempo libre: {{time}}",
+    "over": "{{time}} de más",
     "shiftOn": "{{shift}}, {{day}}",
-    "before": "Antes: {{booked}} de {{minutes}} min",
-    "after": "Después: {{booked}} de {{minutes}} min",
+    "before": "Antes: {{booked}} de {{whole}}",
+    "after": "Después: {{booked}} de {{whole}}",
     "loadChange": "Carga antes y después",
     "source": "Turno actual",
     "target": "Turno nuevo",
@@ -3783,7 +3866,8 @@
     "lostSince": "Pérdida detectada",
     "backSince": "Recuperada desde",
     "stillLost": "Sigue perdida",
-    "endedUnused": "El canal quedó fuera de uso el {{time}}"
+    "endedUnused": "El canal quedó fuera de uso el {{time}}",
+    "target": "Medidor o medición"
   },
   "series": {
     "title": "Evolución de los valores",
@@ -4164,7 +4248,8 @@
       "title": "Tiene cambios que no se guardaron",
       "text": "Se guardaron en esta pestaña del navegador la última vez que estuvo en el editor.",
       "restore": "Recuperar los cambios",
-      "discard": "Descartar los cambios"
+      "discard": "Descartar los cambios",
+      "question": "Se pierden los cambios de su visita anterior. El borrador guardado se conserva."
     },
     "removal": {
       "title": "¿Quitar «{{name}}»?",
@@ -4524,7 +4609,10 @@
     "previewHelp": "Este es el borrador guardado como lo vería la persona elegida. No se envía ni se guarda nada.",
     "isOffered": "Con esta elección el portal ofrece el servicio.",
     "isNotOffered": "Con esta elección el portal no ofrece el servicio.",
-    "check": "Comprobar las respuestas"
+    "check": "Comprobar las respuestas",
+    "limits": "De {{least}} a {{most}}.",
+    "noFacilities": "No hay ningún lugar donde probarlo",
+    "noFacilitiesHelp": "Cree primero un sitio. Después verá aquí lo que recibe una persona allí."
   },
   "trial": {
     "title": "Prueba gratuita",
@@ -4852,6 +4940,10 @@
       "failed": "No guardado. Falló la conexión.",
       "again": "Guardar otra vez",
       "giveUp": "Descartar mi respuesta",
+      "giveUpQuestion": "«{{answer}}» no está guardado y se perderá.",
+      "giveUpAll_one": "Se perderá {{count}} respuesta que no está guardada.",
+      "giveUpAll_many": "Se perderán {{count}} respuestas que no están guardadas.",
+      "giveUpAll_other": "Se perderán {{count}} respuestas que no están guardadas.",
       "notSaved_one": "{{count}} respuesta no está guardada",
       "notSaved_many": "{{count}} respuestas no están guardadas",
       "notSaved_other": "{{count}} respuestas no están guardadas",
@@ -4877,6 +4969,8 @@
       "saveNote": "Guardar la nota",
       "draw": "Dibujar en la foto",
       "saveMarks": "Guardar la foto con las marcas",
+      "discardMarks": "Descartar las marcas",
+      "discardMarksQuestion": "Las marcas que ha dibujado se pierden. La foto se conserva.",
       "withMarks": "Con marcas. El original se conserva.",
       "added": "Añadido por {{name}}, {{time}}",
       "removeQuestion": "El archivo ya no cuenta para esta inspección. Una firma bajo las respuestas termina.",
@@ -4888,6 +4982,7 @@
       "roleHelp": "Por ejemplo técnico o jefe de turno",
       "sign": "Firmar",
       "saveFirst": "Puede firmar cuando todas las respuestas estén guardadas.",
+      "completeFirst": "Para firmar falta todavía la firma o su función.",
       "answersChanged": "Una respuesta cambió mientras tanto. Revise las respuestas y firme otra vez.",
       "current": "Válida para las respuestas actuales",
       "outdated": "Ya no es válida, porque cambió una respuesta",
@@ -4906,7 +5001,10 @@
       "first": "Complete primero estas preguntas.",
       "saveFirst": "Puede entregarla cuando todo esté guardado.",
       "send": "Entregar la inspección",
-      "question": "Después las respuestas ya no pueden cambiar."
+      "question": "Después las respuestas ya no pueden cambiar.",
+      "left_one": "{{count}} pregunta abierta",
+      "left_many": "{{count}} preguntas abiertas",
+      "left_other": "{{count}} preguntas abiertas"
     },
     "ofWork": "Inspección",
     "missing": "El trabajo se entregó sin una inspección completada.",
@@ -4985,6 +5083,8 @@
     "name": "Nombre",
     "siteHelp": "Los lugares, el equipo y las personas dependen del sitio.",
     "siteStays": "El programa conserva su sitio.",
+    "changeSite": "Cambiar el sitio",
+    "changeSiteQuestion": "Lo que ha elegido para el sitio actual, como el equipo y los lugares, se quita del formulario.",
     "isActive": "El programa crea rondas",
     "isActiveHelp": "Sin esto no llega ninguna ronda nueva. Las que existen se quedan.",
     "dates": "Fechas",
@@ -5112,7 +5212,6 @@
     "find": "Buscar por nombre",
     "nothingFound": "Nada tiene este nombre.",
     "groupsHelp": "Puede hacerlo quien pertenezca a uno de estos equipos o departamentos.",
-    "unknownPerson": "Una persona que ya no está activa",
     "unknownGroup": "Desconocido",
     "targetHelp": "El centro se define en la página de la instalación o del activo. Sin centro nadie puede confirmar su ubicación.",
     "radiusHelp": "Un dispositivo suele conocer su ubicación solo con 20 m de margen o más. Cerca del límite el resultado es incierto.",
@@ -5159,6 +5258,7 @@
     "isChanged": "El borrador tiene cambios. La versión {{number}} sigue valiendo para los trabajos nuevos.",
     "published": "Las reglas están publicadas. Valen para los trabajos que se creen desde ahora.",
     "publish": "Publicar las reglas",
+    "publishQuestion": "Las reglas valen para los trabajos que se creen desde ahora. Los trabajos existentes conservan sus reglas. Una versión publicada no se puede cambiar.",
     "removeTitle": "¿Quitar {{name}}?",
     "removeQuestion": "El borrador ya no lo pide. Las versiones publicadas quedan como están.",
     "center": "Centro para las reglas",
@@ -5204,6 +5304,8 @@
     "takePicture": "Hacer la foto",
     "cameraPicture": "Lo que muestra la cámara",
     "sendPictureAgain": "Enviar la foto de nuevo",
+    "newPicture": "Tomar otra foto",
+    "newPictureQuestion": "La foto aún no se ha enviado y se perderá.",
     "device": {
       "camera": {
         "denied": "El navegador no puede usar la cámara. Permítalo en los ajustes del navegador e inténtelo de nuevo. No se ha registrado nada.",
@@ -5222,9 +5324,12 @@
     "stopRecording": "Detener y enviar la grabación",
     "recording": "El micrófono está grabando. Se detiene después de {{minutes}} minutos.",
     "sendSoundAgain": "Enviar la grabación de nuevo",
+    "newRecording": "Grabar de nuevo",
+    "newRecordingQuestion": "La grabación aún no se ha enviado y se perderá.",
     "soundFile": "Añadir un archivo de sonido",
     "soundFileHelp": "MP3, M4A, OGG o WAV",
     "takeSignature": "Obtener la firma",
+    "signFirst": "Primero dibuje la firma o escriba el nombre.",
     "signedText": "He comunicado este problema y he visto el trabajo terminado: {{number}}, {{title}}",
     "enterMeasurement": "Introducir la medición",
     "unitShown": "Unidad del instrumento",
@@ -5871,7 +5976,6 @@
     "leadTime": "Plazo de entrega",
     "unitCost": "Coste unitario",
     "currency": "Moneda",
-    "currencyHelp": "Tres letras, por ejemplo EUR.",
     "levels": "Niveles de existencias",
     "levelsHelp": "Valen para cada almacén.",
     "minimumStock": "Mínimo",
@@ -6119,7 +6223,12 @@
     "record": "Grabar sonido",
     "listen": "Escuchar {{name}}",
     "stopListening": "Detener {{name}}",
-    "cannotPlay": "El sonido no ha empezado. Inténtelo de nuevo o use otro navegador."
+    "cannotPlay": "El sonido no ha empezado. Inténtelo de nuevo o use otro navegador.",
+    "clearSearch": "Borrar la búsqueda",
+    "fileLoading": "Todavía se está añadiendo un archivo. Después podrá enviar el mensaje.",
+    "recordingWaits": "Su grabación todavía no forma parte del mensaje. Añádala o deséchela antes de enviarlo.",
+    "throwAwayQuestion": "El mensaje y sus archivos se perderán. ¿Quitarlo?",
+    "throwAwayUnconfirmed": "Puede que el mensaje haya llegado de todos modos. ¿Quitarlo de esta página?"
   },
   "workColumn": {
     "New": "Nuevo",
@@ -6591,6 +6700,9 @@
     "wholePacks": "Pida paquetes completos de {{size}}.",
     "offerChoice": "{{code}} · {{price}} por {{size}} · hasta el {{day}}",
     "ownPrice": "Un precio que introduzco",
+    "otherCurrency": "Otra moneda",
+    "otherCurrencyQuestion": "El pedido está en {{before}} y esta oferta en {{after}}. Con esta oferta todo el pedido pasa a {{after}}, también los precios de las demás líneas.",
+    "takeCurrency": "Cambiar la moneda",
     "keptPrice": "El precio de este pedido",
     "forRequest": "Para la solicitud",
     "forRequestHelp": "Un pedido puede asumir una solicitud, para que nadie la compre dos veces.",
@@ -6690,7 +6802,8 @@
     "returnHelp": "La mercancía sale del almacén. Un pedido abierto vuelve a esperarla.",
     "reverse": "Anular la entrega",
     "reverseHelp": "Úselo cuando la entrega se registró por error. Toda la entrega sale de nuevo del almacén.",
-    "nothingToAsk": "No hay nada que solicitar: esta pieza ya no falta en el trabajo o alguien ya la ha solicitado."
+    "nothingToAsk": "No hay nada que solicitar: esta pieza ya no falta en el trabajo o alguien ya la ha solicitado.",
+    "sections": "Páginas de compras"
   },
   "costs": {
     "title": "Costes",
@@ -6720,9 +6833,9 @@
     "partTotal": "Suma sin toda la mano de obra",
     "leftOut": "No incluido",
     "partOnly": "Solo una parte",
-    "uncounted_one": "{{count}} minuto de trabajo aún no tiene tarifa por hora y por eso falta en las sumas.",
-    "uncounted_many": "{{count}} de minutos de trabajo aún no tienen tarifa por hora y por eso faltan en las sumas.",
-    "uncounted_other": "{{count}} minutos de trabajo aún no tienen tarifa por hora y por eso faltan en las sumas.",
+    "uncounted_one": "{{minutes}} minuto de trabajo aún no tiene tarifa por hora y por eso falta en las sumas.",
+    "uncounted_many": "{{minutes}} de minutos de trabajo aún no tienen tarifa por hora y por eso faltan en las sumas.",
+    "uncounted_other": "{{minutes}} minutos de trabajo aún no tienen tarifa por hora y por eso faltan en las sumas.",
     "unpriced_one": "{{count}} movimiento de piezas no tiene precio y por eso falta en las sumas.",
     "unpriced_many": "{{count}} de movimientos de piezas no tienen precio y por eso faltan en las sumas.",
     "unpriced_other": "{{count}} movimientos de piezas no tienen precio y por eso faltan en las sumas.",
@@ -6751,7 +6864,8 @@
     "serviceAmount": "Importe: {{amount}}",
     "anyCurrency": "Todas las monedas",
     "order": "Pedido al que pertenece",
-    "orderHelp": "Lo que llega con un pedido se convierte solo en coste. Si indica aquí un pedido, la entrada se rechaza para que nada cuente dos veces."
+    "orderHelp": "Lo que llega con un pedido se convierte solo en coste. Si indica aquí un pedido, la entrada se rechaza para que nada cuente dos veces.",
+    "sections": "Páginas de costes"
   },
   "rates": {
     "title": "Tarifas por hora",
@@ -6817,8 +6931,8 @@
     "putBack": "Volver a poner en uso",
     "putBackHelp": "Vuelve al lugar donde estaba. Su historial se conserva.",
     "use": "Uso",
-    "useHelp": "Los valores actuales de los contadores de este activo.",
-    "noMeters": "Este activo no tiene contador.",
+    "useHelp": "Los valores actuales de los medidores de este activo.",
+    "noMeters": "Este activo no tiene medidor.",
     "spending": "Gastos",
     "spendingHelp": "Lo que han costado el trabajo, las piezas y los servicios registrados de este activo.",
     "allCosts": "Mostrar todos los costes de este activo"
@@ -6895,7 +7009,7 @@
     "newSerial": "Número de serie correcto",
     "refuse": "Rechazar el traslado",
     "cancel": "Cancelar el traslado",
-    "acceptOne": "Aceptar {{name}} por {{site}}",
+    "acceptOne": "Aceptar por {{site}}: {{name}}",
     "refuseOne": "Rechazar el traslado de {{name}}",
     "cancelOne": "Cancelar el traslado de {{name}}"
   },
@@ -6951,7 +7065,8 @@
         "description": "Qué hay que hacer",
         "descriptionHelp": "Antes van el número y el título del primer trabajo. El lugar, el activo y la categoría no cambian.",
         "priority": "Prioridad del trabajo nuevo",
-        "days": "Días hasta el vencimiento"
+        "days": "Días hasta el vencimiento",
+        "daysUnit": "días"
       },
       "draft": "Borrador",
       "try": "Probar el borrador",
@@ -6993,7 +7108,8 @@
         "work_order_wrong_target": "El equipo, la persona, el lugar o el tipo de trabajo ya no encaja.",
         "work_type_grant_not_allowed": "La persona que publicó la regla no puede ver este tipo de trabajo.",
         "unknown": "El servidor no lo permitió."
-      }
+      },
+      "unreadName": "No se ha podido leer el nombre"
     },
     "roles": {
       "help": "Un rol propio es una parte de los permisos con un nombre suyo. Los roles de la aplicación no cambian. Asigne los roles propios en la página Roles.",
@@ -7066,7 +7182,8 @@
       "change": "Cambiar nombres",
       "changeFor": "Cambiar nombres de {{name}}",
       "editTitle": "Nombres del estado {{name}}",
-      "editHelp": "Un idioma vacío muestra el nombre de la aplicación."
+      "editHelp": "Un idioma vacío muestra el nombre de la aplicación.",
+      "appName": "Nombre de la aplicación"
     }
   },
   "translations": {
@@ -7175,7 +7292,8 @@
       "description": "Descripción",
       "instructions": "Instrucciones",
       "note": "Nota"
-    }
+    },
+    "reloadQuestion": "La versión actual sustituye lo que ha cambiado aquí y no ha guardado."
   },
   "assistance": {
     "title": "Ayuda automática",
@@ -7300,7 +7418,7 @@
       "Machine": "De la máquina",
       "Person": "De una persona"
     },
-    "unsure": "Dudoso, compruébalo",
+    "unsure": "Por comprobar",
     "sure": "Seguridad: {{value}}",
     "proposed": "Propuesto antes: {{value}}",
     "proposedOther": "Antes se propuso otra cosa",
@@ -7412,6 +7530,7 @@
     "filter": "Filtro",
     "noFilter": "Ninguno. Incluye todo lo que usted puede ver.",
     "hiddenChoice": "Elegido, pero usted no puede ver su nombre",
+    "unreadChoice": "Elegido, pero no se pudo leer su nombre",
     "readAt": "Datos del",
     "facts": "Hechos",
     "factsHelp": "El servidor los leyó en los datos. Ninguna máquina ha añadido nada.",
@@ -7450,6 +7569,7 @@
     "possibleHelp": "Una máquina las sacó de los hechos de arriba. Pueden ser falsas. Solo una persona en el lugar puede decir cuál es la causa.",
     "unchecked": "Hecho por una máquina, sin comprobar",
     "again": "Iniciar una nueva explicación",
+    "ready": "La explicación está lista.",
     "editText": "Editar el texto",
     "editTextHelp": "Sus palabras van a la nota. Lo que escribió la máquina se queda en esta página.",
     "noteText": "Texto de la nota",
@@ -7608,6 +7728,7 @@
     "from": "Entrega",
     "to": "Recibe",
     "toHelp": "Personas que atienden incidentes en este sitio. La persona debe aceptar.",
+    "nobody": "Nadie más gestiona incidentes en este centro. El turno no se puede entregar.",
     "note": "Nota",
     "noteHelp": "Los incidentes abiertos pasan solos. No los repita aquí.",
     "incidents": "Incidentes que pasan",
@@ -7646,6 +7767,7 @@
     "clearAt": "Se elimina",
     "leaves": "Registrar salida",
     "leavesNow": "Registrar salida: {{name}}",
+    "leavesQuestion": "La hora actual se registra como fin de la visita. Esto no se puede deshacer.",
     "removeQuestion": "El registro se elimina ahora. No se puede deshacer."
   },
   "patrolReport": {
@@ -7688,11 +7810,13 @@
     "validUntil": "Válido hasta",
     "crew": "Equipo",
     "crewHelp": "Solo estas personas pueden trabajar con este permiso.",
+    "crewGone": "Se quitaron las personas porque cambió el tipo de permiso. Elíjalas de nuevo.",
     "noCrew": "Nadie puede hacer este trabajo.",
     "unqualified": "Falta un documento que exige este permiso, o ha caducado.",
     "extraMeasures": "Medidas adicionales",
     "extraMeasuresHelp": "Lo que este lugar necesita además de las medidas del tipo.",
     "note": "Nota",
+    "signFirst": "Primero dibuje la firma o escriba el nombre.",
     "offline": "Sin conexión. Un permiso se decide en el servidor, así que ahora no se ofrece nada y nada se guarda para enviarlo después.",
     "otherPerson": "Otra persona tiene que dar el siguiente paso. Quien participa en el trabajo no decide sobre su permiso.",
     "approvalText": "He comprobado los riesgos y las medidas, y apruebo el permiso «{{type}}» para {{number}}.",
@@ -7749,6 +7873,7 @@
       "HandBack": "Devolver el lugar",
       "Close": "Cerrar el permiso"
     },
+    "withdrawQuestion": "El permiso se retira y no se puede recuperar. Si el trabajo sigue siendo necesario, hay que pedir un permiso nuevo.",
     "steps": {
       "Edit": "Cambiado",
       "Submit": "Presentado",
@@ -7924,7 +8049,7 @@
     "name": "Nombre de la obligación",
     "sourceHelp": "Por ejemplo, un permiso, un contrato o una norma de la organización.",
     "owner": "Quién es responsable",
-    "ownerHelp": "Elija una persona o un equipo, no ambos.",
+    "ownerHelp": "Elija una persona o un equipo, no ambos. Uno de los dos es necesario.",
     "formHelp": "El formulario que se rellena en cada periodo y el número que se compara con el límite.",
     "noFields": "Este formulario no tiene ningún número con unidad. Elija otro formulario.",
     "periodHelp": "A cada periodo le corresponde un registro. Cuentan los días del sitio.",
@@ -7932,6 +8057,7 @@
     "newLimitHelp": "Introduzca un valor mínimo, un valor máximo o ambos. El límite solo cuenta cuando otra persona lo haya aprobado.",
     "basisHelp": "Indique el papel o la decisión de donde sale el límite.",
     "approveLimit": "Aprobar el límite",
+    "approveLimitQuestion": "{{values}}. Desde ahora, los resultados nuevos se evalúan con este límite. La aprobación no se puede retirar.",
     "refuseLimit": "Rechazar el límite",
     "otherPerson": "Otra persona tiene que aprobar este límite.",
     "newDocument": "Añadir un documento",
@@ -8022,7 +8148,7 @@
     "endedAt": "Fin",
     "running": "En curso",
     "track": "Posiciones",
-    "showTrack": "Mostrar posiciones",
+    "showTrack": "Mostrar",
     "showTrackOf": "Mostrar posiciones: {{time}}",
     "noTrack": "No se conserva ninguna posición",
     "measuredAt": "Medida",
@@ -8127,9 +8253,8 @@
     "works": "Órdenes de trabajo",
     "workNeeds": "necesita {{amount}}",
     "onOrder": "Pedido",
-    "expected": "Entrega prevista",
+    "expected": "Previsto el {{day}}",
     "noDay": "No se conoce el día",
-    "overdue": "Atrasado",
     "late": "{{amount}} con retraso. No cuente con ello."
   },
   "reportCatalogue": {
@@ -8252,7 +8377,7 @@
     "caughtUp": "Sus datos siguen aquí. Si guarda ahora, sustituyen la versión más reciente.",
     "shareWith": "Compartir con todas las personas que tienen este derecho",
     "shareHelp": "Los lectores ven las cifras según sus propios derechos. Solo usted puede cambiar el panel.",
-    "editHelp": "Arrastre una tarjeta a otro lugar o use sus botones. Las tarjetas ya muestran sus cifras y no se guarda nada hasta que usted guarde.",
+    "editHelp": "Arrastre una tarjeta a otro lugar o use su menú. Las tarjetas ya muestran sus cifras y no se guarda nada hasta que usted guarde.",
     "full": "Un panel admite 24 tarjetas. Quite una antes de añadir otra.",
     "addCard": "Añadir una tarjeta",
     "changeCard": "Cambiar la tarjeta",
@@ -8382,7 +8507,11 @@
     },
     "refusedHelp": "El destinatario ya no podía abrir este informe. Inténtelo de nuevo cuando la persona tenga el derecho.",
     "noAddress": "El destinatario no tiene dirección de correo. Inténtelo de nuevo cuando la tenga.",
-    "lastError": "No se pudo enviar el correo. Último error: {{error}}",
+    "mailUnknown": "No se pudo enviar el correo. Un administrador debería revisar la configuración del correo.",
+    "mailUnreachable": "No se pudo contactar con el servidor de correo. Inténtelo de nuevo más tarde.",
+    "mailRefused": "El servidor de correo rechazó el mensaje. Puede que la dirección del destinatario sea incorrecta.",
+    "mailSignIn": "El servidor de correo rechazó el inicio de sesión. Un administrador debería revisar la configuración del correo.",
+    "sentAgain": "Se intenta de nuevo el envío. La lista muestra el resultado.",
     "attempts": "Intentos: {{number}}",
     "nextTry": "Próximo intento: {{time}}",
     "sentAt": "Enviado: {{time}}",
@@ -8926,9 +9055,6 @@
       "key": "Clave",
       "once": "Este texto no vuelve a mostrarse",
       "onceHelp": "Guarde este texto ahora en el sistema externo. Cuando cierre esta ventana, ni esta página ni el servidor podrán mostrarlo de nuevo.",
-      "copy": "Copiar",
-      "copied": "Copiado.",
-      "notCopied": "El navegador no permitió la copia. Seleccione el texto en el campo y cópielo a mano.",
       "done": "He guardado el texto",
       "webhookTitle": "Secreto de los mensajes",
       "webhook": "Secreto"
@@ -9301,10 +9427,10 @@
     "notInForce": "No vigente",
     "state": {
       "inForce": "Vigente",
-      "ending": "Vigente hasta la próxima edición",
+      "ending": "Pronto sustituida",
       "upcoming": "Todavía no vigente",
       "ended": "Terminado",
-      "replaced": "Sustituido por una edición más nueva",
+      "replaced": "Edición sustituida",
       "withdrawn": "Retirado"
     },
     "name": "Título",
@@ -9482,5 +9608,19 @@
     "toProposals": "Propuestas de intervalo de este activo",
     "exists": "Ya existe una prueba piloto con este sensor, estos días y los mismos datos.",
     "see": "Ver las pruebas piloto"
+  },
+  "rowActions": {
+    "takeBack": "Devolver",
+    "reverse": "Anular",
+    "sendAgain": "Enviar de nuevo",
+    "cancel": "Cancelar",
+    "correct": "Corregir",
+    "change": "Cambiar",
+    "assignAgain": "Asignar de nuevo",
+    "look": "Ver",
+    "accept": "Aceptar",
+    "refuse": "Rechazar",
+    "withdraw": "Retirar",
+    "delete": "Eliminar"
   }
 }

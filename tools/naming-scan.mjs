@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { movedPages, movedTrialPages, plannedPages } from '../web/src/oldAddresses.ts';
 
 const ROOT = join(import.meta.dirname, '..');
-const BINARY = new Set(['.png', '.ttf', '.ico', '.woff2']);
+const BINARY = new Set(['.png', '.webp', '.ttf', '.ico', '.woff2']);
 
 /**
  * What may break a rule, and why. `texts` frees only what stands between quotation marks, `values` the values of a JSON file

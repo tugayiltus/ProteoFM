@@ -52,5 +52,5 @@ test('the filters of the numbers do not follow into another section', async () =
 
 test('a part without numbered pieces says so', async () => {
   await openApp(PAGE, history({ [SERIALS]: () => ({ items: [], total: 0 }) }));
-  expect(await screen.findByRole('heading', { name: 'No serial number matches.' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'There is nothing here yet.' })).toBeVisible();
 });

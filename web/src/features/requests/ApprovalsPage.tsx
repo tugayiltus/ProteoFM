@@ -1,7 +1,8 @@
+import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +10,8 @@ import { isAllowedIn } from '../../api/session';
 import { Done } from '../../shell/Done';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { namedOption } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
@@ -22,12 +25,14 @@ import { useAllDepartments } from '../requestCatalog/catalog';
 import { useAllRequestCategories } from '../workCatalog/workCatalog';
 import { DecisionDialog } from './DecisionDialog';
 import { StepDialog } from './StepDialog';
-import { AGES, openStepOf, requesterOf, useApprovals, type ApprovalItem } from './approvals';
+import { AGES, mayActOn, openStepOf, requesterOf, useApprovals, type ApprovalItem } from './approvals';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TITLE_WIDTH = 220;
 const CELL_WIDTH = 140;
-const ACTION_WIDTH = 110;
+const ACTION_WIDTH = 140;
+
+const DAY = 24 * 60 * 60 * 1000;
 
 const [ALL, MINE] = ['all', 'mine'];
 
@@ -65,11 +70,13 @@ export default function ApprovalsPage() {
   const isMine = address.text('show') === MINE;
   const age = oneOf(AGES, address.text('age'));
   const { data, error, dataUpdatedAt, refetch } = useApprovals({ search: useDebounced(address.search), site, category, department, isMine, age, page: address.page });
-  const { data: tree } = useLocationTree();
-  const { data: categories } = useAllRequestCategories();
-  const { data: departments } = useAllDepartments();
+  const { data: tree, error: treeError } = useLocationTree();
+  const { data: categories, error: categoriesError } = useAllRequestCategories();
+  const { data: departments, error: departmentsError } = useAllDepartments();
   const [open, setOpen] = useState<ApprovalItem | null>(null);
   const [decided, setDecided] = useState<string | null>(null);
+  /** The request whose dialog has closed because it does not wait here any more. */
+  const [lapsed, setLapsed] = useState<string | null>(null);
   const step = open && openStepOf(open);
   // The row of a decided request is gone, and its button with it.
   useFocusAfter(open !== null);
@@ -79,17 +86,24 @@ export default function ApprovalsPage() {
       setDecided(open.title);
       setOpen(null);
     },
-    onReload: () => void refetch().then(({ data: found }) => setOpen(found?.items.find(({ id }) => id === open.id) ?? null)),
+    onReload: () => void refetch().then(({ data: found }) => {
+      const present = found?.items.find(({ id }) => id === open.id) ?? null;
+      setLapsed(present ? null : open.title);
+      setOpen(present);
+    }),
     onClose: () => setOpen(null),
   };
   const choose = (item: ApprovalItem) => {
     setDecided(null);
+    setLapsed(null);
     setOpen(item);
   };
   const sites = (tree ?? []).filter(({ id, kind }) => kind === 'Facility' && isAllowedIn(account, 'ManageWorkOrders', id));
   return (
     <Page title={t('approvals.title')}>
       {decided && <Done text={t('approvals.saved', { name: decided })} />}
+      {lapsed && <Banner role="status" status="info" container="card" title={t('approvals.lapsed', { name: lapsed })} />}
+      <ProblemBanner error={treeError ?? categoriesError ?? departmentsError} />
       <ListFrame
         address={address}
         searchLabel={t('approvals.search')}
@@ -142,7 +156,7 @@ export default function ApprovalsPage() {
         error={error}
         data={data}
       >
-        <Table<ApprovalItem & Record<string, unknown>>
+        <RecordTable<ApprovalItem & Record<string, unknown>>
           aria-label={t('approvals.title')}
           idKey="id"
           data={data?.items ?? []}
@@ -173,22 +187,32 @@ export default function ApprovalsPage() {
             },
             {
               key: 'createdAt', header: t('requests.sentAt'), width: proportional(1, { minWidth: CELL_WIDTH }),
-              renderCell: ({ createdAt, ...item }) => (
-                <VStack gap={0}>
-                  <Text>{dateTime(createdAt)}</Text>
-                  <Text type="supporting" color="secondary">{requesterOf(t, item)}</Text>
-                </VStack>
-              ),
+              renderCell: ({ createdAt, ...item }) => {
+                const days = Math.floor((dataUpdatedAt - Date.parse(createdAt)) / DAY);
+                return (
+                  <VStack gap={0}>
+                    <Text>{dateTime(createdAt)}</Text>
+                    {days > 0 && <Text type="supporting">{t('approvals.waitsSince', { count: days })}</Text>}
+                    <Text type="supporting" color="secondary">{requesterOf(t, item)}</Text>
+                  </VStack>
+                );
+              },
             },
             {
               key: 'steps', header: t('approvals.steps'), width: proportional(2, { minWidth: TITLE_WIDTH }),
               renderCell: (item) => <Waits item={item} readAt={dataUpdatedAt} />,
             },
             {
-              key: 'decide', header: t('members.actions'), width: proportional(1, { minWidth: ACTION_WIDTH }),
-              renderCell: (item) => (
-                <Button label={t('approvals.decideOn', { name: item.title })} onClick={() => choose(item)}>{t('approvals.decide')}</Button>
-              ),
+              key: 'actions', header: t('members.actions'), width: proportional(1, { minWidth: ACTION_WIDTH }),
+              renderCell: (item) => {
+                const waiting = openStepOf(item);
+                const canAct = !waiting || mayActOn(waiting, dataUpdatedAt);
+                return (
+                  <Button label={t(canAct ? 'approvals.decideOn' : 'approvals.showOn', { name: item.title })} onClick={() => choose(item)}>
+                    {t(canAct ? 'approvals.decide' : 'approvals.show')}
+                  </Button>
+                );
+              },
             },
           ]}
         />

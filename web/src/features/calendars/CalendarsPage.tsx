@@ -5,14 +5,16 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
+import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { CalendarDialog } from './CalendarDialog';
@@ -51,13 +53,19 @@ export default function CalendarsPage() {
     ),
     onSettled,
   });
+  /** A new action takes the message of the last one away. */
+  const show = (next: Open) => {
+    publish.reset();
+    remove.reset();
+    setOpen(next);
+  };
   const actionsOf = (item: CalendarItem) => {
-    const edit = () => setOpen({ what: 'edit', item });
+    const edit = () => show({ what: 'edit', item });
     if (item.publishedAt === null) {
       return [
         { label: t('departments.edit'), onClick: edit },
-        { label: t('calendars.publish'), onClick: () => setOpen({ what: 'publish', item }) },
-        { label: t('calendars.delete'), onClick: () => setOpen({ what: 'delete', item }) },
+        { label: t('calendars.publish'), onClick: () => show({ what: 'publish', item }) },
+        { label: t('calendars.delete'), onClick: () => show({ what: 'delete', item }) },
       ];
     }
 
@@ -69,13 +77,14 @@ export default function CalendarsPage() {
   return (
     <Page
       title={t('calendars.title')}
-      actions={<Button label={t('calendars.add')} variant="primary" onClick={() => setOpen({ what: 'add' })} />}
+      actions={<Button label={t('calendars.add')} variant="primary" onClick={() => show({ what: 'add' })} />}
     >
       <ProblemBanner error={error ?? publish.error ?? remove.error} />
+      {(publish.isSuccess || remove.isSuccess) && <Done text={t('common.saved')} />}
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.length === 0 && <EmptyState title={t('calendars.none')} />}
       {data && data.length > 0 && (
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('calendars.title')}
           data={data}
           idKey="id"

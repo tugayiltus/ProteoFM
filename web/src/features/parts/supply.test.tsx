@@ -6,6 +6,7 @@ import { OTHER_SITE, SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { MAIN_STORE, NEED, onParts, PARTS, SMALL_SEAL, STOCK_RIGHTS, SUPPLY, VAN, WAREHOUSES } from '../../../test/parts';
 import { account, NORTH } from '../../../test/people';
+import { screenOf } from '../../../test/screens';
 import { orderAddress } from '../purchasing/purchasing';
 import { vendorAddress } from '../vendors/vendors';
 
@@ -23,13 +24,16 @@ const headings = () => screen.getAllByRole('heading', { level: 3 }).map(({ textC
 const closed = { ...NEED, options: NEED.options.map((option) => ({ ...option, isAllowed: false })) };
 
 test('the page names the stores, the vendors, the last purchase and the last movements of a part', async () => {
+  screenOf(1600);
   const server = parts();
   await openApp(PAGE, server);
 
   const store = within(await screen.findByRole('table', { name: 'Stores with this part' })).getByRole('row', { name: new RegExp(MAIN_STORE.name) });
   expect(within(store).getByRole('link', { name: MAIN_STORE.name })).toHaveAttribute('href', `/warehouses/${MAIN_STORE.id}`);
   expect(within(store).getAllByRole('cell').slice(1, 4).map(({ textContent }) => textContent)).toEqual(['4 pcs', '3 pcs', '1 pcs']);
-  expect(screen.getByRole('link', { name: 'Seal trade' })).toHaveAttribute('href', vendorAddress(SUPPLY.vendors?.[0]?.id ?? ''));
+  // Once as a vendor of the part, once as the vendor of the last purchase.
+  const vendors = screen.getAllByRole('link', { name: 'Seal trade' }).map((link) => link.getAttribute('href'));
+  expect(vendors).toEqual([SUPPLY.vendors?.[0]?.id, SUPPLY.lastPurchase?.vendor.id].map((id) => vendorAddress(id ?? '')));
   expect(screen.getByRole('link', { name: 'PO-000031' })).toHaveAttribute('href', orderAddress(SUPPLY.lastPurchase?.orderId ?? ''));
   expect(screen.getByText(/€12\.50/)).toBeVisible();
   expect(within(screen.getByRole('table', { name: 'Last movements' })).getAllByRole('row')).toHaveLength(2);

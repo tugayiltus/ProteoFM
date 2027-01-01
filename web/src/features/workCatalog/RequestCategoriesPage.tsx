@@ -2,7 +2,7 @@ import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
@@ -10,10 +10,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { isAllowed } from '../../api/session';
+import { Done } from '../../shell/Done';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { RowMenu } from '../../shell/RowMenu';
+import { Turned } from '../../shell/Turned';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDebounced } from '../../shell/useDebounced';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -62,24 +65,32 @@ export default function RequestCategoriesPage() {
       return refresh();
     },
   });
+  /** A new action takes the message of the last one away. */
+  const show = (next: Open) => {
+    state.reset();
+    setOpen(next);
+  };
   const canManage = isAllowed(account, 'ManageCategories');
   const closing = open?.what === 'deactivate' ? open.item : null;
   return (
     <Page
       title={t('requestCategories.title')}
-      actions={canManage && <Button label={t('requestCategories.add')} variant="primary" onClick={() => setOpen({ what: 'add' })} />}
+      actions={canManage && <Button label={t('requestCategories.add')} variant="primary" onClick={() => show({ what: 'add' })} />}
     >
       {canManage && <ConflictsBanner />}
       <ProblemBanner error={state.error} />
+      <Turned by={state} />
+      {state.isSuccess && <Done text={t('common.saved')} />}
       <ListFrame
         address={address}
         searchLabel={t('requestCategories.search')}
         state={{ label: t('locations.state'), any: t('members.anyState'), names: { active: t('departments.active'), inactive: t('departments.inactive') } }}
         none={t('requestCategories.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('requestCategories.title')}
           data={data?.items ?? []}
           idKey="id"
@@ -115,9 +126,9 @@ export default function RequestCategoriesPage() {
                 <RowMenu
                   name={item.name}
                   isActive={item.isActive}
-                  items={[{ label: t('departments.edit'), onClick: () => setOpen({ what: 'edit', item }) }]}
+                  items={[{ label: t('departments.edit'), onClick: () => show({ what: 'edit', item }) }]}
                   onActivate={() => state.mutate(item)}
-                  onDeactivate={() => setOpen({ what: 'deactivate', item })}
+                  onDeactivate={() => show({ what: 'deactivate', item })}
                 />
               ),
             }] : []),

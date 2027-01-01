@@ -4,6 +4,7 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import type { Entry } from '../assets/assets';
 import { isOfType } from '../requestCatalog/form';
 import { rankOf, type Rule } from './routing';
@@ -36,7 +37,7 @@ export function RuleDetails({ rule, names }: { rule: Rule; names: RoutingNames }
         <Text weight="semibold">{t('requestRouting.conditions')}</Text>
         {rankOf(rule) === 0 && <Text>{t('requestRouting.everyRequest')}</Text>}
         {rankOf(rule) > 0 && (
-          <MetadataList>
+          <MetadataList label={HALF_FOR_LABELS}>
             {conditions.facilityId && <MetadataListItem label={t('members.site')}>{nameIn(names.facilities, conditions.facilityId)}</MetadataListItem>}
             {conditions.categoryId && <MetadataListItem label={t('requests.category')}>{nameIn(names.categories, conditions.categoryId)}</MetadataListItem>}
             {conditions.definitionId && (
@@ -52,8 +53,8 @@ export function RuleDetails({ rule, names }: { rule: Rule; names: RoutingNames }
       </VStack>
       <VStack gap={2}>
         <Text weight="semibold">{t('requestRouting.result')}</Text>
-        <MetadataList>
-          <MetadataListItem label={t('approvals.person')}>{target.assigneeId ? nameIn(names.personEntries, target.assigneeId) : '–'}</MetadataListItem>
+        <MetadataList label={HALF_FOR_LABELS}>
+          <MetadataListItem label={t('workOrders.responsible')}>{target.assigneeId ? nameIn(names.personEntries, target.assigneeId) : '–'}</MetadataListItem>
           {target.teamId && <MetadataListItem label={t('approvals.team')}>{nameIn(names.teams, target.teamId)}</MetadataListItem>}
           {target.departmentId && (
             <MetadataListItem label={t('departments.department')}>{nameIn(names.departments, target.departmentId)}</MetadataListItem>
@@ -69,7 +70,7 @@ export function RuleDetails({ rule, names }: { rule: Rule; names: RoutingNames }
             <ListItem
               key={approverId}
               label={nameIn(names.personEntries, approverId)}
-              description={typeof allowedMinutes === 'number' ? t('requestRouting.within', { count: allowedMinutes }) : t('requestRouting.noLimit')}
+              description={<Text type="supporting">{typeof allowedMinutes === 'number' ? t('requestRouting.within', { count: allowedMinutes }) : t('requestRouting.noLimit')}</Text>}
             />
           ))}
         </List>

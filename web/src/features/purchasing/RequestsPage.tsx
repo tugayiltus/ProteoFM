@@ -3,7 +3,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +11,7 @@ import { isAllowedIn, isAllowedSomewhere } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -19,7 +20,7 @@ import { oneOf } from '../assets/assets';
 import { PartName, WorkName } from '../parts/PartName';
 import { useAmounts } from '../parts/useAmounts';
 import { PreparedRequest } from './PreparedRequest';
-import { PurchasingLinks } from './PurchasingLinks';
+import { PurchasingTabs } from './PurchasingTabs';
 import { ReasonDialog } from './ReasonDialog';
 import { RequestDialog } from './RequestDialog';
 import {
@@ -70,12 +71,13 @@ export default function RequestsPage() {
   const close = () => setOpen(null);
   useFocusAfter(open !== null || isPrepared);
   return (
-    <Page title={t('purchases.requests')} actions={<PurchasingLinks />}>
+    <Page
+      title={t('purchases.requests')}
+      actions={isAllowedSomewhere(account, 'RequestPurchases') && <Button label={t('purchases.ask')} variant="primary" onClick={() => setOpen('ask')} />}
+    >
+      <PurchasingTabs />
       <Text color="secondary">{t('purchases.requestsHelp')}</Text>
       {!error && <ProblemBanner error={queues.error} />}
-      {isAllowedSomewhere(account, 'RequestPurchases') && (
-        <HStack><Button label={t('purchases.ask')} variant="primary" onClick={() => setOpen('ask')} /></HStack>
-      )}
       {isPrepared && (
         <PreparedRequest
           workOrderId={workOrderId}
@@ -118,7 +120,7 @@ export default function RequestsPage() {
         error={error}
         data={data}
       >
-        <Table<PurchaseRequest & Record<string, unknown>>
+        <RecordTable<PurchaseRequest & Record<string, unknown>>
           aria-label={t('purchases.requests')}
           data={data?.items ?? []}
           idKey="id"
@@ -170,7 +172,7 @@ export default function RequestsPage() {
                     </>
                   )}
                   {request.mayCancel && (
-                    <HStack><Button label={t('purchases.cancelOne', { sku: request.sku })} onClick={() => setOpen(request)} /></HStack>
+                    <HStack><Button label={t('purchases.cancelOne', { sku: request.sku })} onClick={() => setOpen(request)}>{t('rowActions.cancel')}</Button></HStack>
                   )}
                 </VStack>
               )),

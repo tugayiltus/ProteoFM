@@ -41,6 +41,7 @@ test('the member dialog of a team fits a phone, and Escape does not lose a choic
   await dialog.getByRole('list', { name: 'Members' }).getByRole('button', { name: `Remove ${BORA.displayName}` }).click();
   await expect(dialog.getByRole('searchbox', { name: 'Search for a person' })).toBeFocused();
   await page.keyboard.press('Escape');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Keep editing' }).click();
   await expect(dialog).toBeVisible();
   await expectNoSidewaysScroll(page);
   await expect(dialog.getByRole('button', { name: 'Save' })).toBeInViewport();

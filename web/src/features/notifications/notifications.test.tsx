@@ -88,7 +88,7 @@ test('a message leads to its conversation, and a direct one has no title of its 
   expect(department.getByRole('link', { name: 'Workshop' })).toHaveAttribute('href', `/messages/${NEW_MESSAGE.conversationId}`);
   const mention = await row('A message names you');
   expect(mention.getByText('Bora Kaya')).toBeInTheDocument();
-  expect(mention.getByRole('link', { name: 'Open the conversation' })).toHaveAttribute('href', `/messages/${NEW_MESSAGE.conversationId}`);
+  expect(mention.getByRole('link', { name: /^Open the conversation, .*\d/ })).toHaveAttribute('href', `/messages/${NEW_MESSAGE.conversationId}`);
 });
 
 test('a patrol that missed a point leads to that patrol', async () => {
@@ -102,7 +102,7 @@ test('a notice about an incident leads there and names nothing of it', async () 
   await openApp('/notifications', signedIn({ [LIST]: { items: [NEW_INCIDENT, { ...NEW_INCIDENT, id: HIDDEN.id, kind: 'IncidentUnanswered', incidentId: null }], total: 2 } }));
 
   const told = await row('A security incident was recorded');
-  expect(told.getByRole('link', { name: 'Security incident' })).toHaveAttribute('href', `/security/incidents/${NEW_INCIDENT.incidentId}`);
+  expect(told.getByRole('link', { name: /^Security incident, .*\d/ })).toHaveAttribute('href', `/security/incidents/${NEW_INCIDENT.incidentId}`);
   // Without the right the server sends no id, and there is nowhere to go.
   const closed = await row('A security incident still waits for an answer');
   expect(closed.queryByRole('link')).not.toBeInTheDocument();
@@ -180,6 +180,14 @@ test('the filter for unread ones stands in the address', async () => {
 
   await waitFor(() => expect(app.address()).toBe('/notifications?unread=true'));
   await waitFor(() => expect(new URLSearchParams(server.asked(LIST).at(-1)).get('unreadOnly')).toBe('true'));
+  expect(await screen.findByText('You have no unread notifications.')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Mark all as read' })).toHaveAttribute('aria-disabled', 'true');
+});
+
+test('marking all is confirmed', async () => {
+  const { user } = await openApp('/notifications', signedIn({ [LIST]: { items: NOTIFICATIONS, total: 3 }, [READ_ALL]: undefined }));
+  await user.click(await screen.findByRole('button', { name: 'Mark all as read' }));
+  expect(await screen.findByText('All notifications are marked as read.')).toBeInTheDocument();
 });
 
 test('a preference is saved at once, together with the others', async () => {
@@ -190,6 +198,7 @@ test('a preference is saved at once, together with the others', async () => {
 
   await waitFor(() => expect(screen.getByRole('switch', { name: 'Comments' })).not.toBeChecked());
   expect(server.sent(SAVE)).toEqual([{ ...PREFERENCES, comments: false }]);
+  expect(await screen.findByText('Your changes are saved.')).toBeInTheDocument();
   expect(screen.getByRole('switch', { name: 'Mentions' })).toBeChecked();
   expect(screen.getByRole('switch', { name: 'Also by email' })).not.toBeChecked();
 });

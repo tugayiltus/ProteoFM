@@ -48,7 +48,7 @@ function People({ id }: { id: string }) {
             {data.items.map((person) => <ListItem key={person.id} label={person.name} description={<Facts person={person} />} />)}
           </List>
         )}
-        {data && data.total > PAGE_SIZE && <Pagination page={page} onChange={setPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
+        {data && data.total > PAGE_SIZE && <Pagination label={t('checks.pages', { list: t('messages.people') })} page={page} onChange={setPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
       </VStack>
     </Collapsible>
   );

@@ -11,6 +11,12 @@ export type PortalJob = Schemas['VendorPortalJob'];
 export type PortalOrder = Schemas['PortalOrder'];
 export type PortalFile = Schemas['VendorPortalFile'];
 
+/** What an order asks of the vendor. The steps inside the organization look the same, because the vendor reads the same words for them. */
+export const PORTAL_ORDER_COLORS = {
+  Draft: 'neutral', Submitted: 'neutral', Approved: 'neutral', Rejected: 'neutral', Sent: 'warning', Accepted: 'info', Declined: 'error',
+  PartlyReceived: 'info', Received: 'success', Closed: 'neutral',
+} as const satisfies Record<Schemas['PurchaseOrderState'], string>;
+
 export const PORTAL_ADDRESS = '/vendor/jobs';
 export const PORTAL_ORDERS_ADDRESS = '/vendor/orders';
 export const portalOrderAddress = (id: string) => `${PORTAL_ORDERS_ADDRESS}/${id}`;
@@ -40,6 +46,7 @@ export function usePortalJobs(page: number) {
     ...LIVE,
     queryKey: [...root(orgId), 'list', page],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/vendor-portal/jobs', { params: { path: { orgId }, query }, signal })),
+    placeholderData: (previous) => previous,
   });
 }
 
@@ -82,6 +89,7 @@ export function usePortalOrders(page: number) {
     ...LIVE,
     queryKey: [...root(orgId), 'orders', page],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/vendor-portal/orders', { params: { path: { orgId }, query }, signal })),
+    placeholderData: (previous) => previous,
   });
 }
 

@@ -3,11 +3,13 @@ import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack } from '@astryxdesign/core/Stack';
 import { useMutation } from '@tanstack/react-query';
+import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { canPickContact, pickNumbers } from './contacts';
 
 /** Takes over one number of a contact. Without it, or after a refusal, the number is typed. */
-export function ContactButton({ onNumber }: { onNumber: (number: string) => void }) {
+export function ContactButton({ phone, onNumber }: { phone: RefObject<HTMLInputElement | null>; onNumber: (number: string) => void }) {
   const { t } = useTranslation();
   const pick = useMutation({
     mutationFn: pickNumbers,
@@ -17,11 +19,12 @@ export function ContactButton({ onNumber }: { onNumber: (number: string) => void
       }
     },
   });
+  const numbers = pick.data ?? [];
+  useFocusAfter(numbers.length > 1, phone);
   if (!canPickContact()) {
     return null;
   }
 
-  const numbers = pick.data ?? [];
   return (
     <>
       <HStack><Button label={t('phone.pick')} isLoading={pick.isPending} onClick={() => pick.mutate()} /></HStack>

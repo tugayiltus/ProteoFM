@@ -1,8 +1,9 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { HStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { FigureTable } from '../../shell/FigureTable';
 import { SEVERITY_COLORS } from '../findings/findings';
 import { useAmounts } from '../reports/useAmounts';
 import { ReportFrame } from './ReportFrame';
@@ -33,7 +34,7 @@ export default function IncidentReportPage() {
       data={data}
       error={error}
     >
-      <Table<Row & Record<string, unknown>>
+      <FigureTable<Row & Record<string, unknown>>
         aria-label={t('incidentReport.title')}
         idKey="id"
         data={(data ?? []).map((row) => ({ ...row, id: `${row.facilityId}/${row.severity}` }))}

@@ -2,11 +2,12 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { oneOf } from '../assets/assets';
@@ -25,7 +26,7 @@ export default function ProposalsPage() {
   const address = useAddressFilter();
   const state = oneOf(PROPOSAL_STATES, address.text('decision'));
   const warehouseId = address.id('warehouse');
-  const { data: warehouses } = useAllWarehouses();
+  const { data: warehouses, error: warehousesError } = useAllWarehouses();
   const { data, error } = useProposals({ state, warehouseId }, address.page);
   return (
     <Page title={t('proposals.title')} actions={<Link href={WAREHOUSES_ADDRESS}>{t('warehouses.all')}</Link>}>
@@ -54,10 +55,11 @@ export default function ProposalsPage() {
           </>
         )}
         none={t('proposals.none')}
-        error={error}
+        isNoneForFilters
+        error={error ?? warehousesError}
         data={data}
       >
-        <Table<ProposalItem & Record<string, unknown>>
+        <RecordTable<ProposalItem & Record<string, unknown>>
           aria-label={t('proposals.title')}
           data={data?.items ?? []}
           idKey="id"

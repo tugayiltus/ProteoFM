@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { sendOnce } from '../../api/sendOnce';
 import { EditDialog } from '../../shell/EditDialog';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { MAX_TEXT, useRefreshDataRequests, type DataRequest } from './personalData';
@@ -47,7 +48,7 @@ export function DecideDialog({ item, isApproval, onDecided, onClose }: Props) {
       onReload={() => void refresh()}
       onClose={onClose}
     >
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('personalData.request')}>{t(`personalData.${item.kind}`)}</MetadataListItem>
         <MetadataListItem label={t('personalData.confirmation')}>
           {t(item.confirmation === 'ProviderSignIn' ? 'personalData.byProvider' : 'personalData.byAccount')}

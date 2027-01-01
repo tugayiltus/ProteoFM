@@ -51,6 +51,7 @@ test('a card says priority, person who asked, estimate and time left in words', 
   expect(card.getByText('Entered by: Ada Yılmaz')).toBeInTheDocument();
   expect(card.getByText('Estimated time: 45 minutes')).toBeInTheDocument();
   expect(card.getByText('25 hours left')).toBeInTheDocument();
+  expect(card.getByText('Main site › Laboratory')).toBeInTheDocument();
 });
 
 test.each([

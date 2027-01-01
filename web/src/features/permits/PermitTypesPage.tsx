@@ -2,13 +2,14 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { PermitTypeDialog } from './PermitTypeDialog';
 import { permitTypeAddress, usePermitTypes, type PermitTypeItem } from './permitTypes';
@@ -35,7 +36,7 @@ export default function PermitTypesPage() {
         error={error}
         data={data}
       >
-        <Table<PermitTypeItem & Record<string, unknown>>
+        <RecordTable<PermitTypeItem & Record<string, unknown>>
           aria-label={t('permitTypes.title')}
           idKey="id"
           data={data?.items ?? []}

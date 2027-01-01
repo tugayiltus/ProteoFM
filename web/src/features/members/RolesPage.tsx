@@ -27,7 +27,9 @@ export default function RolesPage() {
         label={t('members.rolesTitle')}
         renderActions={(member) => canAssign && (
           <HStack gap={1} wrap="wrap">
-            <Button label={t('members.change')} variant="ghost" onClick={() => setEditing(member)} />
+            <Button label={t('common.actionFor', { action: t('members.change'), name: member.displayName })} variant="ghost" onClick={() => setEditing(member)}>
+              {t('members.change')}
+            </Button>
             <Button label={t('members.ownRolesFor', { name: member.displayName })} variant="ghost" onClick={() => setEditingOwn(member)}>
               {t('members.ownRoles')}
             </Button>

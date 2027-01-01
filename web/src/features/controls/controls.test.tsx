@@ -58,7 +58,7 @@ async function openDialog(user: UserEvent, name: string, title = name) {
 }
 type Dialog = Awaited<ReturnType<typeof openDialog>>;
 
-const save = (user: UserEvent, dialog: Dialog) => user.click(dialog.getByRole('button', { name: 'Save' }));
+const save = (user: UserEvent, dialog: Dialog, name = 'Save') => user.click(dialog.getByRole('button', { name }));
 const expectClosed = () => waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 const typeDay = (user: UserEvent, dialog: Dialog, label: RegExp, day: string) => user.type(dialog.getByLabelText(label), `${day}{Enter}`);
 
@@ -268,6 +268,13 @@ test('a certificate is added for an asset', async () => {
   }]);
 });
 
+test('a dialog says when its sites cannot be read', async () => {
+  const api = server({ [`GET ${ORG}/locations/tree`]: () => problem(403, 'auth.forbidden') });
+  const { user } = await openApp('/checks?view=certificates', api);
+  const dialog = await openDialog(user, 'New certificate');
+  expect(await dialog.findByText('You are not allowed to do this.')).toBeInTheDocument();
+});
+
 test('a certificate keeps its earlier version with its document, and a renewal adds one', async () => {
   const renew = `POST ${CERTIFICATES}/${VESSEL.id}/renew`;
   const api = server({ [renew]: () => problem(422, 'certificate.ends_no_later', { errors: { validUntil: ['certificate.ends_no_later'] } }) });
@@ -377,7 +384,7 @@ test('a planner gives a last control to somebody else, and a refused person stay
   expect(screen.getByText('Repeated control')).toBeInTheDocument();
   const dialog = await openDialog(user, `Assign the control of ${work}`, 'Assign the control');
   await chooseEntry(user, dialog.getByRole('combobox', { name: /^Inspector/ }), CAN.name);
-  await save(user, dialog);
+  await save(user, dialog, 'Assign the control');
   await expectAlert('This person took part in the work. Choose somebody else for the last control.');
   expect(dialog.getByRole('button', { name: new RegExp(CAN.name) })).toBeInTheDocument();
   expect(api.sent(assign)).toEqual([{ version: 1, assigneeId: CAN.id }]);

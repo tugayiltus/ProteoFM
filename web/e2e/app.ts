@@ -333,6 +333,22 @@ export async function expectAccessible(page: Page) {
   expect(violations.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ html, failureSummary }) => ({ html, failureSummary })) }))).toEqual([]);
 }
 
+/** Labels beside their values must leave them room: at least this part of the width of their list. */
+const ROOM_FOR_VALUES = 1 / 4;
+
+export async function expectRoomForValues(page: Page) {
+  const narrow = await page.evaluate((least) => (
+    [...document.querySelectorAll('.astryx-metadata-list > dl')].flatMap((list) => {
+      const whole = list.getBoundingClientRect().width;
+      return [...list.querySelectorAll(':scope > dd')]
+        .map((value) => ({ label: value.previousElementSibling?.textContent, width: value.getBoundingClientRect().width }))
+        .filter(({ width }) => width < whole * least)
+        .map(({ label, width }) => `${label}: ${width} of ${whole}`);
+    })
+  ), ROOM_FOR_VALUES);
+  expect(narrow).toEqual([]);
+}
+
 /** The page and the open dialog must not scroll sideways, and neither must the areas in them. A wide table scrolls in its own frame. */
 export async function expectNoSidewaysScroll(page: Page) {
   // The menu at the side leaves a moment after the window became narrow. Until then it takes most of the width.
@@ -363,6 +379,7 @@ export async function expectNoSidewaysScroll(page: Page) {
     return found;
   });
   expect(wide).toEqual([]);
+  await expectRoomForValues(page);
 }
 
 /**

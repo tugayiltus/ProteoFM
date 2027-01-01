@@ -1,9 +1,10 @@
 import { Heading } from '@astryxdesign/core/Heading';
 import { Link } from '@astryxdesign/core/Link';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { FigureTable } from '../../shell/FigureTable';
 import { PERIOD_STATUSES, type PeriodCount, type PeriodStatus } from './maintenance';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
@@ -17,7 +18,7 @@ export function PeriodCounts({ counts, linkTo }: { counts: PeriodCount[]; linkTo
   return (
     <VStack gap={3}>
       <Heading level={3} accessibilityLevel={2}>{t('maintenance.counts')}</Heading>
-      <Table<PeriodCount['category'] & Record<string, unknown>>
+      <FigureTable<PeriodCount['category'] & Record<string, unknown>>
         aria-label={t('maintenance.counts')}
         idKey="id"
         data={categories}

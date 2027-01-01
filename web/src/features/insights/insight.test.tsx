@@ -74,6 +74,7 @@ test('a waiting run looks again by itself until the answer is there', async () =
   current = { ...COLD_RUN, id: WAITING_RUN.id };
   expect(await screen.findByText(NOTICE, undefined, LATER)).toBeInTheDocument();
   expect(screen.queryByText(/^The explanation is being written/)).not.toBeInTheDocument();
+  await waitFor(() => expect(document.querySelector('[data-astryx-live-region][aria-live="polite"]')).toHaveTextContent('The explanation is ready.'));
 }, 10_000);
 
 test.each([
@@ -97,4 +98,12 @@ test.each([
   await openApp(pageOf(COLD_RUN), server({ [runRoute(COLD_RUN)]: () => problem(status, code) }));
   await expectAlert(text);
   await waitFor(() => expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument());
+});
+
+test('a name of the filter that could not be read is not taken for a missing right', async () => {
+  await openApp(pageOf(REPORT_RUN), server({
+    [`GET ${ORG}/teams`]: () => problem(503, 'server.unavailable'), [`GET ${ORG}/assets/${BOOSTER.id}`]: () => problem(403, 'auth.forbidden'),
+  }));
+  expect(await screen.findByText('Chosen, but its name could not be read', undefined, LATER)).toBeInTheDocument();
+  expect(screen.getByText('Chosen, but you cannot see its name')).toBeInTheDocument();
 });

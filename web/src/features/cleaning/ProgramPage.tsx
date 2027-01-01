@@ -10,10 +10,12 @@ import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { placeName } from '../assets/assets';
 import { timeOf } from '../workOrders/repetition';
@@ -53,7 +55,7 @@ function Terms({ program: { program: { item, terms }, cleaning, zoneName } }: { 
   return (
     <SettingsGroup title={t('cleaningPrograms.terms')}>
       <HStack><Badge variant={isActive ? 'success' : 'neutral'} label={t(isActive ? 'cleaningPrograms.active' : 'cleaningPrograms.inactive')} /></HStack>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('cleaningPrograms.zone')}>{zoneName}</MetadataListItem>
         <MetadataListItem label={t('cleaningPrograms.shift')}>{cleaning.shift}</MetadataListItem>
         <MetadataListItem label={t('cleaningPrograms.products')}>{cleaning.products.join(', ') || '–'}</MetadataListItem>
@@ -84,7 +86,7 @@ function Places({ program: { program: { terms, labels } } }: { program: ProgramD
           return (
             <ListItem
               key={`${index}`}
-              label={`${index + 1}. ${placeName(path)}`}
+              label={<Text>{`${index + 1}. ${placeName(path)}`}</Text>}
               description={(
                 <VStack gap={0}>
                   <Text type="supporting">{[procedureTitle, assigneeName].filter(Boolean).join(' · ')}</Text>
@@ -117,12 +119,11 @@ export default function ProgramPage() {
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
-        <VStack gap={6}>
+        <DetailColumns rest={<Terms program={data} />}>
           {data.program.canStart && <StartRound key={id} id={id} />}
           <Link href={`${ROUNDS_ADDRESS}?program=${id}`}>{t('cleaningPrograms.rounds')}</Link>
           <Places program={data} />
-          <Terms program={data} />
-        </VStack>
+        </DetailColumns>
       )}
     </Page>
   );

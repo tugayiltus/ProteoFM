@@ -1,3 +1,4 @@
+import { FieldStatus } from '@astryxdesign/core/FieldStatus';
 import { Selector } from '@astryxdesign/core/Selector';
 import { VStack } from '@astryxdesign/core/Stack';
 import { TextArea } from '@astryxdesign/core/TextArea';
@@ -76,6 +77,9 @@ export function NewHandoverDialog({ tree, site: firstSite, onOffered, onClose }:
               options={receivers.map(({ userId, name }) => ({ value: userId, label: name }))}
               hasSearch
             />
+          )}
+          {people.data && receivers.length === 0 && (
+            <FieldStatus type="warning" variant="detached" message={t('handovers.nobody')} />
           )}
           <TextArea {...form.field('note')} label={t('handovers.note')} description={t('handovers.noteHelp')} />
         </VStack>

@@ -124,6 +124,21 @@ test('whoever has a part in the work reads that somebody else goes on', async ()
   expect(screen.queryByRole('button', { name: 'Approve and sign' })).not.toBeInTheDocument();
 });
 
+test('withdrawing a permit asks first', async () => {
+  const api = server();
+  const { user } = await openApp(pageOf(OWN_PERMIT), api);
+  await user.click(await screen.findByRole('button', { name: 'Withdraw' }));
+  const question = within(await screen.findByRole('alertdialog', { name: 'Withdraw' }));
+  expect(question.getByText(/cannot be taken up again/)).toBeInTheDocument();
+  await user.click(question.getByRole('button', { name: 'Cancel' }));
+  expect(api.sent(post(OWN_PERMIT, 'withdraw'))).toEqual([]);
+
+  await user.click(screen.getByRole('button', { name: 'Withdraw' }));
+  await user.click(within(await screen.findByRole('alertdialog', { name: 'Withdraw' })).getByRole('button', { name: 'Withdraw' }));
+  expect(await screen.findByText('Your changes are saved.')).toBeInTheDocument();
+  expect(api.sent(post(OWN_PERMIT, 'withdraw'))).toEqual([{ version: 5 }]);
+});
+
 test('a refusal of the server stays readable, and the signature is not sent as a new file', async () => {
   const api = server({ [post(REVIEWED_PERMIT, 'approve')]: () => problem(409, 'work_permit.own_decision') });
   const { user } = await openApp(pageOf(REVIEWED_PERMIT), api);
@@ -215,6 +230,30 @@ test('the page of the work says what is missing and asks for a permit with its c
   expect(api.sent(`POST ${PERMITS}`)).toEqual([]);
 });
 
+test('another type of permit says that the chosen people were taken out', async () => {
+  const { user } = await openApp(WORK_PAGE, server());
+  await user.click(await screen.findByRole('button', { name: 'Ask for a permit' }));
+  const dialog = await dialogOf();
+  await user.click(await dialog.findByRole('checkbox', { name: CAN.name }));
+  const taken = 'The people were taken out because the type of permit changed. Choose them again.';
+  expect(dialog.queryByText(taken)).not.toBeInTheDocument();
+  await user.click(dialog.getByRole('combobox', { name: /^Type of permit/ }));
+  await user.click(await screen.findByRole('option', { name: 'Confined space', hidden: true }));
+  expect(await dialog.findByText(taken)).toBeInTheDocument();
+  await user.click(await dialog.findByRole('checkbox', { name: CAN.name }));
+  expect(dialog.queryByText(taken)).not.toBeInTheDocument();
+});
+
+test('an approval without a signature says what is missing', async () => {
+  const api = server();
+  const { user } = await openApp(pageOf(REVIEWED_PERMIT), api);
+  await user.click(await screen.findByRole('button', { name: 'Approve and sign' }));
+  const dialog = await dialogOf();
+  await user.click(dialog.getByRole('button', { name: 'Approve and sign' }));
+  expect(await dialog.findByText('Draw the signature or type the name first.')).toBeInTheDocument();
+  expect(api.sent(post(REVIEWED_PERMIT, 'approve'))).toEqual([]);
+});
+
 test('taking a need away asks for a reason', async () => {
   const api = server({ [`PUT ${PUMP_WORK}/permit-requirements`]: () => ({ ...PUMP_PERMITS, needs: [] }) });
   const { user } = await openApp(WORK_PAGE, api);
@@ -229,6 +268,7 @@ test('taking a need away asks for a reason', async () => {
   await user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'No welding any more.');
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(api.sent(`PUT ${PUMP_WORK}/permit-requirements`)).toEqual([{ permitTypeIds: [], reason: 'No welding any more.' }]));
+  expect(await screen.findByText('Your changes are saved.')).toBeInTheDocument();
 });
 
 test('whoever has a part in the work can add a need and take none away', async () => {

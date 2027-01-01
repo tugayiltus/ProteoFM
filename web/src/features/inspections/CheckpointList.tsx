@@ -49,7 +49,7 @@ export function CheckpointList({ drafts, faults, status, canAdd, addVisit, onCha
               <ListItem
                 key={draft.id}
                 itemKey={draft.id}
-                label={`${index + 1}. ${nameOf(draft)}`}
+                label={<Text>{`${index + 1}. ${nameOf(draft)}`}</Text>}
                 onClick={() => onOpen(draft.id)}
                 description={(
                   <VStack gap={0}>

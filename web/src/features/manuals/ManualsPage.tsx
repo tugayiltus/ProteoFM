@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { useAddressFilter } from '../../shell/useAddressFilter';
+import { useDebounced } from '../../shell/useDebounced';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { canWriteProcedures } from '../procedures/procedures';
 import { ManualDialog } from './ManualDialog';
@@ -18,7 +19,7 @@ export default function ManualsPage() {
   const canWrite = canWriteProcedures(useSignedIn());
   const [isNew, setIsNew] = useState(false);
   const { search, state, page } = address;
-  const { data, error } = useManuals({ search, isInForce: state && state === 'active', page });
+  const { data, error } = useManuals({ search: useDebounced(search), isInForce: state && state === 'active', page });
   return (
     <Page
       title={t('manuals.title')}
@@ -34,6 +35,7 @@ export default function ManualsPage() {
           names: { active: t('manuals.state.inForce'), inactive: t('manuals.notInForce') },
         }}
         none={t('manuals.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >

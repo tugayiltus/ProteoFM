@@ -112,6 +112,8 @@ test('a try without an answer is repeated as it is, with the same key and withou
 
   // Another request is another one, also for the server.
   await press(app, 'Send another request');
+  // The address of the first one is not kept yet, so the page asks.
+  await app.user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Send another request' }));
   await fill(app);
   await check(app);
   expect(screen.getByRole('button', { name: 'Change something' })).not.toHaveAttribute('aria-disabled');
@@ -119,6 +121,13 @@ test('a try without an answer is repeated as it is, with the same key and withou
   await screen.findByRole('heading', { name: 'Your request has arrived' });
   expect(server.sent(CREATE)).toHaveLength(3);
   expect(server.sent(CREATE)[2]).not.toMatchObject({ sendKey });
+
+  // This time the address is copied, so there is nothing to ask.
+  await press(app, 'Copy the address');
+  expect(await screen.findByText('Copied.')).toBeInTheDocument();
+  await press(app, 'Send another request');
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'What do you need?' })).toBeInTheDocument();
 });
 
 test('missing entries and refused fields lead to the first wrong field', async () => {

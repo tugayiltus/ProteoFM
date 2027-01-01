@@ -2,14 +2,14 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
-import { BOOSTER } from '../../../test/assets';
+import { BOOSTER, itemOf } from '../../../test/assets';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { SITE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { MAIN_STORE, OLD_QUICK_SEAL, onParts, QUICK_PARTS, QUICK_SEAL, SMALL_SEAL, UNKNOWN_QUICK_GREASE, VAN } from '../../../test/parts';
 import { account, NORTH } from '../../../test/people';
 import { onPurchases } from '../../../test/purchasing';
-import { rowOf } from '../../../test/queries';
+import { chooseEntry, rowOf } from '../../../test/queries';
 import type { Permission } from '../../api/session';
 
 const PAGE = '/quick-parts';
@@ -74,6 +74,15 @@ test('the parts of one asset are found by the asset in the address', async () =>
   expect(row.getByRole('link', { name: `${BOOSTER.code} · ${BOOSTER.name}` })).toHaveAttribute('href', `/assets/${BOOSTER.id}`);
 });
 
+test('an asset chosen as a filter keeps the focus and goes to the server', async () => {
+  const server = store(['ViewStock', 'ViewAssets', 'ViewAssetNames'], {
+    [`GET /orgs/${NORTH.id}/assets`]: () => ({ items: [itemOf(BOOSTER)], total: 1 }),
+  });
+  const { user } = await openApp(PAGE, server);
+  await chooseEntry(user, await screen.findByRole('combobox', { name: /^Asset/ }), `${BOOSTER.name} (${BOOSTER.code})`);
+  await waitFor(() => expect(lastQuestion(server).get('assetId')).toBe(BOOSTER.id));
+});
+
 test('who may not see assets gets no choice of an asset and no hidden filter', async () => {
   const server = store();
   await openApp(`${PAGE}?asset=${BOOSTER.id}`, server);
@@ -104,7 +113,7 @@ test('whoever may do neither sees the part without a way to an order', async () 
 
 test('without a part the page says so', async () => {
   await openApp(PAGE, store(['ViewStock'], { [LIST]: () => ({ items: [], total: 0 }) }));
-  expect(await screen.findByRole('heading', { name: 'No part matches this selection.' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'There is nothing here yet.' })).toBeInTheDocument();
 });
 
 test('a refusal of the server stands in words', async () => {

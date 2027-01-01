@@ -8,7 +8,7 @@ import { interventionServer, LATE_ANSWER, PAUSED_ANSWER, PLANNER_STEPS } from '.
 import { openApp } from '../../../test/openApp';
 import { COUNTED_WORKS, OPERATION_ROUTE } from '../../../test/operationViews';
 import { NORTH } from '../../../test/people';
-import { chooseEntry, listOf } from '../../../test/queries';
+import { chooseEntry, listOf, loadCurrentVersion } from '../../../test/queries';
 import { NIGHT } from '../../../test/teams';
 import { CAN, DRIP, ECE, PUMP_CHECK } from '../../../test/workOrders';
 import type { OperationRow, OperationView } from './operationViews';
@@ -87,9 +87,9 @@ test('work is assigned from its row, leaves the list, and filter and page stay',
   const api = lateServer(route);
   const { user } = await openApp(FILTERED, api);
   await choose(user, 'Assign the work');
-  const dialog = await dialogWith('Assign the work', 'Save');
+  const dialog = await dialogWith('Assign the work', 'Assign the work');
   await chooseEntry(user, dialog.getByRole('combobox', { name: /^Person/ }), ECE.name);
-  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await user.click(dialog.getByRole('button', { name: 'Assign the work' }));
   await expectSameList(api);
   expect(api.sent(route)).toEqual([{ version: PLANNER_STEPS.version, assigneeId: ECE.id, teamId: NIGHT.id, departmentId: null }]);
 });
@@ -174,7 +174,7 @@ test('a step that somebody else was faster with says so, and the row is read aga
   const before = api.asked(LATE).length;
   await user.click(dialog.getByRole('button', { name: 'Cancel the work order' }));
   await expectAlert('Someone else has changed this in the meantime.');
-  await user.click(await dialog.findByRole('button', { name: 'Load the current version' }));
+  await loadCurrentVersion(user);
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   await waitFor(() => expect(api.asked(LATE).length).toBeGreaterThan(before));
   expect(api.sent(route)).toEqual([{ version: PLANNER_STEPS.version, reason: 'It is not needed.' }]);

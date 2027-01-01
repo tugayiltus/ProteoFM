@@ -42,10 +42,19 @@ test('the drawing and the table show the same numbers by month, kind and site', 
     'March', 'TRY 30,000.00', 'TRY 20,000.00', 'TRY 20,000.00', '-TRY 10,000.00More than planned', 'TRY 40,000.00',
   ]);
   const drawing = screen.getByRole('img', { name: /^By month/ });
-  expect(within(drawing).getByText(/^March, Available: -TRY\s10,000\.00$/)).toBeInTheDocument();
+  // What is spent and ordered stands in one bar, one after the other, so its end shows how far the plan is used.
+  const barOf = (name: RegExp) => {
+    const bar = within(drawing).getByText(name).closest('rect');
+    return ['x', 'y', 'width'].map((attribute) => Number(bar?.getAttribute(attribute)));
+  };
+  const [spentAt = 0, spentRow, spentWidth = 0] = barOf(/^March, Spent: TRY\s20,000\.00$/);
+  const [orderedAt, orderedRow] = barOf(/^March, Open commitment: TRY\s20,000\.00$/);
+  expect(orderedAt).toBeCloseTo(spentAt + spentWidth);
+  expect(orderedRow).toBe(spentRow);
+  expect(within(drawing).queryByText(/^March, Available/)).toBeNull();
   expect(within(drawing).getByText(/^January, Planned: TRY\s40,000\.00$/)).toBeInTheDocument();
   // Each color has its name beside it.
-  for (const name of ['Planned', 'Spent', 'Open commitment', 'Available', 'Forecast']) {
+  for (const name of ['Planned', 'Spent', 'Open commitment']) {
     expect(within(drawing).getByText(name)).toBeVisible();
   }
 
@@ -76,7 +85,7 @@ test('what the person may not see is not shown with its reason, never as zero', 
   expect(totalOf('Available')).toBe(`Not shown${labour}${orders}`);
   const drawing = within(screen.getByRole('img', { name: /^By month/ }));
   expect(drawing.queryByText(/^January, Spent/)).toBeNull();
-  expect(drawing.queryByText(/^March, Available/)).toBeNull();
+  expect(drawing.queryByText(/^March, Open commitment/)).toBeNull();
 });
 
 test('other currencies stand apart and are never added', async () => {

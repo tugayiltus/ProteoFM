@@ -203,7 +203,7 @@ test('a transfer that is sent again after a lost connection keeps its key, so it
   await send(app, 'Transfer');
   expect(await screen.findByText(/It is not certain that this was saved/)).toBeVisible();
   isOnline = true;
-  await waitFor(() => expect(inDialog().getByRole('button', { name: 'Transfer' })).toBeEnabled());
+  await waitFor(() => expect(inDialog().getByRole('button', { name: 'Transfer' })).not.toHaveAttribute('aria-disabled', 'true'));
   await send(app, 'Transfer');
   await closed();
 
@@ -354,6 +354,7 @@ test('a person accepts a proposal, and its page says that nothing is sent', asyn
   expect(await screen.findByText('Accepted')).toBeVisible();
   expect(screen.getByText('Ada Yılmaz')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Accept the proposal' })).toBeNull();
+  expect(screen.queryByText(/ProteoFM sends nothing to a supplier/)).toBeNull();
   expect(server.sent(route)).toEqual([{ version: 1 }]);
   expect(screen.queryByRole('link', { name: 'Show the purchase requests for this part' })).toBeNull();
 });
@@ -413,5 +414,5 @@ test('the menu names the parts and the stores only for whoever may see the stock
 
   await openApp('/parts', stores({}, [LOCATIONS]));
   await screen.findByRole('heading', { level: 1 });
-  expect(screen.queryByRole('link', { name: 'Stores' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Stores', hidden: true })).toBeNull();
 });

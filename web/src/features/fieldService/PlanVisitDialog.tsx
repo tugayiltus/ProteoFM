@@ -3,7 +3,7 @@ import { List, ListItem } from '@astryxdesign/core/List';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EditDialog } from '../../shell/EditDialog';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -91,11 +91,14 @@ export function PlanVisitDialog({ work: shownWork, site, timeZone, start, onDone
       onClose();
     },
   });
+  const person = useRef<HTMLButtonElement>(null);
   const choose = ({ membershipId, earliestStart }: VisitCandidate) => {
     const next = startAt(earliestStart, timeZone);
     setOffered(next);
     form.set('membershipId', membershipId);
     form.set('startsAt', next.startsAt);
+    // The fields stand below the whole list, so a choice would change nothing that is seen on a phone.
+    person.current?.focus();
   };
   return (
     <EditDialog
@@ -113,7 +116,7 @@ export function PlanVisitDialog({ work: shownWork, site, timeZone, start, onDone
       <Candidates workOrderId={work.id} timeZone={timeZone} onChoose={choose} />
       <form id={formId} {...form.formProps}>
         <VStack gap={4}>
-          <BookingFields site={site} timeZone={timeZone} field={form.field} watch={watch} />
+          <BookingFields site={site} timeZone={timeZone} field={form.field} watch={watch} personRef={person} />
           <LoadPreview question={questionOf(work.id, form.values, offered, timeZone)} timeZone={timeZone} />
         </VStack>
       </form>

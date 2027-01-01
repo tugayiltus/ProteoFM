@@ -6,13 +6,14 @@ import { Link } from '@astryxdesign/core/Link';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowed } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDebounced } from '../../shell/useDebounced';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -62,7 +63,7 @@ function PartTable({ parts }: { parts: PartItem[] }) {
     key, header, width: proportional(1, { minWidth }), renderCell: (part: Row) => <Text>{text(part)}</Text>,
   });
   return (
-    <Table<Row>
+    <RecordTable<Row>
       aria-label={t('parts.title')}
       data={parts}
       idKey="id"
@@ -110,7 +111,7 @@ export default function PartsPage() {
   const [isFinding, setIsFinding] = useState(false);
   const view = oneOf(VIEWS, address.text('view')) ?? 'list';
   const by = oneOf(GROUPINGS, address.text('by')) ?? 'Category';
-  const { data: warehouses } = useAllWarehouses();
+  const { data: warehouses, error: warehousesError } = useAllWarehouses();
   const filter = {
     search: useDebounced(address.search),
     category: address.text('category'),
@@ -134,8 +135,8 @@ export default function PartsPage() {
       title={t('parts.title')}
       actions={(
         <HStack gap={2} wrap="wrap">
-          <Button label={t('parts.findByCode')} onClick={() => setIsFinding(true)} />
           {isAllowed(account, 'ManageParts') && <Button label={t('parts.add')} variant="primary" href={NEW_PART_ADDRESS} />}
+          <Button label={t('parts.findByCode')} onClick={() => setIsFinding(true)} />
         </HStack>
       )}
     >
@@ -178,7 +179,8 @@ export default function PartsPage() {
           </>
         )}
         none={t('parts.none')}
-        error={view === 'groups' ? groups.error : parts.error}
+        isNoneForFilters
+        error={(view === 'groups' ? groups.error : parts.error) ?? warehousesError}
         data={view === 'groups' ? groups.data : parts.data}
       >
         {view === 'list' && <PartTable parts={parts.data?.items ?? []} />}
@@ -188,7 +190,7 @@ export default function PartsPage() {
           </Grid>
         )}
         {view === 'groups' && (
-          <Table<{ id: string; name: string | null; value: string | null; parts: number } & Record<string, unknown>>
+          <RecordTable<{ id: string; name: string | null; value: string | null; parts: number } & Record<string, unknown>>
             aria-label={t(`parts.groupings.${by}`)}
             data={(groups.data?.items ?? []).map(({ id, name, parts: count }) => ({ id: id ?? name ?? '', name, value: id ?? name, parts: count }))}
             idKey="id"

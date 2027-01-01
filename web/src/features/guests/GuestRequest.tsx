@@ -16,6 +16,7 @@ import { api, ApiError, unwrap } from '../../api/client';
 import { isPassing } from '../../api/queries';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { focusFirstWrong, isFieldError } from '../../shell/useForm';
 import { placeName } from '../assets/assets';
 import { fileBody, IMAGE_TYPES, MAX_FILE_SIZE, useFileSize } from '../files/files';
@@ -216,7 +217,8 @@ export function GuestRequest({ code, place }: { code: string; place: GuestPlace 
 
   const isBusy = send.isPending || renew.isPending;
   const failed = renew.isError ? renew.variables : null;
-  const hasEntries = description.trim() !== '' || photos.length > 0 || Object.keys(answers).length > 0;
+  const hasEntries = description.trim() !== '' || photos.length > 0 || Object.keys(answers).length > 0
+    || (service !== null && title.trim() !== service.title);
   return (
     <VStack gap={5} hAlign="stretch" ref={root}>
       <UnsavedChanges isUnsaved={hasEntries} />
@@ -250,7 +252,7 @@ export function GuestRequest({ code, place }: { code: string; place: GuestPlace 
                 <ListItem
                   key={item.versionId}
                   label={item.title}
-                  description={item.description}
+                  description={item.description && <Text type="supporting">{item.description}</Text>}
                   startContent={<Icon icon={iconOf(item.icon)} />}
                   onClick={() => {
                     const lost = goOn(item);
@@ -314,10 +316,12 @@ export function GuestRequest({ code, place }: { code: string; place: GuestPlace 
       {service && step === 'summary' && (
         <VStack gap={5} hAlign="stretch">
           <Heading level={3} accessibilityLevel={2} ref={heading} tabIndex={-1}>{t('requests.summary')}</Heading>
-          <MetadataList>
+          <MetadataList label={HALF_FOR_LABELS}>
             <MetadataListItem label={t('requests.service')}>{service.title}</MetadataListItem>
             <MetadataListItem label={t('requests.subject')}>{title}</MetadataListItem>
-            <MetadataListItem label={t('requests.description')}>{description}</MetadataListItem>
+            <MetadataListItem label={t('requests.description')}>
+              <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{description}</Text>
+            </MetadataListItem>
             {photos.length > 0 && (
               <MetadataListItem label={t('requests.photos')}>{photos.map(({ name }) => name).join(', ')}</MetadataListItem>
             )}

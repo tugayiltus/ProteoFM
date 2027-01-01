@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useDates } from '../../shell/useDates';
 import { useForm } from '../../shell/useForm';
 import { SiteTimeInput } from '../reliability/SiteTimeInput';
@@ -47,6 +48,7 @@ export function OperatingStatusForm({ asset }: { asset: AssetDetails }) {
   const { value: source, onChange: setSource, ...sourceInput } = form.field('source');
   return (
     <form {...form.formProps}>
+      <UnsavedChanges isUnsaved={form.isUnsaved} />
       <VStack gap={4}>
         <ProblemBanner error={form.error} />
         <Selector

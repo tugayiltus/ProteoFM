@@ -1,5 +1,9 @@
 {
   "common": {
+    "filters": "Filter",
+    "filtersSet": "Filter ({{number}})",
+    "activated": "Aktiviert: {{name}}",
+    "deactivated": "Deaktiviert: {{name}}",
     "save": "Speichern",
     "cancel": "Abbrechen",
     "close": "Schließen",
@@ -14,12 +18,20 @@
     "never": "Nie",
     "skip": "Zum Inhalt springen",
     "saved": "Ihre Änderungen sind gespeichert.",
-    "reload": "Aktuelle Fassung laden",
+    "reload": "Aktuelle Version laden",
     "add": "Hinzufügen",
     "choose": "Wählen",
     "open": "Öffnen",
     "join": "Beitreten",
-    "disconnect": "Trennen"
+    "disconnect": "Trennen",
+    "copy": "Kopieren",
+    "copied": "Kopiert.",
+    "notCopied": "Der Browser hat das Kopieren nicht erlaubt. Markieren Sie den Text und kopieren Sie ihn von Hand.",
+    "actionFor": "{{action}}: {{name}}",
+    "noChanges": "Noch keine Änderungen.",
+    "toStart": "Zur Startseite",
+    "nothingToChoose": "Hier gibt es noch nichts zur Auswahl.",
+    "nothingYet": "Hier gibt es noch nichts."
   },
   "language": {
     "label": "Sprache",
@@ -229,7 +241,7 @@
     "findings": "Feststellungen",
     "qualityHolds": "Gesperrte Chargen",
     "findingRule": "Regel für Feststellungen",
-    "checks": "Prüfungen",
+    "checks": "Kontrollen",
     "workTypeLimits": "Grenzen nach Arbeitsart",
     "parts": "Teile",
     "warehouses": "Lager",
@@ -267,7 +279,12 @@
     "manuals": "Handbücher",
     "risks": "Risiken",
     "intervals": "Vorschläge für Intervalle",
-    "analyses": "Fehleranalysen"
+    "analyses": "Fehleranalysen",
+    "work": "Meldungen und Arbeit",
+    "upkeep": "Anlagen und Instandhaltung",
+    "safety": "Arbeitsschutz und Objektschutz",
+    "supply": "Lager, Einkauf und Kosten",
+    "evaluation": "Zahlen und Berichte"
   },
   "home": {
     "title": "Übersicht",
@@ -277,7 +294,14 @@
     "profileHint": "Legen Sie Name, Sprache und Zeitzone fest.",
     "securityHint": "Ändern Sie Ihr Passwort und schalten Sie die Anmeldung in zwei Schritten ein.",
     "authenticationHint": "Verbinden Sie die Organisation mit ihrem eigenen Verzeichnis oder Identitätsanbieter.",
-    "organizationHint": "Legen Sie Name, Logo, Sprache und Zeitzone der Organisation fest."
+    "organizationHint": "Legen Sie Name, Logo, Sprache und Zeitzone der Organisation fest.",
+    "nothingUrgent": "Nichts läuft, ist überfällig oder heute fällig.",
+    "tasks": "Was Sie tun können",
+    "newRequestHint": "Melden Sie eine Störung oder bitten Sie um eine Leistung.",
+    "requestsHint": "Sehen Sie, wie weit Ihre Anfragen sind.",
+    "myJobsHint": "Die Arbeit, die Ihnen zugewiesen ist.",
+    "approvalsHint": "Anfragen, die auf eine Entscheidung warten.",
+    "notificationsHint": "Was sich seit Ihrem letzten Besuch geändert hat."
   },
   "menu": {
     "title": "Menü"
@@ -323,7 +347,7 @@
     "phoneRemove": "Nummer entfernen",
     "phoneRemoveQuestion": "Die Nummer wird aus Ihrem Profil gelöscht.",
     "view": "Datumsansicht",
-    "viewHelp": "Das ändert nur Ihre Ansicht. Fälligkeiten bleiben, wie sie sind.",
+    "viewHelp": "Jede Auswahl wird sofort gespeichert. Das ändert nur Ihre Ansicht. Fälligkeiten bleiben, wie sie sind.",
     "viewSaved": "Ihre Ansicht ist gespeichert.",
     "dateFormat": "Datumsformat",
     "weekStart": "Erster Tag der Woche",
@@ -378,7 +402,11 @@
     "disconnect": "{{name}} trennen",
     "disconnectConfirm": "Sie können sich nicht mehr mit {{name}} anmelden. Damit begonnene Sitzungen enden.",
     "connect": "{{name}} verbinden",
-    "connected": "Die Anmeldung ist verbunden."
+    "connected": "Die Anmeldung ist verbunden.",
+    "mfaStopped": "Die Anmeldung in zwei Schritten ist jetzt ausgeschaltet.",
+    "copyKey": "Schlüssel kopieren",
+    "copyCodes": "Codes kopieren",
+    "saveCodes": "Codes als Datei speichern"
   },
   "forgot": {
     "title": "Passwort zurücksetzen",
@@ -413,7 +441,7 @@
     "kind": "Art",
     "Ldap": "Verzeichnis (LDAP)",
     "Oidc": "OpenID Connect",
-    "state": "Zustand",
+    "state": "Status",
     "enabled": "Ein",
     "disabled": "Aus",
     "tested": "Getestet",
@@ -446,6 +474,7 @@
     "secretNew": "Geben Sie das Geheimnis nach einer Änderung der Adresse erneut ein.",
     "testTitle": "Test",
     "testHelp": "Der Test prüft die Adresse, das Zertifikat und das Geheimnis.",
+    "testAfterSave": "Speichern Sie zuerst die Änderungen oben. Der Test verwendet die gespeicherten Einstellungen.",
     "sampleLogin": "Benutzername für eine Vorschau",
     "sampleLoginHelp": "Zeigt, welche Angaben das Verzeichnis zu dieser Person liefert.",
     "test": "Test starten",
@@ -496,7 +525,10 @@
     "addressesHelp": "Tragen Sie diese Adressen in den Einstellungen des Anbieters ein.",
     "returnAddress": "Rücksprungadresse nach der Anmeldung",
     "leaveAddress": "Rücksprungadresse nach der Abmeldung",
-    "endAddress": "Adresse zum Beenden von Sitzungen (Back-Channel-Logout)"
+    "endAddress": "Adresse zum Beenden von Sitzungen (Back-Channel-Logout)",
+    "approved": "{{name}} ist jetzt verbunden.",
+    "rejected": "Die Anfrage von {{name}} ist abgelehnt.",
+    "rejectQuestion": "{{name}} wird mit keinem Mitglied verbunden, und die Anfrage verschwindet aus dieser Liste."
   },
   "providerTest": {
     "authority_missing": "Das Verzeichnis nennt nicht, welches Verzeichnis es ist.",
@@ -639,7 +671,9 @@
     "ownRolesFor": "Eigene Rollen von {{name}}",
     "ownRolesHelp": "Eine eigene Rolle steht neben den anderen Rollen. Sie vergeben nur, was Sie am selben Ort selbst haben.",
     "ownRolesNone": "Diese Organisation hat noch keine eigenen Rollen.",
-    "wholeOrganization": "Ganze Organisation"
+    "wholeOrganization": "Ganze Organisation",
+    "closed": "{{name}} kann diese Organisation nicht mehr öffnen.",
+    "opened": "{{name}} kann diese Organisation wieder öffnen."
   },
   "departments": {
     "title": "Abteilungen",
@@ -765,7 +799,8 @@
     "revokeByPhoneQuestion": "Alle Links, die für {{phone}} gesendet wurden, funktionieren sofort nicht mehr.",
     "phoneIntro": "Geben Sie die E-Mail-Adresse für Ihr Konto ein. Wir senden Ihnen einen Link, mit dem es weitergeht.",
     "phoneSent": "Wenn diese Adresse verwendet werden kann, ist eine E-Mail mit einem Link unterwegs. Wenn nichts ankommt, öffnen Sie nach einer Minute erneut den Link in der SMS.",
-    "phoneLinkMissing": "Dieser Link ist nicht vollständig. Öffnen Sie den Link in der SMS erneut."
+    "phoneLinkMissing": "Dieser Link ist nicht vollständig. Öffnen Sie den Link in der SMS erneut.",
+    "revoked": "Die Einladung ist zurückgezogen."
   },
   "join": {
     "title": "Beitrittsanfragen",
@@ -820,7 +855,9 @@
     "knownIntro": "Ihre E-Mail-Adresse ist bestätigt. Sie können Ihre Anfrage jetzt senden.",
     "Withdrawn": "Zurückgezogen",
     "mailLimit": "Die Links senden zurzeit keine E-Mails, weil eine neue Organisation in den ersten Tagen nur wenigen Adressen schreiben darf. Ziehen Sie einen Link zurück, den Fremde benutzen.",
-    "phoneHelp": "Sie können das Feld leer lassen. Wer entscheidet, sieht die Nummer mit Ihrer Anfrage."
+    "phoneHelp": "Sie können das Feld leer lassen. Wer entscheidet, sieht die Nummer mit Ihrer Anfrage.",
+    "linkRevoked": "Der Link ist nicht mehr gültig.",
+    "copyAddress": "Adresse kopieren"
   },
   "guests": {
     "title": "Meldung senden",
@@ -855,7 +892,8 @@
     "days_other": "{{count}} Tage",
     "labelHelp": "Drucken Sie den QR-Code und bringen Sie ihn am Ort an. Die Meldungen gehen wie alle anderen zur Genehmigung.",
     "actions": "Aktionen für den Link zu {{place}}",
-    "revokeQuestion": "Der Link und sein QR-Code funktionieren sofort nicht mehr. Bereits gesendete Meldungen laufen weiter, und ihre Gäste können den Stand noch sehen."
+    "revokeQuestion": "Der Link und sein QR-Code funktionieren sofort nicht mehr. Bereits gesendete Meldungen laufen weiter, und ihre Gäste können den Stand noch sehen.",
+    "anotherQuestion": "Diese Adresse steht nur hier. Ohne sie können Sie den Stand Ihrer Anfrage nicht sehen. Weiter, ohne sie aufzubewahren?"
   },
   "onboarding": {
     "registerTitle": "Organisation eröffnen",
@@ -908,7 +946,16 @@
   "unsaved": {
     "title": "Ohne Speichern verlassen?",
     "text": "Ihre Änderungen auf dieser Seite gehen verloren.",
-    "leave": "Verlassen"
+    "leave": "Verlassen",
+    "closeTitle": "Ohne Speichern schließen?",
+    "closeText": "Ihre Eingaben hier sind nicht gespeichert.",
+    "close": "Ohne Speichern schließen",
+    "reloadTitle": "Aktuelle Version laden?",
+    "reloadText": "Das Fenster wird geschlossen, und Ihre Eingaben werden nicht gespeichert. Kopieren Sie vorher, was Sie noch brauchen.",
+    "reload": "Schließen und laden",
+    "keepEditing": "Weiter bearbeiten",
+    "reloadPageText": "Ihre Eingaben hier werden ersetzt. Kopieren Sie vorher, was Sie noch brauchen.",
+    "reloadPage": "Ersetzen und laden"
   },
   "error": {
     "pageTitle": "Etwas ist schiefgegangen",
@@ -1046,7 +1093,7 @@
     "work_order_closure_code_required": "Wählen Sie zuerst einen Abschlusscode.",
     "work_order_time_required": "Es ist weniger Zeit erfasst, als diese Kategorie verlangt. Tragen Sie die fehlende Zeit nach.",
     "work_order_too_many_files": "Dieser Auftrag hat bereits 100 Dateien.",
-    "work_order_timer_running": "Ihre Zeitmessung läuft bereits für eine andere Arbeit. Unterbrechen Sie diese zuerst.",
+    "work_order_timer_running": "Ihre Zeitmessung läuft bereits für eine andere Arbeit. Halten Sie diese zuerst an.",
     "work_order_parts_missing": "Für diese Arbeit fehlen Teile. Reservieren Sie sie zuerst, oder ändern Sie den Bedarf der Arbeit.",
     "work_order_time_overlap": "Einen Teil dieser Zeit hat die Zeitmessung schon erfasst. Tragen Sie nur Zeit ein, die nicht gemessen wurde.",
     "work_order_inspection_open": "Die Prüfung dieser Arbeit ist noch offen. Geben Sie sie zuerst ab.",
@@ -1305,7 +1352,7 @@
     "purchase_more_than_ordered": "Das ist mehr, als die Bestellung noch erwartet.",
     "purchase_more_than_received": "Das ist mehr, als von diesem Wareneingang übrig ist.",
     "purchase_offer_expired": "Dieses Angebot gilt heute nicht. Wählen Sie ein anderes.",
-    "purchase_outdated_version": "Waren werden nur für die zuletzt genehmigte und gesendete Fassung der Bestellung angenommen. Laden Sie sie neu.",
+    "purchase_outdated_version": "Waren werden nur für die zuletzt genehmigte und gesendete Version der Bestellung angenommen. Laden Sie sie neu.",
     "purchase_own_order": "Über Ihre eigene Bestellung muss jemand anderes entscheiden.",
     "purchase_queue_name_taken": "Dieser Standort hat bereits eine Warteschlange mit diesem Namen.",
     "purchase_request_taken": "Eine dieser Anforderungen steht bereits in einer anderen Bestellung oder wurde storniert.",
@@ -1498,7 +1545,8 @@
     "statusReason": "Grund",
     "compliance": "Konformität",
     "measurements": "Messungen",
-    "life": "Lebenslauf"
+    "life": "Lebenslauf",
+    "resetWithSite": "Zurückgesetzt, weil sich der Standort geändert hat: {{fields}}"
   },
   "files": {
     "choose": "Foto oder Dokument",
@@ -1695,19 +1743,19 @@
     "followUpsHelp": "Nennen Sie eine Frage und die Vorlage für die Arbeit, die aus der Antwort folgen kann. Die Vorlagen dürfen nicht zu dieser zurückführen.",
     "followUp": "Folgearbeit {{number}}",
     "onQuestion": "Frage",
-    "lostQuestion": "Eine Frage aus einer früheren Fassung",
+    "lostQuestion": "Eine Frage aus einer früheren Version",
     "opens": "Vorlage für die Folgearbeit",
     "addFollowUp": "Folgearbeit hinzufügen",
     "removeFollowUp": "Folgearbeit {{number}} entfernen"
   },
   "workProcedure": {
     "title": "Verfahren",
-    "help": "Die Fragen, die bei dieser Arbeit zu beantworten sind. Die Fassung bleibt gleich, auch wenn eine neuere veröffentlicht wird.",
+    "help": "Die Fragen, die bei dieser Arbeit zu beantworten sind. Die Version bleibt gleich, auch wenn eine neuere veröffentlicht wird.",
     "none": "Diese Arbeit hat kein Verfahren.",
     "find": "Code oder Titel",
     "noMatch": "Kein veröffentlichtes Verfahren gefunden.",
-    "named": "{{name}}, Fassung {{number}}",
-    "questions": "Fragen dieser Fassung",
+    "named": "{{name}}, Version {{number}}",
+    "questions": "Fragen dieser Version",
     "tryOut": "Wie auf dem Telefon ausprobieren",
     "limits": "{{from}} bis {{to}}",
     "options": "Auswahl: {{list}}",
@@ -1716,12 +1764,12 @@
     "bind": "Verfahren wählen",
     "change": "Verfahren ändern",
     "remove": "Verfahren entfernen",
-    "removeQuestion": "{{name}}, Fassung {{number}}, wird entfernt, und die Arbeit hat dann keine Fragen mehr. Bis zum Beginn der Arbeit können Sie wieder ein Verfahren wählen.",
+    "removeQuestion": "{{name}}, Version {{number}}, wird entfernt, und die Arbeit hat dann keine Fragen mehr. Bis zum Beginn der Arbeit können Sie wieder ein Verfahren wählen.",
     "begun": "Die Arbeit hat begonnen, deshalb kann sich ihr Verfahren nicht mehr ändern.",
     "ended": "Die Arbeit ist beendet, deshalb kann sich ihr Verfahren nicht mehr ändern.",
-    "present": "Jetzt: {{name}}, Fassung {{number}}",
-    "versionHelp": "Die Arbeit behält diese Fassung.",
-    "newest": "Fassung {{number}} (neueste)",
+    "present": "Jetzt: {{name}}, Version {{number}}",
+    "versionHelp": "Die Arbeit behält diese Version.",
+    "newest": "Version {{number}} (neueste)",
     "apply": "Vorlage anwenden",
     "applyHelp": "Wählen Sie eine Vorlage, um zu sehen, was sie ändern würde. Vor Ihrer Bestätigung ändert sich nichts.",
     "applyNow": "Anwenden",
@@ -1741,7 +1789,7 @@
     "followUpsHelp": "Die Vorlage schlägt diese Arbeit nach manchen Antworten vor. Geben Sie sie selbst ein, wenn sie nötig ist.",
     "enterFollowUp": "Arbeit eingeben: {{name}}",
     "afterQuestion": "Nach der Frage: {{name}}",
-    "withTemplate": "Die Vorlage bringt das Verfahren {{name}}, Fassung {{number}}, mit.",
+    "withTemplate": "Die Vorlage bringt das Verfahren {{name}}, Version {{number}}, mit.",
     "archivedWithTemplate": "Das Verfahren {{name}} dieser Vorlage ist archiviert, deshalb kann neue Arbeit es nicht bekommen. Entfernen Sie hier die Vorlage oder wählen Sie eine andere.",
     "pending": "Diese Meldung wartet auf eine Entscheidung. Nach der Freigabe können Sie ein Verfahren wählen.",
     "readAgain": "Erneut vergleichen",
@@ -1786,7 +1834,8 @@
     "publishQuestion": "Eine veröffentlichte Version kann nicht mehr geändert oder gelöscht werden.",
     "delete": "Löschen",
     "deleteTitle": "Entwurf von {{name}} löschen?",
-    "deleteQuestion": "Der Entwurf ist endgültig weg. Veröffentlichte Versionen bleiben."
+    "deleteQuestion": "Der Entwurf ist endgültig weg. Veröffentlichte Versionen bleiben.",
+    "copyMonday": "Montag auf die Tage bis Freitag kopieren"
   },
   "policies": {
     "title": "Zielzeiten",
@@ -1808,7 +1857,8 @@
     "none": "Es gibt noch keine Zielzeiten.",
     "noneHelp": "Arbeit hat keine berechnete Frist, bis Zielzeiten veröffentlicht sind.",
     "calendarFirst": "Veröffentlichen Sie zuerst Arbeitszeiten.",
-    "publishQuestion": "Neue Arbeit folgt ab jetzt diesen Zielen. Laufende Arbeit behält ihre eigenen. Eine veröffentlichte Version kann nicht mehr geändert oder gelöscht werden."
+    "publishQuestion": "Neue Arbeit folgt ab jetzt diesen Zielen. Laufende Arbeit behält ihre eigenen. Eine veröffentlichte Version kann nicht mehr geändert oder gelöscht werden.",
+    "durationHelp": "Stunden und Minuten, zum Beispiel 4:30."
   },
   "escalations": {
     "title": "Eskalationen",
@@ -1857,7 +1907,8 @@
     "mode": "Ausfallart",
     "search": "Nach Namen suchen",
     "none": "Keine Ausfallart passt zu diesen Filtern.",
-    "question": "Niemand kann diese Ausfallart mehr wählen. Erfasste Stillstände behalten sie."
+    "question": "Niemand kann diese Ausfallart mehr wählen. Erfasste Stillstände behalten sie.",
+    "noneYet": "Es gibt noch keine Ausfallart. Legen Sie zuerst eine in der Liste der Ausfallarten an."
   },
   "priority": {
     "None": "Keine",
@@ -1898,7 +1949,7 @@
     "none": "Sie haben noch keine Meldung gesendet.",
     "subject": "Betreff",
     "description": "Beschreibung",
-    "status": "Stand",
+    "status": "Status",
     "place": "Ort",
     "asset": "Anlage",
     "category": "Kategorie",
@@ -1947,7 +1998,8 @@
     "onlyServices": "Für alles, was Sie hier melden oder anfordern können, gibt es einen eigenen Service. Gehen Sie zurück und wählen Sie einen aus.",
     "maybeSent": "Ihre erste Meldung kann angekommen sein, obwohl keine Antwort kam. Sehen Sie zuerst bei Ihren Meldungen nach. Steht sie dort, entsteht durch erneutes Senden eine zweite.",
     "sendChanged": "Geänderte Meldung senden",
-    "alreadySent": "Diese Meldung wurde bereits gesendet. Sie finden sie in Ihren Meldungen."
+    "alreadySent": "Diese Meldung wurde bereits gesendet. Sie finden sie in Ihren Meldungen.",
+    "step": "Schritt {{step}} von {{steps}}"
   },
   "approvals": {
     "title": "Freigaben",
@@ -2004,7 +2056,12 @@
     "stepReads": "Das lesen die Personen, die Anfragen bearbeiten.",
     "ruleTarget": "Wenn Sie hier niemanden wählen, geht die Arbeit an das Ziel der Regel.",
     "rule": "Regel",
-    "ruleOf": "{{name}} (Version {{number}})"
+    "ruleOf": "{{name}} (Version {{number}})",
+    "lapsed": "„{{name}}“ wartet hier nicht mehr. Inzwischen hat jemand entschieden oder etwas geändert.",
+    "show": "Anzeigen",
+    "showOn": "{{name}} anzeigen",
+    "waitsSince_one": "Wartet seit {{count}} Tag",
+    "waitsSince_other": "Wartet seit {{count}} Tagen"
   },
   "workStatus": {
     "PendingApproval": "Wartet auf Entscheidung",
@@ -2054,6 +2111,7 @@
     "create": "Arbeitsauftrag anlegen",
     "fixed": "Dieser Arbeitsauftrag ist beendet oder gehört jemand anderem und lässt sich hier nicht ändern.",
     "cancel": "Arbeitsauftrag stornieren",
+    "keep": "Nicht stornieren",
     "cancelHelp": "Der Arbeitsauftrag endet endgültig. Der Grund bleibt auf seiner Seite stehen.",
     "enteredBy": "Erfasst von",
     "enteredAt": "Erfasst",
@@ -2154,17 +2212,27 @@
     "anyCategory": "Jede Kategorie",
     "anyDepartment": "Jede Abteilung",
     "anyAsset": "Jede Anlage",
+    "figures": "Die Arbeit in Zahlen",
     "moreFilters": "Weitere Filter",
+    "moreFiltersSet": "Weitere Filter ({{number}})",
     "permitStopped": "Arbeit gestoppt, weil der Erlaubnisschein nicht mehr gilt",
     "permitsRequired": "Erlaubnisschein verlangt",
     "permitsKept": "Erlaubnisschein nach der Änderung weiter nötig",
     "permitsLifted": "Erlaubnisschein nicht mehr nötig",
-    "postpone": "Arbeit verschieben"
+    "postpone": "Arbeit verschieben",
+    "replacesTarget_one": "Wählen Sie eine Person, ein Team oder eine Abteilung. Die Wahl ersetzt Person, Team und Abteilung von {{count}} Eintrag.",
+    "replacesTarget_other": "Wählen Sie eine Person, ein Team oder eine Abteilung. Die Wahl ersetzt Person, Team und Abteilung von {{count}} Einträgen.",
+    "unassign": "Zuweisung entfernen",
+    "unassignQuestion_one": "Person, Team und Abteilung werden von {{count}} Eintrag entfernt. Die Arbeit ist wieder offen, und eine laufende Zeit endet.",
+    "unassignQuestion_other": "Person, Team und Abteilung werden von {{count}} Einträgen entfernt. Die Arbeit ist wieder offen, und laufende Zeiten enden.",
+    "reloadQuestion": "Die aktuelle Version ersetzt, was Sie auf dieser Seite eingegeben haben.",
+    "teamOrDepartment": "Arbeit wartet bei einem Team oder bei einer Abteilung. Wer eines wählt, leert das andere."
   },
   "fieldWork": {
     "title": "Meine Arbeiten",
     "none": "Ihnen ist keine offene Arbeit zugewiesen.",
     "all": "Alle meine Arbeiten",
+    "other": "Weitere Arbeiten",
     "due": "Fällig {{date}}",
     "overdue": "Überfällig seit {{date}}",
     "open": "Diese Arbeit ausführen",
@@ -2308,7 +2376,7 @@
     "what": "Was passiert ist",
     "work": "Arbeit",
     "when": "Wann",
-    "state": "Zustand",
+    "state": "Status",
     "read": "Gelesen",
     "unread": "Ungelesen",
     "markRead": "Als gelesen markieren",
@@ -2332,7 +2400,7 @@
       "ApprovalRequested": "Eine Anfrage wartet auf Ihre Entscheidung",
       "FindingAssigned": "Ihnen wurde eine Korrektur zugewiesen",
       "FindingDue": "Eine Korrektur ist bald fällig",
-      "ControlDue": "Eine Prüfung ist bald fällig",
+      "ControlDue": "Eine Kontrolle ist bald fällig",
       "CertificateEnding": "Ein Zertifikat läuft bald ab",
       "MessageReceived": "Sie haben eine neue Nachricht",
       "MessageMentioned": "Eine Nachricht nennt Sie",
@@ -2360,7 +2428,10 @@
       "WorkPermitSubmitted": "Ein Erlaubnisschein wartet auf Ihre Entscheidung",
       "WorkPermitDecided": "Über Ihren Erlaubnisschein wurde entschieden",
       "WorkPermitEnded": "Ein Erlaubnisschein gilt nicht mehr, deshalb muss die Arbeit ruhen"
-    }
+    },
+    "allRead": "Alle Benachrichtigungen sind als gelesen markiert.",
+    "noneUnread": "Sie haben keine ungelesenen Benachrichtigungen.",
+    "linkAt": "{{what}}, {{time}}"
   },
   "preferences": {
     "title": "Benachrichtigungen einstellen",
@@ -2690,6 +2761,9 @@
     "zoneFirst": "Zuerst die Zone wählen.",
     "zone": "Zone",
     "zoneHelp": "Ein Rundgang bleibt in dieser Zone.",
+    "outsideZone": "Außerhalb der Zone. Wählen Sie einen anderen Ort oder entfernen Sie diesen.",
+    "outsideCount_one": "{{count}} Ort liegt außerhalb dieser Zone. Ändern Sie ihn vor dem Speichern.",
+    "outsideCount_other": "{{count}} Orte liegen außerhalb dieser Zone. Ändern Sie sie vor dem Speichern.",
     "shift": "Schicht",
     "shiftHelp": "Zum Beispiel die Frühschicht. Der Bericht zählt danach.",
     "supplies": "Mittel und Geräte",
@@ -2719,7 +2793,7 @@
     "back": "Zurück zum Plan",
     "search": "Nach Titel oder Anlage suchen",
     "none": "Kein Wartungsplan passt.",
-    "anyState": "Jeder Zustand",
+    "anyState": "Jeder Status",
     "allAssets": "Alle Anlagen zeigen",
     "changed": "Änderung wartet",
     "next": "Nächste Wartung",
@@ -2834,7 +2908,10 @@
       "week": "Woche",
       "month": "Monat",
       "list": "Liste"
-    }
+    },
+    "publishQuestion": "Ab jetzt erzeugt dieser Plan zu seinen Terminen Arbeitsaufträge.",
+    "publishChangeQuestion": "Die Änderung ersetzt die jetzige Version. Die nächsten Arbeitsaufträge richten sich danach.",
+    "resumeQuestion": "Dieser Plan erzeugt zu seinen Terminen wieder Arbeitsaufträge."
   },
   "meters": {
     "new": "Neuer Zähler",
@@ -3031,7 +3108,7 @@
     "detectionHelp": "1: sicher rechtzeitig bemerkt. 10: vorher nicht zu bemerken.",
     "product": "Rang",
     "ratings": "Schwere {{severity}}, Auftreten {{occurrence}}, Entdeckung {{detection}}",
-    "state": "Stand",
+    "state": "Status",
     "reason": "Grund der Änderung",
     "history": "Verlauf",
     "historyTitle": "Verlauf: {{name}}",
@@ -3053,7 +3130,7 @@
     "plan": "Wartungsplan",
     "change": "Intervall",
     "fromTo": "{{present}}, vorgeschlagen: {{proposed}}",
-    "anyState": "Jeder Stand",
+    "anyState": "Jeder Status",
     "stateOpen": "Offen",
     "stateAccepted": "Angenommen",
     "stateRejected": "Abgelehnt",
@@ -3171,7 +3248,7 @@
     "nextDays_one": "Nächster {{count}} Tag",
     "nextDays_other": "Nächste {{count}} Tage",
     "method": "Methode",
-    "methodVersion": "{{name}}, Fassung {{version}}",
+    "methodVersion": "{{name}}, Version {{version}}",
     "ownPast": "Vergleich mit der eigenen Vergangenheit der Anlage",
     "halfTime": "Halbe mittlere Zeit zwischen Ausfällen",
     "action": "Vorgeschlagene Maßnahme",
@@ -3201,6 +3278,8 @@
     "dayBefore": "Tag vor einem Ausfall gegen normale Tage"
   },
   "workforce": {
+    "absenceAdded": "Die Abwesenheit ist eingetragen.",
+    "qualificationAdded": "Die Qualifikation ist eingetragen.",
     "title": "Personal",
     "sections": "Bereiche des Personals",
     "people": "Personen",
@@ -3387,6 +3466,7 @@
     }
   },
   "schedule": {
+    "choiceOfPage": "Die Auswahl gilt für diese Seite der Liste.",
     "title": "Einsatzplan",
     "noSite": "Sie planen für keinen Standort Arbeit.",
     "pool": "Offene Arbeit",
@@ -3401,7 +3481,6 @@
     "needs": "Bedarf",
     "due": "Fällig {{time}}",
     "noEstimate": "Keine Schätzung",
-    "minutes": "{{minutes}} Min.",
     "nobody": "Niemand",
     "nobodyFits_one": "{{count}} Arbeit bleibt ohne Person.",
     "nobodyFits_other": "{{count}} Arbeiten bleiben ohne Person.",
@@ -3415,9 +3494,9 @@
     "noProposal": "Niemand passt zu dieser Arbeit.",
     "searching": "Personen werden gesucht",
     "assign": "Zuweisen ({{count}})",
-    "startLength": "{{time}}, {{minutes}} Min.",
+    "startLength": "{{time}}, {{length}}",
     "skillsFit": "Hat die Fähigkeiten: {{skills}}",
-    "nextTwoWeeks": "{{minutes}} Min. in den nächsten 14 Tagen verplant",
+    "nextTwoWeeks": "{{time}} in den nächsten 14 Tagen verplant",
     "by": "Spalten",
     "groups": {
       "person": "Nach Person",
@@ -3442,14 +3521,14 @@
     "away": "Abwesend von {{from}} bis {{to}}",
     "goesOn": "{{work}} geht weiter",
     "otherWork": "Andere Arbeit",
-    "automatic": "Automatisch zugewiesen",
+    "automatic": "Automatisch",
     "noShift": "Keine Schicht",
-    "load": "{{booked}} von {{minutes}} Min. verplant",
-    "left": "{{minutes}} Min. frei",
-    "over": "{{minutes}} Min. zu viel",
+    "load": "{{booked}} von {{whole}} verplant",
+    "left": "{{time}} frei",
+    "over": "{{time}} zu viel",
     "shiftOn": "{{shift}}, {{day}}",
-    "before": "Vorher: {{booked}} von {{minutes}} Min.",
-    "after": "Nachher: {{booked}} von {{minutes}} Min.",
+    "before": "Vorher: {{booked}} von {{whole}}",
+    "after": "Nachher: {{booked}} von {{whole}}",
     "loadChange": "Auslastung vorher und nachher",
     "source": "Jetzige Schicht",
     "target": "Neue Schicht",
@@ -3515,8 +3594,8 @@
     "since": "seit {{at}}",
     "late": "Ablesung überfällig",
     "inOrder": "In Ordnung",
-    "waitingCount_one": "{{count}} Ablesung wartet auf eine Entscheidung",
-    "waitingCount_other": "{{count}} Ablesungen warten auf eine Entscheidung",
+    "waitingCount_one": "{{count}} offene Ablesung",
+    "waitingCount_other": "{{count}} offene Ablesungen",
     "waitingHelp": "Sie zählen noch nicht: Sie ändern weder den aktuellen Wert noch einen Alarm.",
     "duringWorkHelp": "Die Arbeit, die diese Ablesung verlangt hat, oder die Arbeit des Alarms.",
     "valueHelp_one": "Höchstens {{count}} Nachkommastelle. Nichts wird gerundet.",
@@ -3533,7 +3612,7 @@
     "decision": "Entscheidung",
     "onlyWaiting": "Nur Ablesungen, die auf eine Entscheidung warten",
     "noneWaiting": "Keine Ablesung wartet auf eine Entscheidung.",
-    "waits": "Wartet auf eine Entscheidung",
+    "waits": "Wartet auf Entscheidung",
     "accepted": "Angenommen",
     "refused": "Abgelehnt, zählt nicht",
     "reviewReason": {
@@ -3744,7 +3823,8 @@
     "lostSince": "Als verloren bemerkt",
     "backSince": "Wieder da seit",
     "stillLost": "Noch verloren",
-    "endedUnused": "Der Kanal ging am {{time}} außer Betrieb"
+    "endedUnused": "Der Kanal ging am {{time}} außer Betrieb",
+    "target": "Zähler oder Messung"
   },
   "series": {
     "title": "Verlauf der Werte",
@@ -3812,14 +3892,14 @@
     "startReady": "Mit einem fertigen Formular beginnen",
     "origin": "Herkunft",
     "shipped": "Kommt mit ProteoFM",
-    "readyVersion": "{{code}}, Fassung {{number}}",
-    "copiedFrom": "Kopiert aus {{code}}, Fassung {{number}}",
+    "readyVersion": "{{code}}, Version {{number}}",
+    "copiedFrom": "Kopiert aus {{code}}, Version {{number}}",
     "formContents": "Schritte und Fragen",
     "copyToLibrary": "In die Bibliothek kopieren",
-    "copyReadyHelp": "Die Kopie ist ein Entwurf Ihrer Organisation. Eine spätere Fassung des fertigen Formulars ändert sie nicht.",
+    "copyReadyHelp": "Die Kopie ist ein Entwurf Ihrer Organisation. Eine spätere Version des fertigen Formulars ändert sie nicht.",
     "copyReadyTitleHelp": "Ohne eigenen Titel heißt die Kopie „{{name}}“.",
     "copyReadyCodeHelp": "Muss in Ihrer Organisation eindeutig sein.",
-    "newerForm": "Dieses Formular hat sich geändert. Sie sehen jetzt Fassung {{number}}. Sehen Sie sie sich an, bevor Sie kopieren.",
+    "newerForm": "Dieses Formular hat sich geändert. Sie sehen jetzt Version {{number}}. Sehen Sie sie sich an, bevor Sie kopieren.",
     "suggestions_one": "{{count}} fertiges Formular passt zu diesem Titel.",
     "suggestions_other": "{{count}} fertige Formulare passen zu diesem Titel.",
     "suggestionsShown": "Die besten {{number}} werden gezeigt.",
@@ -3827,20 +3907,20 @@
     "marksIncomplete": "Die Auswahl in den Filtern ist nicht vollständig. Sie stammt aus den ersten {{number}} Formularen.",
     "new": "Neues Verfahren",
     "forms": "Formulare",
-    "help": "Die Schritte und Fragen für eine Art von Arbeit. Ein Entwurf kann sich ändern, eine veröffentlichte Fassung bleibt, wie sie ist.",
+    "help": "Die Schritte und Fragen für eine Art von Arbeit. Ein Entwurf kann sich ändern, eine veröffentlichte Version bleibt, wie sie ist.",
     "readHelp": "Die veröffentlichten Verfahren Ihrer Organisation.",
     "formsHelp": "Veröffentlichte Formulare. Öffnen Sie eines, um es so auszuprobieren, wie es auf dem Telefon aussieht. Nichts wird gespeichert.",
     "none": "Keine Verfahren gefunden.",
     "noForms": "Keine veröffentlichten Formulare gefunden.",
     "name": "Titel",
-    "version": "Fassung",
+    "version": "Version",
     "search": "Nach Titel oder Code suchen",
     "sector": "Branche",
     "anySector": "Alle Branchen",
     "noSector": "Keine Branche",
     "subSector": "Teilbranche",
     "anyWorkType": "Alle Arbeitsarten",
-    "anyState": "Alle Zustände",
+    "anyState": "Jeder Status",
     "noCategory": "Keine Kategorie",
     "codeHelp": "Ein kurzer Name, den nur dieses Verfahren hat.",
     "state": {
@@ -3867,20 +3947,20 @@
     "copyTitle": "{{name}} kopieren",
     "copyName": "{{name}} (Kopie)",
     "copyHelp": "Die Kopie beginnt als eigener Entwurf. Spätere Änderungen am Original erreichen sie nicht.",
-    "copyVersion": "Fassung {{number}} kopieren",
+    "copyVersion": "Version {{number}} kopieren",
     "fromDraft": "Aus dem Entwurf",
-    "fromVersion": "Aus Fassung {{number}}",
+    "fromVersion": "Aus Version {{number}}",
     "step": {
       "publish": {
         "action": "Veröffentlichen",
         "title": "{{name}} veröffentlichen?",
-        "question": "Der Entwurf wird zu einer neuen Fassung. Eine veröffentlichte Fassung bleibt, wie sie ist, und kann nicht mehr geändert werden.",
-        "done": "Die neue Fassung ist veröffentlicht."
+        "question": "Der Entwurf wird zu einer neuen Version. Eine veröffentlichte Version bleibt, wie sie ist, und kann nicht mehr geändert werden.",
+        "done": "Die neue Version ist veröffentlicht."
       },
       "archive": {
         "action": "Archivieren",
         "title": "{{name}} archivieren?",
-        "question": "Das Verfahren kann nicht mehr für neue Arbeiten gewählt werden. Seine Fassungen bleiben lesbar, und Sie können es zurückholen.",
+        "question": "Das Verfahren kann nicht mehr für neue Arbeiten gewählt werden. Seine Versionen bleiben lesbar, und Sie können es zurückholen.",
         "done": "Das Verfahren ist archiviert."
       },
       "activate": {
@@ -3890,10 +3970,10 @@
         "done": "Das Verfahren ist zurück."
       }
     },
-    "versions": "Veröffentlichte Fassungen",
-    "versionsHelp": "Eine veröffentlichte Fassung ändert sich nie. Eine Arbeit behält die Fassung, mit der sie begonnen hat.",
+    "versions": "Veröffentlichte Versionen",
+    "versionsHelp": "Eine veröffentlichte Version ändert sich nie. Eine Arbeit behält die Version, mit der sie begonnen hat.",
     "noVersions": "Es wurde noch nichts veröffentlicht.",
-    "versionNumber": "Fassung {{number}}",
+    "versionNumber": "Version {{number}}",
     "publishedAt": "Veröffentlicht am",
     "hasFaults_one": "Der Entwurf hat {{count}} Fehler und kann noch nicht veröffentlicht werden.",
     "hasFaults_other": "Der Entwurf hat {{count}} Fehler und kann noch nicht veröffentlicht werden.",
@@ -4080,9 +4160,9 @@
     "preview": "Telefonvorschau",
     "previewTitle": "Telefonvorschau von {{name}}",
     "previewDraft": "Entwurf ausprobieren",
-    "previewVersion": "Fassung {{number}} ausprobieren",
+    "previewVersion": "Version {{number}} ausprobieren",
     "previewDraftHelp": "Das ist der gespeicherte Entwurf. Antworten werden hier nur geprüft; es entsteht keine Arbeit, und nichts wird gespeichert.",
-    "previewVersionHelp": "Das ist Fassung {{number}}. Antworten werden hier nur geprüft; es entsteht keine Arbeit, und nichts wird gespeichert.",
+    "previewVersionHelp": "Das ist Version {{number}}. Antworten werden hier nur geprüft; es entsteht keine Arbeit, und nichts wird gespeichert.",
     "previewFaults_one": "Der Entwurf hat {{count}} Fehler. Beheben Sie ihn, um das Formular auszuprobieren.",
     "previewFaults_other": "Der Entwurf hat {{count}} Fehler. Beheben Sie sie, um das Formular auszuprobieren.",
     "latitude": "Breitengrad",
@@ -4116,7 +4196,8 @@
       "title": "Sie haben Änderungen, die nicht gespeichert wurden",
       "text": "Sie wurden in diesem Browser-Tab aufbewahrt, als Sie zuletzt im Editor waren.",
       "restore": "Änderungen wiederherstellen",
-      "discard": "Änderungen verwerfen"
+      "discard": "Änderungen verwerfen",
+      "question": "Die Änderungen Ihres früheren Besuchs gehen verloren. Der gespeicherte Entwurf bleibt."
     },
     "removal": {
       "title": "„{{name}}“ entfernen?",
@@ -4152,8 +4233,8 @@
       "choose": "Bild, Dokument oder Video",
       "uploadHelp": "JPEG, PNG, WebP, PDF oder MP4, höchstens {{size}}. Orte und andere verborgene Angaben werden aus Bildern entfernt.",
       "wrongType": "Diese Datei kann nicht verwendet werden. Wählen Sie ein JPEG-, PNG- oder WebP-Bild, ein PDF-Dokument oder ein MP4-Video.",
-      "room": "Dateien: {{number}} von höchstens {{most}}. Die Dateien veröffentlichter Fassungen zählen mit.",
-      "full": "Es passen keine weiteren Dateien. Löschen Sie eine, die weder der Entwurf noch eine veröffentlichte Fassung verwendet.",
+      "room": "Dateien: {{number}} von höchstens {{most}}. Die Dateien veröffentlichter Versionen zählen mit.",
+      "full": "Es passen keine weiteren Dateien. Löschen Sie eine, die weder der Entwurf noch eine veröffentlichte Version verwendet.",
       "usedIn": "Verwendet in: {{names}}"
     },
     "notKept": {
@@ -4202,9 +4283,9 @@
         "done": "Der Service ist wieder da."
       }
     },
-    "versions": "Veröffentlichte Fassungen",
+    "versions": "Veröffentlichte Versionen",
     "noVersions": "Es wurde noch nichts veröffentlicht.",
-    "versionNumber": "Fassung {{number}}",
+    "versionNumber": "Version {{number}}",
     "hasFaults_one": "Der Entwurf hat {{count}} Fehler und kann noch nicht veröffentlicht werden.",
     "hasFaults_other": "Der Entwurf hat {{count}} Fehler und kann noch nicht veröffentlicht werden.",
     "draftSaved": "Der Entwurf ist gespeichert.",
@@ -4469,11 +4550,14 @@
     "previewHelp": "Das ist der gespeicherte Entwurf, wie ihn die gewählte Person sehen würde. Nichts wird gesendet oder gespeichert.",
     "isOffered": "Mit dieser Auswahl bietet das Portal den Service an.",
     "isNotOffered": "Mit dieser Auswahl bietet das Portal den Service nicht an.",
-    "check": "Antworten prüfen"
+    "check": "Antworten prüfen",
+    "limits": "Von {{least}} bis {{most}}.",
+    "noFacilities": "Es gibt keinen Ort zum Ausprobieren",
+    "noFacilitiesHelp": "Legen Sie zuerst einen Standort an. Dann sehen Sie hier, was eine Person dort bekommt."
   },
   "trial": {
     "title": "Kostenloser Testzeitraum",
-    "state": "Stand",
+    "state": "Status",
     "period": "Zeitraum",
     "Available": "Nicht begonnen",
     "Running": "Läuft",
@@ -4784,6 +4868,9 @@
       "failed": "Nicht gespeichert. Die Verbindung ist gescheitert.",
       "again": "Erneut speichern",
       "giveUp": "Meine Antwort verwerfen",
+      "giveUpQuestion": "„{{answer}}“ ist nicht gespeichert und geht verloren.",
+      "giveUpAll_one": "{{count}} Antwort, die nicht gespeichert ist, geht verloren.",
+      "giveUpAll_other": "{{count}} Antworten, die nicht gespeichert sind, gehen verloren.",
       "notSaved_one": "{{count}} Antwort ist nicht gespeichert",
       "notSaved_other": "{{count}} Antworten sind nicht gespeichert",
       "stay": "Lassen Sie diese Seite offen, bis alles gespeichert ist.",
@@ -4808,6 +4895,8 @@
       "saveNote": "Notiz speichern",
       "draw": "Auf dem Foto zeichnen",
       "saveMarks": "Foto mit Markierungen speichern",
+      "discardMarks": "Markierungen verwerfen",
+      "discardMarksQuestion": "Die gezeichneten Markierungen gehen verloren. Das Foto selbst bleibt.",
       "withMarks": "Mit Markierungen. Das Original bleibt erhalten.",
       "added": "Hinzugefügt von {{name}}, {{time}}",
       "removeQuestion": "Die Datei zählt nicht mehr für diese Prüfung. Eine Unterschrift unter den Antworten endet.",
@@ -4819,6 +4908,7 @@
       "roleHelp": "Zum Beispiel Techniker oder Schichtleitung",
       "sign": "Unterschreiben",
       "saveFirst": "Sie können unterschreiben, wenn alle Antworten gespeichert sind.",
+      "completeFirst": "Zum Unterschreiben fehlen noch die Unterschrift oder Ihre Funktion.",
       "answersChanged": "Eine Antwort hat sich inzwischen geändert. Prüfen Sie die Antworten und unterschreiben Sie erneut.",
       "current": "Gültig für die jetzigen Antworten",
       "outdated": "Nicht mehr gültig, weil sich eine Antwort geändert hat",
@@ -4836,7 +4926,9 @@
       "first": "Vervollständigen Sie zuerst diese Fragen.",
       "saveFirst": "Sie können abgeben, wenn alles gespeichert ist.",
       "send": "Prüfung abgeben",
-      "question": "Danach können die Antworten nicht mehr geändert werden."
+      "question": "Danach können die Antworten nicht mehr geändert werden.",
+      "left_one": "{{count}} Frage offen",
+      "left_other": "{{count}} Fragen offen"
     },
     "ofWork": "Prüfung",
     "missing": "Die Arbeit wurde ohne abgeschlossene Prüfung abgegeben.",
@@ -4915,6 +5007,8 @@
     "name": "Name",
     "siteHelp": "Orte, Team und Personen gehören zum Standort.",
     "siteStays": "Das Programm behält seinen Standort.",
+    "changeSite": "Standort wechseln",
+    "changeSiteQuestion": "Was Sie für den bisherigen Standort gewählt haben, etwa das Team und die Orte, wird aus dem Formular entfernt.",
     "isActive": "Das Programm legt Runden an",
     "isActiveHelp": "Ohne dies kommt keine neue Runde. Vorhandene Runden bleiben.",
     "dates": "Termine",
@@ -5041,7 +5135,6 @@
     "find": "Nach Namen suchen",
     "nothingFound": "Nichts hat diesen Namen.",
     "groupsHelp": "Wer zu einem dieser Teams oder zu einer dieser Abteilungen gehört, darf es tun.",
-    "unknownPerson": "Eine Person, die nicht mehr aktiv ist",
     "unknownGroup": "Unbekannt",
     "targetHelp": "Der Mittelpunkt wird auf der Seite des Standorts oder des Objekts festgelegt. Ohne Mittelpunkt kann niemand den Ort bestätigen.",
     "radiusHelp": "Ein Gerät kennt seinen Ort oft nur auf 20 m genau oder schlechter. Nahe an der Grenze ist das Ergebnis unsicher.",
@@ -5087,6 +5180,7 @@
     "isChanged": "Der Entwurf hat Änderungen. Für neue Arbeiten gilt weiter die Version {{number}}.",
     "published": "Die Regeln sind veröffentlicht. Sie gelten für Arbeiten, die ab jetzt angelegt werden.",
     "publish": "Regeln veröffentlichen",
+    "publishQuestion": "Die Regeln gelten für Arbeiten, die ab jetzt angelegt werden. Bestehende Arbeiten behalten ihre Regeln. Eine veröffentlichte Version kann nicht geändert werden.",
     "removeTitle": "{{name}} entfernen?",
     "removeQuestion": "Der Entwurf verlangt das nicht mehr. Veröffentlichte Versionen bleiben, wie sie sind.",
     "center": "Mittelpunkt für Regeln vor Ort",
@@ -5132,6 +5226,8 @@
     "takePicture": "Bild aufnehmen",
     "cameraPicture": "Was die Kamera zeigt",
     "sendPictureAgain": "Bild erneut senden",
+    "newPicture": "Neues Bild aufnehmen",
+    "newPictureQuestion": "Das Bild wurde noch nicht gesendet und geht verloren.",
     "device": {
       "camera": {
         "denied": "Der Browser darf die Kamera nicht verwenden. Erlauben Sie es in den Einstellungen des Browsers und versuchen Sie es erneut. Nichts wurde festgehalten.",
@@ -5150,9 +5246,12 @@
     "stopRecording": "Aufnahme beenden und senden",
     "recording": "Das Mikrofon nimmt auf. Es stoppt nach {{minutes}} Minuten.",
     "sendSoundAgain": "Aufnahme erneut senden",
+    "newRecording": "Neu aufnehmen",
+    "newRecordingQuestion": "Die Aufnahme wurde noch nicht gesendet und geht verloren.",
     "soundFile": "Tondatei hinzufügen",
     "soundFileHelp": "MP3, M4A, OGG oder WAV",
     "takeSignature": "Unterschrift einholen",
+    "signFirst": "Zeichnen Sie zuerst die Unterschrift oder tippen Sie den Namen.",
     "signedText": "Ich habe dieses Problem gemeldet und die fertige Arbeit gesehen: {{number}}, {{title}}",
     "enterMeasurement": "Messwert eingeben",
     "unitShown": "Einheit auf dem Messgerät",
@@ -5417,12 +5516,12 @@
     "no_guarantee": "Dieser Eintrag ist keine Garantie dafür, dass ein Gesetz oder eine Norm erfüllt ist."
   },
   "checks": {
-    "title": "Prüfungen",
+    "title": "Kontrollen",
     "view": "Liste",
-    "all": "Alle Prüfungen",
+    "all": "Alle Kontrollen",
     "allCertificates": "Alle Zertifikate",
     "pages": "Seiten: {{list}}",
-    "control": "Prüfung",
+    "control": "Kontrolle",
     "certificate": "Zertifikat",
     "measurement": "Messung",
     "work": "Erledigte Arbeit",
@@ -5433,7 +5532,7 @@
     "who": "Wer prüft",
     "bodyName": "Name der externen Stelle",
     "nextDueOn": "Nächster Termin",
-    "nextDueOnHelp": "Ein Tag am Standort. Nur eine bestandene Prüfung verschiebt ihn.",
+    "nextDueOnHelp": "Ein Tag am Standort. Nur eine bestandene Kontrolle verschiebt ihn.",
     "validUntil": "Gültig bis",
     "validFrom": "Gültig ab",
     "documentNumber": "Dokumentnummer",
@@ -5452,14 +5551,14 @@
     "measurementUnit": "Maßeinheit",
     "measurementHelp": "Der Server vergleicht den Wert mit der Toleranz. Ein Wert außerhalb öffnet eine Feststellung. Eine Messung lässt sich später nicht ändern.",
     "newMeasurement": "Messung erfassen",
-    "newControl": "Neue Prüfung",
-    "changeControl": "Prüfung ändern",
-    "controlTitle": "Name der Prüfung",
-    "controlTitleHelp": "Zum Beispiel: jährliche Prüfung des Aufzugs",
-    "typeLabel": "Art der Prüfung",
+    "newControl": "Neue Kontrolle",
+    "changeControl": "Kontrolle ändern",
+    "controlTitle": "Name der Kontrolle",
+    "controlTitleHelp": "Zum Beispiel: jährliche Kontrolle des Aufzugs",
+    "typeLabel": "Art der Kontrolle",
     "anyType": "Alle Arten",
-    "anyState": "Alle Zustände",
-    "mine": "Nur meine Prüfungen",
+    "anyState": "Jeder Status",
+    "mine": "Nur meine Kontrollen",
     "ending": "Nur bald ablaufende oder abgelaufene",
     "outsideOnly": "Nur außerhalb der Toleranz",
     "standard": "Gesetz oder Norm",
@@ -5467,19 +5566,19 @@
     "reminderDays": "So viele Tage vorher erinnern",
     "reminderDaysHelp": "Der Prüfer und die Verantwortlichen für die Anlagen bekommen eine Nachricht.",
     "reminder": "Erinnerung vorher",
-    "isActive": "Die Prüfung ist aktiv",
+    "isActive": "Die Kontrolle ist aktiv",
     "isActiveHelp": "Ohne sie wird niemand erinnert und nichts erfasst. Die Einträge bleiben.",
-    "record": "Prüfung erfassen",
+    "record": "Kontrolle erfassen",
     "recordHelp": "Ein Eintrag lässt sich später weder ändern noch entfernen.",
     "records": "Einträge",
-    "recordsHelp": "Alles, was die Prüfungen ergeben haben, das Neueste zuerst. Niemand kann einen Eintrag ändern.",
+    "recordsHelp": "Alles, was die Kontrollen ergeben haben, das Neueste zuerst. Niemand kann einen Eintrag ändern.",
     "noRecords": "Es ist noch nichts erfasst.",
-    "performedOn": "Tag der Prüfung",
+    "performedOn": "Tag der Kontrolle",
     "wasDue": "War fällig am {{day}}",
     "siteDay": "Die Tage gelten in der Zeitzone des Standorts.",
     "note": "Notiz",
-    "last": "Letzte Prüfung",
-    "lastOutcome": "Ergebnis dieser Prüfung",
+    "last": "Letzte Kontrolle",
+    "lastOutcome": "Ergebnis dieser Kontrolle",
     "newCertificate": "Neues Zertifikat",
     "certificateName": "Name des Zertifikats",
     "certificateNameHelp": "Zum Beispiel: Zertifikat für den Druckbehälter",
@@ -5490,25 +5589,25 @@
     "fileOnce": "Eine Version nimmt eine Datei auf, und sie lässt sich nicht ersetzen.",
     "versionNumber": "Version {{number}}",
     "findAsset": "Anlage suchen",
-    "repeated": "Wiederholte Prüfung",
+    "repeated": "Wiederholte Kontrolle",
     "finishedAt": "Arbeit beendet",
-    "assign": "Prüfung zuweisen",
-    "assignNamed": "Prüfung zuweisen: {{work}}",
+    "assign": "Kontrolle zuweisen",
+    "assignNamed": "Kontrolle zuweisen: {{work}}",
     "assignHelp": "Wählen Sie jemanden, der an der Arbeit nicht beteiligt war.",
     "lastControl": "Endkontrolle der Arbeit",
-    "lastControlHelp": "Eine andere Person sieht sich die fertige Arbeit an. Nach einer nicht bestandenen Prüfung wird die Korrektur erneut geprüft.",
+    "lastControlHelp": "Eine andere Person sieht sich die fertige Arbeit an. Nach einer nicht bestandenen Kontrolle wird die Korrektur erneut geprüft.",
     "lastControlOf": "Endkontrolle von",
     "nobodyYet": "noch niemand",
     "openForm": "Formular öffnen: {{form}}",
     "cancelledBecause": "Abgebrochen: {{reason}}",
     "views": {
-      "controls": "Prüfungen",
+      "controls": "Kontrollen",
       "certificates": "Zertifikate",
       "measurements": "Messungen",
       "lastControls": "Endkontrollen erledigter Arbeit"
     },
     "none": {
-      "controls": "Hier gibt es keine Prüfung.",
+      "controls": "Hier gibt es keine Kontrolle.",
       "certificates": "Hier gibt es kein Zertifikat.",
       "measurements": "Hier gibt es keine Messung.",
       "lastControls": "Keine erledigte Arbeit wartet auf ihre Endkontrolle."
@@ -5536,7 +5635,7 @@
       "Ended": "Abgelaufen"
     },
     "lastControlState": {
-      "Open": "Wartet auf die Prüfung",
+      "Open": "Wartet auf die Kontrolle",
       "Passed": "Bestanden",
       "Failed": "Nicht bestanden",
       "Cancelled": "Abgebrochen"
@@ -5796,7 +5895,6 @@
     "leadTime": "Lieferzeit",
     "unitCost": "Stückkosten",
     "currency": "Währung",
-    "currencyHelp": "Drei Buchstaben, zum Beispiel EUR.",
     "levels": "Bestandsgrenzen",
     "levelsHelp": "Sie gelten für jedes Lager.",
     "minimumStock": "Mindestbestand",
@@ -6038,7 +6136,12 @@
     "record": "Ton aufnehmen",
     "listen": "{{name}} anhören",
     "stopListening": "{{name}} anhalten",
-    "cannotPlay": "Der Ton hat nicht begonnen. Versuchen Sie es noch einmal oder nehmen Sie einen anderen Browser."
+    "cannotPlay": "Der Ton hat nicht begonnen. Versuchen Sie es noch einmal oder nehmen Sie einen anderen Browser.",
+    "clearSearch": "Suche leeren",
+    "fileLoading": "Eine Datei wird noch hinzugefügt. Danach können Sie die Nachricht senden.",
+    "recordingWaits": "Ihre Aufnahme gehört noch nicht zur Nachricht. Fügen Sie sie vor dem Senden hinzu oder verwerfen Sie sie.",
+    "throwAwayQuestion": "Die Nachricht und ihre Dateien gehen verloren. Entfernen?",
+    "throwAwayUnconfirmed": "Die Nachricht ist vielleicht trotzdem angekommen. Von dieser Seite entfernen?"
   },
   "workColumn": {
     "New": "Neu",
@@ -6505,6 +6608,9 @@
     "wholePacks": "Bestellen Sie ganze Packungen zu {{size}}.",
     "offerChoice": "{{code}} · {{price}} für {{size}} · bis {{day}}",
     "ownPrice": "Ein Preis, den ich eingebe",
+    "otherCurrency": "Eine andere Währung",
+    "otherCurrencyQuestion": "Die Bestellung ist in {{before}}, dieses Angebot in {{after}}. Mit diesem Angebot wechselt die ganze Bestellung zu {{after}}, auch die Preise der anderen Positionen.",
+    "takeCurrency": "Währung wechseln",
     "keptPrice": "Der Preis dieser Bestellung",
     "forRequest": "Für die Anforderung",
     "forRequestHelp": "Eine Bestellung kann eine Anforderung übernehmen, damit niemand sie ein zweites Mal kauft.",
@@ -6514,7 +6620,7 @@
     "queueOfRequests": "Die Warteschlange der Anforderungen",
     "fixedParts": "{{vendor}} liefert an {{store}}. Für einen anderen Lieferanten oder ein anderes Lager legen Sie eine neue Bestellung an.",
     "notADraft": "Diese Bestellung ist kein Entwurf mehr",
-    "notADraftHelp": "Öffnen Sie die Bestellung. Wenn sie überarbeitet werden kann, lässt sich dort eine neue Fassung ändern.",
+    "notADraftHelp": "Öffnen Sie die Bestellung. Wenn sie überarbeitet werden kann, lässt sich dort eine neue Version ändern.",
     "orderStates": {
       "Draft": "Entwurf",
       "Submitted": "Wartet auf Genehmigung",
@@ -6533,26 +6639,26 @@
       "Reject": "Bestellung ablehnen",
       "Send": "An den Lieferanten senden",
       "Change": "Entwurf ändern",
-      "Revise": "Neue Fassung anlegen",
+      "Revise": "Neue Version anlegen",
       "RecordAnswer": "Antwort des Lieferanten eintragen",
       "Cancel": "Bestellung stornieren",
       "CancelRest": "Rest stornieren",
       "Receive": "Ware annehmen"
     },
     "questions": {
-      "Send": "{{vendor}} sieht dann diese Fassung und kann darauf antworten.",
-      "Revise": "Ein neuer Entwurf ersetzt die aktuelle Fassung und braucht eine neue Genehmigung. Die alte Fassung und ihre Entscheidung bleiben lesbar."
+      "Send": "{{vendor}} sieht dann diese Version und kann darauf antworten.",
+      "Revise": "Ein neuer Entwurf ersetzt die aktuelle Version und braucht eine neue Genehmigung. Die alte Version und ihre Entscheidung bleiben lesbar."
     },
     "rejectHelp": "Der Einkauf liest die Begründung und kann die Bestellung korrigieren.",
     "cancelOrderHelp": "Für diese Bestellung wird nichts mehr geliefert. Ihre Anforderungen sind wieder offen.",
     "cancelRestHelp": "Was erhalten wurde, bleibt im Bestand. Der Rest wird nicht mehr erwartet.",
     "waitsForDecision": "Als Nächstes entscheidet jemand mit dem Recht, Einkäufe zu genehmigen. Niemand genehmigt eine eigene Bestellung.",
-    "correctIt": "Legen Sie eine neue Fassung an, um die Bestellung zu korrigieren. Die Entscheidung über die alte Fassung bleibt.",
+    "correctIt": "Legen Sie eine neue Version an, um die Bestellung zu korrigieren. Die Entscheidung über die alte Version bleibt.",
     "sent": "Gesendet",
-    "sentAs": "Fassung {{number}}, {{when}}",
-    "version": "Fassung {{number}}",
-    "lastSent": "Der Lieferant hat diese Fassung",
-    "earlierVersions": "Frühere Fassungen",
+    "sentAs": "Version {{number}}, {{when}}",
+    "version": "Version {{number}}",
+    "lastSent": "Der Lieferant hat diese Version",
+    "earlierVersions": "Frühere Versionen",
     "earlierVersionsHelp": "Ihre Preise und Entscheidungen bleiben, wie sie waren.",
     "writtenBy": "Geschrieben von {{name}}, {{when}}",
     "submittedBy": "Eingereicht von {{name}}, {{when}}",
@@ -6583,8 +6689,8 @@
     "expectedOn": "Erwartete Lieferung",
     "expected": "Lieferung erwartet am {{day}}",
     "sources": {
-      "Portal": "Fassung {{number}}, im Portal beantwortet",
-      "Organization": "Fassung {{number}}, von der Organisation eingetragen"
+      "Portal": "Version {{number}}, im Portal beantwortet",
+      "Organization": "Version {{number}}, von der Organisation eingetragen"
     },
     "book": "Buchen",
     "receiveHelp": "Geben Sie nur ein, was angekommen ist. Lassen Sie eine Position leer, von der nichts kam.",
@@ -6604,7 +6710,8 @@
     "returnHelp": "Die Ware verlässt das Lager. Eine offene Bestellung erwartet sie wieder.",
     "reverse": "Lieferung stornieren",
     "reverseHelp": "Für eine irrtümlich gebuchte Lieferung. Die ganze Lieferung verlässt den Bestand wieder.",
-    "nothingToAsk": "Es gibt nichts anzufordern: Dieses Teil fehlt der Arbeit nicht mehr, oder jemand hat es schon angefordert."
+    "nothingToAsk": "Es gibt nichts anzufordern: Dieses Teil fehlt der Arbeit nicht mehr, oder jemand hat es schon angefordert.",
+    "sections": "Seiten des Einkaufs"
   },
   "costs": {
     "title": "Kosten",
@@ -6634,8 +6741,8 @@
     "partTotal": "Summe ohne die ganze Arbeit",
     "leftOut": "Nicht enthalten",
     "partOnly": "Nur ein Teil davon",
-    "uncounted_one": "{{count}} Minute Arbeit hat noch keinen Stundensatz und fehlt deshalb in den Summen.",
-    "uncounted_other": "{{count}} Minuten Arbeit haben noch keinen Stundensatz und fehlen deshalb in den Summen.",
+    "uncounted_one": "{{minutes}} Minute Arbeit hat noch keinen Stundensatz und fehlt deshalb in den Summen.",
+    "uncounted_other": "{{minutes}} Minuten Arbeit haben noch keinen Stundensatz und fehlen deshalb in den Summen.",
     "unpriced_one": "{{count}} Bewegung von Teilen hat keinen Preis und fehlt deshalb in den Summen.",
     "unpriced_other": "{{count}} Bewegungen von Teilen haben keinen Preis und fehlen deshalb in den Summen.",
     "minutes": "{{minutes}} Min.",
@@ -6663,7 +6770,8 @@
     "serviceAmount": "Betrag: {{amount}}",
     "anyCurrency": "Alle Währungen",
     "order": "Zugehörige Bestellung",
-    "orderHelp": "Was mit einer Bestellung ankommt, wird von selbst zu Kosten. Nennen Sie hier eine Bestellung, wird der Eintrag abgelehnt, damit nichts doppelt zählt."
+    "orderHelp": "Was mit einer Bestellung ankommt, wird von selbst zu Kosten. Nennen Sie hier eine Bestellung, wird der Eintrag abgelehnt, damit nichts doppelt zählt.",
+    "sections": "Seiten der Kosten"
   },
   "rates": {
     "title": "Stundensätze",
@@ -6774,7 +6882,7 @@
     "title": "Umzüge zwischen Standorten",
     "help": "Eine Anlage zieht erst um, wenn je eine Person beider Standorte zugestimmt hat. Es müssen zwei verschiedene Personen sein.",
     "none": "Keine Umzüge passen dazu.",
-    "anyStatus": "Jeder Zustand",
+    "anyStatus": "Jeder Status",
     "statuses": {
       "Requested": "Angefragt",
       "Completed": "Umgezogen",
@@ -6806,7 +6914,7 @@
     "newSerial": "Richtige Seriennummer",
     "refuse": "Umzug ablehnen",
     "cancel": "Umzug abbrechen",
-    "acceptOne": "{{name}} für {{site}} zustimmen",
+    "acceptOne": "Zustimmen für {{site}}: {{name}}",
     "refuseOne": "Umzug von {{name}} ablehnen",
     "cancelOne": "Umzug von {{name}} abbrechen"
   },
@@ -6827,7 +6935,7 @@
       "name": "Name der Regel",
       "none": "Noch keine Regeln",
       "noneHelp": "Ohne Regel machen die Personen alles selbst.",
-      "state": "Zustand",
+      "state": "Status",
       "inForce": "Version {{number}} gilt",
       "stopped": "Gestoppt",
       "unpublished": "Noch nicht veröffentlicht",
@@ -6862,7 +6970,8 @@
         "description": "Was zu tun ist",
         "descriptionHelp": "Nummer und Titel der ersten Arbeit stehen davor. Ort, Anlage und Kategorie bleiben gleich.",
         "priority": "Priorität der neuen Arbeit",
-        "days": "Tage bis zur Fälligkeit"
+        "days": "Tage bis zur Fälligkeit",
+        "daysUnit": "Tage"
       },
       "draft": "Entwurf",
       "try": "Entwurf ausprobieren",
@@ -6902,7 +7011,8 @@
         "work_order_wrong_target": "Team, Person, Ort oder Arbeitsart passt nicht mehr.",
         "work_type_grant_not_allowed": "Wer die Regel veröffentlicht hat, darf diese Arbeitsart nicht sehen.",
         "unknown": "Der Server hat es nicht zugelassen."
-      }
+      },
+      "unreadName": "Der Name konnte nicht gelesen werden"
     },
     "roles": {
       "help": "Eine eigene Rolle ist ein Teil der Rechte unter einem eigenen Namen. Die Rollen der App bleiben, wie sie sind. Vergeben Sie eigene Rollen auf der Seite Rollen.",
@@ -6974,7 +7084,8 @@
       "change": "Namen ändern",
       "changeFor": "Namen ändern von {{name}}",
       "editTitle": "Namen des Status {{name}}",
-      "editHelp": "Eine leere Sprache zeigt den Namen der App."
+      "editHelp": "Eine leere Sprache zeigt den Namen der App.",
+      "appName": "Name aus der App"
     }
   },
   "translations": {
@@ -7044,7 +7155,7 @@
     "originalOf": "{{field}}, Original ({{language}})",
     "original": "Original",
     "what": "Text",
-    "state": "Stand",
+    "state": "Status",
     "waits": "Wartet auf eine Freigabe",
     "openName": "Prüfen: {{text}}",
     "open": "Prüfen",
@@ -7083,7 +7194,8 @@
       "description": "Beschreibung",
       "instructions": "Anleitung",
       "note": "Hinweis"
-    }
+    },
+    "reloadQuestion": "Die aktuelle Version ersetzt, was Sie hier geändert und nicht gespeichert haben."
   },
   "assistance": {
     "title": "Maschinelle Hilfe",
@@ -7208,7 +7320,7 @@
       "Machine": "Von der Maschine",
       "Person": "Von einer Person"
     },
-    "unsure": "Unsicher, bitte prüfen",
+    "unsure": "Bitte prüfen",
     "sure": "Zu {{value}} sicher",
     "proposed": "Vorher vorgeschlagen: {{value}}",
     "proposedOther": "Vorher war etwas anderes vorgeschlagen",
@@ -7320,6 +7432,7 @@
     "filter": "Filter",
     "noFilter": "Keiner. Es umfasst alles, was Sie sehen dürfen.",
     "hiddenChoice": "Gewählt, aber Sie können den Namen nicht sehen",
+    "unreadChoice": "Gewählt, aber der Name konnte nicht gelesen werden",
     "readAt": "Stand der Daten",
     "facts": "Fakten",
     "factsHelp": "Der Server hat sie in den Daten gelesen. Keine Maschine hat etwas hinzugefügt.",
@@ -7358,6 +7471,7 @@
     "possibleHelp": "Eine Maschine hat sie aus den Fakten oben gemacht. Sie können falsch sein. Nur eine Person vor Ort kann die Ursache nennen.",
     "unchecked": "Von einer Maschine, nicht geprüft",
     "again": "Neue Erklärung starten",
+    "ready": "Die Erklärung ist fertig.",
     "editText": "Text bearbeiten",
     "editTextHelp": "Ihre Worte kommen in die Notiz. Was die Maschine schrieb, bleibt auf dieser Seite.",
     "noteText": "Text der Notiz",
@@ -7436,7 +7550,7 @@
     "help": "Nur Personen, die an einem Standort Vorfälle bearbeiten, sehen sie. Mitteilungen nennen keinen Inhalt.",
     "none": "Hier gibt es keine Vorfälle.",
     "notClosed": "Nicht abgeschlossen",
-    "anySeverity": "Alle Schweregrade",
+    "anySeverity": "Jede Schwere",
     "record": "Vorfall erfassen",
     "wholeSite": "Der ganze Standort",
     "severityHelp": "Er bestimmt, wann die nächste Stufe benachrichtigt wird, wenn niemand reagiert.",
@@ -7514,6 +7628,7 @@
     "from": "Übergeben von",
     "to": "Übernommen von",
     "toHelp": "Personen, die an diesem Standort Vorfälle bearbeiten. Die Person muss annehmen.",
+    "nobody": "An diesem Standort bearbeitet sonst niemand Vorfälle. Die Schicht kann nicht übergeben werden.",
     "note": "Notiz",
     "noteHelp": "Die offenen Vorfälle gehen von selbst mit über. Wiederholen Sie sie hier nicht.",
     "incidents": "Übergebene Vorfälle",
@@ -7551,6 +7666,7 @@
     "clearAt": "Wird gelöscht",
     "leaves": "Austragen",
     "leavesNow": "Austragen: {{name}}",
+    "leavesQuestion": "Die Zeit von jetzt wird als Ende des Besuchs eingetragen. Das lässt sich nicht rückgängig machen.",
     "removeQuestion": "Der Eintrag wird sofort gelöscht. Das kann nicht rückgängig gemacht werden."
   },
   "patrolReport": {
@@ -7593,11 +7709,13 @@
     "validUntil": "Gültig bis",
     "crew": "Team vor Ort",
     "crewHelp": "Nur diese Personen dürfen mit diesem Erlaubnisschein arbeiten.",
+    "crewGone": "Die Auswahl wurde geleert, weil die Art des Erlaubnisscheins geändert wurde. Wählen Sie die Personen neu.",
     "noCrew": "Niemand kann diese Arbeit ausführen.",
     "unqualified": "Ein Nachweis, den dieser Erlaubnisschein verlangt, fehlt oder ist abgelaufen.",
     "extraMeasures": "Weitere Maßnahmen",
     "extraMeasuresHelp": "Was dieser Ort außer den Maßnahmen der Art braucht.",
     "note": "Notiz",
+    "signFirst": "Zeichnen Sie zuerst die Unterschrift oder tippen Sie den Namen.",
     "offline": "Keine Verbindung. Über einen Erlaubnisschein entscheidet der Server. Deshalb wird jetzt nichts angeboten und nichts für später gespeichert.",
     "otherPerson": "Den nächsten Schritt muss jemand anderes machen. Wer an der Arbeit beteiligt ist, entscheidet nicht über ihren Erlaubnisschein.",
     "approvalText": "Ich habe die Gefahren und Maßnahmen geprüft und genehmige den Erlaubnisschein „{{type}}“ für {{number}}.",
@@ -7654,6 +7772,7 @@
       "HandBack": "Ort zurückgeben",
       "Close": "Erlaubnisschein schließen"
     },
+    "withdrawQuestion": "Der Erlaubnisschein wird zurückgezogen und kann nicht wieder aufgenommen werden. Wird die Arbeit noch gebraucht, muss ein neuer Erlaubnisschein beantragt werden.",
     "steps": {
       "Edit": "Geändert",
       "Submit": "Eingereicht",
@@ -7773,7 +7892,7 @@
       "Waiting": "Wartet auf den Eintrag",
       "Missing": "Eintrag fehlt",
       "Within": "Innerhalb des Grenzwerts der Organisation",
-      "Outside": "Außerhalb des Grenzwerts der Organisation",
+      "Outside": "Interner Grenzwert verletzt",
       "Unjudged": "Nicht bewertet"
     },
     "limits": "Grenzwerte",
@@ -7824,7 +7943,7 @@
     "name": "Name der Umweltpflicht",
     "sourceHelp": "Zum Beispiel eine Genehmigung, ein Vertrag oder eine Regel der Organisation.",
     "owner": "Wer zuständig ist",
-    "ownerHelp": "Wählen Sie eine Person oder ein Team, nicht beides.",
+    "ownerHelp": "Wählen Sie eine Person oder ein Team, nicht beides. Eines von beiden ist nötig.",
     "formHelp": "Das Formular, das für jeden Zeitraum ausgefüllt wird, und die Zahl darin, die mit dem Grenzwert verglichen wird.",
     "noFields": "Dieses Formular hat keine Zahl mit Einheit. Wählen Sie ein anderes Formular.",
     "periodHelp": "Zu jedem Zeitraum gehört ein Eintrag. Es gelten die Tage des Standorts.",
@@ -7832,6 +7951,7 @@
     "newLimitHelp": "Geben Sie einen kleinsten Wert, einen größten Wert oder beide ein. Der Grenzwert gilt erst, wenn eine andere Person ihn freigegeben hat.",
     "basisHelp": "Nennen Sie die Unterlage oder die Entscheidung, aus der der Grenzwert stammt.",
     "approveLimit": "Grenzwert freigeben",
+    "approveLimitQuestion": "{{values}}. Neue Ergebnisse werden ab jetzt nach diesem Grenzwert bewertet. Die Freigabe kann nicht zurückgenommen werden.",
     "refuseLimit": "Grenzwert ablehnen",
     "otherPerson": "Eine andere Person muss diesen Grenzwert freigeben.",
     "newDocument": "Dokument hinzufügen",
@@ -7920,7 +8040,7 @@
     "endedAt": "Beendet",
     "running": "Läuft noch",
     "track": "Positionen",
-    "showTrack": "Positionen anzeigen",
+    "showTrack": "Anzeigen",
     "showTrackOf": "Positionen anzeigen: {{time}}",
     "noTrack": "Es wird keine Position aufbewahrt",
     "measuredAt": "Gemessen",
@@ -8023,9 +8143,8 @@
     "works": "Arbeitsaufträge",
     "workNeeds": "braucht {{amount}}",
     "onOrder": "Bestellt",
-    "expected": "Erwartete Lieferung",
+    "expected": "Erwartet am {{day}}",
     "noDay": "Kein Tag bekannt",
-    "overdue": "Überfällig",
     "late": "{{amount}} verspätet. Rechnen Sie nicht damit."
   },
   "reportCatalogue": {
@@ -8145,7 +8264,7 @@
     "caughtUp": "Ihre Eingaben sind noch da. Wenn Sie jetzt speichern, ersetzen sie die neuere Version.",
     "shareWith": "Mit allen teilen, die dieses Recht haben",
     "shareHelp": "Leser sehen die Zahlen ihrer eigenen Rechte. Nur Sie können das Dashboard ändern.",
-    "editHelp": "Ziehen Sie eine Karte an einen anderen Platz oder nutzen Sie ihre Schaltflächen. Die Karten zeigen ihre Zahlen schon, und gespeichert wird erst, wenn Sie speichern.",
+    "editHelp": "Ziehen Sie eine Karte an einen anderen Platz oder nutzen Sie ihr Menü. Die Karten zeigen ihre Zahlen schon, und gespeichert wird erst, wenn Sie speichern.",
     "full": "Ein Dashboard fasst 24 Karten. Entfernen Sie eine, bevor Sie eine neue hinzufügen.",
     "addCard": "Karte hinzufügen",
     "changeCard": "Karte ändern",
@@ -8275,7 +8394,11 @@
     },
     "refusedHelp": "Der Empfänger konnte diesen Bericht nicht mehr öffnen. Versuchen Sie es erneut, sobald die Person das Recht hat.",
     "noAddress": "Der Empfänger hat keine E-Mail-Adresse. Versuchen Sie es erneut, sobald es eine gibt.",
-    "lastError": "Die E-Mail konnte nicht gesendet werden. Letzter Fehler: {{error}}",
+    "mailUnknown": "Die E-Mail konnte nicht gesendet werden. Ein Administrator sollte die E-Mail-Einstellungen prüfen.",
+    "mailUnreachable": "Der Mailserver war nicht erreichbar. Versuchen Sie es später erneut.",
+    "mailRefused": "Der Mailserver hat die E-Mail abgelehnt. Die Adresse des Empfängers ist möglicherweise falsch.",
+    "mailSignIn": "Der Mailserver hat die Anmeldung abgelehnt. Ein Administrator sollte die E-Mail-Einstellungen prüfen.",
+    "sentAgain": "Die Zustellung wird erneut versucht. Die Liste zeigt, was daraus wird.",
     "attempts": "Versuche: {{number}}",
     "nextTry": "Nächster Versuch: {{time}}",
     "sentAt": "Gesendet: {{time}}",
@@ -8814,9 +8937,6 @@
       "key": "Schlüssel",
       "once": "Dieser Text kommt nicht wieder",
       "onceHelp": "Speichern Sie den Text jetzt im fremden System. Ist das Fenster geschlossen, können ihn weder diese Seite noch der Server wieder zeigen.",
-      "copy": "Kopieren",
-      "copied": "Kopiert.",
-      "notCopied": "Der Browser hat das Kopieren nicht erlaubt. Markieren Sie den Text im Feld und kopieren Sie ihn von Hand.",
       "done": "Ich habe den Text gespeichert",
       "webhookTitle": "Geheimnis der Nachrichten",
       "webhook": "Geheimnis"
@@ -8859,7 +8979,7 @@
       "done": "Alle Einträge wurden gelesen.",
       "applied": "Übernommen",
       "repeated": "Schon da gewesen, nichts geändert",
-      "outOfOrder": "Nach einer neueren Fassung gekommen, nicht übernommen",
+      "outOfOrder": "Nach einer neueren Version gekommen, nicht übernommen",
       "failed": "Fehlerhaft, Entscheidung nötig",
       "skipped": "Außerhalb der Rechte oder Standorte"
     },
@@ -8890,13 +9010,13 @@
       "list": "Unterschiede",
       "record": "Eintrag",
       "difference": "Unterschied",
-      "theirs": "Fassung dort",
-      "ours": "Fassung hier",
+      "theirs": "Version dort",
+      "ours": "Version hier",
       "noVersion": "Keine",
       "kinds": {
         "Missing": "Hier nie angekommen",
-        "Older": "Hier ist nur eine ältere Fassung",
-        "Newer": "Hier ist eine neuere Fassung",
+        "Older": "Hier ist nur eine ältere Version",
+        "Newer": "Hier ist eine neuere Version",
         "NotApplied": "Angekommen, aber nicht übernommen",
         "Unknown": "Hier vorhanden, das fremde System nennt ihn nicht"
       }
@@ -8913,10 +9033,10 @@
     "contentHelp": "Der Text steht hier, wie er gesendet wurde. Adressen darin lassen sich nicht öffnen.",
     "inbox": {
       "title": "Eingegangenes",
-      "help": "Was fremde Systeme gesendet haben: Bestellungen, Preislisten, Bestände, Abwesenheiten und Nachweise von Personen. Kommt dieselbe Fassung noch einmal, zählt sie einmal und macht keine neue Zeile.",
+      "help": "Was fremde Systeme gesendet haben: Bestellungen, Preislisten, Bestände, Abwesenheiten und Nachweise von Personen. Kommt dieselbe Version noch einmal, zählt sie einmal und macht keine neue Zeile.",
       "none": "Kein Eintrag passt zu diesen Filtern.",
       "entry": "Eintrag von außen",
-      "versionOf": "{{kind}}, Fassung {{version}}",
+      "versionOf": "{{kind}}, Version {{version}}",
       "received": "Eingegangen am",
       "applied": "Übernommen am",
       "order": "Daraus entstandene Bestellung",
@@ -8926,7 +9046,7 @@
       "fields": "Diese Felder passten nicht:",
       "means": {
         "Applied": "Dieser Eintrag zählte einmal. Eine Wiederholung ändert nichts.",
-        "OutOfOrder": "Eine neuere Fassung war schon da. Darum wurde diese ältere nicht übernommen.",
+        "OutOfOrder": "Eine neuere Version war schon da. Darum wurde diese ältere nicht übernommen.",
         "Failed": "Dieser Eintrag wartet auf eine Entscheidung. Wiederholen Sie ihn, wenn die Ursache behoben ist, oder verwerfen Sie ihn, wenn ihn niemand braucht.",
         "Dismissed": "Jemand hat diesen Eintrag verworfen. Er wurde nicht übernommen."
       },
@@ -8981,7 +9101,7 @@
         "AmbiguousCode": "Zwei Lieferanten verwenden diese Nummer für verschiedene Teile."
       },
       "states": {
-        "Open": "Wartet auf eine Entscheidung",
+        "Open": "Wartet auf Entscheidung",
         "Mapped": "Mit einem Teil verknüpft",
         "Dismissed": "Nicht benötigt",
         "Resolved": "Von selbst gelöst"
@@ -9180,15 +9300,15 @@
     "new": "Neues Handbuch",
     "help": "Die Handbücher Ihrer Maschinen. Schritte für ein Verfahren können aus einer Ausgabe kommen, die gültig ist.",
     "search": "Nach Titel, Marke oder Modell suchen",
-    "anyState": "Jeder Zustand",
+    "anyState": "Jeder Status",
     "none": "Kein Handbuch passt.",
     "notInForce": "Nicht gültig",
     "state": {
       "inForce": "Gültig",
-      "ending": "Gültig bis zur nächsten Ausgabe",
+      "ending": "Bald ersetzt",
       "upcoming": "Noch nicht gültig",
       "ended": "Abgelaufen",
-      "replaced": "Durch eine neuere Ausgabe ersetzt",
+      "replaced": "Durch neuere ersetzt",
       "withdrawn": "Zurückgezogen"
     },
     "name": "Titel",
@@ -9218,7 +9338,7 @@
     "proceduresHelp": "Wenn das Handbuch endet, muss jemand diese Schritte prüfen, bevor der Entwurf wieder veröffentlicht wird.",
     "noProcedures": "Kein Verfahren hat einen Schritt aus diesem Handbuch.",
     "inDraft": "Im Entwurf",
-    "inVersion": "In veröffentlichter Fassung",
+    "inVersion": "In veröffentlichter Version",
     "review": "Prüfung",
     "reviewOpen": "Prüfung offen"
   },
@@ -9364,5 +9484,19 @@
     "toProposals": "Vorschläge für Intervalle dieser Anlage",
     "exists": "Einen Pilotlauf mit diesem Sensor, diesen Tagen und denselben Daten gibt es schon.",
     "see": "Pilotläufe ansehen"
+  },
+  "rowActions": {
+    "takeBack": "Zurücknehmen",
+    "reverse": "Zurücknehmen",
+    "sendAgain": "Noch einmal senden",
+    "cancel": "Abbrechen",
+    "correct": "Berichtigen",
+    "change": "Ändern",
+    "assignAgain": "Neu zuweisen",
+    "look": "Ansehen",
+    "accept": "Annehmen",
+    "refuse": "Ablehnen",
+    "withdraw": "Zurückziehen",
+    "delete": "Löschen"
   }
 }

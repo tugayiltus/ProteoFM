@@ -5,6 +5,7 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { assetEntry, placeName } from '../assets/assets';
 import { FormAnswers } from '../requestCatalog/FormAnswers';
 import { TranslatedText } from '../translations/TranslatedText';
@@ -36,7 +37,7 @@ export function RequestFacts({ item }: { item: ApprovalItem }) {
       <TranslatedText
         kind="Work" shown="description" source={{ id: item.id, texts: { title: item.title, description: item.description } }}
       />
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('requests.place')}>{placeName(item.place)}</MetadataListItem>
         {item.asset && <MetadataListItem label={t('requests.asset')}>{assetEntry(t, item.asset).label}</MetadataListItem>}
         <MetadataListItem label={t('requests.category')}>{item.categoryName}</MetadataListItem>
@@ -58,7 +59,7 @@ export function RequestFacts({ item }: { item: ApprovalItem }) {
       {item.similar.length > 0 && (
         <List header={<Text weight="semibold">{t('approvals.similar')}</Text>} aria-label={t('approvals.similar')} density="compact">
           {item.similar.map(({ id, number, title, status }) => (
-            <ListItem key={id} label={title} description={`${number} · ${statusName(status)}`} />
+            <ListItem key={id} label={title} description={<Text type="supporting">{`${number} · ${statusName(status)}`}</Text>} />
           ))}
         </List>
       )}

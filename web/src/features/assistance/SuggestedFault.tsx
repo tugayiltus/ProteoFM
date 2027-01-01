@@ -6,6 +6,7 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { PROCEDURES_ADDRESS } from '../procedures/procedures';
 import { workOrderAddress } from '../workOrders/workOrders';
 import { SuggestedField } from './SuggestedFields';
@@ -21,7 +22,7 @@ export function SuggestedFault({ item: { fields, grounds, confirmedCause } }: { 
   return (
     <SettingsGroup title={t('suggestions.fault')} help={t('suggestions.faultHelp')}>
       <VStack gap={4}>
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('suggestions.symptom')}>{field('symptom')}</MetadataListItem>
           <MetadataListItem label={t('suggestions.class')}>{field('categoryId')}</MetadataListItem>
           <MetadataListItem label={t('suggestions.confirmedCause')}>
@@ -34,7 +35,7 @@ export function SuggestedFault({ item: { fields, grounds, confirmedCause } }: { 
               <ListItem
                 key={`${kind}-${id}`}
                 label={<Link href={kind === 'Work' ? workOrderAddress(id) : `${PROCEDURES_ADDRESS}/${id}`}>{`${number} ${title}`}</Link>}
-                description={`${t(`suggestions.groundKinds.${kind}`)} · ${text}`}
+                description={<Text type="supporting">{`${t(`suggestions.groundKinds.${kind}`)} · ${text}`}</Text>}
                 endContent={isCited && <Badge variant="info" label={t('suggestions.cited')} />}
               />
             ))}

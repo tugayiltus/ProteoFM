@@ -4,6 +4,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { changeOf, useChangeSuggestion, type SuggestionItem } from './suggestions';
@@ -31,12 +32,13 @@ export function AssetChoice({ item }: { item: SuggestionItem }) {
     <SettingsGroup title={t('suggestions.whichAsset')} help={t(item.needsChoice ? 'suggestions.choiceNeeded' : 'suggestions.choiceMade')}>
       <VStack gap={3}>
         <ProblemBanner error={save.error} />
+        {save.isSuccess && chosen === null && <Done text={t('common.saved')} />}
         <RadioList label={t('requests.asset')} value={value} onChange={setChosen}>
           {[
             ...item.assets.map(({ id, code, name, place, confidence }) => (
               <RadioListItem
                 key={id} value={id} label={`${code} ${name}`}
-                description={[place.map((step) => step.name).join(' / '), t('suggestions.sure', { value: percent.format(confidence) })].filter(Boolean).join(' · ')}
+                description={[place.map((step) => step.name).join(' › '), t('suggestions.sure', { value: percent.format(confidence) })].filter(Boolean).join(' · ')}
               />
             )),
             <RadioListItem key={NONE} value={NONE} label={t('suggestions.noneOfThem')} />,

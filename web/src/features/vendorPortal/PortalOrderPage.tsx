@@ -5,23 +5,25 @@ import { Link } from '@astryxdesign/core/Link';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useAmounts } from '../parts/useAmounts';
 import { AnswerDialog } from '../purchasing/AnswerDialog';
 import { AnswerList } from '../purchasing/AnswerList';
 import { answersFor } from '../purchasing/answers';
-import { ORDER_COLORS } from '../purchasing/purchasing';
 import { useMoney } from '../purchasing/useMoney';
-import { isGone, PORTAL_ORDERS_ADDRESS, usePortalOrder, usePortalOrderChanges, type PortalOrder } from './portal';
+import { PORTAL_ORDER_COLORS, isGone, PORTAL_ORDERS_ADDRESS, usePortalOrder, usePortalOrderChanges, type PortalOrder } from './portal';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 180;
@@ -34,7 +36,7 @@ function Lines({ order: { lines, totals } }: { order: PortalOrder }) {
   const { amount } = useAmounts();
   const { money, percent } = useMoney();
   return (
-    <Table<{ id: string; line: Line } & Record<string, unknown>>
+    <RecordTable<{ id: string; line: Line } & Record<string, unknown>>
       aria-label={t('purchases.lines')}
       // A line has no id for the vendor. The lines of a sent version never change their order.
       data={lines.map((line, index) => ({ id: String(index), line }))}
@@ -91,21 +93,26 @@ function Order({ order }: { order: PortalOrder }) {
   const { state, totals, deliveryAddress, invoiceAddress, note, sentAt, updates } = order;
   return (
     <VStack gap={6}>
-      <HStack><Badge variant={ORDER_COLORS[state]} label={t(`portal.orderStates.${state}`)} /></HStack>
+      <HStack><Badge variant={PORTAL_ORDER_COLORS[state]} label={t(`portal.orderStates.${state}`)} /></HStack>
       {answersFor(state).length > 0 && (
         <HStack><Button label={t('portal.answerOrder')} variant="primary" onClick={() => setAnswering(true)} /></HStack>
       )}
-      <MetadataList>
-        <MetadataListItem label={t('purchases.sent')}>{dateTime(sentAt)}</MetadataListItem>
-        <MetadataListItem label={t('purchases.netTotal')}>{money(totals.net, totals.currency)}</MetadataListItem>
-        <MetadataListItem label={t('purchases.taxTotal')}>{money(totals.tax, totals.currency)}</MetadataListItem>
-        <MetadataListItem label={t('purchases.grossTotal')}>{money(totals.gross, totals.currency)}</MetadataListItem>
-        <MetadataListItem label={t('purchases.deliveryAddress')}>{deliveryAddress}</MetadataListItem>
-        <MetadataListItem label={t('purchases.invoiceAddress')}>{invoiceAddress}</MetadataListItem>
-        {note && <MetadataListItem label={t('portal.orderNote')}>{note}</MetadataListItem>}
-      </MetadataList>
-      <SettingsGroup title={t('purchases.lines')}><Lines order={order} /></SettingsGroup>
-      <SettingsGroup title={t('portal.yourAnswers')}><AnswerList updates={updates} none={t('portal.noAnswers')} /></SettingsGroup>
+      <DetailColumns
+        facts={(
+          <MetadataList label={HALF_FOR_LABELS}>
+            <MetadataListItem label={t('purchases.sent')}>{dateTime(sentAt)}</MetadataListItem>
+            <MetadataListItem label={t('purchases.netTotal')}>{money(totals.net, totals.currency)}</MetadataListItem>
+            <MetadataListItem label={t('purchases.taxTotal')}>{money(totals.tax, totals.currency)}</MetadataListItem>
+            <MetadataListItem label={t('purchases.grossTotal')}>{money(totals.gross, totals.currency)}</MetadataListItem>
+            <MetadataListItem label={t('purchases.deliveryAddress')}>{deliveryAddress}</MetadataListItem>
+            <MetadataListItem label={t('purchases.invoiceAddress')}>{invoiceAddress}</MetadataListItem>
+            {note && <MetadataListItem label={t('portal.orderNote')}>{note}</MetadataListItem>}
+          </MetadataList>
+        )}
+      >
+        <SettingsGroup title={t('purchases.lines')}><Lines order={order} /></SettingsGroup>
+        <SettingsGroup title={t('portal.yourAnswers')}><AnswerList updates={updates} none={t('portal.noAnswers')} /></SettingsGroup>
+      </DetailColumns>
       {isAnswering && (
         <AnswerDialog order={order} subtitle={t('portal.answerHelp')} send={answer} refresh={refresh} onClose={() => setAnswering(false)} />
       )}

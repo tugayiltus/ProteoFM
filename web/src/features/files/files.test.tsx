@@ -90,7 +90,7 @@ test('a refused file is explained and stays chosen', async () => {
   await user.click(screen.getByRole('button', { name: 'Upload' }));
 
   expect(await screen.findByText(/^Files are not available at the moment/)).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Upload' })).toBeEnabled();
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Upload' })).not.toHaveAttribute('aria-disabled', 'true'));
   expect(screen.getByText('boiler.jpg')).toBeInTheDocument();
 });
 

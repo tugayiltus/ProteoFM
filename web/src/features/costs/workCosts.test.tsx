@@ -5,7 +5,7 @@ import { COST_SUMMARY, COSTS, CRANE, FILTER, LABOUR, MANAGING_COSTS, onCosts, RE
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
-import { listOf } from '../../../test/queries';
+import { chooseEntry, listOf } from '../../../test/queries';
 import { COMPLETED, SUBMITTED } from '../../../test/vendors';
 import { JOB, sideRoutes } from '../../../test/workOrders';
 import { priceOfHours } from './costs';
@@ -58,7 +58,7 @@ async function openService(server: FakeApi) {
   const { user } = await openApp(`/work-orders/${JOB.id}`, server);
   await user.click(await screen.findByRole('button', { name: 'Add outside service' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Add outside service' }));
-  await user.type(dialog.getByRole('textbox', { name: /^Currency/ }), 'try');
+  await chooseEntry(user, dialog.getByRole('button', { name: /^Currency/ }), 'TRY · Turkish Lira');
   await user.type(dialog.getByLabelText(/^Day/), '2026-12-26{Enter}');
   await user.type(dialog.getByRole('textbox', { name: /^What was it for/ }), 'New seal');
   const send = () => user.click(dialog.getByRole('button', { name: 'Add outside service' }));
@@ -71,7 +71,7 @@ test('the hours of a vendor are sent with the job, the price of an hour and the 
   await user.type(dialog.getByRole('spinbutton', { name: /^Working time/ }), '90');
   await user.type(dialog.getByRole('spinbutton', { name: /^Price of one hour/ }), '300');
   await user.tab();
-  expect(await dialog.findByText('Amount: 450.00')).toBeVisible();
+  expect(await dialog.findByText('Amount: TRY 450.00')).toBeVisible();
   await send();
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(server.sent(ADD)).toEqual([{

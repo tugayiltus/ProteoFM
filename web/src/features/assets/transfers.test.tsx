@@ -50,16 +50,16 @@ test('the list tells which site still has to accept and why a move was refused',
 
 test('each site accepts only for itself, and only the old site cancels', async () => {
   await openApp('/assets/transfers', moves({}, managing(OTHER_SITE.id)));
-  expect(await screen.findByRole('button', { name: `Accept ${BOOSTER.name} for ${OTHER_SITE.name}` })).toBeVisible();
+  expect(await screen.findByRole('button', { name: `Accept for ${OTHER_SITE.name}: ${BOOSTER.name}` })).toBeVisible();
   expect(screen.getByRole('button', { name: `Refuse the move of ${BOOSTER.name}` })).toBeVisible();
-  expect(screen.queryByRole('button', { name: `Accept ${BOOSTER.name} for ${SITE.name}` })).toBeNull();
+  expect(screen.queryByRole('button', { name: `Accept for ${SITE.name}: ${BOOSTER.name}` })).toBeNull();
   expect(screen.queryByRole('button', { name: `Cancel the move of ${BOOSTER.name}` })).toBeNull();
 });
 
 test('the old site reads what stays there before it accepts', async () => {
   const server = moves({ [ACCEPT]: () => HALF_ACCEPTED }, managing(SITE.id));
   const app = await openApp('/assets/transfers', server);
-  await press(app, `Accept ${BOOSTER.name} for ${SITE.name}`);
+  await press(app, `Accept for ${SITE.name}: ${BOOSTER.name}`);
   const dialog = await dialogOf(`Accept for ${SITE.name}`);
   expect(dialog.getByText(/You see 2 open work orders that stay there\./)).toBeVisible();
   // Only the new site gives the place.
@@ -75,7 +75,7 @@ test('a serial number that is already there needs a decision', async () => {
     [`GET ${TRANSFERS}`]: () => ({ items: [HALF_ACCEPTED], total: 1 }), [ACCEPT]: (...call) => answer(...call),
   });
   const app = await openApp('/assets/transfers', server);
-  await press(app, `Accept ${BOOSTER.name} for ${OTHER_SITE.name}`);
+  await press(app, `Accept for ${OTHER_SITE.name}: ${BOOSTER.name}`);
   const dialog = await dialogOf(`Accept for ${OTHER_SITE.name}`);
   expect(dialog.queryByRole('combobox', { name: /^Serial number/ })).toBeNull();
   await app.user.click(dialog.getByRole('button', { name: 'Accept the move' }));
@@ -99,7 +99,7 @@ test('the same person cannot accept for both sites', async () => {
   const app = await openApp('/assets/transfers', moves({
     [`GET ${TRANSFERS}`]: () => ({ items: [HALF_ACCEPTED], total: 1 }), [ACCEPT]: () => problem(409, 'asset_transfer.second_person'),
   }));
-  await press(app, `Accept ${BOOSTER.name} for ${OTHER_SITE.name}`);
+  await press(app, `Accept for ${OTHER_SITE.name}: ${BOOSTER.name}`);
   const dialog = await dialogOf(`Accept for ${OTHER_SITE.name}`);
   await app.user.click(dialog.getByRole('button', { name: 'Accept the move' }));
   expect((await dialog.findAllByText('Somebody else has to accept for the other site.'))[0]).toBeVisible();

@@ -1,11 +1,12 @@
 import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -14,7 +15,7 @@ import { ConnectionFilter } from './ConnectionFilter';
 import { DeliveryDialog } from './DeliveryDialog';
 import { DeliveryState } from './DeliveryState';
 import { IntegrationTabs } from './IntegrationTabs';
-import { CONNECTION_FILTER, DELIVERY_STATES, useDeliveries, type DeliveryItem } from './integrations';
+import { CONNECTION_FILTER, DELIVERY_STATES, useAllConnections, useDeliveries, type DeliveryItem } from './integrations';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TEXT_WIDTH = 180;
@@ -29,6 +30,7 @@ export default function DeliveriesPage() {
   const dates = useDates();
   const address = useAddressFilter();
   const state = oneOf(DELIVERY_STATES, address.text('state'));
+  const { error: connectionsError } = useAllConnections();
   const { data, error } = useDeliveries({ state, connectorId: address.id(CONNECTION_FILTER), page: address.page });
   const [openId, setOpenId] = useState<string | null>(null);
   useFocusAfter(openId !== null);
@@ -52,10 +54,11 @@ export default function DeliveriesPage() {
           </>
         )}
         none={t('integrations.outbox.none')}
-        error={error}
+        isNoneForFilters
+        error={error ?? connectionsError}
         data={data}
       >
-        <Table<MessageRow>
+        <RecordTable<MessageRow>
           aria-label={t('integrations.outbox.title')}
           idKey="id"
           data={data?.items.map((item) => ({ ...item })) ?? []}

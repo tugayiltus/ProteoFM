@@ -122,12 +122,14 @@ export function PartLinks({ details: { part, equivalents, assets }, canManage }:
                     <Text>{`${t('stock.available')}: ${amount(available, part.unit)}`}</Text>
                     <Text>{`${t('approvals.reason')}: ${reason}`}</Text>
                     {canManage && (
-                      <ConfirmButton
-                        label={t('parts.removeOne', { name: sku })}
-                        question={t('parts.removeEquivalentHelp')}
-                        onConfirm={() => removeEquivalent(part.id, id)}
-                        isRepeatable
-                      />
+                      <HStack>
+                        <ConfirmButton
+                          label={t('parts.removeOne', { name: sku })}
+                          question={t('parts.removeEquivalentHelp')}
+                          onConfirm={() => removeEquivalent(part.id, id)}
+                          isRepeatable
+                        />
+                      </HStack>
                     )}
                   </VStack>
                 )}
@@ -148,12 +150,14 @@ export function PartLinks({ details: { part, equivalents, assets }, canManage }:
                 description={canManage && (
                   // The link right above needs some room, so that a finger does not hit the button instead.
                   <VStack paddingBlockStart={1}>
-                    <ConfirmButton
-                      label={t('parts.removeOne', { name: code })}
-                      question={t('parts.removeAssetHelp')}
-                      onConfirm={() => removeAsset(part.id, id)}
-                      isRepeatable
-                    />
+                    <HStack>
+                      <ConfirmButton
+                        label={t('parts.removeOne', { name: code })}
+                        question={t('parts.removeAssetHelp')}
+                        onConfirm={() => removeAsset(part.id, id)}
+                        isRepeatable
+                      />
+                    </HStack>
                   </VStack>
                 )}
               />

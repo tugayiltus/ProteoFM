@@ -48,7 +48,7 @@ const notice = () => screen.queryByRole('link', { name: 'About the trial', hidde
 test('without a trial on the server nothing of it can be seen', async () => {
   await openApp('/trial', trial(NOT_OFFERED));
   await heading('Page not found');
-  expect(screen.queryByRole('link', { name: 'Free trial' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Free trial', hidden: true })).not.toBeInTheDocument();
   expect(screen.queryByText(RUNS_TEXT)).not.toBeInTheDocument();
   expect(screen.queryByText(ENDED_TEXT)).not.toBeInTheDocument();
 });
@@ -116,7 +116,7 @@ test('a trial that does not start gives the reason and keeps the button', async 
 test('somebody else sees the state and what the end means, and can change nothing', async () => {
   await openApp('/trial', new FakeApi({ 'GET /me': account(), [STATE]: RUNNING }));
   await heading('Free trial');
-  expect(screen.getByText('Nothing is deleted at the end. People can still sign in and read everything.')).toBeInTheDocument();
+  expect(await screen.findByText('Nothing is deleted at the end. People can still sign in and read everything.')).toBeInTheDocument();
   expect(screen.getByText('The operator of this server decides whether changes stay possible after the end.')).toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'Samples' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /sample|start/i })).not.toBeInTheDocument();
@@ -370,7 +370,7 @@ test('only somebody who administers the trial finds it in the menu', async () =>
   first.unmount();
   await openApp('/menu', new FakeApi({ 'GET /me': account(), [STATE]: RUNNING }));
   expect(await screen.findByText(RUNS_TEXT)).toBeInTheDocument();
-  expect(screen.queryByRole('link', { name: 'Free trial' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Free trial', hidden: true })).not.toBeInTheDocument();
 });
 
 test('a trial that ends while somebody writes refuses the change with its reason, and the text stays', async () => {
@@ -414,7 +414,7 @@ test('after a read-only end the access of a person can still be closed', async (
   });
   const { user } = await openApp('/admin/members', server);
   expect(await screen.findByText(ENDED_TEXT)).toBeInTheDocument();
-  await user.click((await rowOf('Bora Kaya')).getByRole('button', { name: 'Close access' }));
+  await user.click((await rowOf('Bora Kaya')).getByRole('button', { name: 'Close access: Bora Kaya' }));
   await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Close access' }));
   await waitFor(() => expect(server.sent(route)).toEqual([{ version: BORA.version }]));
 });

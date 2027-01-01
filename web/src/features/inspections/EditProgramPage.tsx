@@ -9,7 +9,7 @@ import { useLocationTree, type LocationItem } from '../locations/locations';
 import { ProgramForm } from './ProgramForm';
 import { programAddress, useProgram, useProgramChanges, type ProgramDetails } from './programs';
 
-function EditProgram({ program, tree, onReload }: { program: ProgramDetails; tree: LocationItem[]; onReload: () => void }) {
+function EditProgram({ program, tree, onReload }: { program: ProgramDetails; tree: LocationItem[]; onReload: () => Promise<unknown> }) {
   const navigate = useNavigate();
   // What the person saw stays the base, also when the program is read again behind the form.
   const [start] = useState(program);
@@ -46,7 +46,7 @@ export default function EditProgramPage() {
     >
       <ProblemBanner error={problem} />
       {!(data && tree.data) && !problem && <Spinner label={t('common.loading')} />}
-      {data && tree.data && <EditProgram key={`${id}/${round}`} program={data} tree={tree.data} onReload={() => void reload()} />}
+      {data && tree.data && <EditProgram key={`${id}/${round}`} program={data} tree={tree.data} onReload={reload} />}
     </Page>
   );
 }

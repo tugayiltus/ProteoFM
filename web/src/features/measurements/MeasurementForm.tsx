@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isConflict } from '../../api/queries';
 import { isAllowedIn } from '../../api/session';
+import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
@@ -41,7 +42,8 @@ interface Props {
   asset?: { id: string; code: string; name: string; facilityId: string; isSample: boolean } | null;
   location?: LocationItem | null;
   onSave: (entry: MeasurementEntry) => Promise<unknown>;
-  onReload?: () => void;
+  /** Starts again from the current state after another person has changed it. */
+  onReload?: () => Promise<unknown>;
 }
 
 /** What is measured and where, how often it is read, and with which device. */
@@ -56,6 +58,7 @@ export function MeasurementForm({ tree, edited, asset: firstAsset = null, locati
   const [team, setTeam] = useState<Entry | null>(item ? { id: item.team.id, label: item.team.name } : null);
   const [isActive, setIsActive] = useState(item?.isActive ?? true);
   const [isReviewed, setIsReviewed] = useState(edited?.reviewsInvalidDevice ?? true);
+  const [reset, setReset] = useState<string[]>([]);
   const nextReading = item ? clockTime(item.nextReadingAt, fields.timeZone) : fields.now;
   const form = useForm({
     initial: {
@@ -118,6 +121,12 @@ export function MeasurementForm({ tree, edited, asset: firstAsset = null, locati
   };
   // The place, the device and the team belong to the site.
   const changeSite = (value: string) => {
+    setReset([
+      ...(asset ? [t('requests.asset')] : []),
+      ...(form.values.locationId ? [t('requests.place')] : []),
+      ...(device ? [t('measurements.device')] : []),
+      ...(team ? [t('approvals.team')] : []),
+    ]);
     form.set('facilityId', value);
     form.set('locationId', '');
     form.set('readingTeamId', '');
@@ -129,11 +138,6 @@ export function MeasurementForm({ tree, edited, asset: firstAsset = null, locati
   return (
     <>
       <UnsavedChanges isUnsaved={isUnsaved && !form.isPending} />
-      <ProblemBanner
-        error={form.error}
-        endContent={onReload && isConflict(form.error) ? <Button label={t('common.reload')} onClick={onReload} /> : undefined}
-      />
-      <Unconfirmed error={form.error} />
       <form {...form.formProps}>
         <VStack gap={6}>
           <SettingsGroup title={t('requests.where')} help={t(edited ? 'measurements.placeStays' : 'measurements.whereHelp')}>
@@ -145,6 +149,7 @@ export function MeasurementForm({ tree, edited, asset: firstAsset = null, locati
                 placeholder={t('common.choose')}
                 options={sites.map((one) => namedOption(t, one))}
                 onChange={changeSite}
+                description={reset.length > 0 ? t('assets.resetWithSite', { fields: reset.join(', ') }) : undefined}
                 hasSearch
               />
             )}
@@ -217,6 +222,13 @@ export function MeasurementForm({ tree, edited, asset: firstAsset = null, locati
             team={team}
             onTeam={setTeam}
           />
+          <ProblemBanner
+            error={form.error}
+            endContent={onReload && isConflict(form.error)
+              ? <ConfirmButton label={t('common.reload')} question={t('unsaved.text')} onConfirm={onReload} />
+              : undefined}
+          />
+          <Unconfirmed error={form.error} />
           <HStack gap={2}>
             <Button type="submit" variant="primary" label={t('common.save')} isLoading={form.isPending} />
           </HStack>

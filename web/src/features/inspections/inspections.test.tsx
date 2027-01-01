@@ -115,6 +115,14 @@ test('an inspection is not created while its due time cannot be read', async () 
   expect(api.sent(CREATE)).toEqual([]);
 });
 
+test('a field without any record says so, instead of staying silent when it is opened', async () => {
+  const { user } = await openApp('/inspections/new', server({ [`${LIST}/procedures`]: () => ({ items: [], total: 0 }) }));
+  const field = await screen.findByRole('combobox', { name: /^Procedure/ });
+  expect(screen.queryByText('There is nothing to choose from yet.')).not.toBeInTheDocument();
+  await user.click(field);
+  expect(await screen.findByText('There is nothing to choose from yet.')).toBeInTheDocument();
+});
+
 test('a row names the person and leads to the inspection', async () => {
   const api = server({ [LIST]: () => ({ items: [LATE], total: 1 }) });
   const { user, address } = await openApp('/inspections', api);

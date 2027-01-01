@@ -11,10 +11,12 @@ import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { placeName } from '../assets/assets';
@@ -101,7 +103,7 @@ function Places({ round: { item, checkpoints } }: { round: RoundDetails }) {
         {checkpoints.map((one) => (
           <ListItem
             key={one.stop.id}
-            label={`${one.stop.position}. ${placeName(one.stop.path)}`}
+            label={<Text>{`${one.stop.position}. ${placeName(one.stop.path)}`}</Text>}
             description={<PlaceState place={one} timeZone={item.round.timeZone} />}
           />
         ))}
@@ -163,7 +165,7 @@ function Facts({ round: { item, createdByName } }: { round: RoundDetails }) {
         <Badge variant={ROUND_COLORS[state]} label={t(`cleaningRounds.states.${state}`)} />
         <Text>{t('cleaningRounds.progress', { cleaned: item.cleaned, all: round.checkpoints })}</Text>
       </HStack>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('cleaningPrograms.products')}>{products.join(', ') || '–'}</MetadataListItem>
         <MetadataListItem label={t('cleaningPrograms.equipment')}>{equipment.join(', ') || '–'}</MetadataListItem>
         <MetadataListItem label={t('cleaningPrograms.zone')}>{zoneName}</MetadataListItem>
@@ -216,11 +218,12 @@ function Round({ id }: { id: string }) {
               title={t('cleaningRounds.incomplete', { cleaned: data.item.cleaned, all: data.item.round.checkpoints })}
             />
           )}
-          {next && <NextPlace round={id} place={next} onLeaveOut={() => setDialog('leaveOut')} />}
-          <Check round={data} onCheck={() => setDialog('check')} />
-          <Related round={data} />
-          <Places round={data} />
-          <Facts round={data} />
+          <DetailColumns rest={<Facts round={data} />}>
+            {next && <NextPlace round={id} place={next} onLeaveOut={() => setDialog('leaveOut')} />}
+            <Check round={data} onCheck={() => setDialog('check')} />
+            <Related round={data} />
+            <Places round={data} />
+          </DetailColumns>
           {dialog === 'leaveOut' && next && (
             <LeaveOutDialog
               place={placeName(next.stop.path)}

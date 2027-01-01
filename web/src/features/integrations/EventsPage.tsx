@@ -2,12 +2,13 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -15,7 +16,7 @@ import { oneOf } from '../assets/assets';
 import { ConnectionFilter } from './ConnectionFilter';
 import { EntryDialog } from './EntryDialog';
 import { IntegrationTabs } from './IntegrationTabs';
-import { CONNECTION_FILTER, INBOX_STATES, INBOX_TONES, useEntries, type InboxItem } from './integrations';
+import { CONNECTION_FILTER, INBOX_STATES, INBOX_TONES, useAllConnections, useEntries, type InboxItem } from './integrations';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TEXT_WIDTH = 180;
@@ -31,6 +32,7 @@ export default function EventsPage() {
   const dates = useDates();
   const address = useAddressFilter();
   const state = oneOf(INBOX_STATES, address.text('state'));
+  const { error: connectionsError } = useAllConnections();
   const { data, error } = useEntries({ state, connectorId: address.id(CONNECTION_FILTER), page: address.page });
   const [openId, setOpenId] = useState<string | null>(null);
   useFocusAfter(openId !== null);
@@ -54,10 +56,11 @@ export default function EventsPage() {
           </>
         )}
         none={t('integrations.inbox.none')}
-        error={error}
+        isNoneForFilters
+        error={error ?? connectionsError}
         data={data}
       >
-        <Table<EntryRow>
+        <RecordTable<EntryRow>
           aria-label={t('integrations.inbox.title')}
           idKey="id"
           data={data?.items.map((item) => ({ ...item })) ?? []}

@@ -1,9 +1,10 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table, type TablePlugin } from '@astryxdesign/core/Table';
+import { proportional, type TablePlugin } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { RecordTable } from '../../shell/RecordTable';
 import { SampleMark } from '../../shell/SampleMark';
 import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
@@ -16,8 +17,13 @@ import { STATUS_COLORS, workOrderAddress, type WorkOrderItem } from './workOrder
 type Row = WorkOrderItem & Record<string, unknown>;
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
-const TITLE_WIDTH = 220;
+const TITLE_WIDTH = 200;
 const CELL_WIDTH = 140;
+const SHORT_WIDTH = 110;
+/** A long first or last name stays whole, also where the columns shrink. */
+const PERSON_WIDTH = 165;
+/** As wide as the longest text of a badge. */
+const STATE_WIDTH = 160;
 
 /** Work below each other, with a link to the page of each. */
 export function WorkOrderTable({ label, items, plugins }: {
@@ -28,7 +34,7 @@ export function WorkOrderTable({ label, items, plugins }: {
   const { dateTimeIn } = useDates();
   const { lasting } = useAmounts();
   return (
-    <Table<Row>
+    <RecordTable<Row>
       aria-label={label}
       idKey="id"
       {...(plugins && { plugins })}
@@ -45,11 +51,11 @@ export function WorkOrderTable({ label, items, plugins }: {
           ),
         },
         {
-          key: 'status', header: t('requests.status'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          key: 'status', header: t('requests.status'), width: proportional(1, { minWidth: STATE_WIDTH }),
           renderCell: ({ status: state }) => <Badge variant={STATUS_COLORS[state]} label={statusName(state)} />,
         },
         {
-          key: 'priority', header: t('requestCategories.priority'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          key: 'priority', header: t('requestCategories.priority'), width: proportional(1, { minWidth: SHORT_WIDTH }),
           renderCell: ({ priority: level }) => <Text>{t(`priority.${level}`)}</Text>,
         },
         {
@@ -62,7 +68,7 @@ export function WorkOrderTable({ label, items, plugins }: {
           ),
         },
         {
-          key: 'assigneeName', header: t('workOrders.responsible'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          key: 'assigneeName', header: t('workOrders.responsible'), width: proportional(1, { minWidth: PERSON_WIDTH }),
           renderCell: ({ assigneeName, queueName }) => <Text>{assigneeName ?? queueName ?? '–'}</Text>,
         },
         {
@@ -75,11 +81,11 @@ export function WorkOrderTable({ label, items, plugins }: {
           ),
         },
         {
-          key: 'estimateMinutes', header: t('workOrders.estimate'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          key: 'estimateMinutes', header: t('workOrders.estimate'), width: proportional(1, { minWidth: SHORT_WIDTH }),
           renderCell: ({ estimateMinutes }) => <Text>{estimateMinutes === null ? '–' : lasting(estimateMinutes)}</Text>,
         },
         {
-          key: 'createdByName', header: t('workOrders.enteredBy'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          key: 'createdByName', header: t('workOrders.enteredBy'), width: proportional(1, { minWidth: PERSON_WIDTH }),
           renderCell: ({ createdByName }) => <Text>{createdByName ?? '–'}</Text>,
         },
       ]}

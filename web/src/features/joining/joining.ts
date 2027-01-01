@@ -10,6 +10,13 @@ export type CreatedJoinLink = components['schemas']['CreatedJoinLink'];
 type JoinRequestStatus = components['schemas']['JoinRequestStatus'];
 
 export const REQUEST_STATUSES = ['Pending', 'Approved', 'Rejected', 'Withdrawn'] as const satisfies readonly JoinRequestStatus[];
+
+export const REQUEST_COLORS = {
+  Pending: 'warning', Approved: 'success', Rejected: 'error', Withdrawn: 'neutral',
+} as const satisfies Record<JoinRequestStatus, string>;
+export const LINK_COLORS = {
+  Active: 'success', Full: 'neutral', Expired: 'neutral', Revoked: 'neutral',
+} as const satisfies Record<components['schemas']['JoinLinkStatus'], string>;
 /** The roles that a link can give. */
 export const LINK_ROLES = ['Requester', 'Technician'] as const;
 

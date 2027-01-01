@@ -76,3 +76,15 @@ export async function typeOverAndLeave(user: UserEvent, field: HTMLInputElement,
   await user.type(field, text, { initialSelectionStart: 0, initialSelectionEnd: field.value.length });
   await user.tab();
 }
+
+/** Opens a group of the side navigation that is folded. */
+export async function openGroup(user: UserEvent, title: string) {
+  await user.click(await screen.findByRole('button', { name: title, expanded: false }));
+}
+
+/** Loads what somebody else has saved. The dialog asks first, because that throws away what was typed. */
+export async function loadCurrentVersion(user: UserEvent) {
+  await user.click(await screen.findByRole('button', { name: 'Load the current version' }));
+  const question = within(await screen.findByRole('alertdialog', { name: 'Load the current version?' }));
+  await user.click(question.getByRole('button', { name: 'Close and load' }));
+}

@@ -10,6 +10,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useOrgId } from '../assets/assets';
+import { BesideConversations } from './BesideConversations';
 import { ConnectionNotice } from './ConnectionNotice';
 import { Presence } from './Presence';
 import { ThreadView } from './ThreadView';
@@ -41,21 +42,23 @@ function OpenConversation({ id }: { id: string }) {
       actions={<Button label={t('messages.all')} variant="ghost" href={MESSAGES_ADDRESS} />}
     >
       <ConnectionNotice />
-      <ProblemBanner error={problem ?? mute.error} />
-      {conversation && (
-        <>
-          <Presence conversation={conversation} />
-          <Switch
-            label={t('messages.mute')}
-            description={t('messages.muteHelp')}
-            value={conversation.isMuted}
-            onChange={(isMuted) => mute.mutate(isMuted)}
-            isDisabled={mute.isPending}
-          />
-        </>
-      )}
-      {(!conversation || !thread.data) && !problem && <Spinner label={t('common.loading')} />}
-      {conversation && thread.data && <ThreadView conversation={conversation} thread={thread.data} />}
+      <BesideConversations openId={id}>
+        <ProblemBanner error={problem ?? mute.error} />
+        {conversation && (
+          <>
+            <Presence conversation={conversation} />
+            <Switch
+              label={t('messages.mute')}
+              description={t('messages.muteHelp')}
+              value={conversation.isMuted}
+              onChange={(isMuted) => mute.mutate(isMuted)}
+              isDisabled={mute.isPending}
+            />
+          </>
+        )}
+        {(!conversation || !thread.data) && !problem && <Spinner label={t('common.loading')} />}
+        {conversation && thread.data && <ThreadView conversation={conversation} thread={thread.data} />}
+      </BesideConversations>
     </Page>
   );
 }

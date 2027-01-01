@@ -1,11 +1,12 @@
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useDebounced } from '../../shell/useDebounced';
@@ -37,7 +38,7 @@ export function PeopleTab({ site, address }: { site: PlannedSite & { timeZone: s
     <>
       <ProblemBanner error={skillsError ?? typesError} />
       <ListFrame address={address} searchLabel={t('people.search')} none={t('workforce.nobody')} error={error} data={data}>
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('workforce.people')}
           data={data?.items ?? []}
           idKey="id"

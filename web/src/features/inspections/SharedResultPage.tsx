@@ -14,6 +14,7 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { PublicPage } from '../../shell/PublicPage';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { fileNameOf } from '../../shell/fileName';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { placeName } from '../assets/assets';
 import { SEVERITY_COLORS, STATE_COLORS } from '../findings/findings';
 import { allFields, labelOf, type Field } from '../procedures/definition';
@@ -116,7 +117,7 @@ function Shown({ result, code }: { result: SharedResult; code: string }) {
   return (
     <VStack gap={6}>
       <SafetyNotice />
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('inspectionResult.organization')}>{organization}</MetadataListItem>
         <MetadataListItem label={t('requests.place')}>{placeName(place)}</MetadataListItem>
         {asset && <MetadataListItem label={t('requests.asset')}>{asset}</MetadataListItem>}

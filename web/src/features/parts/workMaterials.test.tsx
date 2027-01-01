@@ -9,6 +9,7 @@ import { openApp } from '../../../test/openApp';
 import { onParts, PARTS, SMALL_SEAL } from '../../../test/parts';
 import { account, NORTH } from '../../../test/people';
 import { ASKING, onPurchases, PURCHASE_NEEDS, REQUESTS, SHORTAGE, WORK_REQUEST } from '../../../test/purchasing';
+import { screenOf } from '../../../test/screens';
 import { REQUEST_CATEGORIES } from '../../../test/workCatalog';
 import { JOB, PUMP_CHECK, sideRoutes, WORK_HISTORY } from '../../../test/workOrders';
 import { stateOf } from './materials';
@@ -33,6 +34,7 @@ const work = (more: Record<string, Handler | Reply> = {}) => onPurchases(onParts
 const table = async () => within(await screen.findByRole('table', { name: 'Materials' }));
 
 test('the materials of work stand in separate columns, with one sentence for all of them', async () => {
+  screenOf(1600);
   await openApp(PAGE, work());
   const materials = await table();
   expect(materials.getAllByRole('columnheader').map(({ textContent }) => textContent))

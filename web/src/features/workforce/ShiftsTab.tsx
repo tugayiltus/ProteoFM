@@ -1,7 +1,7 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -9,7 +9,9 @@ import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { ListFrame } from '../../shell/ListFrame';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { RowMenu } from '../../shell/RowMenu';
+import { Turned } from '../../shell/Turned';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
@@ -47,6 +49,7 @@ export function ShiftsTab({ site, address }: { site: string; address: ReturnType
     <VStack gap={4}>
       <HStack><Button label={t('workforce.addShift')} variant="primary" onClick={() => setOpen({ what: 'add' })} /></HStack>
       <ProblemBanner error={turn.error} />
+      <Turned by={turn} />
       <Unconfirmed error={turn.error} />
       <ListFrame
         address={address}
@@ -55,7 +58,7 @@ export function ShiftsTab({ site, address }: { site: string; address: ReturnType
         error={error}
         data={data}
       >
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('workforce.shifts')}
           data={data?.items ?? []}
           idKey="id"

@@ -4,7 +4,7 @@ import { Heading } from '@astryxdesign/core/Heading';
 import { Link } from '@astryxdesign/core/Link';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -12,9 +12,11 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../api/client';
 import { isConflict } from '../../api/queries';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useDates } from '../../shell/useDates';
 import { DatesDialog } from './DatesDialog';
+import { StepButton } from './StepButton';
 import { SuspendDialog } from './SuspendDialog';
 import { PlanProblems } from './labels';
 import { newestRevision, planAddress, useConflicts, type PlanConflict, type PlanDetails } from './maintenance';
@@ -34,7 +36,7 @@ function Conflicts({ id, timeZone, onChoose }: { id: string; timeZone: string; o
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && data.length > 0 && (
-        <Table<PlanConflict & { key: string } & Record<string, unknown>>
+        <RecordTable<PlanConflict & { key: string } & Record<string, unknown>>
           aria-label={t('maintenance.conflicts')}
           idKey="key"
           data={data.map((one, index) => ({ ...one, key: String(index) }))}
@@ -93,12 +95,27 @@ export function PlanSteps({ plan }: { plan: PlanDetails }) {
         <Banner
           status="info"
           title={t(state === 'Draft' ? 'maintenance.waits' : 'maintenance.changeWaits')}
-          endContent={<Button label={t('maintenance.publish')} variant="primary" isLoading={step.isPending} onClick={() => step.mutate(publish)} />}
+          endContent={(
+            <StepButton
+              label={t('maintenance.publish')}
+              question={t(state === 'Draft' ? 'maintenance.publishQuestion' : 'maintenance.publishChangeQuestion')}
+              variant="primary"
+              isPending={step.isPending}
+              onConfirm={(options) => step.mutate(publish, options)}
+            />
+          )}
         />
       )}
       {state === 'Active' && <HStack><Button label={t('maintenance.suspend')} onClick={() => setOpen('suspend')} /></HStack>}
       {state === 'Suspended' && (
-        <HStack><Button label={t('maintenance.resume')} isLoading={step.isPending} onClick={() => step.mutate(resume)} /></HStack>
+        <HStack>
+          <StepButton
+            label={t('maintenance.resume')}
+            question={t('maintenance.resumeQuestion')}
+            isPending={step.isPending}
+            onConfirm={(options) => step.mutate(resume, options)}
+          />
+        </HStack>
       )}
       {open === 'suspend' && <SuspendDialog id={id} title={revision?.terms.title ?? plan.asset.name} version={version} onClose={close} />}
       {open === 'dates' && revision && (

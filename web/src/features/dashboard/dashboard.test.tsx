@@ -44,6 +44,14 @@ test('without a period the page counts today, and each figure opens the list wit
   expect(Object.fromEntries(new URLSearchParams(server.asked(FIGURES)[0]))).toEqual({ facilityId: SITE.id, today: 'true' });
 });
 
+test('the figures of the work stand first and the short cuts last', async () => {
+  await openApp('/dashboard', figures());
+  await screen.findByRole('heading', { name: 'My open work' });
+  const names = screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent);
+  expect(names[0]).toBe('Work orders in figures');
+  expect(names.at(-1)).toBe('Short cuts');
+});
+
 test('the days of the address go to the server and into every link', async () => {
   const server = figures();
   await openApp('/dashboard?from=2027-01-04&to=2027-01-05', server);
@@ -274,4 +282,11 @@ test('what the person may not see is left out, not shown as zero', async () => {
   for (const name of ['Warnings of critical assets', 'Work by department', 'Work by type']) {
     expect(screen.queryByRole('table', { name })).not.toBeInTheDocument();
   }
+});
+
+test('a refused daily view is said beside the figures', async () => {
+  await openApp('/dashboard', figures({ [DAILY]: () => problem(403, 'auth.forbidden') }));
+  expect(await figure('Overdue: 2')).toBeInTheDocument();
+  await expectAlert('You are not allowed to do this.');
+  await waitFor(() => expect(screen.queryByRole('status', { name: 'Loading' })).toBeNull());
 });

@@ -26,10 +26,17 @@ const openPage = async (api: FakeApi, path = PAGE, name = PURCHASING_LINK.name) 
 
 test('the page says what the connection may do and that this is fixed', async () => {
   await openPage(server());
+  expect(within(screen.getByRole('navigation', { name: 'Sections' })).getByRole('link', { name: 'Connections' })).toHaveAttribute('href', '/integrations');
   expect(screen.getByText('north-erp')).toBeInTheDocument();
   expect(await screen.findByText('Main site, West site')).toBeInTheDocument();
   expect(screen.getByText('Send catalogues and stock')).toBeInTheDocument();
   expect(screen.getByText(/never change afterwards/)).toBeInTheDocument();
+});
+
+test('places that cannot be read are an error beside the details', async () => {
+  await openPage(server({ [`GET /orgs/${NORTH.id}/locations/tree`]: () => problem(503, 'server.unavailable') }));
+  expect(await screen.findByRole('button', { name: 'Try again' }, { timeout: 5_000 })).toBeInTheDocument();
+  expect(screen.getByText('2 sites')).toBeInTheDocument();
 });
 
 test('a new key names its effect first, is shown once and is then gone', async () => {

@@ -1,8 +1,9 @@
 import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { FigureTable } from '../../shell/FigureTable';
 import { useDates } from '../../shell/useDates';
 import { useAmounts } from '../reports/useAmounts';
 import type { Counted, HistoryCounts, InspectionHistory } from './history';
@@ -25,7 +26,7 @@ export function HistoryTable({ history: { by, groups }, counted }: { history: In
     { ...week[counted], id: `${id}/${week.weekOn}`, name: name ?? t(`inspectionHistory.without.${by}`), weekOn: week.weekOn }
   )));
   return (
-    <Table<Row & Record<string, unknown>>
+    <FigureTable<Row & Record<string, unknown>>
       aria-label={t('inspectionHistory.title')}
       idKey="id"
       data={rows}

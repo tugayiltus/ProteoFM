@@ -188,3 +188,9 @@ test('without the right an incident looks as if it did not exist', async () => {
   expect(document.body).not.toHaveTextContent(OPEN_INCIDENT.title);
   expect(document.querySelector('nav a[href="/security/incidents"]')).toBeNull();
 });
+
+test('a list of sites that cannot be read is said, because the button for a new incident is missing then', async () => {
+  await openApp('/security/incidents', server({ [`GET /orgs/${NORTH.id}/locations/tree`]: () => problem(403, 'auth.forbidden') }));
+  await expectAlert('You are not allowed to do this.');
+  expect(screen.queryByRole('button', { name: 'Record an incident' })).not.toBeInTheDocument();
+});

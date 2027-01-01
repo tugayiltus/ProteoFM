@@ -10,10 +10,12 @@ import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { placeName } from '../assets/assets';
@@ -61,7 +63,7 @@ function Facts({ incident: { item, description, resolvedAt, closedAt } }: { inci
         <Badge variant={SEVERITY_COLORS[item.severity]} label={t(`assets.${item.severity}`)} />
       </HStack>
       <Text style={WRITTEN}>{description}</Text>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('requests.place')}>{placeName(item.path)}</MetadataListItem>
         <MetadataListItem label={t('incidents.occurredAt')}>{time(item.occurredAt)}</MetadataListItem>
         <MetadataListItem label={t('incidents.reportedAt')}>{time(item.reportedAt)}</MetadataListItem>
@@ -89,7 +91,7 @@ function Evidence({ incident: { id, item, files } }: { incident: IncidentDetails
             <ListItem
               key={one.id}
               label={one.file ? <FileLink file={one.file} /> : t('incidents.fileGone')}
-              description={`${one.addedByName ?? t('workPage.formerMember')}, ${dateTimeIn(item.timeZone, one.addedAt)}`}
+              description={<Text type="supporting">{`${one.addedByName ?? t('workPage.formerMember')}, ${dateTimeIn(item.timeZone, one.addedAt)}`}</Text>}
             />
           ))}
         </List>
@@ -118,7 +120,7 @@ function Notices({ incident: { item, notices, nextNoticeAt } }: { incident: Inci
             <ListItem
               key={level}
               label={t(`incidents.levels.${level}`)}
-              description={`${t('incidents.told', { count: recipients })} · ${dateTimeIn(item.timeZone, sentAt)}`}
+              description={<Text type="supporting">{`${t('incidents.told', { count: recipients })} · ${dateTimeIn(item.timeZone, sentAt)}`}</Text>}
             />
           ))}
         </List>
@@ -180,10 +182,10 @@ function Incident({ id }: { id: string }) {
         <VStack gap={6}>
           {hasSaved && <Done text={t('common.saved')} />}
           <Steps incident={data} onStep={open} />
-          <Facts incident={data} />
-          <Evidence incident={data} />
-          <Entries incident={data} />
-          <Notices incident={data} />
+          <DetailColumns facts={<Facts incident={data} />} rest={<Notices incident={data} />}>
+            <Evidence incident={data} />
+            <Entries incident={data} />
+          </DetailColumns>
           {(step === 'respond' || step === 'resolve') && <IncidentTextDialog incident={data} step={step} onSaved={saved} onClose={close} />}
           {step === 'review' && <IncidentReviewDialog incident={data} onSaved={saved} onClose={close} />}
         </VStack>

@@ -6,15 +6,15 @@ import { TableSelectionToolbar } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { isAllowedIn, isAllowedSomewhere } from '../../api/session';
+import { ListFilters } from '../../shell/ListFilters';
 import { ListFrame } from '../../shell/ListFrame';
-import { ListSearch } from '../../shell/ListSearch';
 import { Page } from '../../shell/Page';
+import { ProblemBanner } from '../../shell/ProblemBanner';
 import { namedOption } from '../../shell/samples';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useDebounced } from '../../shell/useDebounced';
 import { useSignedIn } from '../../shell/useSignedIn';
-import { DayInput } from '../assets/DayInput';
 import { oneOf } from '../assets/assets';
 import { useLocationTree } from '../locations/locations';
 import { useAllTeams } from '../teams/teams';
@@ -27,6 +27,7 @@ import { CountedBy } from './CountedBy';
 import { MoreFilters } from './MoreFilters';
 import { SavedFilters } from './SavedFilters';
 import { WeekStrip } from './WeekStrip';
+import { WorkFigures } from './WorkFigures';
 import { WorkOrderTable } from './WorkOrderTable';
 import { useBulk } from './useBulk';
 import { useStatusName } from './useStatusName';
@@ -43,12 +44,7 @@ function DailyFilters({ address, filter }: Props) {
   const statusName = useStatusName();
   const account = useSignedIn();
   const { data: tree } = useLocationTree();
-  const canSeeTeams = isAllowedSomewhere(account, 'ViewTeams');
-  const { data: teams } = useAllTeams(canSeeTeams);
   const sites = (tree ?? []).filter(({ id, kind }) => kind === 'Facility' && isAllowedIn(account, 'ViewWorkOrders', id));
-  const day = (name: 'dueFrom' | 'dueUntil') => (
-    { value: filter[name] ?? '', onChange: (next: string) => address.change(name, next), isRequired: false }
-  );
   return (
     <>
       <Selector
@@ -84,19 +80,6 @@ function DailyFilters({ address, filter }: Props) {
         hasClear
         hasSearch
       />
-      {canSeeTeams && (
-        <Selector
-          label={t('approvals.team')}
-          value={filter.team}
-          placeholder={t('workOrders.anyTeam')}
-          options={(teams ?? []).map(({ id, name }) => ({ value: id, label: name }))}
-          onChange={(value) => address.change('team', value)}
-          hasClear
-          hasSearch
-        />
-      )}
-      <DayInput label={t('workOrders.dueFrom')} input={day('dueFrom')} />
-      <DayInput label={t('workOrders.dueUntil')} input={day('dueUntil')} />
     </>
   );
 }
@@ -117,7 +100,9 @@ function WorkList({ address, filter }: Props) {
         address={address}
         searchLabel={t('approvals.search')}
         filters={<DailyFilters address={address} filter={filter} />}
+        moreFilters={<MoreFilters address={address} filter={filter} />}
         none={t('workOrders.none')}
+        isNoneForFilters
         // Whoever does not plan follows their own requests in the portal, so the empty list leads there.
         noneActions={filter.shown === 'MyRequests' && isAllowedSomewhere(account, 'CreateRequests')
           && <Button label={t('nav.requests')} href="/portal/requests" />}
@@ -157,6 +142,9 @@ export default function WorkOrdersPage() {
   const filter = { ...chosen, search: useDebounced(chosen.search) };
   const view = oneOf(VIEWS, address.text('view')) ?? 'list';
   const props = { address, filter };
+  // The filters show nothing to choose when their lists cannot be read.
+  const { error: treeError } = useLocationTree();
+  const { error: teamsError } = useAllTeams(isAllowedSomewhere(account, 'ViewTeams'));
   return (
     <Page
       title={t('workOrders.title')}
@@ -164,20 +152,22 @@ export default function WorkOrdersPage() {
         <Button label={t('workOrders.new')} variant="primary" href={newWorkOrderAddress()} />
       )}
     >
+      <WorkFigures filter={filter} view={address.text('view')} />
       <WeekStrip {...props} />
-      <SavedFilters {...props} />
-      <HStack>
+      <HStack gap={3} wrap="wrap" vAlign="end" hAlign="between">
+        <SavedFilters {...props} />
         <SegmentedControl label={t('workBoard.view')} value={view} onChange={(next) => address.change('view', next === 'list' ? null : next)}>
           {VIEWS.map((value) => <SegmentedControlItem key={value} value={value} label={t(`workBoard.${value}`)} />)}
         </SegmentedControl>
       </HStack>
       <CountedBy {...props} />
-      <MoreFilters {...props} />
+      <ProblemBanner error={treeError ?? teamsError} />
       {/* A kept filter brings its own search text, so the search field starts again with it. */}
       {view === 'list' ? <WorkList key={address.id('saved')} {...props} /> : (
         <VStack key={address.id('saved')} gap={3}>
-          <ListSearch label={t('approvals.search')} value={address.search} onChange={(text) => address.change('search', text)} />
-          <HStack gap={3} wrap="wrap" vAlign="end"><DailyFilters {...props} /></HStack>
+          <ListFilters address={address} searchLabel={t('approvals.search')} more={<MoreFilters {...props} />}>
+            <DailyFilters {...props} />
+          </ListFilters>
           <Board {...props} />
         </VStack>
       )}

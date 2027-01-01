@@ -2,13 +2,15 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useLocationTree } from '../locations/locations';
@@ -20,6 +22,8 @@ import { INCIDENTS_ADDRESS } from './incidents';
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TITLE_WIDTH = 180;
 const CELL_WIDTH = 140;
+/** As wide as the longest text of a badge. */
+const STATE_WIDTH = 172;
 const SITE_RIGHTS = ['HandleIncidents'] as const;
 
 /** Who gave a shift to whom, the newest first. */
@@ -28,7 +32,7 @@ export default function HandoversPage() {
   const { dateTimeIn } = useDates();
   const navigate = useNavigate();
   const address = useAddressFilter();
-  const { data: tree } = useLocationTree();
+  const { data: tree, error: treeError } = useLocationTree();
   const [isGiving, setIsGiving] = useState(false);
   const site = address.id('site');
   const { data, error } = useHandovers({ site, page: address.page });
@@ -48,6 +52,7 @@ export default function HandoversPage() {
         </>
       )}
     >
+      <ProblemBanner error={treeError} />
       <ListFrame
         address={address}
         filters={<SiteFilter address={address} rights={SITE_RIGHTS} />}
@@ -55,7 +60,7 @@ export default function HandoversPage() {
         error={error}
         data={data}
       >
-        <Table<HandoverItem & Record<string, unknown>>
+        <RecordTable<HandoverItem & Record<string, unknown>>
           aria-label={t('handovers.title')}
           idKey="id"
           data={data?.items ?? []}
@@ -70,7 +75,7 @@ export default function HandoversPage() {
               ),
             },
             {
-              key: 'state', header: t('requests.status'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              key: 'state', header: t('requests.status'), width: proportional(1, { minWidth: STATE_WIDTH }),
               renderCell: ({ state }) => <HStack><Badge variant={HANDOVER_COLORS[state]} label={t(`handovers.states.${state}`)} /></HStack>,
             },
             {

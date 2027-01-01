@@ -3,6 +3,7 @@ import { Banner } from '@astryxdesign/core/Banner';
 import { BreadcrumbItem, Breadcrumbs } from '@astryxdesign/core/Breadcrumbs';
 import { Button } from '@astryxdesign/core/Button';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
+import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Tab, TabList } from '@astryxdesign/core/TabList';
@@ -14,11 +15,11 @@ import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
 import { isAllowed, isAllowedIn } from '../../api/session';
 import { ConfirmButton } from '../../shell/ConfirmButton';
-import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SampleMark } from '../../shell/SampleMark';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { namedOption } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -27,7 +28,7 @@ import { PlaceCenter } from '../fieldRules/PlaceCenter';
 import { MeasurementsHere } from '../measurements/MeasurementsHere';
 import { newRequestAtAddress } from '../requests/requests';
 import { newWorkOrderAtAddress } from '../workOrders/workOrders';
-import { CopyLocation } from './CopyLocation';
+import { CopyDialog } from './CopyLocation';
 import { LocationForm, type LocationValues } from './LocationForm';
 import { AssetsHere, Below, History, LocationFiles, WorkHere } from './LocationSections';
 import { ListLink, WaitingForLocation } from './WaitingForLocation';
@@ -87,23 +88,34 @@ function placesFor(t: TFunction, items: LocationItem[], location: LocationDetail
     const way = wayTo(byId, item);
     const fits = item.facilityId === location.facilityId && KINDS_BELOW[item.kind].includes(location.kind)
       && (item.isActive || item.id === location.parentId) && !way.some(({ id }) => id === location.id);
-    return fits ? [namedOption(t, { ...item, name: way.map(({ name }) => name).join(' / ') })] : [];
+    return fits ? [namedOption(t, { ...item, name: way.map(({ name }) => name).join(' › ') })] : [];
   });
 }
 
-function Changes({ location, onSaved }: { location: LocationDetails; onSaved: () => void }) {
+function Changes({ location }: { location: LocationDetails }) {
   const { data: items, error } = useLocationTree();
   const { t } = useTranslation();
   const refresh = useRefresh();
+  const { refetch } = useLocationDetails(location.id);
   const path = { orgId: useOrgId(), id: location.id };
+  const [isSaved, setIsSaved] = useState(false);
   // The inputs start from this state. A newer one from the server never replaces what the person typed.
   const [start, setStart] = useState(location);
   const isChangedByOthers = (['name', 'code', 'parentId', 'timeZone'] as const).some((field) => start[field] !== location[field]);
   const save = async ({ kind: _fixed, ...values }: LocationValues) => {
     const { version } = isChangedByOthers ? start : location;
     setStart(await unwrap(api.PUT('/api/v1/orgs/{orgId}/locations/{id}', { params: { path }, body: { ...values, version } })));
-    onSaved();
+    setIsSaved(true);
     await refresh();
+  };
+  const reload = async () => {
+    // When the reading fails, the entries stay.
+    const { data } = await refetch({ throwOnError: true });
+    if (data) {
+      setStart(data);
+      setIsSaved(false);
+      await refresh();
+    }
   };
   if (!items) {
     return error ? <ProblemBanner error={error} /> : <Spinner label={t('common.loading')} />;
@@ -114,7 +126,9 @@ function Changes({ location, onSaved }: { location: LocationDetails; onSaved: ()
       key={start.version}
       initial={start}
       {...(location.kind !== 'Facility' && { parents: placesFor(t, items, location) })}
+      isSaved={isSaved}
       onSave={save}
+      onReload={reload}
     />
   );
 }
@@ -130,6 +144,7 @@ function Deactivate({ location }: { location: LocationDetails }) {
   return (
     <>
       <ProblemBanner error={error} />
+      {!impact && !error && <Spinner label={t('common.loading')} />}
       {impact && (
         <HStack>
           <ConfirmButton
@@ -166,27 +181,27 @@ function Activate({ location }: { location: LocationDetails }) {
 function General({ location }: { location: LocationDetails }) {
   const { t } = useTranslation();
   const account = useSignedIn();
-  const [isSaved, setIsSaved] = useState(false);
   const { kind, code, timeZone, isActive, facilityId } = location;
   const mayChange = isAllowedIn(account, 'ManageLocations', facilityId);
   // A site as a whole belongs to the organization, not to the people who run it.
   const maySwitch = kind === 'Facility' ? isAllowed(account, 'ManageLocations') : mayChange;
   return (
     <VStack gap={6}>
-      {isSaved && <Done text={t('common.saved')} />}
-      {mayChange && <Changes location={location} onSaved={() => setIsSaved(true)} />}
+      <MetadataList label={HALF_FOR_LABELS}>
+        <MetadataListItem label={t('locations.kind')}>{t(`locations.${kind}`)}</MetadataListItem>
+        {!mayChange && <MetadataListItem label={t('locations.code')}>{code}</MetadataListItem>}
+        {!mayChange && timeZone && <MetadataListItem label={t('locations.timeZone')}>{timeZone}</MetadataListItem>}
+        <MetadataListItem label={t('locations.state')}>
+          <Badge variant={isActive ? 'success' : 'neutral'} label={t(isActive ? 'locations.active' : 'locations.inactive')} />
+        </MetadataListItem>
+      </MetadataList>
+      {mayChange && <Changes location={location} />}
       {mayChange && kind === 'Facility' && <PlaceCenter target="Facility" id={location.id} />}
-      <SettingsGroup title={t('locations.state')} help={t('locations.stateHelp')}>
-        <MetadataList>
-          <MetadataListItem label={t('locations.kind')}>{t(`locations.${kind}`)}</MetadataListItem>
-          {!mayChange && <MetadataListItem label={t('locations.code')}>{code}</MetadataListItem>}
-          {!mayChange && timeZone && <MetadataListItem label={t('locations.timeZone')}>{timeZone}</MetadataListItem>}
-          <MetadataListItem label={t('locations.state')}>
-            <Badge variant={isActive ? 'success' : 'neutral'} label={t(isActive ? 'locations.active' : 'locations.inactive')} />
-          </MetadataListItem>
-        </MetadataList>
-        {maySwitch && (isActive ? <Deactivate location={location} /> : <Activate location={location} />)}
-      </SettingsGroup>
+      {maySwitch && (
+        <SettingsGroup title={t('locations.state')} help={t('locations.stateHelp')}>
+          {isActive ? <Deactivate location={location} /> : <Activate location={location} />}
+        </SettingsGroup>
+      )}
     </VStack>
   );
 }
@@ -195,6 +210,7 @@ function OneLocation({ location }: { location: LocationDetails }) {
   const { t } = useTranslation();
   const account = useSignedIn();
   const panelId = useId();
+  const [isCopying, setIsCopying] = useState(false);
   const address = useAddressFilter();
   const { id, name, kind, isActive, isSample, facilityId } = location;
   const mayChange = isAllowedIn(account, 'ManageLocations', facilityId);
@@ -214,20 +230,31 @@ function OneLocation({ location }: { location: LocationDetails }) {
       address.change('tab', value);
     }
   };
+  // The first of them that the person may do is the main action. The other ones stand in the menu.
+  const [main, ...others] = [
+    ...(isActive && isAllowedIn(account, 'ManageWorkOrders', facilityId) ? [{ label: t('workOrders.new'), href: newWorkOrderAtAddress(id) }] : []),
+    ...(isActive && isAllowedIn(account, 'CreateRequests', facilityId) ? [{ label: t('requests.report'), href: newRequestAtAddress(id) }] : []),
+    ...(isActive && mayChange ? [{ label: t('locations.addBelow'), href: newLocationAddress(id) }] : []),
+  ];
   return (
     <Page
       title={name}
       actions={(
         <>
-          {mayChange && isActive && <Button label={t('locations.addBelow')} href={newLocationAddress(id)} />}
-          {mayCopy && <CopyLocation location={location} />}
-          {isActive && isAllowedIn(account, 'CreateRequests', facilityId) && <Button label={t('requests.report')} href={newRequestAtAddress(id)} />}
-          {isActive && isAllowedIn(account, 'ManageWorkOrders', facilityId) && <Button label={t('workOrders.new')} href={newWorkOrderAtAddress(id)} />}
-          <Button label={t('labels.label')} href={locationLabelAddress(id)} />
+          {main && <Button variant="primary" label={main.label} href={main.href} />}
+          <MoreMenu
+            label={t('people.actionsFor', { name })}
+            items={[
+              ...others,
+              ...(mayCopy ? [{ label: t('locations.copyTitle'), onClick: () => setIsCopying(true) }] : []),
+              { label: t('labels.label'), href: locationLabelAddress(id) },
+            ]}
+          />
           <ListLink />
         </>
       )}
     >
+      {isCopying && <CopyDialog location={location} onClose={() => setIsCopying(false)} />}
       {location.path.length > 1 && <Path steps={location.path.slice(0, -1)} />}
       {isSample && <HStack><SampleMark /></HStack>}
       {!isActive && <Banner status="warning" container="card" title={t('locations.closed')} />}

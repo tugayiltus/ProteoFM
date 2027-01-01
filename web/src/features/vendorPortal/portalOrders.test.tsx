@@ -5,6 +5,7 @@ import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeAp
 import { openApp } from '../../../test/openApp';
 import { listOf } from '../../../test/queries';
 import { personOf, PORTAL_ORDERS, PUMP_CARE, SENT_ORDER } from '../../../test/vendors';
+import { PORTAL_ORDER_COLORS } from './portal';
 
 const ONE = `${PORTAL_ORDERS}/${SENT_ORDER.id}`;
 const PAGE = `/vendor/orders/${SENT_ORDER.id}`;
@@ -30,6 +31,12 @@ test('a vendor finds the orders that were sent to it', async () => {
   expect(await screen.findByRole('link', { name: SENT_ORDER.number })).toHaveAttribute('href', PAGE);
   expect(screen.getByText('Waits for your answer')).toBeVisible();
   expect(screen.getByText('TRY 1,020.60 with tax')).toBeVisible();
+});
+
+test('the states that read the same for the vendor have the same colour, and only the open question asks for attention', () => {
+  const { Draft, Submitted, Approved, Rejected, ...seen } = PORTAL_ORDER_COLORS;
+  expect(new Set([Draft, Submitted, Approved, Rejected])).toEqual(new Set(['neutral']));
+  expect(Object.entries(seen).filter(([, color]) => color === 'warning').map(([state]) => state)).toEqual(['Sent']);
 });
 
 test('without orders the page says when one appears', async () => {

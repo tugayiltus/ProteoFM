@@ -52,7 +52,7 @@ import { COMPLETED, JOBS_OF_WORK, onPortal, OTHER_OFFER, PUMP_CARE, RETURNED, SE
 import { CLEANING, INSPECTION } from '../test/workCatalog';
 import { CAN, DRIP, JOB, PUMP_CHECK } from '../test/workOrders';
 import { WATER_RULE } from '../test/workflows';
-import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+import { NARROW_SCREEN, expectAccessible, expectNoSidewaysScroll, expectRoomForValues, open, server } from './app';
 
 const LOCALES = ['en', 'tr', 'de', 'fr', 'es'];
 const PUBLIC = [
@@ -286,5 +286,18 @@ for (const locale of LOCALES) {
     await page.goto('/trial');
     await expect(samplesOf(page)).toBeVisible();
     await expectNoSidewaysScroll(page);
+  });
+}
+
+for (const locale of LOCALES) {
+  test(`long labels leave room for their values on a narrow screen in ${locale}, also with large text`, async ({ page }) => {
+    await page.setViewportSize(NARROW_SCREEN);
+    await open(page, `/admin/authentication?connection=${OIDC.id}`, server(locale));
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expect(page.locator('.astryx-metadata-list dd').first()).toBeVisible();
+    await expectNoSidewaysScroll(page);
+    // The same as 200% text in the settings of the browser.
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await expectRoomForValues(page);
   });
 }

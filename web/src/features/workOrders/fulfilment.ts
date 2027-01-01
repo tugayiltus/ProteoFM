@@ -4,8 +4,10 @@ import { isPassing } from '../../api/queries';
 import type { components } from '../../api/schema';
 import { sendOnce } from '../../api/sendOnce';
 import { useKept } from '../../shell/useKept';
+import { clockTime } from '../../shell/zonedTime';
 import { useOrgId } from '../assets/assets';
 import { fileBody, pauseWhileChecked } from '../files/files';
+import { todayIn } from '../maintenance/maintenance';
 import { PRIORITIES } from '../workCatalog/workCatalog';
 import { useRefreshWorkOrders, workOrderRoot, type WorkOrderDetails, type WorkOrderItem, type WorkOrderStatus } from './workOrders';
 
@@ -45,6 +47,19 @@ export function useMyJobs() {
       return [...new Map(lists.flat().map((item) => [item.id, { ...item, isOverdue: late.has(item.id) }])).values()].sort(byUrgency);
     },
   });
+}
+
+export type MyJob = NonNullable<ReturnType<typeof useMyJobs>['data']>[number];
+
+/** What is running, what the server calls late, what is due today where the work is, and everything else. Each job stands once. */
+export function jobGroups(jobs: readonly MyJob[]) {
+  const groups = { running: [] as MyJob[], overdue: [] as MyJob[], today: [] as MyJob[], other: [] as MyJob[] };
+  for (const job of jobs) {
+    const isToday = job.dueAt !== null && clockTime(job.dueAt, job.timeZone).startsWith(todayIn(job.timeZone));
+    groups[job.status === 'InProgress' ? 'running' : job.isOverdue ? 'overdue' : isToday ? 'today' : 'other'].push(job);
+  }
+
+  return groups;
 }
 
 /** Every recorded time, the latest first. */

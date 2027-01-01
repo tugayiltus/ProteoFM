@@ -4,7 +4,7 @@ import { Heading } from '@astryxdesign/core/Heading';
 import { Link } from '@astryxdesign/core/Link';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,7 @@ import { useParams } from 'react-router';
 import { isAllowedIn } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { sampleName } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
@@ -57,8 +58,9 @@ function Records({ asset, page }: { asset: AssetDetails; page: ReturnType<typeof
         <Heading level={3} accessibilityLevel={2}>{t('production.records')}</Heading>
         {canManage && asset.isActive && <Button variant="primary" label={t('production.add')} onClick={() => setOpen('add')} />}
       </HStack>
+      <Text type="supporting" color="secondary">{t('workOrders.dueHelp', { zone: timeZone })}</Text>
       <ListFrame address={page} none={t('production.none')} error={error} data={data}>
-        <Table<ProductionRecord & Record<string, unknown>>
+        <RecordTable<ProductionRecord & Record<string, unknown>>
           aria-label={t('production.records')}
           data={data?.items ?? []}
           idKey="id"
@@ -106,7 +108,7 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
     <Page title={t('production.titleOf', { asset: sampleName(t, asset) })} actions={<Link href={assetAddress(asset.id)}>{t('reliability.backToAsset')}</Link>}>
       <VStack gap={6}>
         {isAllowedIn(account, 'ViewReports', asset.facilityId)
-          ? <Effectiveness assetId={asset.id} address={address} />
+          ? <Effectiveness assetId={asset.id} timeZone={asset.timeZone} address={address} />
           : <Text color="secondary">{t('production.noReports')}</Text>}
         <Records asset={asset} page={address} />
       </VStack>

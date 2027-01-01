@@ -2,10 +2,11 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { isAllowedIn } from '../../api/session';
+import { RecordTable } from '../../shell/RecordTable';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { useLocationTree } from '../locations/locations';
@@ -63,7 +64,7 @@ export function LedgerTable({ lines, sending, onRepeat }: {
   const canRepeat = (line: LedgerItem) => isRepeatable(line) && isAllowedIn(account, 'ManageCosts', line.facilityId);
   const unitOf = (unit: LedgerItem['unit']) => (unit === 'Minute' || unit === 'Service' ? t(`ledger.units.${unit}`) : t(`parts.unitShort.${unit}`));
   return (
-    <Table<LedgerItem & Record<string, unknown>>
+    <RecordTable<LedgerItem & Record<string, unknown>>
       aria-label={t('ledger.title')}
       data={[...lines]}
       idKey="id"
@@ -116,7 +117,9 @@ export function LedgerTable({ lines, sending, onRepeat }: {
               isLoading={sending === line.id}
               isDisabled={sending !== null && sending !== line.id}
               onClick={() => onRepeat(line)}
-            />
+            >
+              {t('rowActions.sendAgain')}
+            </Button>
           ),
         }] : []),
       ]}

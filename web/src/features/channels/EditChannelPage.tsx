@@ -11,7 +11,7 @@ import { channelAddress, removalOf, useChannel, useChannelChanges, type ChannelD
 /** The unit stays, so the form needs no list of units. */
 const NO_UNITS: readonly QuantityUnits[] = [];
 
-function EditChannel({ details, onReload }: { details: ChannelDetails; onReload: () => void }) {
+function EditChannel({ details, onReload }: { details: ChannelDetails; onReload: () => Promise<unknown> }) {
   const navigate = useNavigate();
   // What the person saw stays the base, also when the channel is read again behind the form.
   const [start] = useState(details);
@@ -38,14 +38,16 @@ export default function EditChannelPage() {
   const { data, error, refetch } = useChannel(id);
   const [round, setRound] = useState(0);
   const reload = async () => {
-    await refetch();
-    setRound((count) => count + 1);
+    // When the reading fails, the entries stay, and the page says why.
+    if ((await refetch()).isSuccess) {
+      setRound((count) => count + 1);
+    }
   };
   return (
     <Page title={t('channels.edit')} actions={<Link href={channelAddress(id)}>{t('channels.back')}</Link>}>
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
-      {data && <EditChannel key={`${id} ${round}`} details={data} onReload={() => void reload()} />}
+      {data && <EditChannel key={`${id} ${round}`} details={data} onReload={reload} />}
     </Page>
   );
 }

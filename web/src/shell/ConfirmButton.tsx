@@ -1,5 +1,6 @@
 import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { Button } from '@astryxdesign/core/Button';
+import { HStack } from '@astryxdesign/core/Stack';
 import { useMutation } from '@tanstack/react-query';
 import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +12,8 @@ interface Props {
   label: string;
   /** A shorter text on the button, where its row has no room for the label. */
   children?: ReactNode;
+  /** Whether the action only records something, so that it does not look like a removal. */
+  isNeutral?: boolean;
   question: string;
   onConfirm: () => Promise<unknown>;
   /** Whether the action is sent with `sendOnce`, so that a second try after a lost connection counts once. */
@@ -21,8 +24,8 @@ interface Props {
   beforeOpen?: () => Promise<unknown>;
 }
 
-/** A button whose action takes something away, so that it asks first. When the action takes the button away too, the focus is led on. */
-export function ConfirmButton({ label, question, onConfirm, isRepeatable = false, subject = '', beforeOpen, children }: Props) {
+/** A button whose action takes something away or cannot be taken back, so that it asks first. When the action takes the button away too, the focus is led on. */
+export function ConfirmButton({ label, question, onConfirm, isRepeatable = false, subject = '', beforeOpen, isNeutral = false, children }: Props) {
   const { t } = useTranslation();
   const [asked, setAsked] = useState<string | null>(null);
   const action = useMutation({ mutationFn: onConfirm, onSettled: () => setAsked(null) });
@@ -38,7 +41,10 @@ export function ConfirmButton({ label, question, onConfirm, isRepeatable = false
     <>
       <ProblemBanner error={opening.error ?? action.error} />
       {isRepeatable && <Unconfirmed error={action.error} />}
-      <Button ref={button} label={label} variant="ghost" isLoading={opening.isPending} onClick={beforeOpen ? open : () => setAsked(subject)}>{children}</Button>
+      {/* In a column of a form the button would stretch, and its text would stand in the middle. */}
+      <HStack>
+        <Button ref={button} label={label} variant="ghost" isLoading={opening.isPending || action.isPending} onClick={beforeOpen ? open : () => setAsked(subject)}>{children}</Button>
+      </HStack>
       <AlertDialog
         ref={dialog}
         isOpen={asked === subject}
@@ -46,7 +52,7 @@ export function ConfirmButton({ label, question, onConfirm, isRepeatable = false
         title={label}
         description={question}
         actionLabel={label}
-        actionVariant="destructive"
+        actionVariant={isNeutral ? 'primary' : 'destructive'}
         cancelLabel={t('common.cancel')}
         isActionLoading={action.isPending}
         onAction={() => action.mutate()}

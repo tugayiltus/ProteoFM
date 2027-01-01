@@ -30,6 +30,7 @@ import {
   CubeIcon,
   DocumentChartBarIcon,
   DocumentDuplicateIcon,
+  DocumentMagnifyingGlassIcon,
   DocumentTextIcon,
   EnvelopeIcon,
   ExclamationTriangleIcon,
@@ -105,155 +106,155 @@ import { VENDORS_ADDRESS } from '../features/vendors/vendors';
 import type en from '../i18n/locales/en.json';
 
 export interface NavigationItem { href: string; text: keyof typeof en.nav; icon: typeof HomeIcon }
-export interface NavigationGroup { title: 'main' | 'account' | 'administration'; items: NavigationItem[] }
+export interface NavigationGroup { title: 'main' | 'work' | 'upkeep' | 'safety' | 'supply' | 'evaluation' | 'account' | 'administration'; icon: typeof HomeIcon; items: NavigationItem[] }
 
 /** The pages that this person can open. The side navigation and the menu page show the same list. */
 export function navigationFor(account: Account, entitlement?: Entitlement): NavigationGroup[] {
-  const groups: NavigationGroup[] = [
-    { title: 'main', items: [
-      { href: '/', text: 'home', icon: HomeIcon },
-      { href: '/menu', text: 'menu', icon: Bars3Icon },
-      { href: '/notifications', text: 'notifications', icon: BellIcon },
-    ] },
-    {
-      title: 'account',
-      items: [
-        { href: '/profile', text: 'profile', icon: UserCircleIcon },
-        { href: '/profile/security', text: 'security', icon: ShieldCheckIcon },
-        { href: '/profile/data', text: 'personalData', icon: LockClosedIcon },
-        { href: '/profile/location-sharing', text: 'locationSharing', icon: MapPinIcon },
-        { href: '/profile/notifications', text: 'preferences', icon: BellAlertIcon },
-      ],
-    },
+  const main: NavigationItem[] = [
+    { href: '/', text: 'home', icon: HomeIcon },
+    { href: '/menu', text: 'menu', icon: Bars3Icon },
+    { href: '/notifications', text: 'notifications', icon: BellIcon },
+    { href: '/dashboard', text: 'dashboard', icon: ChartBarIcon },
   ];
-  groups[0]?.items.push({ href: '/dashboard', text: 'dashboard', icon: ChartBarIcon });
+  const own: NavigationItem[] = [
+    { href: '/profile', text: 'profile', icon: UserCircleIcon },
+    { href: '/profile/security', text: 'security', icon: ShieldCheckIcon },
+    { href: '/profile/data', text: 'personalData', icon: LockClosedIcon },
+    { href: '/profile/location-sharing', text: 'locationSharing', icon: MapPinIcon },
+    { href: '/profile/notifications', text: 'preferences', icon: BellAlertIcon },
+  ];
+  const work: NavigationItem[] = [];
+  const upkeep: NavigationItem[] = [];
+  const safety: NavigationItem[] = [];
+  const supply: NavigationItem[] = [];
+  const evaluation: NavigationItem[] = [];
+  const administration: NavigationItem[] = [];
 
   if (isAllowedSomewhere(account, 'ViewLocations')) {
-    groups[0]?.items.push({ href: '/locations', text: 'locations', icon: MapPinIcon });
+    upkeep.push({ href: '/locations', text: 'locations', icon: MapPinIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewAssets')) {
-    groups[0]?.items.push({ href: '/assets', text: 'assets', icon: CubeIcon });
-    groups[0]?.items.push({ href: CHECKS_ADDRESS, text: 'checks', icon: ScaleIcon });
+    upkeep.push({ href: '/assets', text: 'assets', icon: CubeIcon });
+    upkeep.push({ href: CHECKS_ADDRESS, text: 'checks', icon: ScaleIcon });
   }
 
   if (canUseMessages(account)) {
-    groups[0]?.items.push({ href: MESSAGES_ADDRESS, text: 'messages', icon: ChatBubbleLeftRightIcon });
+    main.push({ href: MESSAGES_ADDRESS, text: 'messages', icon: ChatBubbleLeftRightIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders')) {
-    groups[0]?.items.push({ href: '/work-orders', text: 'workOrders', icon: WrenchScrewdriverIcon });
-    groups[0]?.items.push({ href: '/work-permits', text: 'workPermits', icon: FireIcon });
-    groups[0]?.items.push({ href: '/environment/obligations', text: 'environmentObligations', icon: GlobeAltIcon });
-    groups[0]?.items.push({ href: '/field/my-jobs', text: 'myJobs', icon: ClipboardDocumentListIcon });
-    groups[0]?.items.push({ href: '/findings', text: 'findings', icon: ExclamationTriangleIcon });
-    groups[0]?.items.push({ href: HOLDS_ADDRESS, text: 'qualityHolds', icon: PauseCircleIcon });
-    groups[0]?.items.push({ href: '/cleaning/rounds', text: 'cleaningRounds', icon: SparklesIcon });
-    groups[0]?.items.push({ href: '/inspections', text: 'inspections', icon: CheckCircleIcon });
-    groups[0]?.items.push({ href: ROUNDS_ADDRESS, text: 'inspectionRounds', icon: MapIcon });
-    groups[0]?.items.push({ href: PATROLS_ADDRESS, text: 'patrols', icon: FingerPrintIcon });
+    work.push({ href: '/work-orders', text: 'workOrders', icon: WrenchScrewdriverIcon });
+    safety.push({ href: '/work-permits', text: 'workPermits', icon: FireIcon });
+    safety.push({ href: '/environment/obligations', text: 'environmentObligations', icon: GlobeAltIcon });
+    work.push({ href: '/field/my-jobs', text: 'myJobs', icon: ClipboardDocumentListIcon });
+    safety.push({ href: '/findings', text: 'findings', icon: ExclamationTriangleIcon });
+    upkeep.push({ href: HOLDS_ADDRESS, text: 'qualityHolds', icon: PauseCircleIcon });
+    work.push({ href: '/cleaning/rounds', text: 'cleaningRounds', icon: SparklesIcon });
+    upkeep.push({ href: '/inspections', text: 'inspections', icon: CheckCircleIcon });
+    upkeep.push({ href: ROUNDS_ADDRESS, text: 'inspectionRounds', icon: MapIcon });
+    safety.push({ href: PATROLS_ADDRESS, text: 'patrols', icon: FingerPrintIcon });
   }
 
   if (isAllowedSomewhere(account, 'HandleIncidents')) {
-    groups[0]?.items.push({ href: INCIDENTS_ADDRESS, text: 'incidents', icon: ShieldExclamationIcon });
-    groups[0]?.items.push({ href: HANDOVERS_ADDRESS, text: 'handovers', icon: HandRaisedIcon });
+    safety.push({ href: INCIDENTS_ADDRESS, text: 'incidents', icon: ShieldExclamationIcon });
+    safety.push({ href: HANDOVERS_ADDRESS, text: 'handovers', icon: HandRaisedIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewLiveLocations')) {
-    groups[0]?.items.push({ href: '/dispatch/live', text: 'liveBoard', icon: SignalIcon });
+    work.push({ href: '/dispatch/live', text: 'liveBoard', icon: SignalIcon });
   }
 
   if (isAllowedSomewhere(account, 'ManageVisitors')) {
-    groups[0]?.items.push({ href: VISITORS_ADDRESS, text: 'visitors', icon: IdentificationIcon });
+    safety.push({ href: VISITORS_ADDRESS, text: 'visitors', icon: IdentificationIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ManageWorkOrders')) {
-    groups[0]?.items.push({ href: '/field-service', text: 'fieldService', icon: TruckIcon });
-    groups[0]?.items.push({ href: '/workforce', text: 'workforce', icon: UsersIcon });
+    work.push({ href: '/field-service', text: 'fieldService', icon: TruckIcon });
+    work.push({ href: '/workforce', text: 'workforce', icon: UsersIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewStock')) {
-    groups[0]?.items.push({ href: PARTS_ADDRESS, text: 'parts', icon: ArchiveBoxIcon });
-    groups[0]?.items.push({ href: WAREHOUSES_ADDRESS, text: 'warehouses', icon: BuildingStorefrontIcon });
-    groups[0]?.items.push({ href: QUICK_PARTS_ADDRESS, text: 'quickParts', icon: RectangleStackIcon });
+    supply.push({ href: PARTS_ADDRESS, text: 'parts', icon: ArchiveBoxIcon });
+    supply.push({ href: WAREHOUSES_ADDRESS, text: 'warehouses', icon: BuildingStorefrontIcon });
+    supply.push({ href: QUICK_PARTS_ADDRESS, text: 'quickParts', icon: RectangleStackIcon });
   }
 
   if (canSeeRequests(account)) {
-    groups[0]?.items.push({ href: PURCHASING_ADDRESS, text: 'purchasing', icon: ShoppingCartIcon });
+    supply.push({ href: PURCHASING_ADDRESS, text: 'purchasing', icon: ShoppingCartIcon });
   } else if (isAllowedSomewhere(account, 'ReceiveStock')) {
     // Whoever only receives has no requests, but the orders that were sent.
-    groups[0]?.items.push({ href: ORDERS_ADDRESS, text: 'purchasing', icon: ShoppingCartIcon });
+    supply.push({ href: ORDERS_ADDRESS, text: 'purchasing', icon: ShoppingCartIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewStockCosts')) {
-    groups[0]?.items.push({ href: COSTS_ADDRESS, text: 'costs', icon: BanknotesIcon });
+    supply.push({ href: COSTS_ADDRESS, text: 'costs', icon: BanknotesIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewVendors')) {
-    groups[0]?.items.push({ href: VENDORS_ADDRESS, text: 'vendors', icon: BriefcaseIcon });
+    supply.push({ href: VENDORS_ADDRESS, text: 'vendors', icon: BriefcaseIcon });
   }
 
   if (canReadProcedures(account)) {
-    groups[0]?.items.push({ href: PROCEDURES_ADDRESS, text: 'procedures', icon: BookOpenIcon });
-    groups[0]?.items.push({ href: FORMS_ADDRESS, text: 'forms', icon: DocumentTextIcon });
+    upkeep.push({ href: PROCEDURES_ADDRESS, text: 'procedures', icon: BookOpenIcon });
+    upkeep.push({ href: FORMS_ADDRESS, text: 'forms', icon: DocumentTextIcon });
   }
 
   // The label of an asset leads to the asset, or to a request about it.
   if (isAllowedSomewhere(account, 'ViewAssets') || isAllowedSomewhere(account, 'CreateRequests')) {
-    groups[0]?.items.push({ href: '/scan', text: 'scan', icon: QrCodeIcon });
+    main.push({ href: '/scan', text: 'scan', icon: QrCodeIcon });
   }
 
   if (isAllowedSomewhere(account, 'CreateRequests')) {
-    groups[0]?.items.push({ href: '/portal/requests', text: 'requests', icon: ChatBubbleLeftEllipsisIcon });
+    work.push({ href: '/portal/requests', text: 'requests', icon: ChatBubbleLeftEllipsisIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewReports')) {
-    groups[0]?.items.push({ href: DASHBOARDS_ADDRESS, text: 'dashboards', icon: Squares2X2Icon });
-    groups[0]?.items.push({ href: CATALOGUE_ADDRESS, text: 'reportCatalogue', icon: FolderOpenIcon });
-    groups[0]?.items.push({ href: SCHEDULES_ADDRESS, text: 'reportSchedules', icon: PaperAirplaneIcon });
-    groups[0]?.items.push({ href: OPERATIONS_ADDRESS, text: 'operationViews', icon: ChartBarIcon });
-    groups[0]?.items.push({ href: '/reports/work-orders', text: 'reports', icon: DocumentChartBarIcon });
-    groups[0]?.items.push({ href: REPORT_ADDRESS, text: 'cleaningReport', icon: TableCellsIcon });
-    groups[0]?.items.push({ href: HISTORY_ADDRESS, text: 'inspectionHistory', icon: PresentationChartBarIcon });
-    groups[0]?.items.push({ href: PATROL_REPORT_ADDRESS, text: 'patrolReport', icon: TableCellsIcon });
+    evaluation.push({ href: DASHBOARDS_ADDRESS, text: 'dashboards', icon: Squares2X2Icon });
+    evaluation.push({ href: CATALOGUE_ADDRESS, text: 'reportCatalogue', icon: FolderOpenIcon });
+    evaluation.push({ href: SCHEDULES_ADDRESS, text: 'reportSchedules', icon: PaperAirplaneIcon });
+    evaluation.push({ href: OPERATIONS_ADDRESS, text: 'operationViews', icon: ChartBarIcon });
+    evaluation.push({ href: '/reports/work-orders', text: 'reports', icon: DocumentChartBarIcon });
+    evaluation.push({ href: REPORT_ADDRESS, text: 'cleaningReport', icon: TableCellsIcon });
+    evaluation.push({ href: HISTORY_ADDRESS, text: 'inspectionHistory', icon: PresentationChartBarIcon });
+    evaluation.push({ href: PATROL_REPORT_ADDRESS, text: 'patrolReport', icon: TableCellsIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewReports') && isAllowedSomewhere(account, 'HandleIncidents')) {
-    groups[0]?.items.push({ href: INCIDENT_REPORT_ADDRESS, text: 'incidentReport', icon: DocumentChartBarIcon });
+    evaluation.push({ href: INCIDENT_REPORT_ADDRESS, text: 'incidentReport', icon: DocumentChartBarIcon });
   }
 
   if (isAllowedSomewhere(account, 'ManageWorkOrders')) {
-    groups[0]?.items.push({ href: '/operations/approvals', text: 'approvals', icon: ClipboardDocumentCheckIcon });
-    groups[0]?.items.push({ href: '/suggestions', text: 'suggestions', icon: PencilSquareIcon });
-    groups[0]?.items.push({ href: '/maintenance/plans', text: 'maintenancePlans', icon: ArrowPathIcon });
-    groups[0]?.items.push({ href: '/maintenance/calendar', text: 'maintenanceCalendar', icon: CalendarDaysIcon });
-    groups[0]?.items.push({ href: PROPOSALS_ADDRESS, text: 'intervals', icon: ClockIcon });
-    groups[0]?.items.push({ href: '/work-schedule', text: 'workSchedule', icon: CalendarIcon });
-    groups[0]?.items.push({ href: PROGRAMS_ADDRESS, text: 'inspectionPrograms', icon: QueueListIcon });
-    groups[0]?.items.push({ href: '/machine-codes', text: 'machineCodes', icon: TagIcon });
+    work.push({ href: '/operations/approvals', text: 'approvals', icon: ClipboardDocumentCheckIcon });
+    work.push({ href: '/suggestions', text: 'suggestions', icon: PencilSquareIcon });
+    upkeep.push({ href: '/maintenance/plans', text: 'maintenancePlans', icon: ArrowPathIcon });
+    upkeep.push({ href: '/maintenance/calendar', text: 'maintenanceCalendar', icon: CalendarDaysIcon });
+    upkeep.push({ href: PROPOSALS_ADDRESS, text: 'intervals', icon: ClockIcon });
+    work.push({ href: '/work-schedule', text: 'workSchedule', icon: CalendarIcon });
+    upkeep.push({ href: PROGRAMS_ADDRESS, text: 'inspectionPrograms', icon: QueueListIcon });
+    upkeep.push({ href: '/machine-codes', text: 'machineCodes', icon: TagIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewAssets')) {
-    groups[0]?.items.push({ href: MANUALS_ADDRESS, text: 'manuals', icon: BookmarkSquareIcon });
-    groups[0]?.items.push({ href: '/meters', text: 'meters', icon: PresentationChartLineIcon });
-    groups[0]?.items.push({ href: '/measurements', text: 'measurements', icon: AdjustmentsHorizontalIcon });
-    groups[0]?.items.push({ href: '/channels', text: 'channels', icon: CpuChipIcon });
-    groups[0]?.items.push({ href: '/machine-devices', text: 'machineDevices', icon: LinkIcon });
-    groups[0]?.items.push({ href: '/machine-events', text: 'machineEvents', icon: SignalIcon });
-    groups[0]?.items.push({ href: '/energy', text: 'energy', icon: LightBulbIcon });
-    groups[0]?.items.push({ href: RISKS_ADDRESS, text: 'risks', icon: ExclamationTriangleIcon });
-    groups[0]?.items.push({ href: ANALYSES_ADDRESS, text: 'analyses', icon: ExclamationTriangleIcon });
+    upkeep.push({ href: MANUALS_ADDRESS, text: 'manuals', icon: BookmarkSquareIcon });
+    upkeep.push({ href: '/meters', text: 'meters', icon: PresentationChartLineIcon });
+    upkeep.push({ href: '/measurements', text: 'measurements', icon: AdjustmentsHorizontalIcon });
+    upkeep.push({ href: '/channels', text: 'channels', icon: CpuChipIcon });
+    upkeep.push({ href: '/machine-devices', text: 'machineDevices', icon: LinkIcon });
+    upkeep.push({ href: '/machine-events', text: 'machineEvents', icon: SignalIcon });
+    upkeep.push({ href: '/energy', text: 'energy', icon: LightBulbIcon });
+    upkeep.push({ href: RISKS_ADDRESS, text: 'risks', icon: ExclamationTriangleIcon });
+    upkeep.push({ href: ANALYSES_ADDRESS, text: 'analyses', icon: DocumentMagnifyingGlassIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ViewAssets')) {
-    groups[1]?.items.push({ href: '/activity', text: 'activity', icon: ListBulletIcon });
+    own.push({ href: '/activity', text: 'activity', icon: ListBulletIcon });
   }
 
   if (account.organizations.length > 1) {
-    groups[1]?.items.push({ href: '/organizations/select', text: 'organizations', icon: BuildingOffice2Icon });
+    own.push({ href: '/organizations/select', text: 'organizations', icon: BuildingOffice2Icon });
   }
 
-  const administration: NavigationItem[] = [];
   if (isAllowedSomewhere(account, 'ViewMembers')) {
     administration.push({ href: '/admin/members', text: 'members', icon: UsersIcon });
   }
@@ -321,9 +322,38 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     administration.push({ href: '/trial', text: 'trial', icon: BeakerIcon });
   }
 
-  if (administration.length > 0) {
-    groups.push({ title: 'administration', items: administration });
-  }
+  const groups: NavigationGroup[] = [
+    { title: 'main', icon: HomeIcon, items: main },
+    { title: 'work', icon: WrenchScrewdriverIcon, items: work },
+    { title: 'upkeep', icon: CubeIcon, items: upkeep },
+    { title: 'safety', icon: ShieldCheckIcon, items: safety },
+    { title: 'supply', icon: ArchiveBoxIcon, items: supply },
+    { title: 'evaluation', icon: PresentationChartBarIcon, items: evaluation },
+    { title: 'account', icon: UserCircleIcon, items: own },
+    { title: 'administration', icon: Cog6ToothIcon, items: administration },
+  ];
+  return groups.filter(({ items }) => items.length > 0);
+}
 
-  return groups;
+/** Pages that are reached from another page, with the entry of that page. Their own address does not lie below it. */
+const REACHED_FROM: Readonly<Record<string, string>> = {
+  '/budgets': COSTS_ADDRESS,
+  '/cleaning/programs': '/cleaning/rounds',
+  '/inspection-programs': '/inspection-rounds',
+  '/outside-people/conflicts': '/workforce',
+  '/ready-forms': PROCEDURES_ADDRESS,
+  '/security/routes': PATROLS_ADDRESS,
+  '/stock/proposals': WAREHOUSES_ADDRESS,
+  '/stock/slow': WAREHOUSES_ADDRESS,
+  '/stock/window-needs': WAREHOUSES_ADDRESS,
+};
+
+const isAtOrBelow = (pathname: string, href: string) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
+
+/** The entry to which a page belongs. A page below it, such as one work order, has no entry of its own and is found under the longest address. */
+export function entryOf(groups: readonly NavigationGroup[], pathname: string): string | undefined {
+  const entries = groups.flatMap(({ items }) => items.map(({ href }) => href));
+  const own = entries.filter((href) => isAtOrBelow(pathname, href)).sort((one, other) => other.length - one.length)[0];
+  const from = Object.entries(REACHED_FROM).find(([address]) => isAtOrBelow(pathname, address))?.[1];
+  return own ?? entries.find((href) => href === from);
 }

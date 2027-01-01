@@ -4,7 +4,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { stateOf, type ProcedureItem, type ProcedureState } from './procedures';
 
-const VARIANTS: Record<ProcedureState, BadgeProps['variant']> = { Draft: 'info', Published: 'success', Archived: 'neutral' };
+const VARIANTS: Record<ProcedureState, BadgeProps['variant']> = { Draft: 'neutral', Published: 'success', Archived: 'neutral' };
 
 export function ProcedureBadge({ procedure }: { procedure: ProcedureItem }) {
   const { t } = useTranslation();

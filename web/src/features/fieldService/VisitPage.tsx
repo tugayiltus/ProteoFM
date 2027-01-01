@@ -8,10 +8,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { isAllowedIn } from '../../api/session';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -24,6 +26,8 @@ import { VisitBadge } from './VisitList';
 import { StepOutcomeBanners, VisitStepForm, type StepOutcome } from './VisitStepForm';
 import { FIELD_SERVICE_ADDRESS, useVisit, type VisitItem, type VisitStep } from './fieldService';
 import { useMeasures } from './useMeasures';
+
+const WRITTEN = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } as const;
 
 /** The step that the person of the visit can take now. */
 const NEXT_STEP: Partial<Record<VisitItem['state'], VisitStep>> = { Planned: 'Arrive', Arrived: 'Finish' };
@@ -39,16 +43,16 @@ function Facts({ visit }: { visit: VisitItem }) {
     <SettingsGroup title={t('fieldService.visit')} help={t('fieldService.visitHelp')}>
       <HStack><VisitBadge state={state} /></HStack>
       {closing === 'AccessLost' && <Text>{t('fieldService.accessLost')}</Text>}
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         {personName && <MetadataListItem label={t('members.person')}>{personName}</MetadataListItem>}
         <MetadataListItem label={t('fieldService.planned')}>{t('workforce.fromTo', { from: at(plannedStartAt), to: at(plannedEndAt) })}</MetadataListItem>
         {arrivedAt && <MetadataListItem label={t('fieldService.arrivedAt')}>{at(arrivedAt)}</MetadataListItem>}
         {finishedAt && <MetadataListItem label={t('fieldService.finishedAt')}>{at(finishedAt)}</MetadataListItem>}
         {minutes !== null && <MetadataListItem label={t('fieldService.onSite')}>{span(minutes)}</MetadataListItem>}
-        {note && <MetadataListItem label={t('fieldService.visitNote')}>{note}</MetadataListItem>}
+        {note && <MetadataListItem label={t('fieldService.visitNote')}><Text style={WRITTEN}>{note}</Text></MetadataListItem>}
         {closedAt && <MetadataListItem label={t('fieldService.closedAt')}>{at(closedAt)}</MetadataListItem>}
         {closedByName && <MetadataListItem label={t('fieldService.closedBy')}>{closedByName}</MetadataListItem>}
-        {closeReason && <MetadataListItem label={t('approvals.reason')}>{closeReason}</MetadataListItem>}
+        {closeReason && <MetadataListItem label={t('approvals.reason')}><Text style={WRITTEN}>{closeReason}</Text></MetadataListItem>}
       </MetadataList>
     </SettingsGroup>
   );
@@ -64,11 +68,11 @@ function Where({ visit: { work: seen, isMine } }: { visit: VisitItem }) {
   const { work, placeNote, point: fault } = seen;
   return (
     <SettingsGroup title={t('fieldService.wayThere')}>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('requests.number')}>{work.number}</MetadataListItem>
         <MetadataListItem label={t('requests.place')}>{placeName(work.place)}</MetadataListItem>
         {work.asset && <MetadataListItem label={t('requests.asset')}>{assetEntry(t, work.asset).label}</MetadataListItem>}
-        {placeNote && <MetadataListItem label={t('fieldService.placeNote')}>{placeNote}</MetadataListItem>}
+        {placeNote && <MetadataListItem label={t('fieldService.placeNote')}><Text style={WRITTEN}>{placeNote}</Text></MetadataListItem>}
         {fault && <MetadataListItem label={t('fieldService.faultPoint')}>{point(fault)}</MetadataListItem>}
       </MetadataList>
       <HStack>
@@ -107,11 +111,12 @@ function Visit({ visit }: { visit: VisitItem }) {
       {outcome && <StepOutcomeBanners outcome={outcome} />}
       {isClosed && <Done text={t('common.saved')} />}
       {!seen && <Text>{t('fieldService.hiddenWorkHelp')}</Text>}
-      {step && <VisitStepForm key={step} visit={visit} step={step} onDone={setOutcome} />}
-      {canClose && <HStack><Button label={t('fieldService.closeVisit')} onClick={() => setIsClosing(true)} /></HStack>}
-      <Facts visit={visit} />
-      <Where visit={visit} />
-      {isMine && keptPositions && <OwnPositions kept={keptPositions} />}
+      <DetailColumns rest={<Facts visit={visit} />}>
+        {step && <VisitStepForm key={step} visit={visit} step={step} onDone={setOutcome} />}
+        {canClose && <HStack><Button label={t('fieldService.closeVisit')} onClick={() => setIsClosing(true)} /></HStack>}
+        <Where visit={visit} />
+        {isMine && keptPositions && <OwnPositions kept={keptPositions} />}
+      </DetailColumns>
       {isClosing && <CloseVisitDialog visit={visit} onDone={() => setIsClosed(true)} onClose={() => setIsClosing(false)} />}
     </VStack>
   );

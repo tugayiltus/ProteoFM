@@ -1,22 +1,26 @@
-import { Grid } from '@astryxdesign/core/Grid';
 import { Heading } from '@astryxdesign/core/Heading';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import type { ReactNode, Ref } from 'react';
+import { use, type ReactNode, type Ref } from 'react';
+import { READABLE_WIDTH, StackedGroups } from './groupForm';
 
-/** A group of settings: what it is about on the left, the inputs on the right. */
+/**
+ * A part of a page: its title, and below it the inputs or facts. The buttons of a form stand below the groups and so in line with them.
+ * The columns of a record have a width of their own.
+ */
 export function SettingsGroup({ title, help, headingRef, children }: {
   title: string; help?: string; children: ReactNode;
   /** For a group to which the focus is led. */
   headingRef?: Ref<HTMLHeadingElement>;
 }) {
+  const isInColumns = use(StackedGroups);
   return (
-    <Grid columns={{ minWidth: 280, max: 2 }} gap={6}>
+    <VStack gap={3} width="100%" {...(!isInColumns && { maxWidth: READABLE_WIDTH })}>
       <VStack gap={1}>
         <Heading level={3} accessibilityLevel={2} {...(headingRef && { ref: headingRef, tabIndex: -1 })}>{title}</Heading>
         {help && <Text type="supporting" color="secondary">{help}</Text>}
       </VStack>
       <VStack gap={4}>{children}</VStack>
-    </Grid>
+    </VStack>
   );
 }

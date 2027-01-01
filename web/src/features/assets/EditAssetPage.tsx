@@ -10,7 +10,7 @@ import { AssetForm } from './AssetForm';
 import { Waiting } from './Waiting';
 import { assetAddress, useAsset, useCategory, useOrgId, useRefreshAssets, type AssetDetails, type AssetInput } from './assets';
 
-interface Props { asset: AssetDetails; category: CategoryItem; tree: LocationItem[]; onReload: () => void }
+interface Props { asset: AssetDetails; category: CategoryItem; tree: LocationItem[]; onReload: () => Promise<unknown> }
 
 function EditAsset({ asset, category, tree, onReload }: Props) {
   const { t } = useTranslation();
@@ -40,12 +40,13 @@ export default function EditAssetPage() {
   const category = useCategory(asset.data?.categoryId ?? null);
   const tree = useLocationTree();
   const reload = async () => {
-    await asset.refetch();
+    // When the reading fails, the entries stay.
+    await asset.refetch({ throwOnError: true });
     setRound((count) => count + 1);
   };
   if (!asset.data || !category.data || !tree.data) {
     return <Waiting error={asset.error ?? category.error ?? tree.error} />;
   }
 
-  return <EditAsset key={`${id}/${round}`} asset={asset.data} category={category.data} tree={tree.data} onReload={() => void reload()} />;
+  return <EditAsset key={`${id}/${round}`} asset={asset.data} category={category.data} tree={tree.data} onReload={reload} />;
 }

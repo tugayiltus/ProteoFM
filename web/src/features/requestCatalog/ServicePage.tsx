@@ -17,6 +17,7 @@ import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { placeName } from '../assets/assets';
@@ -39,25 +40,28 @@ const DIALOG_WIDTH = 640;
 
 function Settings({ service }: { service: ServiceItem }) {
   const { t } = useTranslation();
-  const { data: tree } = useLocationTree();
-  const { data: departments } = useAllDepartments();
-  const { data: categories } = useAllRequestCategories();
+  const { data: tree, error: treeError } = useLocationTree();
+  const { data: departments, error: departmentsError } = useAllDepartments();
+  const { data: categories, error: categoriesError } = useAllRequestCategories();
   const category = inTreeOrder(categories ?? []).find((one) => one.category.id === service.categoryId);
   const facilities = (tree ?? []).filter(({ id }) => service.facilityIds.includes(id)).map(({ name }) => name);
   const chosen = (departments ?? []).filter(({ id }) => service.departmentIds.includes(id)).map(({ path, name }) => fullName(path, name));
   return (
-    <MetadataList>
-      <MetadataListItem label={t('requestCatalog.category')}>{category ? placeName([...category.path, category.category.name]) : '–'}</MetadataListItem>
-      <MetadataListItem label={t('requests.description')}>{service.description || '–'}</MetadataListItem>
-      <MetadataListItem label={t('requestCatalog.icon')}><Icon icon={iconOf(service.icon)} /></MetadataListItem>
-      <MetadataListItem label={t('requestCatalog.position')}>{service.position}</MetadataListItem>
-      <MetadataListItem label={t('requestCatalog.facilities')}>
-        {service.facilityIds.length > 0 ? facilities.join(', ') : t('requestCatalog.everyFacility')}
-      </MetadataListItem>
-      <MetadataListItem label={t('requestCatalog.departments')}>
-        {service.departmentIds.length > 0 ? chosen.join('; ') : t('requestCatalog.everyDepartment')}
-      </MetadataListItem>
-    </MetadataList>
+    <VStack gap={4}>
+      <ProblemBanner error={treeError ?? departmentsError ?? categoriesError} />
+      <MetadataList label={HALF_FOR_LABELS}>
+        <MetadataListItem label={t('requestCatalog.category')}>{category ? placeName([...category.path, category.category.name]) : '–'}</MetadataListItem>
+        <MetadataListItem label={t('requests.description')}>{service.description || '–'}</MetadataListItem>
+        <MetadataListItem label={t('requestCatalog.icon')}><Icon icon={iconOf(service.icon)} /></MetadataListItem>
+        <MetadataListItem label={t('requestCatalog.position')}>{service.position}</MetadataListItem>
+        <MetadataListItem label={t('requestCatalog.facilities')}>
+          {service.facilityIds.length > 0 ? facilities.join(', ') : t('requestCatalog.everyFacility')}
+        </MetadataListItem>
+        <MetadataListItem label={t('requestCatalog.departments')}>
+          {service.departmentIds.length > 0 ? chosen.join('; ') : t('requestCatalog.everyDepartment')}
+        </MetadataListItem>
+      </MetadataList>
+    </VStack>
   );
 }
 
@@ -103,14 +107,14 @@ function Versions({ service }: { service: ServiceItem }) {
             <ListItem
               key={number}
               label={t('requestCatalog.versionNumber', { number })}
-              description={`${title} · ${dateTime(publishedAt)}`}
+              description={<Text type="supporting">{`${title} · ${dateTime(publishedAt)}`}</Text>}
               onClick={() => setOpen(number)}
               {...(number === service.publishedNumber && { endContent: <Badge variant="success" label={t('requestCatalog.newest')} /> })}
             />
           ))}
         </List>
       )}
-      {data && data.total > PAGE_SIZE && <Pagination page={page} onChange={setPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
+      {data && data.total > PAGE_SIZE && <Pagination label={t('checks.pages', { list: t('requestCatalog.versions') })} page={page} onChange={setPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
       {open !== null && <VersionDialog id={service.id} number={open} onClose={() => setOpen(null)} />}
     </>
   );

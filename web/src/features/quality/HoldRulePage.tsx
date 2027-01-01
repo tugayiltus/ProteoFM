@@ -16,6 +16,7 @@ import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { READABLE_WIDTH } from '../../shell/groupForm';
 import { useForm } from '../../shell/useForm';
 import { oneOf, useOrgId } from '../assets/assets';
 import { AUTOMATIC_WORK } from '../findings/findings';
@@ -28,10 +29,11 @@ interface Props {
   rule: HoldRule;
   /** The questions that can name a batch or a product: a text, typed or scanned. */
   names: Field[];
-  onSaved: () => void;
+  isSaved: boolean;
+  onSaved: (isSaved: boolean) => void;
 }
 
-function RuleForm({ procedureId, rule, names, onSaved }: Props) {
+function RuleForm({ procedureId, rule, names, isSaved, onSaved }: Props) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const client = useQueryClient();
@@ -44,12 +46,13 @@ function RuleForm({ procedureId, rule, names, onSaved }: Props) {
     },
     required: ['trigger', 'batchFieldId', 'isolationTitle'],
     submit: async ({ trigger, batchFieldId, productFieldId, isolationTitle }) => {
+      onSaved(false);
       const body = {
         version: rule.version, trigger: oneOf(AUTOMATIC_WORK, trigger) ?? rule.trigger, batchFieldId, productFieldId: productFieldId || null,
         isolationTitle: isolationTitle.trim(),
       };
       await unwrap(api.PUT('/api/v1/orgs/{orgId}/procedures/{id}/hold-rule', { params: { path: { orgId, id: procedureId } }, body }));
-      onSaved();
+      onSaved(true);
       await refresh();
     },
   });
@@ -57,7 +60,8 @@ function RuleForm({ procedureId, rule, names, onSaved }: Props) {
   return (
     <form {...form.formProps}>
       <UnsavedChanges isUnsaved={form.isUnsaved} />
-      <VStack gap={6}>
+      <VStack gap={6} width="100%" maxWidth={READABLE_WIDTH}>
+        {isSaved && !form.isUnsaved && <Done text={t('common.saved')} />}
         <ProblemBanner
           error={form.error}
           endContent={isConflict(form.error) ? <Button label={t('common.reload')} onClick={() => void refresh()} /> : undefined}
@@ -70,7 +74,7 @@ function RuleForm({ procedureId, rule, names, onSaved }: Props) {
         >
           {AUTOMATIC_WORK.map((value) => <RadioListItem key={value} value={value} label={t(`findings.automatic.${value}`)} />)}
         </RadioList>
-        <Selector {...form.field('batchFieldId')} label={t('holdRule.batchQuestion')} description={t('holdRule.batchHelp')} options={options} />
+        <Selector {...form.field('batchFieldId')} label={t('holdRule.batchQuestion')} description={t('holdRule.batchHelp')} placeholder={t('common.choose')} options={options} />
         <Selector
           {...form.field('productFieldId')}
           label={t('holdRule.productQuestion')}
@@ -101,10 +105,9 @@ function Rule({ id }: { id: string }) {
       <ProblemBanner error={error} />
       {!error && !isUseless && !(names && rule.data) && <Spinner label={t('common.loading')} />}
       {!error && isUseless && <EmptyState title={t('holdRule.noQuestion')} description={t('holdRule.noQuestionHelp')} headingLevel={2} />}
-      {isSaved && <Done text={t('common.saved')} />}
       {/* The form starts again with the saved values, also after somebody else has changed them. */}
       {!isUseless && names && rule.data && (
-        <RuleForm key={rule.data.version} procedureId={id} rule={rule.data} names={names} onSaved={() => setIsSaved(true)} />
+        <RuleForm key={rule.data.version} procedureId={id} rule={rule.data} names={names} isSaved={isSaved} onSaved={setIsSaved} />
       )}
     </Page>
   );

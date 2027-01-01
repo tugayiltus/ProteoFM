@@ -2,28 +2,29 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
+import { RecordTable } from '../../shell/RecordTable';
 import { SampleMark } from '../../shell/SampleMark';
 import { namedOption } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDebounced } from '../../shell/useDebounced';
 import { useLocationTree } from '../locations/locations';
-import { CategoryPicker } from './CategoryPicker';
-import { assetAddress, CRITICALITIES, oneOf, placeName, STATUSES, useAssets, useCategory, type AssetItem } from './assets';
+import { CategoryFilter } from './CategoryFilter';
+import { assetAddress, CRITICALITIES, oneOf, placeName, STATUSES, useAssets, type AssetItem } from './assets';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
-const NAME_WIDTH = 200;
-const PLACE_WIDTH = 180;
+const NAME_WIDTH = 220;
+const PLACE_WIDTH = 144;
 const SHORT_WIDTH = 130;
 
 /** Assets below each other, with a link to each card. */
 export function AssetTable({ label, items }: { label: string; items: AssetItem[] }) {
   const { t } = useTranslation();
   return (
-    <Table<AssetItem & Record<string, unknown>>
+    <RecordTable<AssetItem & Record<string, unknown>>
       aria-label={label}
       data={items}
       idKey="id"
@@ -79,8 +80,7 @@ export function AssetList({ isCritical = false }: { isCritical?: boolean }) {
   const criticality = oneOf(CRITICALITIES, address.text('criticality'));
   const search = useDebounced(address.search);
   const { data, error } = useAssets({ search, category, site, status, criticality, state: address.state, page: address.page }, isCritical);
-  const { data: tree = [] } = useLocationTree();
-  const { data: chosen } = useCategory(category);
+  const { data: tree = [], error: treeError } = useLocationTree();
   const sites = tree.filter(({ kind }) => kind === 'Facility');
   return (
     <ListFrame
@@ -91,7 +91,7 @@ export function AssetList({ isCritical = false }: { isCritical?: boolean }) {
       })}
       filters={(
         <>
-          <CategoryPicker value={(category && chosen) || null} onChange={(value) => address.change('category', value?.id ?? null)} isFilter />
+          <CategoryFilter address={address} />
           <Selector
             label={t('members.site')}
             value={site}
@@ -122,7 +122,8 @@ export function AssetList({ isCritical = false }: { isCritical?: boolean }) {
         </>
       )}
       none={t('assets.none')}
-      error={error}
+      isNoneForFilters
+      error={error ?? treeError}
       data={data}
     >
       <AssetTable label={t('assets.title')} items={data?.items ?? []} />

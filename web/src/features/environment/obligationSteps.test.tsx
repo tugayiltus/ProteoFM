@@ -6,7 +6,7 @@ import { expectAlert } from '../../../test/alerts';
 import { CONTRACT, CURRENT_LIMIT, DRAFT_LIMIT, ENDED_PERMIT, NOISE, OBLIGATIONS, onEnvironment, WASTE_WATER } from '../../../test/environment';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { chosenFile } from '../../../test/files';
-import { SITE, TREE } from '../../../test/locations';
+import { OTHER_SITE, SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { FORM, PRESSURE, PUMP_ROUND } from '../../../test/procedures';
@@ -75,10 +75,15 @@ test('another person approves the limit, and the page says so', async () => {
   const button = await screen.findByRole('button', { name: 'Approve the limit' });
   expect(screen.queryByRole('button', { name: 'New limit' })).not.toBeInTheDocument();
   await user.click(button);
+  const question = within(await screen.findByRole('alertdialog', { name: 'Approve the limit' }));
+  expect(question.getByText(/New results are judged by this limit from now on/)).toHaveTextContent('Highest value: 5 bar');
+  expect(api.sent(approve)).toEqual([]);
+  await user.click(question.getByRole('button', { name: 'Approve the limit' }));
   expect(await screen.findByText(SAVED)).toBeInTheDocument();
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Approve the limit' })).not.toBeInTheDocument());
   expect(api.sent(approve)).toHaveLength(1);
-  await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+  // The limit is decided, so the next step stands where the buttons were.
+  await waitFor(() => expect(screen.getByRole('button', { name: 'New limit' })).toHaveFocus());
 });
 
 test('a limit that somebody decided meanwhile offers the current version', async () => {
@@ -86,6 +91,7 @@ test('a limit that somebody decided meanwhile offers the current version', async
   const api = server({ [approve]: () => problem(409, 'environment.already_decided') });
   const { user } = await openApp(PAGE, api);
   await user.click(await screen.findByRole('button', { name: 'Approve the limit' }));
+  await user.click(within(await screen.findByRole('alertdialog', { name: 'Approve the limit' })).getByRole('button', { name: 'Approve the limit' }));
   await expectAlert('Somebody has already decided about these limits.');
   expect(screen.queryByText(SAVED)).not.toBeInTheDocument();
   api.on({ [`GET ${WATER}`]: () => DECIDED });
@@ -235,6 +241,31 @@ test('a new obligation names its site, its form and who is responsible', async (
   }]);
 });
 
+test('another site asks first, because the responsible person belongs to the site', async () => {
+  const { user } = await openApp('/environment/obligations/new', server());
+  const site = await screen.findByRole('button', { name: /^Site/ });
+  const chooseSite = async (name: string) => {
+    await user.click(site);
+    await user.click(await listOf(site).findByRole('option', { name, hidden: true }));
+  };
+  await chooseSite(SITE.name);
+  await chooseEntry(user, await screen.findByRole('combobox', { name: /^Person/ }), CAN.name);
+
+  await chooseSite(OTHER_SITE.name);
+  const question = { name: 'Change the site' };
+  await user.click(within(await screen.findByRole('alertdialog', question)).getByRole('button', { name: 'Cancel' }));
+  expect(site).toHaveTextContent(SITE.name);
+
+  await chooseSite(OTHER_SITE.name);
+  await user.click(within(await screen.findByRole('alertdialog', question)).getByRole('button', question));
+  await waitFor(() => expect(site).toHaveTextContent(OTHER_SITE.name));
+
+  // Nothing is left that could be lost, so the way back asks nothing.
+  await chooseSite(SITE.name);
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  expect(site).toHaveTextContent(SITE.name);
+});
+
 test('a change keeps the site and the form, and a change by somebody else offers the current version', async () => {
   const change = `PUT ${WATER}`;
   let version = WASTE_WATER.item.version;
@@ -251,6 +282,7 @@ test('a change keeps the site and the form, and a change by somebody else offers
   await user.type(name, 'Waste water');
   await user.click(screen.getByRole('button', { name: 'Save the obligation' }));
   await user.click(await screen.findByRole('button', { name: RELOAD }));
+  await user.click(within(await screen.findByRole('alertdialog', { name: RELOAD })).getByRole('button', { name: RELOAD }));
 
   await waitFor(() => expect(screen.getByRole('textbox', { name: /^Name of the obligation/ })).toHaveValue(WASTE_WATER.item.name));
   await user.click(screen.getByRole('button', { name: 'Save the obligation' }));

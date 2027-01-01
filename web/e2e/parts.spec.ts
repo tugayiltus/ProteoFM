@@ -196,7 +196,7 @@ for (const [size, screen] of [['a phone', NARROW_SCREEN], ['a wide screen', { wi
     await open(page, `/parts/${SMALL_SEAL.id}`, api);
     await press(page, page.getByRole('tab', { name: 'Supply' }));
     await expect(page.getByRole('table', { name: 'Stores with this part' })).toBeVisible();
-    await choose(page, page.getByRole('combobox', { name: 'Store that needs it' }), 'MAIN · Main store');
+    await choose(page, page.getByRole('button', { name: /^Store that needs it/ }), 'MAIN · Main store');
     const quantity = page.getByRole('spinbutton', { name: 'Quantity needed' });
     await quantity.fill('10');
     await quantity.press('Tab');

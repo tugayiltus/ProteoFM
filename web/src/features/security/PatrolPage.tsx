@@ -11,10 +11,12 @@ import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { placeName } from '../assets/assets';
@@ -81,7 +83,7 @@ function Points({ patrol: { item, points } }: { patrol: PatrolDetails }) {
         {points.map((one) => (
           <ListItem
             key={one.stop.id}
-            label={`${one.stop.position}. ${placeName(one.stop.path)}`}
+            label={<Text>{`${one.stop.position}. ${placeName(one.stop.path)}`}</Text>}
             description={<PointState point={one} timeZone={item.round.timeZone} />}
           />
         ))}
@@ -101,7 +103,7 @@ function Facts({ patrol: { item: { round, shift, visited, missed }, createdByNam
         <Text>{t('patrols.visited', { visited, all: round.checkpoints })}</Text>
         {missed > 0 && <Badge variant="warning" label={t('patrols.missedPoints', { count: missed })} />}
       </HStack>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('patrolRoutes.one')}><Link href={patrolRouteAddress(round.programId)}>{round.programName}</Link></MetadataListItem>
         <MetadataListItem label={t('members.site')}>{round.facilityName}</MetadataListItem>
         <MetadataListItem label={t('cleaningPrograms.shift')}>{shift}</MetadataListItem>
@@ -134,9 +136,10 @@ function Patrol({ id }: { id: string }) {
         <VStack gap={6}>
           {hasSaved && <Done text={t('common.saved')} />}
           {data.item.round.state === 'Missed' && <Banner status="warning" container="card" title={t('patrols.missedHelp')} />}
-          {next && <NextPoint patrol={id} point={next} onLeaveOut={() => setIsLeavingOut(true)} />}
-          <Points patrol={data} />
-          <Facts patrol={data} />
+          <DetailColumns rest={<Facts patrol={data} />}>
+            {next && <NextPoint patrol={id} point={next} onLeaveOut={() => setIsLeavingOut(true)} />}
+            <Points patrol={data} />
+          </DetailColumns>
           {isLeavingOut && next && (
             <LeaveOutDialog
               place={placeName(next.stop.path)}

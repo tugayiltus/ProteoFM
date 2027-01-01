@@ -45,6 +45,13 @@ const openCondition = async (user: User, name: string, action: string) => {
   await user.click(await listOf(trigger).findByRole('menuitem', { name: action, hidden: true }));
 };
 
+const publish = async (user: User) => {
+  await user.click(screen.getByRole('button', { name: 'Publish the rules' }));
+  const question = within(await screen.findByRole('alertdialog', { name: 'Publish the rules' }));
+  expect(question.getByText(/^The rules count for work that is created from now on/)).toBeInTheDocument();
+  await user.click(question.getByRole('button', { name: 'Publish the rules' }));
+};
+
 test('the work types lead to their rules, which stand stage by stage', async () => {
   const app = await openApp('/admin/work-types', rulesServer());
   await chooseAction(app.user, 'Cleaning', 'Field rules');
@@ -79,7 +86,7 @@ test('a new condition goes into the draft and counts after it is published', asy
   expect(await screen.findByText('The draft has changes. Version 1 still counts for new work.')).toBeInTheDocument();
   expect(server.sent(`POST ${PATH}/publish`)).toEqual([]);
 
-  await user.click(screen.getByRole('button', { name: 'Publish the rules' }));
+  await publish(user);
   expect(await screen.findByText('Version 2 counts for new work.')).toBeInTheDocument();
   expect(server.sent(`POST ${PATH}/publish`)).toEqual([{ version: 2 }]);
   expect(screen.getByText('The rules are published. They count for work that is created from now on.')).toBeInTheDocument();
@@ -155,10 +162,21 @@ test('a contradiction that appears while the page is open stops the publishing',
   const question = within(await screen.findByRole('alertdialog', { name: 'Remove Being at the place?' }));
   await user.click(question.getByRole('button', { name: 'Remove' }));
   await screen.findByText('The draft has changes. Version 1 still counts for new work.');
-  await user.click(screen.getByRole('button', { name: 'Publish the rules' }));
+  await publish(user);
   await waitFor(() => expect(alertText()).not.toBe(''));
   expect(screen.queryByText(/^The rules are published/)).toBeNull();
   expect(screen.getByText('The draft has changes. Version 1 still counts for new work.')).toBeInTheDocument();
+});
+
+test('an error about an old version goes away with the current one', async () => {
+  const server = rulesServer({ [`PUT ${PATH}/draft`]: () => problem(409, 'version.conflict') });
+  const { user } = await openApp(PAGE, server);
+  await openCondition(user, 'Being at the place', 'Remove');
+  const question = within(await screen.findByRole('alertdialog', { name: 'Remove Being at the place?' }));
+  await user.click(question.getByRole('button', { name: 'Remove' }));
+  await user.click(await screen.findByRole('button', { name: 'Load the current version' }));
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Load the current version' })).not.toBeInTheDocument());
+  expect(alertText()).toBe('');
 });
 
 test('a published version stays readable', async () => {

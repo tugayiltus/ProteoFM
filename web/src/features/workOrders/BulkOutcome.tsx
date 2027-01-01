@@ -1,6 +1,7 @@
 import { Banner } from '@astryxdesign/core/Banner';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { Done } from '../../shell/Done';
 import { problemText } from '../../shell/problemText';
@@ -17,7 +18,7 @@ export function BulkOutcome({ outcome }: { outcome: NonNullable<ReturnType<typeo
         <>
           <Banner role="alert" status="warning" container="card" title={t('workOrders.bulkRefused', { count: refused.length })} />
           <List aria-label={t('workOrders.bulkRefused', { count: refused.length })}>
-            {refused.map(({ id, title, code }) => <ListItem key={id} label={title} description={problemText(t, code)} />)}
+            {refused.map(({ id, title, code }) => <ListItem key={id} label={title} description={<Text type="supporting">{problemText(t, code)}</Text>} />)}
           </List>
         </>
       )}

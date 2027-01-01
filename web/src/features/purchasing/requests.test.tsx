@@ -170,6 +170,14 @@ test('a part is asked for without a work order', async () => {
   }]);
 });
 
+test('the bar of the purchases leads only to pages that the person may open', async () => {
+  await openApp('/purchasing', purchases({}, ASKING));
+  const bar = within(await screen.findByRole('navigation', { name: 'Purchasing pages' }));
+  expect(bar.getAllByRole('link')).toHaveLength(2);
+  expect(bar.getByRole('link', { name: 'Purchase requests' })).toHaveAttribute('aria-current');
+  expect(bar.getByRole('link', { name: 'Purchase queues' })).not.toHaveAttribute('aria-current');
+});
+
 test('a purchaser sees the queues and cannot change them', async () => {
   await openApp('/purchasing/queues', purchases());
   const queues = await screen.findByRole('list', { name: 'Purchase queues' });

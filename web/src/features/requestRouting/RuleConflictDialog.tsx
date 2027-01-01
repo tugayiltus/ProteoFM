@@ -47,7 +47,7 @@ export function RuleConflictDialog({ mine, theirs, isSaving, error, onOverwrite,
               <Text>{t('requestCatalog.conflict.text')}</Text>
               <List aria-label={t('requestCatalog.conflict.list')} hasDividers>
                 {differencesOf(mine, theirs).map(({ rule, kind }) => (
-                  <ListItem key={rule.id} label={rule.name.trim() || t('requestRouting.unnamed')} description={t(`requestRouting.conflict.${kind}`)} />
+                  <ListItem key={rule.id} label={rule.name.trim() || t('requestRouting.unnamed')} description={<Text type="supporting">{t(`requestRouting.conflict.${kind}`)}</Text>} />
                 ))}
               </List>
             </VStack>
@@ -56,9 +56,9 @@ export function RuleConflictDialog({ mine, theirs, isSaving, error, onOverwrite,
         footer={(
           <LayoutFooter hasDivider>
             <HStack gap={2} hAlign="end" wrap="wrap">
-              <Button label={t('requestCatalog.conflict.keepEditing')} isDisabled={isSaving} onClick={onClose} />
-              <Button label={t('requestRouting.conflict.takeTheirs')} isDisabled={isSaving} onClick={onTakeTheirs} />
-              <Button label={t('requestRouting.conflict.overwrite')} variant="primary" isLoading={isSaving} onClick={onOverwrite} />
+              <Button label={t('requestCatalog.conflict.keepEditing')} variant="primary" isDisabled={isSaving} onClick={onClose} />
+              <Button label={t('requestRouting.conflict.takeTheirs')} variant="destructive" isDisabled={isSaving} onClick={onTakeTheirs} />
+              <Button label={t('requestRouting.conflict.overwrite')} variant="destructive" isLoading={isSaving} onClick={onOverwrite} />
             </HStack>
           </LayoutFooter>
         )}

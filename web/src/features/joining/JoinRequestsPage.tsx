@@ -4,7 +4,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -15,6 +15,7 @@ import { Done } from '../../shell/Done';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { namedOption } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
@@ -25,7 +26,7 @@ import { RoleLines } from '../members/RoleLines';
 import { CreateLinkDialog } from './CreateLinkDialog';
 import { JoinLinks } from './JoinLinks';
 import { NewLink } from './NewLink';
-import { REQUEST_STATUSES, useJoinRequests, useRefreshJoining, type CreatedJoinLink, type JoinRequestItem } from './joining';
+import { REQUEST_COLORS, REQUEST_STATUSES, useJoinRequests, useRefreshJoining, type CreatedJoinLink, type JoinRequestItem } from './joining';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const PERSON_WIDTH = 220;
@@ -45,7 +46,7 @@ export default function JoinRequestsPage() {
   const address = useAddressFilter();
   const status = REQUEST_STATUSES.find((name) => name === address.text('status')) ?? null;
   const { data, error } = useJoinRequests({ status, page: address.page, search: useDebounced(address.search) });
-  const { data: locations } = useLocationTree();
+  const { data: locations, error: locationsError } = useLocationTree();
   const refresh = useRefreshJoining();
   const [isCreating, setIsCreating] = useState(false);
   const [created, setCreated] = useState<CreatedJoinLink | null>(null);
@@ -108,10 +109,11 @@ export default function JoinRequestsPage() {
           />
         )}
         none={t('join.none')}
-        error={error}
+        isNoneForFilters
+        error={error ?? locationsError}
         data={data}
       >
-        <Table<RequestRow>
+        <RecordTable<RequestRow>
           aria-label={t('join.title')}
           data={data?.items ?? []}
           idKey="id"
@@ -125,7 +127,7 @@ export default function JoinRequestsPage() {
                   <Text weight="semibold">{item.displayName}</Text>
                   <Text color="secondary">{item.email}</Text>
                   {item.phone && <Text color="secondary">{item.phone}</Text>}
-                  <HStack><Badge label={t(`join.${item.status}`)} /></HStack>
+                  <HStack><Badge variant={REQUEST_COLORS[item.status]} label={t(`join.${item.status}`)} /></HStack>
                 </VStack>
               ),
             },

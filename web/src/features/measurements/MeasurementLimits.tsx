@@ -1,9 +1,10 @@
 import { Button } from '@astryxdesign/core/Button';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { RecordTable } from '../../shell/RecordTable';
 import { useDates } from '../../shell/useDates';
 import { HistoryPart } from './HistoryPart';
 import { LimitDialog } from './LimitDialog';
@@ -33,7 +34,7 @@ export function MeasurementLimits({ details, canManage }: { details: Measurement
         page={page}
         onPage={setPage}
       >
-        <Table<MeasurementLimit & Record<string, unknown>>
+        <RecordTable<MeasurementLimit & Record<string, unknown>>
           aria-label={t('measurements.limits')}
           idKey="id"
           data={data?.items ?? []}

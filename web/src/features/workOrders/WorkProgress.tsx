@@ -1,6 +1,8 @@
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
+import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { TranslatedText } from '../translations/TranslatedText';
 import { Escalations } from './Escalations';
@@ -19,7 +21,7 @@ function Target({ workOrder: { sla, timeZone } }: { workOrder: WorkOrderDetails 
   const time = (instant: string, isLate = false) => `${dateTimeIn(timeZone, instant)}${isLate ? ` · ${t('fieldWork.late')}` : ''}`;
   return (
     <SettingsGroup title={t('fieldWork.target')} help={t('workOrders.dueHelp', { zone: timeZone })}>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         {sla.responseDueAt && <MetadataListItem label={t('fieldWork.responseDue')}>{time(sla.responseDueAt, sla.isResponseLate)}</MetadataListItem>}
         {sla.respondedAt && <MetadataListItem label={t('fieldWork.responded')}>{time(sla.respondedAt)}</MetadataListItem>}
         {sla.resolutionDueAt && <MetadataListItem label={t('fieldWork.resolutionDue')}>{time(sla.resolutionDueAt, sla.isResolutionLate)}</MetadataListItem>}
@@ -40,11 +42,15 @@ function Outcome({ workOrder }: { workOrder: WorkOrderDetails }) {
 
   return (
     <SettingsGroup title={t('fieldWork.progress')}>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         {holdReason && <MetadataListItem label={t('fieldWork.heldFor')}>{t(`holdReason.${holdReason}`)}</MetadataListItem>}
-        {holdNote && <MetadataListItem label={t('fieldWork.note')}>{holdNote}</MetadataListItem>}
+        {holdNote && (
+          <MetadataListItem label={t('fieldWork.note')}><Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{holdNote}</Text></MetadataListItem>
+        )}
         {postponedUntil && <MetadataListItem label={t('fieldWork.postponedUntil')}>{dateTimeIn(timeZone, postponedUntil)}</MetadataListItem>}
-        {reviewNote && <MetadataListItem label={t('fieldWork.reviewNote')}>{reviewNote}</MetadataListItem>}
+        {reviewNote && (
+          <MetadataListItem label={t('fieldWork.reviewNote')}><Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{reviewNote}</Text></MetadataListItem>
+        )}
         {solution && (
           <MetadataListItem label={t('fieldWork.solution')}>
             <TranslatedText kind="Report" shown="solution" source={{ id: workOrder.id, texts: { solution } }} />
@@ -66,7 +72,7 @@ function Evidence({ workOrder: { evidence: { requiresPhoto, requiresClosureCode,
 
   return (
     <SettingsGroup title={t('requestCategories.evidence')}>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         {requiresPhoto && <MetadataListItem label={t('requestCategories.requiresPhoto')}>{t('common.yes')}</MetadataListItem>}
         {requiresClosureCode && <MetadataListItem label={t('requestCategories.requiresClosureCode')}>{t('common.yes')}</MetadataListItem>}
         {leastMinutes !== null && (

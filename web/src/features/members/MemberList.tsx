@@ -1,11 +1,12 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
+import { RecordTable } from '../../shell/RecordTable';
 import { namedOption } from '../../shell/samples';
 import { useDebounced } from '../../shell/useDebounced';
 import { useLocationTree } from '../locations/locations';
@@ -25,7 +26,7 @@ export function MemberList({ label, renderActions }: { label: string; renderActi
   const { address, filter } = useMemberFilter();
   const settled = useDebounced(filter.search);
   const { data, error } = useMembers({ ...filter, search: settled });
-  const { data: locations } = useLocationTree();
+  const { data: locations, error: locationsError } = useLocationTree();
   const sites = (locations ?? []).filter(({ kind }) => kind === 'Facility');
   const siteName = (id: string) => sites.find((site) => site.id === id)?.name ?? '…';
   return (
@@ -55,10 +56,11 @@ export function MemberList({ label, renderActions }: { label: string; renderActi
         </>
       )}
       none={t('members.none')}
-      error={error}
+      isNoneForFilters
+      error={error ?? locationsError}
       data={data}
     >
-      <Table<MemberRow>
+      <RecordTable<MemberRow>
         aria-label={label}
         data={data?.items ?? []}
         idKey="id"

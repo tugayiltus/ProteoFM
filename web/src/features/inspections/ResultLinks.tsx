@@ -5,13 +5,14 @@ import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
@@ -49,6 +50,7 @@ export function ResultLinks({ inspectionId }: { inspectionId: string }) {
     },
   });
   useFocusAfter(revoke.isPending);
+  useFocusAfter(opened !== null);
   return (
     <>
       <SettingsGroup title={t('resultLinks.title')} help={t('resultLinks.help')}>
@@ -66,7 +68,7 @@ export function ResultLinks({ inspectionId }: { inspectionId: string }) {
         {!data && !error && <Spinner label={t('common.loading')} />}
         {data?.total === 0 && <Text color="secondary">{t('resultLinks.none')}</Text>}
         {data && data.items.length > 0 && (
-          <Table<ResultLinkItem & Record<string, unknown>>
+          <RecordTable<ResultLinkItem & Record<string, unknown>>
             aria-label={t('resultLinks.title')}
             data={data.items}
             idKey="id"

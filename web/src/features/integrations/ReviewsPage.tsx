@@ -2,12 +2,13 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -20,7 +21,9 @@ import { REVIEW_STATES, REVIEW_TONES, useReviews, type SkuReviewItem } from './i
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TEXT_WIDTH = 180;
 const SHORT_WIDTH = 140;
-const ACTION_WIDTH = 100;
+const ACTION_WIDTH = 115;
+/** As wide as the longest text of a badge. */
+const STATE_WIDTH = 185;
 
 type ReviewRow = SkuReviewItem & Record<string, unknown>;
 
@@ -50,10 +53,11 @@ export default function ReviewsPage() {
           />
         )}
         none={t('integrations.reviews.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >
-        <Table<ReviewRow>
+        <RecordTable<ReviewRow>
           aria-label={t('integrations.reviews.title')}
           idKey="id"
           data={data?.items.map((item) => ({ ...item })) ?? []}
@@ -79,7 +83,7 @@ export default function ReviewsPage() {
             {
               key: 'state',
               header: t('locations.state'),
-              width: proportional(1, { minWidth: SHORT_WIDTH }),
+              width: proportional(1, { minWidth: STATE_WIDTH }),
               renderCell: (item) => <HStack><Badge variant={REVIEW_TONES[item.state]} label={t(`integrations.reviews.states.${item.state}`)} /></HStack>,
             },
             {

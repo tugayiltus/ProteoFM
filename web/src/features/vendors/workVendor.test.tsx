@@ -73,6 +73,11 @@ test('work that is with a vendor goes to no second one', async () => {
   expect(screen.queryByRole('button', { name: 'Rate the service' })).toBeNull();
 });
 
+test('the time of an update is the time at the place of the work', async () => {
+  await openApp(PAGE, work({ [`GET ${ONE}`]: () => ({ ...PUMP_CHECK, files: FILES, timeZone: 'Europe/Berlin' }) }));
+  expect(await screen.findByText(/^Leo Brandt · .*2:00\sPM/)).toBeVisible();
+});
+
 test('whoever only sees the work sees the job without any button', async () => {
   await openApp(PAGE, work({ [`GET ${JOBS_OF_WORK}`]: () => [{ ...SUBMITTED, internalNote: null }] }, ['ViewWorkOrders']));
 

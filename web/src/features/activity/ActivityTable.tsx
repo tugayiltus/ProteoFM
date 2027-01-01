@@ -1,9 +1,10 @@
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import type { components } from '../../api/schema';
+import { RecordTable } from '../../shell/RecordTable';
 import { SampleMark } from '../../shell/SampleMark';
 import { useDates } from '../../shell/useDates';
 import { assetAction, assetAddress } from '../assets/assets';
@@ -20,7 +21,7 @@ export function ActivityTable({ items }: { items: ActivityItem[] }) {
   const { t } = useTranslation();
   const { dateTimeIn } = useDates();
   return (
-    <Table<ActivityItem & Record<string, unknown>>
+    <RecordTable<ActivityItem & Record<string, unknown>>
       aria-label={t('activity.title')}
       idKey="id"
       data={items}

@@ -20,7 +20,14 @@ export function ReverseCostDialog({ cost, onClose }: { cost: CostItem; onClose: 
     },
   });
   return (
-    <CostDialog title={t('costs.reverse')} subtitle={cost.description ?? undefined} saveLabel={t('costs.reverse')} form={form} onClose={onClose}>
+    <CostDialog
+      title={t('costs.reverse')}
+      subtitle={cost.description ?? undefined}
+      saveLabel={t('costs.reverse')}
+      isDestructive
+      form={form}
+      onClose={onClose}
+    >
       <Text>{t('costs.reverseHelp', { amount: money(cost.amount, cost.currency) })}</Text>
       <TextArea {...form.field('reason')} label={t('approvals.reason')} />
     </CostDialog>

@@ -113,10 +113,13 @@ test('a reader sees the proposed action without a button', async () => {
   expect(screen.queryByRole('link', { name: 'New work order' })).not.toBeInTheDocument();
 });
 
-test('an empty list says so', async () => {
-  await openApp('/reliability', risks({ [LIST]: () => ({ items: [], total: 0 }) }));
+test.each([
+  ['/reliability', 'There is nothing here yet.'],
+  ['/reliability?state=ended', 'No risk matches.'],
+])('the empty list at %s says whether a filter is the reason', async (path, text) => {
+  await openApp(path, risks({ [LIST]: () => ({ items: [], total: 0 }) }));
 
-  expect(await screen.findByText('No risk matches.')).toBeVisible();
+  expect(await screen.findByText(text)).toBeVisible();
 });
 
 test('a risk that is gone says so', async () => {

@@ -11,6 +11,7 @@ import { isAllowedIn, isAllowedSomewhere } from '../../api/session';
 import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -24,7 +25,7 @@ const CLOSED_WORK = new Set(['Closed', 'Cancelled', 'Rejected', 'PendingApproval
 
 function Job({ job, workOrder, canManage }: { job: VendorJobItem; workOrder: WorkOrderDetails; canManage: boolean }) {
   const { t } = useTranslation();
-  const { dateTime, dateTimeIn } = useDates();
+  const { dateTimeIn } = useDates();
   const { complete, hideFile } = useVendorChanges();
   const [open, setOpen] = useState<JobText | 'share' | 'rate' | null>(null);
   const close = () => setOpen(null);
@@ -41,7 +42,7 @@ function Job({ job, workOrder, canManage }: { job: VendorJobItem; workOrder: Wor
         <Badge variant={JOB_COLORS[status]} label={t(`vendorJobs.statuses.${status}`)} />
       </HStack>
       <Text>{job.instructions}</Text>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('vendorJobs.dispatchedAt')}>{time(job.dispatchedAt)}</MetadataListItem>
         <MetadataListItem label={t('vendorJobs.responseDue')}>{time(job.responseDueAt)}</MetadataListItem>
         <MetadataListItem label={t('vendorJobs.serviceDue')}>{time(job.serviceDueAt)}</MetadataListItem>
@@ -66,7 +67,7 @@ function Job({ job, workOrder, canManage }: { job: VendorJobItem; workOrder: Wor
                   {update.text && <Text>{update.text}</Text>}
                   {update.plannedArrivalAt && <Text>{time(update.plannedArrivalAt)}</Text>}
                   <Text color="secondary">
-                    {[update.recordedByName, t(`vendorJobs.sources.${update.source}`), dateTime(update.recordedAt)].filter(Boolean).join(' · ')}
+                    {[update.recordedByName, t(`vendorJobs.sources.${update.source}`), time(update.recordedAt)].filter(Boolean).join(' · ')}
                   </Text>
                 </VStack>
               )}

@@ -99,13 +99,14 @@ test('hours of a vendor are added on a phone, and recorded time shows what it co
     [add]: () => CRANE,
   });
   await open(page, `/work-orders/${PUMP_CHECK.id}`, api);
-  await expect(page.getByRole('table', { name: 'Recorded time' }).getByRole('columnheader', { name: 'Cost' })).toBeAttached();
+  await expect(page.getByRole('table', { name: 'Recorded time' }).getByText('Cost', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Add outside service' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('spinbutton', { name: /^Working time/ }).fill('90');
   await dialog.getByRole('spinbutton', { name: /^Price of one hour/ }).fill('300');
-  await dialog.getByRole('textbox', { name: /^Currency/ }).fill('TRY');
-  await expect(dialog.getByText('Amount: 450.00')).toBeVisible();
+  await dialog.getByRole('button', { name: /^Currency/ }).click();
+  await page.getByRole('option', { name: 'TRY · Turkish Lira' }).click();
+  await expect(dialog.getByText('Amount: TRY 450.00')).toBeVisible();
   await expectUsable(page);
   await dialog.getByLabel(/^Day/).fill('2026-12-26');
   await dialog.getByLabel(/^Day/).press('Enter');

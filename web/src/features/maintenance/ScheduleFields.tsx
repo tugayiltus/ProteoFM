@@ -5,6 +5,7 @@ import { TextArea } from '@astryxdesign/core/TextArea';
 import { TimeInput, type TimeInputProps } from '@astryxdesign/core/TimeInput';
 import { useTranslation } from 'react-i18next';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { timeZonesWith } from '../../shell/timeZones';
 import type { Form } from '../../shell/useForm';
 import { DayInput } from '../assets/DayInput';
 import { minuteOf, RECURRENCE_UNITS } from '../workOrders/repetition';
@@ -54,7 +55,7 @@ export function ScheduleFields({ field, set, watch, texts }: Props) {
         <Selector
           {...field('timeZone')}
           label={t('field.timeZone')}
-          options={[...new Set([timeZone, ...Intl.supportedValuesOf('timeZone')])]}
+          options={timeZonesWith(timeZone)}
           hasSearch
         />
         <DayInput

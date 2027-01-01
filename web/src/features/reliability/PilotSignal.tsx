@@ -4,6 +4,7 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useAmounts } from '../reports/useAmounts';
 import type { PilotResult } from './pilots';
@@ -23,7 +24,7 @@ export function PilotSignal({ signal }: { signal: PilotResult['signal'] }) {
     <VStack gap={3}>
       <Heading level={2}>{t('pilots.signal')}</Heading>
       <Text>{t('pilots.signalHelp')}</Text>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('pilots.coverage')}>{share(coveragePercent)}</MetadataListItem>
         <MetadataListItem label={t('pilots.testCoverage')}>{share(testCoveragePercent)}</MetadataListItem>
         <MetadataListItem label={t('pilots.hoursWithout')}>{hours(hoursWithoutValues)}</MetadataListItem>

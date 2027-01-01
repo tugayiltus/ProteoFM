@@ -12,6 +12,11 @@ export type ApprovalStep = components['schemas']['ApprovalStepItem'];
 /** The step that somebody is asked for now. Without one the request waits for the last decision. */
 export const openStepOf = ({ steps }: ApprovalItem) => steps.find(({ openedAt, decidedAt }) => openedAt !== null && decidedAt === null);
 
+/** While the approver can decide in time, nobody else may give the step away. */
+export const mayActOn = (step: ApprovalStep, readAt: number) => (
+  step.isMine || !step.mayDecide || (step.dueAt !== null && Date.parse(step.dueAt) < readAt)
+);
+
 const DAY_MS = 86_400_000;
 
 /** For how many days a request has waited at least. */

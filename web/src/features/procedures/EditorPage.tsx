@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import type { WorkName } from '../../keptWork';
+import { ConfirmButton } from '../../shell/ConfirmButton';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -90,7 +91,14 @@ function KeptQuestion({ onRestore, onDiscard }: { onRestore: () => void; onDisca
       endContent={(
         <HStack gap={2} wrap="wrap">
           <Button label={t('procedures.kept.restore')} variant="primary" onClick={onRestore} />
-          <Button label={t('procedures.kept.discard')} onClick={onDiscard} />
+          <ConfirmButton
+            label={t('procedures.kept.discard')}
+            question={t('procedures.kept.question')}
+            onConfirm={() => {
+              onDiscard();
+              return Promise.resolve();
+            }}
+          />
         </HStack>
       )}
     />

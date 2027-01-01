@@ -1,7 +1,6 @@
 import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { TextInput } from '@astryxdesign/core/TextInput';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { Page } from '../../shell/Page';
@@ -10,6 +9,7 @@ import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
+import { CurrencyField } from '../parts/CurrencyField';
 import { NumberField } from '../parts/StockFields';
 import { useNumbers } from '../parts/useNumbers';
 import { useLines } from '../purchasing/useLines';
@@ -46,7 +46,7 @@ export default function NewPlanPage() {
         <VStack gap={6}>
           <SettingsGroup title={t('annualBudgets.plan')} help={t('annualBudgets.planHelp')}>
             <NumberField label={t('annualBudgets.year')} field={form.field('year')} numbers={numbers} isInteger />
-            <TextInput {...form.field('currency')} label={t('parts.currency')} description={t('parts.currencyHelp')} />
+            <CurrencyField field={form.field('currency')} />
           </SettingsGroup>
           <PlanLineFields form={form} numbers={numbers} lines={lines} />
           <HStack><Button type="submit" variant="primary" label={t('purchases.saveDraft')} isLoading={form.isPending} /></HStack>

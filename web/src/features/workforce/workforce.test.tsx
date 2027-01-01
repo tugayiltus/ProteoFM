@@ -105,6 +105,20 @@ test('an absence needs a start and an end', async () => {
   expect(server.sent(route)).toEqual([]);
 });
 
+test('an absence that was added is confirmed in the dialog', async () => {
+  const route = `POST ${PEOPLE}/${CAN.id}/absences`;
+  const server = workforce({ [route]: () => CAN });
+  const app = await openApp('/workforce?tab=people', server);
+  await rowOf(CAN.name);
+  await chooseAction(app.user, CAN.name, 'Absences');
+  const dialog = within(await screen.findByRole('dialog', { name: 'Absences' }));
+  await app.user.type(dialog.getByRole('combobox', { name: /^Start/ }), '2027-01-20{Enter}');
+  await app.user.type(dialog.getByRole('combobox', { name: /^End/ }), '2027-01-22{Enter}');
+  await app.user.click(dialog.getByRole('button', { name: 'Add absence' }));
+  expect(await dialog.findByText('The absence is recorded.')).toBeInTheDocument();
+  expect(server.sent(route)).toHaveLength(1);
+});
+
 test('an absence is not added while the time of its end cannot be read', async () => {
   const server = workforce();
   const app = await openApp('/workforce?tab=people', server);

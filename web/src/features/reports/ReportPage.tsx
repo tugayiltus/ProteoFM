@@ -45,8 +45,8 @@ export default function ReportPage() {
   const { data, error } = useReport(filter, address.page);
   const file = useExport(filter);
   const canSeeTeams = isAllowedSomewhere(account, 'ViewTeams');
-  const { data: teams } = useAllTeams(canSeeTeams);
-  const { data: types } = useAllWorkTypes(isAllowedSomewhere(account, 'ViewWorkOrders'));
+  const { data: teams, error: teamsError } = useAllTeams(canSeeTeams);
+  const { data: types, error: typesError } = useAllWorkTypes(isAllowedSomewhere(account, 'ViewWorkOrders'));
   const person = data?.byPerson.find(({ id }) => id === filter.person)?.name;
   const exportAs = (format: 'Csv' | 'Xlsx', label: string) => (
     <Button
@@ -60,7 +60,6 @@ export default function ReportPage() {
     <Page title={t('reports.title')} actions={<>{exportAs('Csv', t('reports.csv'))}{exportAs('Xlsx', t('reports.xlsx'))}</>}>
       <ProblemBanner error={file.error} />
       {file.data && <Done text={t('reports.saved', { name: file.data })} />}
-      <ViewLinks address={address} />
       <ListFrame
         address={address}
         filters={(
@@ -120,12 +119,13 @@ export default function ReportPage() {
           </>
         )}
         none={t('workOrders.none')}
-        error={error}
+        error={error ?? teamsError ?? typesError}
         data={data?.rows}
       >
         {data && <ReportFigures report={data} linkWith={address.linkWith} />}
         {data && <ReportTable rows={data.rows.items} />}
       </ListFrame>
+      <ViewLinks address={address} />
     </Page>
   );
 }

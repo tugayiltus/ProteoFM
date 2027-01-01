@@ -2,7 +2,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -11,6 +11,7 @@ import { api, unwrap } from '../../api/client';
 import { isPassing } from '../../api/queries';
 import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { problemText } from '../../shell/problemText';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useOrgId } from '../assets/assets';
@@ -37,7 +38,7 @@ function startOf({ original }: TranslationItem) {
 function Waiting({ items, isLocked, onOpen }: { items: readonly TranslationItem[]; isLocked: boolean; onOpen: (item: TranslationItem) => void }) {
   const { t } = useTranslation();
   return (
-    <Table<Row>
+    <RecordTable<Row>
       aria-label={t('translations.tab.review')}
       data={items.map((item) => ({ ...item, rowId: item.translationId ?? item.partId }))}
       idKey="rowId"

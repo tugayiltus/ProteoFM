@@ -4,13 +4,14 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useForm } from '../../shell/useForm';
@@ -23,8 +24,9 @@ import {
   endState, todayIn, useRefreshVendors, useVendorChanges, useVendorContracts, type VendorContractItem, type VendorDetails,
 } from './vendors';
 
-const NAME_WIDTH = 200;
+const NAME_WIDTH = 170;
 const TEXT_WIDTH = 140;
+const STATE_WIDTH = 160;
 const ACTIONS_WIDTH = 90;
 const USUAL_NOTICE = 30;
 
@@ -107,6 +109,7 @@ function EndDialog({ vendorId, contract, onClose }: { vendorId: string; contract
       title={t('vendors.endContract')}
       subtitle={contract.name}
       saveLabel={t('vendors.endContract')}
+      isDestructive
       form={form}
       refresh={useRefreshVendors()}
       onClose={onClose}
@@ -156,7 +159,7 @@ export function VendorContracts({ vendor: { id, canEdit } }: { vendor: VendorDet
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.length === 0 && <EmptyState title={t('vendors.noContracts')} headingLevel={2} />}
       {data && data.length > 0 && (
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('vendors.tabs.contracts')}
           data={data}
           idKey="id"
@@ -175,7 +178,7 @@ export function VendorContracts({ vendor: { id, canEdit } }: { vendor: VendorDet
             {
               key: 'state',
               header: t('locations.state'),
-              width: proportional(1, { minWidth: TEXT_WIDTH }),
+              width: proportional(1, { minWidth: STATE_WIDTH }),
               renderCell: (contract) => <ContractState contract={contract} />,
             },
             column('startsOn', t('vendors.startsOn'), ({ startsOn }) => day(startsOn)),

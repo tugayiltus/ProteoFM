@@ -3,7 +3,7 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -13,7 +13,9 @@ import { isAllowedIn } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { RowMenu } from '../../shell/RowMenu';
+import { Turned } from '../../shell/Turned';
 import { namedOption } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDebounced } from '../../shell/useDebounced';
@@ -41,7 +43,7 @@ export default function TeamsPage() {
   const address = useAddressFilter();
   const site = address.text('site');
   const { data, error } = useTeams({ ...address, site, search: useDebounced(address.search) });
-  const { data: locations } = useLocationTree();
+  const { data: locations, error: locationsError } = useLocationTree();
   const refresh = useRefreshTeams();
   const [open, setOpen] = useState<Open>(null);
   const close = () => setOpen(null);
@@ -68,6 +70,7 @@ export default function TeamsPage() {
       actions={own.length > 0 && <Button label={t('teams.add')} variant="primary" onClick={() => setOpen({ what: 'add' })} />}
     >
       <ProblemBanner error={state.error} />
+      <Turned by={state} />
       <ListFrame
         address={address}
         searchLabel={t('teams.search')}
@@ -84,10 +87,11 @@ export default function TeamsPage() {
           />
         )}
         none={t('teams.none')}
-        error={error}
+        isNoneForFilters
+        error={error ?? locationsError}
         data={data}
       >
-        <Table<TeamRow>
+        <RecordTable<TeamRow>
           aria-label={t('teams.title')}
           data={data?.items ?? []}
           idKey="id"

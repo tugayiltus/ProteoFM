@@ -11,13 +11,14 @@ import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { DayInput } from '../assets/DayInput';
 import { DepartmentPicker } from '../assets/RecordPicker';
-import { oneOf, type Entry } from '../assets/assets';
+import { oneOf } from '../assets/assets';
 import { PlanList } from '../budgets/PlanList';
 import { SiteFilter } from '../reports/SiteFilter';
 import { BudgetTable } from './BudgetTable';
-import { CostLinks } from './CostLinks';
+import { CostTabs } from './CostTabs';
 import { NewBudgetDialog } from './NewBudgetDialog';
 import { useBudgets } from './rates';
+import { useDepartmentFilter } from './useDepartmentFilter';
 
 const TABS = ['departments', 'annual'] as const;
 
@@ -27,9 +28,9 @@ function DepartmentBudgets() {
   const account = useSignedIn();
   const address = useAddressFilter();
   const [isAdding, setIsAdding] = useState(false);
-  const [department, setDepartment] = useState<Entry | null>(null);
   const on = address.text('on');
   const canSeeDepartments = isAllowedSomewhere(account, 'ViewTeams');
+  const department = useDepartmentFilter(address, canSeeDepartments);
   const { data, error } = useBudgets({ facilityId: address.id('site'), departmentId: address.id('department'), on }, address.page);
   return (
     <VStack gap={6}>
@@ -42,16 +43,7 @@ function DepartmentBudgets() {
         filters={(
           <>
             <SiteFilter address={address} rights={['ViewStockCosts']} />
-            {canSeeDepartments && (
-              <DepartmentPicker
-                value={department}
-                onChange={(next) => {
-                  setDepartment(next);
-                  address.change('department', next?.id ?? null);
-                }}
-                status={undefined}
-              />
-            )}
+            {canSeeDepartments && <DepartmentPicker {...department} status={undefined} />}
             <DayInput
               label={t('budgets.on')}
               input={{ value: on ?? '', onChange: (next) => address.change('on', next || null), isRequired: false }}
@@ -59,6 +51,7 @@ function DepartmentBudgets() {
           </>
         )}
         none={t('budgets.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >
@@ -77,7 +70,7 @@ export default function BudgetsPage() {
   const tab = oneOf(TABS, address.text('tab')) ?? 'departments';
   return (
     <Page title={t('budgets.title')}>
-      <CostLinks />
+      <CostTabs />
       <TabList
         role="tablist"
         aria-label={t('annualBudgets.sections')}

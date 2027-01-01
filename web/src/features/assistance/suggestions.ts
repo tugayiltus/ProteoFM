@@ -25,7 +25,7 @@ export type SuggestionPreviewItem = Schemas['SuggestionPreview'];
 export const SUGGESTIONS_ADDRESS = '/suggestions';
 export const suggestionAddress = (id: string) => `${SUGGESTIONS_ADDRESS}/${id}`;
 export const STATES: readonly SuggestionState[] = ['Open', 'Approved', 'Rejected'];
-export const STATE_TONES: Readonly<Record<SuggestionState, BadgeProps['variant']>> = { Open: 'info', Approved: 'success', Rejected: 'neutral' };
+export const STATE_TONES: Readonly<Record<SuggestionState, BadgeProps['variant']>> = { Open: 'warning', Approved: 'success', Rejected: 'neutral' };
 
 /** The time to the next reading in milliseconds, as long as the machine still drafts. */
 const DRAFTING_PAUSE = 3000;

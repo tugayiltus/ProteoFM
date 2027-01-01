@@ -6,14 +6,16 @@ import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../api/client';
 import { isAllowed, isAllowedIn, isAllowedSomewhere } from '../../api/session';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -47,7 +49,7 @@ function Stores({ stores, part }: { stores: readonly PartStore[]; part: PartItem
     <VStack gap={2}>
       <Heading level={2}>{t('partSupply.stores')}</Heading>
       {stores.length === 0 ? <Text>{t('partSupply.noStores')}</Text> : (
-        <Table<PartStore & Record<string, unknown>>
+        <RecordTable<PartStore & Record<string, unknown>>
           aria-label={t('partSupply.stores')}
           data={stores.map((store) => ({ ...store }))}
           idKey="warehouseId"
@@ -176,11 +178,13 @@ function Origin({ supply: { vendors, lastPurchase, seesPurchases }, part }: { su
       <VStack gap={2}>
         <Heading level={2}>{t('partSupply.lastPurchase')}</Heading>
         {lastPurchase === null ? <Text>{purchaseText()}</Text> : (
-          <MetadataList>
+          <MetadataList label={HALF_FOR_LABELS}>
             <MetadataListItem label={t('partSupply.order')}>
               <Link href={orderAddress(lastPurchase.orderId)}>{lastPurchase.orderNumber}</Link>
             </MetadataListItem>
-            <MetadataListItem label={t('partSupply.vendor')}>{lastPurchase.vendor.name}</MetadataListItem>
+            <MetadataListItem label={t('partSupply.vendor')}>
+              {vendors === null ? lastPurchase.vendor.name : <Link href={vendorAddress(lastPurchase.vendor.id)}>{lastPurchase.vendor.name}</Link>}
+            </MetadataListItem>
             <MetadataListItem label={t('partSupply.arrived')}>{day(lastPurchase.receivedAt)}</MetadataListItem>
             <MetadataListItem label={t('stock.quantity')}>{amount(lastPurchase.quantity, part.unit)}</MetadataListItem>
             <MetadataListItem label={t('partSupply.price')}>
@@ -203,7 +207,7 @@ function LastMovements({ supply: { movements }, part }: { supply: PartSupply; pa
     <VStack gap={2} hAlign="stretch">
       <Heading level={2}>{t('partSupply.movements')}</Heading>
       {movements.length === 0 ? <Text>{t('stock.noMovements')}</Text> : (
-        <Table<PartSupply['movements'][number] & Record<string, unknown>>
+        <RecordTable<PartSupply['movements'][number] & Record<string, unknown>>
           aria-label={t('partSupply.movements')}
           data={movements.map((movement) => ({ ...movement }))}
           idKey="id"
@@ -256,10 +260,12 @@ export function PartSupplyTab({ part }: { part: PartItem }) {
           options={(warehouses.data ?? []).filter(({ id, isActive }) => isActive || id === store).map(warehouseOption)}
           onChange={(id) => address.change('store', id)}
           hasClear
+          hasSearch
         />
         <NumberInput
           label={t('partSupply.quantity')}
           value={quantity}
+          units={t(`parts.unitShort.${part.unit}`)}
           onChange={(next: number | null | undefined) => address.change('quantity', next?.toString() ?? null)}
           isOptional
           hasClear

@@ -1,6 +1,6 @@
 import { useMediaQuery } from '@astryxdesign/core/hooks';
 
-/** From here on four cards fit beside each other. Below that each card takes the width that there is. */
+/** From here on two columns, or four cards, fit beside the menu. Below that everything stands in one column. */
 const WIDE_SCREEN = '(min-width: 64rem)';
 
 export const useWideScreen = () => useMediaQuery(WIDE_SCREEN);

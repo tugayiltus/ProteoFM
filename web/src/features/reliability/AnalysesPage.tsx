@@ -3,7 +3,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import type { TFunction } from 'i18next';
 import { useState } from 'react';
@@ -11,11 +11,12 @@ import { useTranslation } from 'react-i18next';
 import { isAllowed, isAllowedIn, isAllowedSomewhere } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { sampleName } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
-import { CategoryPicker } from '../assets/CategoryPicker';
-import { assetAddress, useAsset, useCategory } from '../assets/assets';
+import { CategoryFilter } from '../assets/CategoryFilter';
+import { assetAddress, useAsset } from '../assets/assets';
 import { AssetChoice } from '../procedures/AssetChoice';
 import { SiteFilter } from '../reports/SiteFilter';
 import { useAmounts } from '../reports/useAmounts';
@@ -62,7 +63,6 @@ export default function AnalysesPage() {
   const { count } = useAmounts();
   const address = useAddressFilter();
   const [asset, category] = [address.id('asset'), address.id('category')];
-  const { data: chosenCategory } = useCategory(category);
   const { data, error } = useAnalyses({ site: address.id('site'), asset, category, state: address.state, page: address.page });
   const [open, setOpen] = useState<Open>(null);
   const close = () => setOpen(null);
@@ -79,16 +79,17 @@ export default function AnalysesPage() {
         filters={(
           <>
             <SiteFilter address={address} rights={VIEW_RIGHTS} />
-            <AssetChoice value={asset} onChange={(id) => address.change('asset', id)} placeholder={t('assets.asset')} />
-            <CategoryPicker value={category ? chosenCategory ?? null : null} onChange={(entry) => address.change('category', entry?.id ?? null)} isFilter />
+            <AssetChoice value={asset} onChange={(id) => address.choose('asset', id)} placeholder={t('assets.asset')} />
+            <CategoryFilter address={address} />
           </>
         )}
         state={{ label: t('locations.state'), any: t('members.anyState'), names: { active: t('departments.active'), inactive: t('departments.inactive') } }}
         none={t('analyses.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >
-        <Table<Analysis & Record<string, unknown>>
+        <RecordTable<Analysis & Record<string, unknown>>
           aria-label={t('analyses.title')}
           data={data?.items ?? []}
           idKey="id"

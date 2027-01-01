@@ -4,7 +4,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -14,6 +14,7 @@ import { Done } from '../../shell/Done';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useDebounced } from '../../shell/useDebounced';
@@ -21,7 +22,7 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { useLocationTree } from '../locations/locations';
 import { RoleLines } from '../members/RoleLines';
 import { InviteDialog } from './InviteDialog';
-import { receiverOf, STATUSES, useInvitations, useRefreshInvitations, type InvitationItem } from './invitations';
+import { STATUS_COLORS, receiverOf, STATUSES, useInvitations, useRefreshInvitations, type InvitationItem } from './invitations';
 
 /** The narrowest columns, in pixels. Wider ones keep the same ratio. On a phone the table scrolls inside its own frame. */
 const ADDRESS_WIDTH = 200;
@@ -42,7 +43,7 @@ export default function InvitationsPage() {
   const address = useAddressFilter();
   const status = STATUSES.find((name) => name === address.text('status')) ?? null;
   const { data, error } = useInvitations({ status, page: address.page, search: useDebounced(address.search) });
-  const { data: locations } = useLocationTree();
+  const { data: locations, error: locationsError } = useLocationTree();
   const refresh = useRefreshInvitations();
   const [isInviting, setIsInviting] = useState(false);
   const [revoked, setRevoked] = useState<InvitationItem | null>(null);
@@ -82,6 +83,7 @@ export default function InvitationsPage() {
       )}
     >
       <ProblemBanner error={resend.error ?? revoke.error} />
+      {revoke.isSuccess && sentTo === null && <Done text={t('invitations.revoked')} />}
       {sentTo !== null && (
         <Done text={sentTo.phone ? t('invitations.sentByPhone', { phone: sentTo.phone }) : t('invitations.sent', { email: sentTo.email })} />
       )}
@@ -99,10 +101,11 @@ export default function InvitationsPage() {
           />
         )}
         none={t('invitations.none')}
-        error={error}
+        isNoneForFilters
+        error={error ?? locationsError}
         data={data}
       >
-        <Table<InvitationRow>
+        <RecordTable<InvitationRow>
           aria-label={t('invitations.title')}
           data={data?.items ?? []}
           idKey="id"
@@ -115,7 +118,7 @@ export default function InvitationsPage() {
                 <VStack gap={0}>
                   <Text weight="semibold">{receiverOf(item)}</Text>
                   {item.phone && item.email && <Text color="secondary">{item.email}</Text>}
-                  <HStack><Badge label={t(`invitations.${item.status}`)} /></HStack>
+                  <HStack><Badge variant={STATUS_COLORS[item.status]} label={t(`invitations.${item.status}`)} /></HStack>
                 </VStack>
               ),
             },

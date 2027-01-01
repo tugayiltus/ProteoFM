@@ -5,6 +5,7 @@ import { Heading } from '@astryxdesign/core/Heading';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -48,7 +49,7 @@ export function SectionList({ definition, chosen, faults, addVisit, onChange, on
               key={section.id}
               itemKey={section.id}
               label={section.title.trim() || t('requestCatalog.unnamedSection')}
-              description={t('requestCatalog.fieldCount', { count: section.fields.length })}
+              description={<Text type="supporting">{t('requestCatalog.fieldCount', { count: section.fields.length })}</Text>}
               isSelected={section.id === chosen}
               onClick={() => onChoose(section.id)}
               {...(hasFault(section) && { endContent: <Badge variant="warning" label={t('requestCatalog.fault')} /> })}
@@ -112,9 +113,9 @@ export function SectionPanel({ section, definition, chosen, faults, visit, addVi
               key={field.id}
               itemKey={field.id}
               label={field.label.trim() || t('requestCatalog.unnamedField')}
-              description={[
+              description={<Text type="supporting">{[
                 t(`requestCatalog.type.${typeOf(field)}`), field.isRequired && t('requestCatalog.part.isRequired'), field.visibleWhen && t('requestCatalog.hasCondition'),
-              ].filter(Boolean).join(' · ')}
+              ].filter(Boolean).join(' · ')}</Text>}
               isSelected={field.id === chosen}
               onClick={() => onChoose(field.id)}
               {...(faults.some(({ fieldId }) => fieldId === field.id) && { endContent: <Badge variant="warning" label={t('requestCatalog.fault')} /> })}

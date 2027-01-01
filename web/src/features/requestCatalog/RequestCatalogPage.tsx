@@ -3,7 +3,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Tab, TabList } from '@astryxdesign/core/TabList';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router';
 import { isAllowed } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDebounced } from '../../shell/useDebounced';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -26,6 +27,8 @@ const TABS = ['services', 'categories'] as const;
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 220;
 const CELL_WIDTH = 150;
+/** Wide enough for the longest state in each language. */
+const STATE_WIDTH = 210;
 
 function Services() {
   const { t } = useTranslation();
@@ -51,7 +54,7 @@ function Services() {
       error={error}
       data={data}
     >
-      <Table<ServiceItem & Record<string, unknown>>
+      <RecordTable<ServiceItem & Record<string, unknown>>
         aria-label={t('requestCatalog.services')}
         idKey="id"
         data={data?.items ?? []}
@@ -70,7 +73,7 @@ function Services() {
             renderCell: ({ categoryId }) => <Text>{names.get(categoryId) ?? ''}</Text>,
           },
           {
-            key: 'state', header: t('locations.state'), width: proportional(1, { minWidth: CELL_WIDTH }),
+            key: 'state', header: t('locations.state'), width: proportional(1, { minWidth: STATE_WIDTH }),
             renderCell: (item) => <HStack><ServiceState service={item} /></HStack>,
           },
           {

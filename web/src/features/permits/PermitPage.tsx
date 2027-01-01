@@ -1,3 +1,4 @@
+import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
@@ -12,11 +13,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { isAllowedSomewhere } from '../../api/session';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -34,7 +37,7 @@ import {
 } from './permits';
 
 const WRITTEN = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } as const;
-/** The steps that ask nothing. The other ones open a dialog. */
+/** The steps that ask for no entry. The other ones open a dialog. */
 const PLAIN = { Submit: 'submit', Review: 'review', Withdraw: 'withdraw', Close: 'close' } as const satisfies Partial<Record<PermitAction, string>>;
 type PlainStep = keyof typeof PLAIN;
 type AskingStep = Exclude<PermitAction, PlainStep>;
@@ -47,13 +50,25 @@ function Steps({ permit, onAsk, onDone }: { permit: PermitDetails; onAsk: (step:
   const { t } = useTranslation();
   const isOnline = useIsOnline();
   const steps = usePermitSteps(permit.item.id);
+  const [isAsking, setIsAsking] = useState(false);
   const run = useMutation({
     mutationFn: (step: PlainStep) => steps[PLAIN[step]]({ version: permit.version }),
     onSuccess: onDone,
     onError: () => void steps.refresh(),
+    onSettled: () => setIsAsking(false),
   });
   // A plain step takes its own button away.
   useFocusAfter(run.isPending);
+  const take = (step: PermitAction) => {
+    if (!isPlain(step)) {
+      onAsk(step);
+    } else if (step === 'Withdraw') {
+      // Nobody can bring a withdrawn permit back, so this step asks first.
+      setIsAsking(true);
+    } else {
+      run.mutate(step);
+    }
+  };
   const { state } = permit.item;
   const waitsForOthers = permit.isOwn && ['Submitted', 'Reviewed', 'HandedBack'].includes(state);
   if (permit.actions.length === 0 && !waitsForOthers && !run.error) {
@@ -74,10 +89,21 @@ function Steps({ permit, onAsk, onDone }: { permit: PermitDetails; onAsk: (step:
             variant={FORWARD.includes(step) ? 'primary' : 'secondary'}
             isDisabled={!isOnline || (run.isPending && run.variables !== step)}
             isLoading={run.isPending && run.variables === step}
-            onClick={() => (isPlain(step) ? run.mutate(step) : onAsk(step))}
+            onClick={() => take(step)}
           />
         ))}
       </HStack>
+      <AlertDialog
+        isOpen={isAsking}
+        onOpenChange={setIsAsking}
+        title={t('permits.actions.Withdraw')}
+        description={t('permits.withdrawQuestion')}
+        actionLabel={t('permits.actions.Withdraw')}
+        actionVariant="destructive"
+        cancelLabel={t('common.cancel')}
+        isActionLoading={run.isPending}
+        onAction={() => run.mutate('Withdraw')}
+      />
     </SettingsGroup>
   );
 }
@@ -91,7 +117,7 @@ function Facts({ permit: { item, typeVersion, gap, stopReason, renewedFromId, cr
       <HStack gap={2} wrap="wrap"><Badge variant={PERMIT_COLORS[item.state]} label={t(`permits.states.${item.state}`)} /></HStack>
       {gap && <Banner status="warning" container="card" title={t(`permits.gaps.${gap}`)} />}
       {stopReason && item.state === 'Suspended' && <Text>{t(`permits.stops.${stopReason}`)}</Text>}
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('permits.work')}>
           <Link href={workOrderAddress(item.workOrderId)}>{`${item.workOrderNumber} ${item.workOrderTitle}`}</Link>
         </MetadataListItem>
@@ -106,7 +132,7 @@ function Facts({ permit: { item, typeVersion, gap, stopReason, renewedFromId, cr
       </MetadataList>
       <List aria-label={t('permits.crew')} header={t('permits.crew')} hasDividers>
         {crew.map(({ id, name, isActive, isQualified }) => (
-          <ListItem key={id} label={name} {...((!isActive || !isQualified) && { description: t('permits.unqualified') })} />
+          <ListItem key={id} label={name} {...((!isActive || !isQualified) && { description: <Text type="supporting">{t('permits.unqualified')}</Text> })} />
         ))}
       </List>
       {extraMeasures && <Text style={WRITTEN}>{`${t('permits.extraMeasures')}: ${extraMeasures}`}</Text>}
@@ -182,11 +208,12 @@ function Permit({ id }: { id: string }) {
             }}
             onDone={() => setHasSaved(true)}
           />
-          <Facts permit={data} />
-          <SettingsGroup title={t('permits.terms')} help={t('permits.termsHelp')}>
-            <PermitTermsView terms={data.terms} canReadSkills={canReadSkills} />
-          </SettingsGroup>
-          <Course permit={data} />
+          <DetailColumns facts={<Facts permit={data} />}>
+            <SettingsGroup title={t('permits.terms')} help={t('permits.termsHelp')}>
+              <PermitTermsView terms={data.terms} canReadSkills={canReadSkills} />
+            </SettingsGroup>
+            <Course permit={data} />
+          </DetailColumns>
           {step === 'Edit' && (
             <PermitDialog
               work={{ id: data.item.workOrderId, title: data.item.workOrderTitle, timeZone: data.item.timeZone }}

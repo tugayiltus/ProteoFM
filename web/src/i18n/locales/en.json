@@ -1,5 +1,9 @@
 {
   "common": {
+    "filters": "Filters",
+    "filtersSet": "Filters ({{number}})",
+    "activated": "Activated: {{name}}",
+    "deactivated": "Deactivated: {{name}}",
     "save": "Save",
     "cancel": "Cancel",
     "close": "Close",
@@ -19,7 +23,15 @@
     "choose": "Choose",
     "open": "Open",
     "join": "Join",
-    "disconnect": "Disconnect"
+    "disconnect": "Disconnect",
+    "copy": "Copy",
+    "copied": "Copied.",
+    "notCopied": "The browser did not allow the copy. Select the text and copy it by hand.",
+    "actionFor": "{{action}}: {{name}}",
+    "noChanges": "No changes yet.",
+    "toStart": "To the start page",
+    "nothingToChoose": "There is nothing to choose from yet.",
+    "nothingYet": "There is nothing here yet."
   },
   "language": {
     "label": "Language",
@@ -267,7 +279,12 @@
     "manuals": "Manuals",
     "risks": "Risks",
     "intervals": "Interval proposals",
-    "analyses": "Failure analyses"
+    "analyses": "Failure analyses",
+    "work": "Requests and work",
+    "upkeep": "Assets and upkeep",
+    "safety": "Safety and site security",
+    "supply": "Stock, purchases and costs",
+    "evaluation": "Figures and reports"
   },
   "home": {
     "title": "Overview",
@@ -277,7 +294,14 @@
     "profileHint": "Set your name, language and time zone.",
     "securityHint": "Change your password and turn on two-step sign-in.",
     "authenticationHint": "Connect the organization to its own directory or identity provider.",
-    "organizationHint": "Set the name, logo, language and time zone of the organization."
+    "organizationHint": "Set the name, logo, language and time zone of the organization.",
+    "nothingUrgent": "Nothing is running, late or due today.",
+    "tasks": "What you can do",
+    "newRequestHint": "Report a fault or ask for a service.",
+    "requestsHint": "See how far your requests are.",
+    "myJobsHint": "The work that is assigned to you.",
+    "approvalsHint": "Requests that wait for a decision.",
+    "notificationsHint": "What has changed since your last visit."
   },
   "menu": {
     "title": "Menu"
@@ -323,7 +347,7 @@
     "phoneRemove": "Remove the number",
     "phoneRemoveQuestion": "The number is deleted from your profile.",
     "view": "Date view",
-    "viewHelp": "This changes only what you see. Due times stay as they are.",
+    "viewHelp": "Each choice is saved at once. This changes only what you see. Due times stay as they are.",
     "viewSaved": "Your view is saved.",
     "dateFormat": "Date format",
     "weekStart": "First day of the week",
@@ -378,7 +402,11 @@
     "disconnect": "Disconnect {{name}}",
     "disconnectConfirm": "You can no longer sign in with {{name}}. Sessions that began with it end.",
     "connect": "Connect {{name}}",
-    "connected": "The sign-in is connected."
+    "connected": "The sign-in is connected.",
+    "mfaStopped": "Two-step sign-in is turned off now.",
+    "copyKey": "Copy the key",
+    "copyCodes": "Copy the codes",
+    "saveCodes": "Save the codes as a file"
   },
   "forgot": {
     "title": "Reset your password",
@@ -446,6 +474,7 @@
     "secretNew": "Enter the secret again after a change of the address.",
     "testTitle": "Test",
     "testHelp": "The test checks the address, the certificate and the secret.",
+    "testAfterSave": "Save the changes above first. The test uses the saved settings.",
     "sampleLogin": "User name for a preview",
     "sampleLoginHelp": "Shows which details the directory returns for this person.",
     "test": "Run the test",
@@ -496,7 +525,10 @@
     "addressesHelp": "Enter these addresses in the settings of the provider.",
     "returnAddress": "Return address after sign-in",
     "leaveAddress": "Return address after sign-out",
-    "endAddress": "Address for ending sessions (back-channel logout)"
+    "endAddress": "Address for ending sessions (back-channel logout)",
+    "approved": "{{name}} is connected now.",
+    "rejected": "The request of {{name}} is rejected.",
+    "rejectQuestion": "{{name}} is not connected to a member, and the request leaves this list."
   },
   "providerTest": {
     "authority_missing": "The directory does not say which directory it is.",
@@ -639,7 +671,9 @@
     "ownRolesFor": "Own roles of {{name}}",
     "ownRolesHelp": "An own role stays beside the other roles. You give only what you have yourself in the same place.",
     "ownRolesNone": "This organization has no own roles yet.",
-    "wholeOrganization": "Whole organization"
+    "wholeOrganization": "Whole organization",
+    "closed": "{{name}} can no longer open this organization.",
+    "opened": "{{name}} can open this organization again."
   },
   "departments": {
     "title": "Departments",
@@ -765,7 +799,8 @@
     "revokeByPhoneQuestion": "All links that were sent for {{phone}} stop working at once.",
     "phoneIntro": "Type the email address for your account. We send you a link to go on.",
     "phoneSent": "If this address can be used, an email with a link is on its way to it. If nothing comes, open the link in the text message again after a minute.",
-    "phoneLinkMissing": "This link is not complete. Open the link in the text message again."
+    "phoneLinkMissing": "This link is not complete. Open the link in the text message again.",
+    "revoked": "The invitation is withdrawn."
   },
   "join": {
     "title": "Requests to join",
@@ -820,7 +855,9 @@
     "knownIntro": "Your email address is confirmed. You can send your request now.",
     "Withdrawn": "Withdrawn",
     "mailLimit": "The links send no emails at the moment, because a new organization may write to only a few addresses in its first days. Withdraw a link that strangers use.",
-    "phoneHelp": "You can leave this empty. Whoever decides sees the number with your request."
+    "phoneHelp": "You can leave this empty. Whoever decides sees the number with your request.",
+    "linkRevoked": "The link is not valid any more.",
+    "copyAddress": "Copy the address"
   },
   "guests": {
     "title": "Send a request",
@@ -855,7 +892,8 @@
     "days_other": "{{count}} days",
     "labelHelp": "Print the QR code and put it up at the place. Its requests go to the approvals like all others.",
     "actions": "Actions for the link to {{place}}",
-    "revokeQuestion": "The link and its QR code stop working at once. Requests that were already sent go on, and their guests can still see the state."
+    "revokeQuestion": "The link and its QR code stop working at once. Requests that were already sent go on, and their guests can still see the state.",
+    "anotherQuestion": "This address is shown only here. Without it you cannot see the state of your request. Go on without keeping it?"
   },
   "onboarding": {
     "registerTitle": "Open an organization",
@@ -908,7 +946,16 @@
   "unsaved": {
     "title": "Leave without saving?",
     "text": "Your changes on this page will be lost.",
-    "leave": "Leave"
+    "leave": "Leave",
+    "closeTitle": "Close without saving?",
+    "closeText": "What you have entered here is not saved.",
+    "close": "Close without saving",
+    "reloadTitle": "Load the current version?",
+    "reloadText": "The dialog closes, and what you have entered here is not saved. Copy what you still need first.",
+    "reload": "Close and load",
+    "keepEditing": "Keep editing",
+    "reloadPageText": "What you have entered here is replaced. Copy what you still need first.",
+    "reloadPage": "Replace and load"
   },
   "error": {
     "pageTitle": "Something went wrong",
@@ -1498,7 +1545,8 @@
     "statusReason": "Reason",
     "compliance": "Compliance",
     "measurements": "Measurements",
-    "life": "Life"
+    "life": "Life",
+    "resetWithSite": "Reset because the site has changed: {{fields}}"
   },
   "files": {
     "choose": "Photo or document",
@@ -1786,7 +1834,8 @@
     "publishQuestion": "A published version cannot be changed or deleted any more.",
     "delete": "Delete",
     "deleteTitle": "Delete the draft of {{name}}?",
-    "deleteQuestion": "The draft is gone for good. Published versions stay."
+    "deleteQuestion": "The draft is gone for good. Published versions stay.",
+    "copyMonday": "Copy Monday to the days until Friday"
   },
   "policies": {
     "title": "Service targets",
@@ -1808,7 +1857,8 @@
     "none": "There are no targets yet.",
     "noneHelp": "Work has no computed due date until targets are published.",
     "calendarFirst": "Publish working hours first.",
-    "publishQuestion": "New work follows these targets from now on. Work that is already running keeps its own. A published version cannot be changed or deleted any more."
+    "publishQuestion": "New work follows these targets from now on. Work that is already running keeps its own. A published version cannot be changed or deleted any more.",
+    "durationHelp": "Hours and minutes, such as 4:30."
   },
   "escalations": {
     "title": "Escalations",
@@ -1857,7 +1907,8 @@
     "mode": "Failure mode",
     "search": "Search by name",
     "none": "No failure mode matches these filters.",
-    "question": "Nobody can choose this failure mode any more. Recorded downtimes keep it."
+    "question": "Nobody can choose this failure mode any more. Recorded downtimes keep it.",
+    "noneYet": "There is no failure mode yet. Add one to the list of failure modes first."
   },
   "priority": {
     "None": "None",
@@ -1947,7 +1998,8 @@
     "onlyServices": "Everything that you can ask for here has its own service. Go back and choose one.",
     "maybeSent": "Your first request may have arrived, although no answer came back. Look at your requests first. If it is there, sending again makes a second one.",
     "sendChanged": "Send the changed request",
-    "alreadySent": "This request was already sent. You find it in your requests."
+    "alreadySent": "This request was already sent. You find it in your requests.",
+    "step": "Step {{step}} of {{steps}}"
   },
   "approvals": {
     "title": "Approvals",
@@ -2004,7 +2056,12 @@
     "stepReads": "The people who handle requests read this.",
     "ruleTarget": "If you choose nobody here, the work goes to the target of the rule.",
     "rule": "Rule",
-    "ruleOf": "{{name}} (version {{number}})"
+    "ruleOf": "{{name}} (version {{number}})",
+    "lapsed": "“{{name}}” does not wait here any more. Somebody has decided or changed it meanwhile.",
+    "show": "Show",
+    "showOn": "Show {{name}}",
+    "waitsSince_one": "Waiting for {{count}} day",
+    "waitsSince_other": "Waiting for {{count}} days"
   },
   "workStatus": {
     "PendingApproval": "Waiting for a decision",
@@ -2054,6 +2111,7 @@
     "create": "Create the work order",
     "fixed": "This work order has ended or belongs to somebody else, so it cannot be changed here.",
     "cancel": "Cancel the work order",
+    "keep": "Do not cancel",
     "cancelHelp": "The work order ends for good. The reason stays on its page.",
     "enteredBy": "Entered by",
     "enteredAt": "Entered",
@@ -2154,17 +2212,27 @@
     "anyCategory": "Any category",
     "anyDepartment": "Any department",
     "anyAsset": "Any asset",
+    "figures": "The work in figures",
     "moreFilters": "More filters",
+    "moreFiltersSet": "More filters ({{number}})",
     "permitStopped": "Work stopped because its permit is not valid any more",
     "permitsRequired": "Work permit required",
     "permitsKept": "Work permit still required after the change",
     "permitsLifted": "Work permit no longer required",
-    "postpone": "Postpone the work"
+    "postpone": "Postpone the work",
+    "replacesTarget_one": "Choose a person, a team or a department. The choice replaces the person, team and department of {{count}} record.",
+    "replacesTarget_other": "Choose a person, a team or a department. The choice replaces the person, team and department of {{count}} records.",
+    "unassign": "Remove the assignment",
+    "unassignQuestion_one": "Person, team and department are removed from {{count}} record. The work is open again, and a running time stops.",
+    "unassignQuestion_other": "Person, team and department are removed from {{count}} records. The work is open again, and running times stop.",
+    "reloadQuestion": "The current version replaces what you have entered on this page.",
+    "teamOrDepartment": "Work waits with a team or with a department. Choosing one clears the other."
   },
   "fieldWork": {
     "title": "My jobs",
     "none": "No unfinished work is assigned to you.",
     "all": "All my jobs",
+    "other": "Other work",
     "due": "Due {{date}}",
     "overdue": "Overdue since {{date}}",
     "open": "Do this work",
@@ -2360,7 +2428,10 @@
       "WorkPermitSubmitted": "A work permit waits for your decision",
       "WorkPermitDecided": "Your work permit was decided",
       "WorkPermitEnded": "A work permit counts no more, so the work has to rest"
-    }
+    },
+    "allRead": "All notifications are marked as read.",
+    "noneUnread": "You have no unread notifications.",
+    "linkAt": "{{what}}, {{time}}"
   },
   "preferences": {
     "title": "Notification settings",
@@ -2690,6 +2761,9 @@
     "zoneFirst": "Choose the zone first.",
     "zone": "Zone",
     "zoneHelp": "A round stays in this zone.",
+    "outsideZone": "Outside the zone. Choose another place or remove this one.",
+    "outsideCount_one": "{{count}} place is outside this zone. Change it before you save.",
+    "outsideCount_other": "{{count}} places are outside this zone. Change them before you save.",
     "shift": "Shift",
     "shiftHelp": "For example the morning shift. The report counts by it.",
     "supplies": "Products and equipment",
@@ -2834,7 +2908,10 @@
       "week": "Week",
       "month": "Month",
       "list": "List"
-    }
+    },
+    "publishQuestion": "From now on this plan makes work orders at its dates.",
+    "publishChangeQuestion": "The change takes the place of the present version. The next work orders follow it.",
+    "resumeQuestion": "This plan makes work orders at its dates again."
   },
   "meters": {
     "new": "New meter",
@@ -3201,6 +3278,8 @@
     "dayBefore": "Day before a failure against normal days"
   },
   "workforce": {
+    "absenceAdded": "The absence is recorded.",
+    "qualificationAdded": "The qualification is recorded.",
     "title": "Workforce",
     "sections": "Sections of the workforce",
     "people": "People",
@@ -3387,6 +3466,7 @@
     }
   },
   "schedule": {
+    "choiceOfPage": "The choice counts for this page of the list.",
     "title": "Work schedule",
     "noSite": "You plan the work of no site.",
     "pool": "Open work",
@@ -3401,7 +3481,6 @@
     "needs": "Needs",
     "due": "Due {{time}}",
     "noEstimate": "No estimate",
-    "minutes": "{{minutes}} min",
     "nobody": "Nobody",
     "nobodyFits_one": "{{count}} piece of work stays without a person.",
     "nobodyFits_other": "{{count}} pieces of work stay without a person.",
@@ -3415,9 +3494,9 @@
     "noProposal": "Nobody fits this work.",
     "searching": "Looking for people",
     "assign": "Assign ({{count}})",
-    "startLength": "{{time}}, {{minutes}} min",
+    "startLength": "{{time}}, {{length}}",
     "skillsFit": "Has the skills: {{skills}}",
-    "nextTwoWeeks": "{{minutes}} min booked in the next 14 days",
+    "nextTwoWeeks": "{{time}} booked in the next 14 days",
     "by": "Columns",
     "groups": {
       "person": "By person",
@@ -3442,14 +3521,14 @@
     "away": "Away from {{from}} to {{to}}",
     "goesOn": "{{work}} goes on",
     "otherWork": "Other work",
-    "automatic": "Assigned automatically",
+    "automatic": "Automatic",
     "noShift": "No shift",
-    "load": "{{booked}} of {{minutes}} min booked",
-    "left": "{{minutes}} min free",
-    "over": "{{minutes}} min too much",
+    "load": "{{booked}} of {{whole}} booked",
+    "left": "{{time}} free",
+    "over": "{{time}} too much",
     "shiftOn": "{{shift}}, {{day}}",
-    "before": "Before: {{booked}} of {{minutes}} min",
-    "after": "After: {{booked}} of {{minutes}} min",
+    "before": "Before: {{booked}} of {{whole}}",
+    "after": "After: {{booked}} of {{whole}}",
     "loadChange": "Load before and after",
     "source": "Present shift",
     "target": "New shift",
@@ -3744,7 +3823,8 @@
     "lostSince": "Noticed as lost",
     "backSince": "Back since",
     "stillLost": "Still lost",
-    "endedUnused": "The channel went out of use on {{time}}"
+    "endedUnused": "The channel went out of use on {{time}}",
+    "target": "Meter or measurement"
   },
   "series": {
     "title": "Course of the values",
@@ -3840,7 +3920,7 @@
     "noSector": "No sector",
     "subSector": "Sub sector",
     "anyWorkType": "All work types",
-    "anyState": "All states",
+    "anyState": "Any state",
     "noCategory": "No category",
     "codeHelp": "A short name that only this procedure has.",
     "state": {
@@ -4116,7 +4196,8 @@
       "title": "You have changes that were not saved",
       "text": "They were kept in this browser tab when you were last in the editor.",
       "restore": "Restore the changes",
-      "discard": "Discard the changes"
+      "discard": "Discard the changes",
+      "question": "The changes of your earlier visit are lost. The saved draft stays."
     },
     "removal": {
       "title": "Remove “{{name}}”?",
@@ -4469,7 +4550,10 @@
     "previewHelp": "This is the saved draft as the chosen person would see it. Nothing is sent or stored.",
     "isOffered": "With this choice the portal offers the service.",
     "isNotOffered": "With this choice the portal does not offer the service.",
-    "check": "Check the answers"
+    "check": "Check the answers",
+    "limits": "From {{least}} to {{most}}.",
+    "noFacilities": "There is no place to try it at",
+    "noFacilitiesHelp": "Create a site first. Then you can see here what a person gets there."
   },
   "trial": {
     "title": "Free trial",
@@ -4726,7 +4810,7 @@
     "show": "Show",
     "everything": "All inspections",
     "mine": "My inspections",
-    "anyStatus": "Any status",
+    "anyStatus": "Any state",
     "states": {
       "Open": "Open",
       "Late": "Late",
@@ -4784,6 +4868,9 @@
       "failed": "Not saved. The connection failed.",
       "again": "Save again",
       "giveUp": "Discard my answer",
+      "giveUpQuestion": "“{{answer}}” is not saved and will be lost.",
+      "giveUpAll_one": "{{count}} answer that is not saved will be lost.",
+      "giveUpAll_other": "{{count}} answers that are not saved will be lost.",
       "notSaved_one": "{{count}} answer is not saved",
       "notSaved_other": "{{count}} answers are not saved",
       "stay": "Keep this page open until everything is saved.",
@@ -4808,6 +4895,8 @@
       "saveNote": "Save the note",
       "draw": "Draw on the photo",
       "saveMarks": "Save the photo with the marks",
+      "discardMarks": "Discard the marks",
+      "discardMarksQuestion": "The marks that you have drawn are lost. The photo itself stays.",
       "withMarks": "With marks. The original is kept.",
       "added": "Added by {{name}}, {{time}}",
       "removeQuestion": "The file no longer counts for this inspection. A signature under the answers ends.",
@@ -4819,6 +4908,7 @@
       "roleHelp": "For example technician or shift leader",
       "sign": "Sign",
       "saveFirst": "You can sign when all answers are saved.",
+      "completeFirst": "To sign, the signature or your role is still missing.",
       "answersChanged": "An answer has changed in the meantime. Check the answers and sign again.",
       "current": "Valid for the present answers",
       "outdated": "No longer valid, because an answer changed",
@@ -4836,7 +4926,9 @@
       "first": "Complete these questions first.",
       "saveFirst": "You can hand it in when everything is saved.",
       "send": "Hand in the inspection",
-      "question": "After this the answers cannot change any more."
+      "question": "After this the answers cannot change any more.",
+      "left_one": "{{count}} question open",
+      "left_other": "{{count}} questions open"
     },
     "ofWork": "Inspection",
     "missing": "The work was handed in without a completed inspection.",
@@ -4915,6 +5007,8 @@
     "name": "Name",
     "siteHelp": "The places, the team and the people belong to the site.",
     "siteStays": "The program keeps its site.",
+    "changeSite": "Change the site",
+    "changeSiteQuestion": "What you have chosen for the current site, such as the team and the places, is removed from the form.",
     "isActive": "The program makes rounds",
     "isActiveHelp": "Without this no new round comes. The rounds that are there stay.",
     "dates": "Dates",
@@ -5041,7 +5135,6 @@
     "find": "Search by name",
     "nothingFound": "Nothing has this name.",
     "groupsHelp": "Whoever belongs to one of these teams or departments may do it.",
-    "unknownPerson": "A person who is not active any more",
     "unknownGroup": "Unknown",
     "targetHelp": "The center is set on the page of the site or of the asset. Without a center nobody can confirm the place.",
     "radiusHelp": "A device often knows its place only to 20 m or worse. Close to the border the result is uncertain.",
@@ -5087,6 +5180,7 @@
     "isChanged": "The draft has changes. Version {{number}} still counts for new work.",
     "published": "The rules are published. They count for work that is created from now on.",
     "publish": "Publish the rules",
+    "publishQuestion": "The rules count for work that is created from now on. Existing work keeps its rules. A published version cannot be changed.",
     "removeTitle": "Remove {{name}}?",
     "removeQuestion": "The draft does not ask for it any more. Published versions stay as they are.",
     "center": "Center for field rules",
@@ -5132,6 +5226,8 @@
     "takePicture": "Take the picture",
     "cameraPicture": "What the camera shows",
     "sendPictureAgain": "Send the picture again",
+    "newPicture": "Take a new picture",
+    "newPictureQuestion": "The picture was not sent yet and will be lost.",
     "device": {
       "camera": {
         "denied": "The browser may not use the camera. Allow it in the settings of the browser and try again. Nothing is recorded.",
@@ -5150,9 +5246,12 @@
     "stopRecording": "Stop and send the recording",
     "recording": "The microphone is recording. It stops after {{minutes}} minutes.",
     "sendSoundAgain": "Send the recording again",
+    "newRecording": "Record again",
+    "newRecordingQuestion": "The recording was not sent yet and will be lost.",
     "soundFile": "Add a sound file",
     "soundFileHelp": "MP3, M4A, OGG or WAV",
     "takeSignature": "Get the signature",
+    "signFirst": "Draw the signature or type the name first.",
     "signedText": "I reported this problem and have seen the finished work: {{number}}, {{title}}",
     "enterMeasurement": "Enter the measurement",
     "unitShown": "Unit on the instrument",
@@ -5458,7 +5557,7 @@
     "controlTitleHelp": "For example: yearly inspection of the lift",
     "typeLabel": "Kind of control",
     "anyType": "Every kind",
-    "anyState": "Every state",
+    "anyState": "Any state",
     "mine": "Only my controls",
     "ending": "Only those that end soon or have ended",
     "outsideOnly": "Only outside the tolerance",
@@ -5796,7 +5895,6 @@
     "leadTime": "Delivery time",
     "unitCost": "Unit cost",
     "currency": "Currency",
-    "currencyHelp": "Three letters, such as EUR.",
     "levels": "Stock levels",
     "levelsHelp": "They hold for each store.",
     "minimumStock": "Minimum",
@@ -6038,7 +6136,12 @@
     "record": "Record sound",
     "listen": "Listen to {{name}}",
     "stopListening": "Stop playing {{name}}",
-    "cannotPlay": "The sound did not start. Try again, or use another browser."
+    "cannotPlay": "The sound did not start. Try again, or use another browser.",
+    "clearSearch": "Clear the search",
+    "fileLoading": "A file is still being added. You can send the message after that.",
+    "recordingWaits": "Your recording is not part of the message yet. Add it or throw it away before you send.",
+    "throwAwayQuestion": "The message and its files are lost. Remove it?",
+    "throwAwayUnconfirmed": "The message may have arrived all the same. Remove it from this page?"
   },
   "workColumn": {
     "New": "New",
@@ -6505,6 +6608,9 @@
     "wholePacks": "Order whole packs of {{size}}.",
     "offerChoice": "{{code}} · {{price}} for {{size}} · until {{day}}",
     "ownPrice": "A price that I enter",
+    "otherCurrency": "Another currency",
+    "otherCurrencyQuestion": "The order is in {{before}}, and this offer is in {{after}}. With this offer the whole order changes to {{after}}, also the prices of its other lines.",
+    "takeCurrency": "Change the currency",
     "keptPrice": "The price of this order",
     "forRequest": "For the request",
     "forRequestHelp": "An order can take a request over, so that nobody buys it a second time.",
@@ -6604,7 +6710,8 @@
     "returnHelp": "The goods leave the store. An open order expects them again.",
     "reverse": "Reverse delivery",
     "reverseHelp": "Use this when the delivery was booked by mistake. The whole delivery leaves the stock again.",
-    "nothingToAsk": "There is nothing to ask for: this part is no longer missing for the work, or somebody already asked for it."
+    "nothingToAsk": "There is nothing to ask for: this part is no longer missing for the work, or somebody already asked for it.",
+    "sections": "Purchasing pages"
   },
   "costs": {
     "title": "Costs",
@@ -6634,8 +6741,8 @@
     "partTotal": "Sum without all labour",
     "leftOut": "Left out",
     "partOnly": "Only a part of it",
-    "uncounted_one": "{{count}} minute of work has no hourly rate yet, so it is not in the sums.",
-    "uncounted_other": "{{count}} minutes of work have no hourly rate yet, so they are not in the sums.",
+    "uncounted_one": "{{minutes}} minute of work has no hourly rate yet, so it is not in the sums.",
+    "uncounted_other": "{{minutes}} minutes of work have no hourly rate yet, so they are not in the sums.",
     "unpriced_one": "{{count}} movement of parts has no price, so it is not in the sums.",
     "unpriced_other": "{{count}} movements of parts have no price, so they are not in the sums.",
     "minutes": "{{minutes}} min",
@@ -6663,7 +6770,8 @@
     "serviceAmount": "Amount: {{amount}}",
     "anyCurrency": "All currencies",
     "order": "Order that it belongs to",
-    "orderHelp": "What arrives on an order becomes a cost by itself. If you name an order here, the entry is refused, so that nothing counts twice."
+    "orderHelp": "What arrives on an order becomes a cost by itself. If you name an order here, the entry is refused, so that nothing counts twice.",
+    "sections": "Cost pages"
   },
   "rates": {
     "title": "Hourly rates",
@@ -6774,7 +6882,7 @@
     "title": "Moves between sites",
     "help": "An asset moves only after one person of each site has accepted. They have to be two different people.",
     "none": "No moves match.",
-    "anyStatus": "Every state",
+    "anyStatus": "Any state",
     "statuses": {
       "Requested": "Asked for",
       "Completed": "Moved",
@@ -6806,7 +6914,7 @@
     "newSerial": "Right serial number",
     "refuse": "Refuse the move",
     "cancel": "Cancel the move",
-    "acceptOne": "Accept {{name}} for {{site}}",
+    "acceptOne": "Accept for {{site}}: {{name}}",
     "refuseOne": "Refuse the move of {{name}}",
     "cancelOne": "Cancel the move of {{name}}"
   },
@@ -6862,7 +6970,8 @@
         "description": "What has to be done",
         "descriptionHelp": "The number and the title of the first work come before it. Place, asset and category stay the same.",
         "priority": "Priority of the new work",
-        "days": "Days until it is due"
+        "days": "Days until it is due",
+        "daysUnit": "days"
       },
       "draft": "Draft",
       "try": "Try the draft",
@@ -6902,7 +7011,8 @@
         "work_order_wrong_target": "The team, person, place or kind of work does not fit any more.",
         "work_type_grant_not_allowed": "The person who published the rule may not see this kind of work.",
         "unknown": "The server did not allow it."
-      }
+      },
+      "unreadName": "The name could not be read"
     },
     "roles": {
       "help": "An own role is a part of the permissions under a name of your own. The roles of the app stay as they are. Give own roles on the Roles page.",
@@ -6974,7 +7084,8 @@
       "change": "Change names",
       "changeFor": "Change names of {{name}}",
       "editTitle": "Names of the state {{name}}",
-      "editHelp": "An empty language shows the name of the app."
+      "editHelp": "An empty language shows the name of the app.",
+      "appName": "Name of the app"
     }
   },
   "translations": {
@@ -7083,7 +7194,8 @@
       "description": "Description",
       "instructions": "Instructions",
       "note": "Note"
-    }
+    },
+    "reloadQuestion": "The current version replaces what you have changed here and not saved."
   },
   "assistance": {
     "title": "Machine help",
@@ -7320,6 +7432,7 @@
     "filter": "Filter",
     "noFilter": "None. It covers everything that you may see.",
     "hiddenChoice": "Chosen, but you cannot see its name",
+    "unreadChoice": "Chosen, but its name could not be read",
     "readAt": "Data from",
     "facts": "Facts",
     "factsHelp": "The server read these in the data. No machine has added anything.",
@@ -7358,6 +7471,7 @@
     "possibleHelp": "A machine made these from the facts above. They can be wrong. Only a person on site can say what the cause is.",
     "unchecked": "Made by a machine, not checked",
     "again": "Start a new explanation",
+    "ready": "The explanation is ready.",
     "editText": "Edit the text",
     "editTextHelp": "Your words go into the note. What the machine wrote stays on this page.",
     "noteText": "Text of the note",
@@ -7514,6 +7628,7 @@
     "from": "Handed over by",
     "to": "Taken over by",
     "toHelp": "People who handle incidents at this site. The person has to accept.",
+    "nobody": "Nobody else handles incidents at this site. The shift cannot be handed over.",
     "note": "Note",
     "noteHelp": "The open incidents go over by themselves. Do not repeat them here.",
     "incidents": "Incidents that go over",
@@ -7549,8 +7664,9 @@
     "arrivedAt": "Arrived",
     "leftAt": "Left at",
     "clearAt": "Deleted at",
-    "leaves": "Sign out",
-    "leavesNow": "Sign out: {{name}}",
+    "leaves": "Record departure",
+    "leavesNow": "Record departure: {{name}}",
+    "leavesQuestion": "The present time is recorded as the end of the visit. This cannot be undone.",
     "removeQuestion": "The record of the visit is deleted now. This cannot be undone."
   },
   "patrolReport": {
@@ -7585,7 +7701,7 @@
     "period": "Valid",
     "type": "Type of permit",
     "anyType": "Any type",
-    "anyState": "Any status",
+    "anyState": "Any state",
     "none": "No work permits here.",
     "request": "Ask for a permit",
     "edit": "Change the permit",
@@ -7593,11 +7709,13 @@
     "validUntil": "Valid until",
     "crew": "Crew",
     "crewHelp": "Only these people may do the work under this permit.",
+    "crewGone": "The people were taken out because the type of permit changed. Choose them again.",
     "noCrew": "Nobody can do this work.",
     "unqualified": "A document that this permit needs is missing or has expired.",
     "extraMeasures": "More measures",
     "extraMeasuresHelp": "What this place needs besides the measures of the type.",
     "note": "Note",
+    "signFirst": "Draw the signature or type the name first.",
     "offline": "No connection. A permit is decided on the server, so nothing is offered now and nothing is kept to be sent later.",
     "otherPerson": "Somebody else has to take the next step. Whoever has a part in the work cannot decide about its permit.",
     "approvalText": "I have checked the risks and the measures, and I approve the permit “{{type}}” for {{number}}.",
@@ -7654,6 +7772,7 @@
       "HandBack": "Hand the place back",
       "Close": "Close the permit"
     },
+    "withdrawQuestion": "The permit is withdrawn and cannot be taken up again. If the work is still needed, a new permit has to be asked for.",
     "steps": {
       "Edit": "Changed",
       "Submit": "Submitted",
@@ -7799,7 +7918,7 @@
     "periods": "Periods",
     "periodsHelp": "The newest period comes first. A missing record never counts as within the limit.",
     "noPeriods": "No period matches.",
-    "anyState": "Every status",
+    "anyState": "Any state",
     "due": "Due {{time}}",
     "late": "Late",
     "judgedBy": "Judged by limit {{number}}",
@@ -7824,7 +7943,7 @@
     "name": "Name of the obligation",
     "sourceHelp": "For example a permit, a contract or a rule of the organization.",
     "owner": "Who is responsible",
-    "ownerHelp": "Choose a person or a team, not both.",
+    "ownerHelp": "Choose a person or a team, not both. One of the two is needed.",
     "formHelp": "The form that is filled in for each period, and the number in it that is compared with the limit.",
     "noFields": "This form has no number with a unit. Choose another form.",
     "periodHelp": "One record belongs to each period. The days are those of the site.",
@@ -7832,6 +7951,7 @@
     "newLimitHelp": "Enter a lowest value, a highest value or both. The limit counts only after another person has approved it.",
     "basisHelp": "Name the paper or the decision that the limit comes from.",
     "approveLimit": "Approve the limit",
+    "approveLimitQuestion": "{{values}}. New results are judged by this limit from now on. The approval cannot be taken back.",
     "refuseLimit": "Refuse the limit",
     "otherPerson": "Another person has to approve this limit.",
     "newDocument": "Add a document",
@@ -8023,9 +8143,8 @@
     "works": "Work orders",
     "workNeeds": "needs {{amount}}",
     "onOrder": "On order",
-    "expected": "Expected delivery",
+    "expected": "Expected on {{day}}",
     "noDay": "No day is known",
-    "overdue": "Overdue",
     "late": "{{amount}} late. Do not count on it."
   },
   "reportCatalogue": {
@@ -8145,7 +8264,7 @@
     "caughtUp": "Your entries are still here. If you save now, they replace the newer version.",
     "shareWith": "Share with everyone who has this right",
     "shareHelp": "Readers see the figures of their own rights. Only you can change the dashboard.",
-    "editHelp": "Drag a card to another place, or use the buttons on it. The cards already show their figures, and nothing is saved before you save it.",
+    "editHelp": "Drag a card to another place, or use its menu. The cards already show their figures, and nothing is saved before you save it.",
     "full": "A dashboard holds 24 cards. Remove one before you add another.",
     "addCard": "Add a card",
     "changeCard": "Change card",
@@ -8275,7 +8394,11 @@
     },
     "refusedHelp": "The recipient could not open this report any more. Try again after the person has the right.",
     "noAddress": "The recipient has no email address. Try again after there is one.",
-    "lastError": "The mail could not be sent. Last error: {{error}}",
+    "mailUnknown": "The mail could not be sent. An administrator should check the mail settings.",
+    "mailUnreachable": "The mail server could not be reached. Try again later.",
+    "mailRefused": "The mail server refused the mail. The address of the recipient may be wrong.",
+    "mailSignIn": "The mail server refused the sign-in. An administrator should check the mail settings.",
+    "sentAgain": "The delivery is tried again. The list shows what becomes of it.",
     "attempts": "Attempts: {{number}}",
     "nextTry": "Next try: {{time}}",
     "sentAt": "Sent: {{time}}",
@@ -8814,9 +8937,6 @@
       "key": "Key",
       "once": "It does not come back",
       "onceHelp": "Store it in the outside system now. After you close this window, neither this page nor the server can show it again.",
-      "copy": "Copy",
-      "copied": "Copied.",
-      "notCopied": "The browser did not allow the copy. Select the text in the field and copy it by hand.",
       "done": "I have stored it",
       "webhookTitle": "Secret of the messages",
       "webhook": "Secret"
@@ -9364,5 +9484,19 @@
     "toProposals": "Interval proposals of this asset",
     "exists": "A pilot run with this sensor, these days and the same data is there already.",
     "see": "See the pilot runs"
+  },
+  "rowActions": {
+    "takeBack": "Take back",
+    "reverse": "Take back",
+    "sendAgain": "Send",
+    "cancel": "Cancel",
+    "correct": "Correct",
+    "change": "Change",
+    "assignAgain": "Assign",
+    "look": "Look",
+    "accept": "Accept",
+    "refuse": "Refuse",
+    "withdraw": "Withdraw",
+    "delete": "Delete"
   }
 }

@@ -12,6 +12,7 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { problemText } from '../../shell/problemText';
 import { useDates } from '../../shell/useDates';
+import { useMeasures } from '../fieldService/useMeasures';
 import type { BulkOutcome } from '../workOrders/BulkOutcome';
 import { LoadChange } from './LoadChange';
 import { useDispatchPlan, type DispatchPlan } from './schedule';
@@ -26,6 +27,7 @@ function Reasons({ proposal: { refusal, person, startsAt, minutes, bookedMinutes
   proposal: Proposal; timeZone: string;
 }) {
   const { t } = useTranslation();
+  const { workTime } = useMeasures();
   const { dateTimeIn } = useDates();
   if (refusal) {
     return <Text weight="semibold">{problemText(t, refusal)}</Text>;
@@ -34,9 +36,9 @@ function Reasons({ proposal: { refusal, person, startsAt, minutes, bookedMinutes
   return (
     <VStack gap={0}>
       <Text weight="semibold">{person?.name}</Text>
-      {startsAt && <Text>{t('schedule.startLength', { time: dateTimeIn(timeZone, startsAt), minutes })}</Text>}
+      {startsAt && minutes !== null && <Text>{t('schedule.startLength', { time: dateTimeIn(timeZone, startsAt), length: workTime(minutes) })}</Text>}
       {skills.length > 0 && <Text>{t('schedule.skillsFit', { skills: skills.join(', ') })}</Text>}
-      <Text>{t('schedule.nextTwoWeeks', { minutes: bookedMinutes })}</Text>
+      <Text>{t('schedule.nextTwoWeeks', { time: workTime(bookedMinutes) })}</Text>
       {before && <LoadChange before={before} after={after} />}
     </VStack>
   );

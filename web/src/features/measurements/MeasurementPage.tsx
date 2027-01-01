@@ -12,6 +12,7 @@ import { useParams } from 'react-router';
 import { isAllowedIn } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -64,7 +65,7 @@ function Details({ details, canManage }: { details: MeasurementDetails; canManag
         />
       )}
       {isActive && <HStack><Button label={t('meters.record')} variant="primary" onClick={() => setIsOpen(true)} /></HStack>}
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         {!isActive && <MetadataListItem label={t('locations.state')}><Badge label={t('locations.inactive')} /></MetadataListItem>}
         {alarm && (
           <MetadataListItem label={t('measurements.alarm')}>

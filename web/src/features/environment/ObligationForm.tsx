@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isConflict } from '../../api/queries';
 import { isAllowedIn } from '../../api/session';
+import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
@@ -17,6 +18,7 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { DayInput } from '../assets/DayInput';
 import { RecordPicker } from '../assets/RecordPicker';
 import { oneOf, type Entry } from '../assets/assets';
+import { SiteSelector } from '../inspections/SiteSelector';
 import type { LocationItem } from '../locations/locations';
 import { numberInput, useWrongEntries } from '../maintenance/schedule';
 import { ProcedurePicker } from '../procedures/ProcedurePicker';
@@ -33,7 +35,7 @@ interface Props {
   /** The obligation that is being changed. It keeps its site, its form and its periods. */
   edited?: ObligationItem;
   onSave: (values: NewObligation) => Promise<unknown>;
-  onReload?: () => void;
+  onReload?: () => Promise<unknown>;
 }
 
 /** What has to be recorded, who is responsible, and how often. */
@@ -94,7 +96,7 @@ export function ObligationForm({ tree, edited, onSave, onReload }: Props) {
       <UnsavedChanges isUnsaved={form.isUnsaved} />
       <ProblemBanner
         error={form.error}
-        endContent={onReload && isConflict(form.error) ? <Button label={t('common.reload')} onClick={onReload} /> : undefined}
+        endContent={onReload && isConflict(form.error) ? <ConfirmButton label={t('common.reload')} question={t('unsaved.text')} onConfirm={onReload} /> : undefined}
       />
       <Unconfirmed error={form.error} />
       <form {...form.formProps}>
@@ -103,14 +105,7 @@ export function ObligationForm({ tree, edited, onSave, onReload }: Props) {
             {edited && <Text>{edited.facilityName}</Text>}
             {!edited && (
               <>
-                <Selector
-                  {...field('facilityId')}
-                  label={t('members.site')}
-                  placeholder={t('common.choose')}
-                  options={sites.map(({ id, name }) => ({ value: id, label: name }))}
-                  onChange={changeSite}
-                  hasSearch
-                />
+                <SiteSelector input={field('facilityId')} sites={sites} hasEntries={person !== null || team !== null} onChange={changeSite} />
                 <Selector
                   {...field('medium')}
                   label={t('environment.medium')}

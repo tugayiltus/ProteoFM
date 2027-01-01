@@ -21,7 +21,7 @@ export const PERMIT_STATES = [
   'Draft', 'Submitted', 'Reviewed', 'Approved', 'Active', 'Suspended', 'Expired', 'HandedBack', 'Closed', 'Refused', 'Withdrawn', 'Renewed',
 ] as const satisfies readonly PermitState[];
 export const PERMIT_COLORS = {
-  Draft: 'neutral', Submitted: 'info', Reviewed: 'info', Approved: 'info', Active: 'success', Suspended: 'error', Expired: 'error',
+  Draft: 'neutral', Submitted: 'warning', Reviewed: 'warning', Approved: 'info', Active: 'success', Suspended: 'error', Expired: 'error',
   HandedBack: 'warning', Closed: 'neutral', Refused: 'error', Withdrawn: 'neutral', Renewed: 'neutral',
 } as const satisfies Record<PermitState, string>;
 

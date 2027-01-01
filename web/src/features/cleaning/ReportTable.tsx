@@ -1,6 +1,7 @@
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { FigureTable } from '../../shell/FigureTable';
 import { useAmounts } from '../reports/useAmounts';
 import type { ReportRow } from './report';
 
@@ -19,7 +20,7 @@ export function ReportTable({ rows }: { rows: readonly ReportRow[] }) {
     key, header, width: proportional(1, { minWidth: NAME_WIDTH }), renderCell: (row: Row) => <Text>{row[key]}</Text>,
   });
   return (
-    <Table<Row & Record<string, unknown>>
+    <FigureTable<Row & Record<string, unknown>>
       aria-label={t('cleaningReport.title')}
       idKey="id"
       data={rows.map((row) => ({ ...row, id: `${row.zoneId}/${row.shift}` }))}

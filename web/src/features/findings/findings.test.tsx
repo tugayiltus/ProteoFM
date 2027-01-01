@@ -8,7 +8,7 @@ import { CORRECTED, DOCUMENTS, FINDING_HISTORY, FINDING_LIST, FINDINGS, LEAKING,
 import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, administrator, NORTH } from '../../../test/people';
-import { chooseEntry, listOf, rowOf } from '../../../test/queries';
+import { chooseEntry, groupOf, listOf, rowOf } from '../../../test/queries';
 import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { CAN, JOB, PUMP_CHECK } from '../../../test/workOrders';
 import type { FindingDetails } from './findings';
@@ -101,6 +101,19 @@ test('a finding from an inspection shows no measurement', async () => {
   expect(screen.queryByText('Measurement outside of the limit')).not.toBeInTheDocument();
 });
 
+test('what can be done with a finding stands together at the top', async () => {
+  const { unmount } = await openApp(`/findings/${CORRECTED.id}`, serverOf(CORRECTED));
+  await screen.findByRole('heading', { level: 1, name: CORRECTED.item.title });
+  expect((await groupOf('Next step')).getAllByRole('button').map(({ textContent }) => textContent)).toEqual(['Verify the correction']);
+  unmount();
+
+  // Whoever corrected it waits for a second person, and has nothing to press.
+  await openApp(`/findings/${CORRECTED.id}`, serverOf({ ...CORRECTED, canVerify: false }));
+  const waiting = await groupOf('Next step');
+  expect(waiting.getByText('Another person has to verify this correction.')).toBeInTheDocument();
+  expect(waiting.queryByRole('button')).toBeNull();
+});
+
 test('each queue is asked for by itself, for a site and a program', async () => {
   const api = server();
   const { user, address } = await openApp(`/findings?site=${SITE.id}&program=${PROGRAM.id}`, api);
@@ -129,6 +142,12 @@ test('each queue is asked for by itself, for a site and a program', async () => 
 
   await choose(user, /^Queue/, 'Evidence missing');
   expect(await screen.findByText('No form waits here.')).toBeInTheDocument();
+});
+
+test('a program belongs to one site, so taking the site away takes the program away too', async () => {
+  const { user, address } = await openApp(`/findings?queue=Overdue&site=${SITE.id}&program=${PROGRAM.id}`, server());
+  await user.click(await screen.findByRole('button', { name: 'Clear Site' }));
+  await waitFor(() => expect(address()).toBe('/findings?queue=Overdue'));
 });
 
 test('a finding gets a responsible person, and a due time that nobody touched keeps its seconds', async () => {
@@ -294,14 +313,18 @@ test('the history names every step and the new responsible person', async () => 
 });
 
 test('the rule for automatic work is changed', async () => {
+  let rule = { automaticWork: 'Never', version: 2 };
   const api = server({
-    'GET /me': administrator(), [`GET ${RULE}`]: () => ({ automaticWork: 'Never', version: 2 }),
-    [`PUT ${RULE}`]: () => ({ automaticWork: 'CriticalOnly', version: 3 }),
+    'GET /me': administrator(), [`GET ${RULE}`]: () => rule,
+    [`PUT ${RULE}`]: () => (rule = { automaticWork: 'CriticalOnly', version: 3 }),
   });
   const { user } = await openApp('/admin/finding-rule', api);
   await user.click(await screen.findByRole('radio', { name: 'Only for critical findings' }));
   await user.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(api.sent(`PUT ${RULE}`)).toEqual([{ version: 2, automaticWork: 'CriticalOnly' }]));
+  expect(await screen.findByText('Your changes are saved.')).toBeInTheDocument();
+  await user.click(screen.getByRole('radio', { name: 'Never' }));
+  expect(screen.queryByText('Your changes are saved.')).not.toBeInTheDocument();
 });
 
 test('the work of a finding shows the own name of its state', async () => {

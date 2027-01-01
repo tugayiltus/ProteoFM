@@ -4,11 +4,12 @@ import { Heading } from '@astryxdesign/core/Heading';
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { OwnTrack } from './OwnTrack';
@@ -16,7 +17,7 @@ import { useOwnSessions, type SharingSessionRow } from './sharing';
 
 const SHIFT_WIDTH = 160;
 const TIME_WIDTH = 170;
-const TRACK_WIDTH = 170;
+const TRACK_WIDTH = 235;
 
 type Row = SharingSessionRow & Record<string, unknown>;
 
@@ -37,7 +38,7 @@ export function OwnSessions() {
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.total === 0 && <EmptyState headingLevel={3} title={t('sharing.noSessions')} />}
       {data && data.items.length > 0 && (
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('sharing.sessions')}
           data={data.items}
           idKey="id"

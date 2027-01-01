@@ -1,8 +1,10 @@
 import { CheckboxList, CheckboxListItem } from '@astryxdesign/core/CheckboxList';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
+import { FieldStatus } from '@astryxdesign/core/FieldStatus';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -71,6 +73,7 @@ export function PermitDialog({ work, edited, typeId, onSaved, onClose }: Props) 
     },
   });
   const type = form.values.permitTypeId;
+  const [isCrewGone, setIsCrewGone] = useState(false);
   const crew = usePermitCrew(work.id, type);
   const chosen = form.field('crewIds');
   // Somebody who lost a skill or the job stays in the list, so that they can be taken out.
@@ -99,6 +102,7 @@ export function PermitDialog({ work, edited, typeId, onSaved, onClose }: Props) 
               options={(types.data ?? []).filter(({ isActive, publishedNumber }) => isActive && publishedNumber !== null)
                 .map((one) => ({ value: one.id, label: permitTypeName(t, one) }))}
               onChange={(value) => {
+                setIsCrewGone((isGone) => isGone || chosen.value !== '');
                 form.set('permitTypeId', value);
                 form.set('crewIds', '');
               }}
@@ -118,12 +122,18 @@ export function PermitDialog({ work, edited, typeId, onSaved, onClose }: Props) 
           />
           {type && !crew.data && !crew.error && <Spinner label={t('common.loading')} />}
           {crew.data && people.length === 0 && <EmptyState title={t('permits.noCrew')} headingLevel={2} />}
+          {isCrewGone && (
+            <FieldStatus type="warning" variant="detached" message={t('permits.crewGone')} />
+          )}
           {people.length > 0 && (
             <CheckboxList
               label={t('permits.crew')}
               description={t('permits.crewHelp')}
               value={chosen.value.split(' ').filter(Boolean)}
-              onChange={(ids) => chosen.onChange(ids.join(' '))}
+              onChange={(ids) => {
+                setIsCrewGone(false);
+                chosen.onChange(ids.join(' '));
+              }}
               isRequired
               {...(chosen.status && { status: chosen.status })}
             >
@@ -132,7 +142,7 @@ export function PermitDialog({ work, edited, typeId, onSaved, onClose }: Props) 
                   key={id}
                   value={id}
                   label={name}
-                  {...((!isQualified || !isActive) && { description: t('permits.unqualified') })}
+                  {...((!isQualified || !isActive) && { description: <Text type="supporting">{t('permits.unqualified')}</Text> })}
                 />
               ))}
             </CheckboxList>

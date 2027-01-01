@@ -15,6 +15,7 @@ import { isConflict } from '../../api/queries';
 import { DateAndTimeInput } from '../../shell/DateAndTimeInput';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { ReloadButton } from '../../shell/ReloadButton';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
@@ -91,7 +92,7 @@ function CorrectForm({ item, tree, onReload }: { item: SuggestionItem; tree: Loc
     <>
       <UnsavedChanges isUnsaved={form.isUnsaved} />
       <ProblemBanner
-        error={form.error} endContent={isConflict(form.error) ? <Button label={t('common.reload')} onClick={onReload} /> : undefined}
+        error={form.error} endContent={isConflict(form.error) ? <ReloadButton isUnsaved={form.isUnsaved} onReload={onReload} /> : undefined}
       />
       <form {...form.formProps}>
         <VStack gap={6}>

@@ -8,6 +8,8 @@ import { FindingTable } from '../findings/FindingTable';
 import { RelatedWork } from '../findings/RelatedWork';
 import type { InspectionResultPage } from './results';
 
+const WRITTEN = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } as const;
+
 type Finding = InspectionResultPage['findings'][number];
 
 /** What was done about one finding. A correction that did not hold stays readable. */
@@ -25,9 +27,9 @@ function Measures({ finding: { item, corrections } }: { finding: Finding }) {
       {corrections.length === 0 && <Text color="secondary">{t('findings.noCorrections')}</Text>}
       {corrections.map(({ rootCause, correction, prevention, correctedAt }) => (
         <VStack key={correctedAt} gap={1}>
-          <Text>{`${t('findings.rootCause')}: ${rootCause}`}</Text>
-          <Text>{`${t('findings.correction')}: ${correction}`}</Text>
-          {prevention && <Text>{`${t('findings.prevention')}: ${prevention}`}</Text>}
+          <Text style={WRITTEN}>{`${t('findings.rootCause')}: ${rootCause}`}</Text>
+          <Text style={WRITTEN}>{`${t('findings.correction')}: ${correction}`}</Text>
+          {prevention && <Text style={WRITTEN}>{`${t('findings.prevention')}: ${prevention}`}</Text>}
           <Text type="supporting" color="secondary">{dateTimeIn(item.timeZone, correctedAt)}</Text>
         </VStack>
       ))}
@@ -49,7 +51,7 @@ export function ResultFindings({ findings }: { findings: Finding[] }) {
   return (
     <>
       <SettingsGroup title={t('findings.title')}>
-        <FindingTable label={t('findings.title')} items={findings.map(({ item }) => item)} />
+        <FindingTable isFolded label={t('findings.title')} items={findings.map(({ item }) => item)} />
       </SettingsGroup>
       <SettingsGroup title={t('inspectionResult.measures')}>
         <List hasDividers aria-label={t('inspectionResult.measures')}>

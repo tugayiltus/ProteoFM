@@ -8,12 +8,12 @@ import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useSignedIn } from '../../shell/useSignedIn';
-import { ConfirmForm } from '../profile/ConfirmForm';
+import { ConfirmForm, type ConfirmFormProps } from '../profile/ConfirmForm';
 import { securityKey } from '../profile/security';
 
 type Proof = components['schemas']['IdentityConfirmationRequest'];
 
-interface Props {
+interface Props extends Pick<ConfirmFormProps, 'action' | 'isDestructive' | 'hasAutoFocus'> {
   /** Whether a password of the account is needed even after a sign-in at a provider. */
   needsPassword?: boolean;
   onConfirm: (proof: Proof) => Promise<unknown>;
@@ -21,7 +21,7 @@ interface Props {
 }
 
 /** Asks for the password. Who signed in at a provider and has none to give is confirmed by that provider. */
-export function ConfirmIdentity({ needsPassword = false, onConfirm, onCancel }: Props) {
+export function ConfirmIdentity({ needsPassword = false, onConfirm, onCancel, ...look }: Props) {
   const { t } = useTranslation();
   const { provider } = useSignedIn();
   const { data: security, error } = useQuery({
@@ -33,11 +33,12 @@ export function ConfirmIdentity({ needsPassword = false, onConfirm, onCancel }: 
   }
 
   if (provider && !(needsPassword && security.hasPassword)) {
-    return <ConfirmWithoutPassword onConfirm={onConfirm} onCancel={onCancel} />;
+    return <ConfirmWithoutPassword onConfirm={onConfirm} onCancel={onCancel} {...look} />;
   }
 
   return (
     <ConfirmForm
+      {...look}
       hasSecondFactor={security.mfaEnabled}
       onConfirm={({ password, code, recoveryCode }) => onConfirm({ password, code, recoveryCode })}
       onCancel={onCancel}
@@ -45,7 +46,7 @@ export function ConfirmIdentity({ needsPassword = false, onConfirm, onCancel }: 
   );
 }
 
-function ConfirmWithoutPassword({ onConfirm, onCancel }: Pick<Props, 'onConfirm' | 'onCancel'>) {
+function ConfirmWithoutPassword({ action, isDestructive = false, onConfirm, onCancel }: Props) {
   const { t } = useTranslation();
   const send = useMutation({ mutationFn: () => onConfirm({ password: null, code: null, recoveryCode: null }) });
   return (
@@ -53,7 +54,7 @@ function ConfirmWithoutPassword({ onConfirm, onCancel }: Pick<Props, 'onConfirm'
       <ProblemBanner error={send.error} />
       <Text>{t('personalData.confirmQuestion')}</Text>
       <HStack gap={2} wrap="wrap">
-        <Button label={t('common.continue')} variant="primary" isLoading={send.isPending} onClick={() => send.mutate()} />
+        <Button label={action} variant={isDestructive ? 'destructive' : 'primary'} isLoading={send.isPending} onClick={() => send.mutate()} />
         <Button label={t('common.cancel')} variant="ghost" onClick={onCancel} />
       </HStack>
     </VStack>

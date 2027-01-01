@@ -1,6 +1,7 @@
 import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Heading } from '@astryxdesign/core/Heading';
+import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
@@ -17,7 +18,6 @@ import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { DayInput } from '../assets/DayInput';
 import { AssetPicker } from '../assets/RecordPicker';
-import { assetEntry, useAsset } from '../assets/assets';
 import { ExplainLink } from '../insights/ExplainLink';
 import { InsightNotes } from '../insights/InsightNotes';
 import { ViewLinks } from '../operationViews/ViewLinks';
@@ -25,9 +25,10 @@ import { SiteFilter } from '../reports/SiteFilter';
 import { periodAddress, periodOf, withDay } from '../reports/period';
 import { usePeriodText } from '../reports/usePeriodText';
 import { useAllTeams } from '../teams/teams';
-import { RecordTable, ReportResultView } from './ReportResultView';
+import { ReportRecords, ReportResultView } from './ReportResultView';
 import { CATALOGUE_ADDRESS, useCatalogue, type ReportItem } from './catalogue';
 import { dimensionOf, REPORT_FORMATS, questionOf, useReportFile, useReportResult } from './result';
+import { useChosenAsset } from './useChosenAsset';
 
 const REPORT_RIGHTS = ['ViewReports'] as const;
 
@@ -38,8 +39,8 @@ function Filters({ report, address }: { report: ReportItem; address: ReturnType<
   const { facilityId: site, teamId, assetId } = questionOf(address, report);
   const canSeeTeams = report.hasTeam && isAllowedSomewhere(account, 'ViewTeams');
   const canSeeAssets = report.hasAsset && isAllowedSomewhere(account, 'ViewAssets');
-  const { data: teams } = useAllTeams(canSeeTeams);
-  const { data: asset } = useAsset(canSeeAssets ? assetId : null);
+  const { data: teams, error: teamsError } = useAllTeams(canSeeTeams);
+  const asset = useChosenAsset(canSeeAssets ? assetId : null);
   const period = periodOf(address.text);
   const day = (name: 'from' | 'to') => ({
     value: period[name] ?? '',
@@ -50,6 +51,7 @@ function Filters({ report, address }: { report: ReportItem; address: ReturnType<
   const siteAddress = { ...address, change: (name: string, value: string | null) => address.changeAll({ [name]: value, asset: null }) };
   return (
     <VStack gap={2}>
+      <ProblemBanner error={teamsError} />
       <HStack gap={3} wrap="wrap" vAlign="end">
         {report.time !== 'Now' && (
           <>
@@ -74,8 +76,8 @@ function Filters({ report, address }: { report: ReportItem; address: ReturnType<
             label={t('requests.asset')}
             placeholder={t('reportResult.anyAsset')}
             site={site}
-            value={assetId ? (asset ? assetEntry(t, asset) : { id: assetId, label: t('common.loading') }) : null}
-            onChange={(next) => address.change('asset', next?.id ?? null)}
+            value={asset}
+            onChange={(next) => address.choose('asset', next?.id ?? null)}
             status={undefined}
           />
         )}
@@ -137,7 +139,7 @@ function Result({ report }: { report: ReportItem }) {
       <InsightNotes source={{ reportId: report.id }} />
       {data && <Heading level={3} accessibilityLevel={2}>{t('reportResult.records')}</Heading>}
       <ListFrame address={address} none={t('reportResult.noRecords')} error={error} data={data?.rows}>
-        {data && <RecordTable report={report} rows={data.rows.items} />}
+        {data && <ReportRecords report={report} rows={data.rows.items} />}
       </ListFrame>
     </VStack>
   );
@@ -149,7 +151,7 @@ export default function ReportResultPage() {
   const { reportId = '' } = useParams();
   const { data: reports, error } = useCatalogue();
   const report = reports?.find(({ id }) => id === reportId);
-  const back = <Button label={t('reportCatalogue.title')} href={CATALOGUE_ADDRESS} />;
+  const back = <Link href={CATALOGUE_ADDRESS}>{t('reportCatalogue.title')}</Link>;
   return (
     <Page title={report?.name ?? t('reportResult.report')} actions={back}>
       <ProblemBanner error={error} />

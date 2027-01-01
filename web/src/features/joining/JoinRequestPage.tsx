@@ -1,5 +1,6 @@
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
+import { Link } from '@astryxdesign/core/Link';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
@@ -86,7 +87,12 @@ function Step({ code, hasAccount, offersPhone }: AskProps) {
   const [isAsked, setIsAsked] = useState(false);
   const onAsked = () => setIsAsked(true);
   if (isAsked) {
-    return <Done text={t('join.asked')} />;
+    return (
+      <>
+        <Done text={t('join.asked')} />
+        <Link href="/sign-in">{t('forgot.backToSignIn')}</Link>
+      </>
+    );
   }
 
   // Only the code of an email says whether there is an account. Another code proves no address.

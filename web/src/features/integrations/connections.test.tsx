@@ -2,7 +2,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { expect, test } from 'vitest';
-import { expectAlert } from '../../../test/alerts';
+import { alertText, expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { ALL_CONNECTIONS, CLOSED_LINK, CONNECTIONS, INBOX, onIntegrations, PURCHASING_LINK, SHOWN_ONCE, STORE_LINK } from '../../../test/integrations';
 import { OTHER_SITE, SITE, TREE } from '../../../test/locations';
@@ -34,6 +34,17 @@ test('the connections say in words what each may do, where, and until when', asy
 test('without the right to see places the sites are counted', async () => {
   await openApp('/integrations', server({ [`GET /orgs/${NORTH.id}/locations/tree`]: () => problem(403, 'auth.forbidden') }));
   expect((await rowOf(PURCHASING_LINK.name)).getByText('2 sites')).toBeInTheDocument();
+  expect(alertText()).toBe('');
+});
+
+test('places that cannot be read are an error, and the connections stay on the screen', async () => {
+  let answer: Handler = () => problem(503, 'server.unavailable');
+  const app = await openApp('/integrations', server({ [`GET /orgs/${NORTH.id}/locations/tree`]: (...call) => answer(...call) }));
+  const retry = await screen.findByRole('button', { name: 'Try again' }, { timeout: 5_000 });
+  expect((await rowOf(PURCHASING_LINK.name)).getByText('2 sites')).toBeInTheDocument();
+  answer = () => TREE;
+  await app.user.click(retry);
+  expect(await (await rowOf(PURCHASING_LINK.name)).findByText('Main site, West site')).toBeInTheDocument();
 });
 
 test('an organization without a connection reads that', async () => {
@@ -55,7 +66,7 @@ test('a person without the right does not see the page', async () => {
   await openApp('/integrations', api);
   expect(await screen.findByRole('heading', { level: 1, name: 'This page is not open to you' })).toBeInTheDocument();
   expect(api.asked(`GET ${CONNECTIONS}`)).toEqual([]);
-  expect(screen.queryByRole('link', { name: 'Integrations' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Integrations', hidden: true })).toBeNull();
 });
 
 test('a refusal of the server stands in words', async () => {

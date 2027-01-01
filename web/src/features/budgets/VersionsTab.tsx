@@ -3,13 +3,14 @@ import { Heading } from '@astryxdesign/core/Heading';
 import { Link } from '@astryxdesign/core/Link';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowedIn } from '../../api/session';
 import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -31,7 +32,7 @@ function VersionList({ budget, address }: { budget: AnnualBudget; address: Retur
   const { date } = useDates();
   const { money } = useMoney();
   return (
-    <Table<AnnualVersion & Record<string, unknown>>
+    <RecordTable<AnnualVersion & Record<string, unknown>>
       aria-label={t('annualBudgets.planTabs.versions')}
       data={budget.versions.map((version) => ({ ...version }))}
       idKey="number"
@@ -83,7 +84,7 @@ function VersionContent({ budget, number }: { budget: AnnualBudget; number: numb
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
-        <Table<AnnualAmount & Record<string, unknown>>
+        <RecordTable<AnnualAmount & Record<string, unknown>>
           aria-label={title}
           data={foldedOf(data.lines).map((line) => ({ ...line, key: `${line.facilityId} ${line.kind} ${line.month}` }))}
           idKey="key"

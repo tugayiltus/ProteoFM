@@ -18,7 +18,7 @@ interface Group { key: string; name: string; cells: ReadonlyMap<string, Operatio
 
 /**
  * The rows of a view once more, grouped and spread over the kinds of work or over the sites. The drawing and the table come from the same rows as the
- * list below, so nothing is counted a second time. One figure is shown at a time, because works, minutes and a rate have no common scale.
+ * list below. Each work stands in one row only, so rows of one group and one kind may be added up, and nothing is counted a second time. One figure is shown at a time, because works, minutes and a rate have no common scale.
  */
 export function OperationPivot({ view: { columns, rows }, pivot, address }: { view: OperationView; pivot: Pivot; address: Address }) {
   const { t } = useTranslation();
@@ -35,10 +35,25 @@ export function OperationPivot({ view: { columns, rows }, pivot, address }: { vi
     const column = columns.find((one) => one.id === id);
     return column ? cellText(column, cellOf(row, id), row.timeZone) : '';
   };
-  const kinds = [...new Set(rows.items.map((row) => textOf(row, pivot.split)))];
   const nameOf = (row: OperationRow) => pivot.rows.map((id) => textOf(row, id)).join(' · ');
+  // A group of work has several kinds and a building several floors, each with a row of its own. Their numbers of works belong together in one cell.
+  const isSameCell = (one: OperationRow, other: OperationRow) => (
+    nameOf(one) === nameOf(other) && textOf(one, pivot.split) === textOf(other, pivot.split)
+  );
+  const added = (one: OperationRow, other: OperationRow): OperationRow => ({
+    ...one,
+    cells: one.cells.map((cell, index) => (
+      pivot.values.some((id) => columns[index]?.id === id) ? { ...cell, value: (cell.value ?? 0) + (other.cells[index]?.value ?? 0) } : cell
+    )),
+  });
+  const shown = pivot.split === 'WorkGroup'
+    ? rows.items.reduce<OperationRow[]>((all, row) => (
+      all.some((one) => isSameCell(one, row)) ? all.map((one) => (isSameCell(one, row) ? added(one, row) : one)) : [...all, row]
+    ), [])
+    : rows.items;
+  const kinds = [...new Set(shown.map((row) => textOf(row, pivot.split)))];
   // Two teams can have the same name. Their rows are two groups, because one cell has room for one of them only.
-  const groups = rows.items.reduce<Group[]>((all, row) => {
+  const groups = shown.reduce<Group[]>((all, row) => {
     const [name, kind] = [nameOf(row), textOf(row, pivot.split)];
     const group = all.find((one) => one.name === name && !one.cells.has(kind));
     return group
@@ -46,6 +61,7 @@ export function OperationPivot({ view: { columns, rows }, pivot, address }: { vi
       : [...all, { key: row.key, name, cells: new Map([[kind, row]]) }];
   }, []);
   const isBySite = pivot.split === 'Site';
+  const hasOtherPages = rows.total > rows.items.length;
   const name = t(isBySite ? 'operationViews.pivotSitesTable' : 'operationViews.pivotTable', { figure: t(`operationViews.column.${figure.id}`) });
   return (
     <VStack gap={3}>
@@ -56,11 +72,11 @@ export function OperationPivot({ view: { columns, rows }, pivot, address }: { vi
         options={pivot.values.map((value) => ({ value, label: t(`operationViews.column.${value}`) }))}
         onChange={(value) => address.changeAll({ measure: value, page: address.text('page') })}
       />
-      {rows.total > rows.items.length && <Text type="supporting" color="secondary">{t('operationViews.thisPage')}</Text>}
+      {hasOtherPages && <Text type="supporting" color="secondary">{t('operationViews.thisPage')}</Text>}
       <SliceChart
         name={name}
         shape="Bar"
-        points={rows.items.map((row) => ({
+        points={shown.map((row) => ({
           key: row.key, label: `${nameOf(row)} · ${textOf(row, pivot.split)}`, value: cellOf(row, figure.id).value ?? null, text: textOf(row, figure.id),
         }))}
         write={(value) => (value === null ? t('operationViews.nothing') : number(value))}
@@ -78,7 +94,7 @@ export function OperationPivot({ view: { columns, rows }, pivot, address }: { vi
             key: `kind:${kind}`, header: kind, width: proportional(1, { minWidth: CELL_WIDTH }),
             renderCell: ({ cells }: Group) => {
               const row = cells.get(kind);
-              return <Text>{row ? textOf(row, figure.id) : t(isBySite ? 'operationViews.otherPage' : 'operationViews.noWork')}</Text>;
+              return <Text>{row ? textOf(row, figure.id) : t(isBySite || hasOtherPages ? 'operationViews.otherPage' : 'operationViews.noWork')}</Text>;
             },
           })),
         ]}

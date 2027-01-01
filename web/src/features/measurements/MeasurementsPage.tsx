@@ -40,9 +40,9 @@ export default function MeasurementsPage() {
     readTo: to && startOfDay(to, timeZone, 1),
     page: address.page,
   });
-  const { data: kinds = [] } = useMeasurementKinds();
+  const { data: kinds = [], error: kindsError } = useMeasurementKinds();
   const canSeeTeams = isAllowedSomewhere(account, 'ViewTeams');
-  const { data: teams = [] } = useAllTeams(canSeeTeams);
+  const { data: teams = [], error: teamsError } = useAllTeams(canSeeTeams);
   const day = (name: 'from' | 'to', value: string | null) => ({
     value: value ?? '',
     onChange: (next: string) => address.changeAll(periodAddress(withDay({ today: false, from, to }, name, next || null))),
@@ -96,7 +96,7 @@ export default function MeasurementsPage() {
           </>
         )}
         none={t('measurements.none')}
-        error={error}
+        error={error ?? kindsError ?? teamsError}
         data={data}
       >
         <MeasurementTable label={t('nav.measurements')} items={data?.items ?? []} />

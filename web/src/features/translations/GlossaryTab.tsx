@@ -3,17 +3,19 @@ import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { isConflict } from '../../api/queries';
 import { sendOnce } from '../../api/sendOnce';
 import { LOCALES } from '../../i18n';
+import { ConfirmButton } from '../../shell/ConfirmButton';
 import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useDates } from '../../shell/useDates';
@@ -21,6 +23,7 @@ import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useOrgId } from '../assets/assets';
 import { TermForm } from './TermForm';
 import { glossaryKey, MOST_TERMS, settingsKey, useTranslationSettings, type Glossary, type GlossaryTerm } from './translations';
+import { useKeptStart } from './useKeptStart';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TERM_WIDTH = 140;
@@ -46,7 +49,7 @@ function Terms({ terms, isLocked, onChange, onRemove }: {
 }) {
   const { t } = useTranslation();
   return (
-    <Table<Row>
+    <RecordTable<Row>
       aria-label={t('translations.tab.glossary')}
       data={terms.map((term, index) => ({ ...term, index, id: term.term }))}
       idKey="id"
@@ -80,7 +83,15 @@ function Terms({ terms, isLocked, onChange, onRemove }: {
   );
 }
 
-function GlossaryForm({ glossary, sourceLanguage, onPublished }: { glossary: Glossary; sourceLanguage: string; onPublished: () => void }) {
+function GlossaryForm({ glossary, newest, sourceLanguage, onPublished, onTake, onReload }: {
+  /** What the draft started with. */
+  glossary: Glossary;
+  newest: Glossary;
+  sourceLanguage: string;
+  onPublished: () => void;
+  onTake: (glossary: Glossary) => void;
+  onReload: () => Promise<unknown>;
+}) {
   const { t } = useTranslation();
   const { dateTime } = useDates();
   const orgId = useOrgId();
@@ -88,7 +99,6 @@ function GlossaryForm({ glossary, sourceLanguage, onPublished }: { glossary: Glo
   const [terms, setTerms] = useState(glossary.terms);
   const [open, setOpen] = useState<Open | null>(null);
   const addButton = useRef<HTMLButtonElement>(null);
-  const refresh = () => client.invalidateQueries({ queryKey: glossaryKey(orgId) });
   const publish = useMutation({
     mutationFn: async () => {
       const body = { number: glossary.number, terms };
@@ -96,7 +106,7 @@ function GlossaryForm({ glossary, sourceLanguage, onPublished }: { glossary: Glo
         unwrap(api.POST('/api/v1/orgs/{orgId}/settings/translations/glossary', { params: { path: { orgId } }, body, headers }))
       ));
       onPublished();
-      await Promise.all([refresh(), client.invalidateQueries({ queryKey: settingsKey(orgId) })]);
+      await Promise.all([onReload(), client.invalidateQueries({ queryKey: settingsKey(orgId) })]);
     },
   });
   useFocusAfter(open !== null);
@@ -104,6 +114,12 @@ function GlossaryForm({ glossary, sourceLanguage, onPublished }: { glossary: Glo
   const isChanged = !isSame(terms, glossary.terms);
   const isUnsaved = !publish.isPending && (isChanged || (open !== null && !isSame(open.term, open.before)));
   const isLocked = open !== null || publish.isPending;
+  const canTake = !isUnsaved && !publish.isPending;
+  useEffect(() => {
+    if (canTake) {
+      onTake(newest);
+    }
+  }, [canTake, newest, onTake]);
   const keep = () => {
     if (open) {
       const term = cleaned(open.term);
@@ -121,7 +137,9 @@ function GlossaryForm({ glossary, sourceLanguage, onPublished }: { glossary: Glo
       </Text>
       <ProblemBanner
         error={publish.error}
-        endContent={isConflict(publish.error) ? <Button label={t('common.reload')} onClick={() => void refresh()} /> : undefined}
+        endContent={isConflict(publish.error) ? (
+          <ConfirmButton label={t('common.reload')} question={t('translations.reloadQuestion')} onConfirm={onReload} />
+        ) : undefined}
       />
       <Unconfirmed error={publish.error} />
       {isChanged && <Banner status="warning" container="card" title={t('translations.draft')} />}
@@ -177,6 +195,7 @@ export function GlossaryTab() {
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/settings/translations/glossary', { params: { path: { orgId } }, signal })),
   });
   const settings = useTranslationSettings();
+  const { start, take, reload } = useKeptStart(glossary);
   const error = glossary.error ?? settings.error;
   return (
     <>
@@ -184,10 +203,11 @@ export function GlossaryTab() {
       <ProblemBanner error={error} />
       {!(glossary.data && settings.data) && !error && <Spinner label={t('common.loading')} />}
       {isPublished && <Done text={t('translations.published')} />}
-      {/* The draft starts again with the published terms, also after somebody else has published some. */}
-      {glossary.data && settings.data && (
+      {/* The draft starts again with the published terms. */}
+      {start && glossary.data && settings.data && (
         <GlossaryForm
-          key={glossary.data.number} glossary={glossary.data} sourceLanguage={settings.data.sourceLanguage} onPublished={() => setIsPublished(true)}
+          key={start.number} glossary={start} newest={glossary.data} sourceLanguage={settings.data.sourceLanguage}
+          onPublished={() => setIsPublished(true)} onTake={take} onReload={reload}
         />
       )}
     </>

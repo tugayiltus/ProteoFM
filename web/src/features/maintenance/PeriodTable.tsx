@@ -1,10 +1,11 @@
 import { Link } from '@astryxdesign/core/Link';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { VStack } from '@astryxdesign/core/Stack';
-import { pixel, proportional, Table } from '@astryxdesign/core/Table';
+import { pixel, proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { RecordTable } from '../../shell/RecordTable';
 import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { assetAddress } from '../assets/assets';
@@ -24,7 +25,7 @@ export function PeriodTable({ periods }: { periods: Period[] }) {
   const [moved, setMoved] = useState<Period | null>(null);
   return (
     <>
-      <Table<Period & { key: string } & Record<string, unknown>>
+      <RecordTable<Period & { key: string } & Record<string, unknown>>
         aria-label={t('maintenance.periods')}
         idKey="key"
         data={periods.map((period) => ({ ...period, key: `${period.planId} ${period.periodOn}` }))}

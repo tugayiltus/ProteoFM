@@ -128,6 +128,27 @@ test('an empty amount is sent as unknown, never as zero', async () => {
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Record production' })).toBeNull());
 });
 
+test('an amount that cannot be read stops the record instead of becoming unknown', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: Date.parse('2027-01-04T09:00:00Z') });
+  const server = production({ [CREATE]: () => MORNING });
+  const { user } = await openApp(PAGE, server);
+  await user.click(await screen.findByRole('button', { name: 'Record production' }));
+  const dialog = await dialogOf('Record production');
+  await enterTime(user, dialog, /^Start time/, '8:00 AM');
+  await enterTime(user, dialog, /^End time/, '11:00 AM');
+  await user.type(dialog.getByRole('textbox', { name: /^Unit/ }), 'pieces');
+  const produced = dialog.getByRole('spinbutton', { name: /^Produced/ });
+  await user.type(produced, '3e');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(produced).toBeInvalid());
+  expect(server.sent(CREATE)).toEqual([]);
+
+  await user.clear(produced);
+  await user.type(produced, '300');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(CREATE)).toEqual([expect.objectContaining({ produced: 300 })]));
+});
+
 test('withdrawing needs a reason, reads the figures again and leads to the title', async () => {
   let records = [MORNING, WITHDRAWN];
   const server = production({

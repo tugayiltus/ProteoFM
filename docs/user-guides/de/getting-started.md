@@ -1,6 +1,7 @@
 # Erste Schritte
 
-Diese Anleitung ist für Menschen, die ProteoFM benutzen. Wörter in Fettschrift stehen so auf dem Bildschirm.
+Diese Anleitung ist für Menschen, die ProteoFM benutzen. Wörter in Fettschrift stehen so auf dem Bildschirm. Die
+Bilder zeigen erfundene Daten.
 
 ## Anmelden
 
@@ -14,6 +15,8 @@ Diese Anleitung ist für Menschen, die ProteoFM benutzen. Wörter in Fettschrift
 
 Nach fünf falschen Passwörtern ist das Konto 15 Minuten gesperrt.
 
+![Die Anmeldeseite mit den Feldern für die Organisation und die E-Mail-Adresse](../images/de/sign-in.webp)
+
 ## Passwort vergessen
 
 1. Wählen Sie **Passwort vergessen?** und geben Sie Ihre Organisation und E-Mail-Adresse ein.
@@ -26,6 +29,8 @@ Wenn Sie sich mit einem Konto Ihrer Organisation anmelden, ändern Sie das Passw
 ## Sprache, Name und Zeitzone
 
 Öffnen Sie **Profil**, ändern Sie die Werte und wählen Sie **Speichern**. Die neue Sprache erscheint sofort.
+
+![Das Profil mit Name, E-Mail-Adresse, Sprache und Zeitzone](../images/de/profile.webp)
 
 ## Anmeldung in zwei Schritten
 
@@ -59,5 +64,5 @@ spätestens nach 10 Stunden.
 | --- | --- |
 | "Die Angaben sind nicht richtig." | Prüfen Sie Organisation, Adresse und Passwort. Die Meldung sagt nicht, was falsch ist. |
 | "Diese Anmeldung ist noch mit keinem Konto verbunden. Ihre Administration kann sie freigeben." | Warten Sie, bis Ihre Administration die Anmeldung verbunden hat. |
-| "Jemand anderes hat dies inzwischen geändert." | Jemand anderes hat gespeichert. Wählen Sie **Aktuelle Fassung laden** und wiederholen Sie die Änderung. |
+| "Jemand anderes hat dies inzwischen geändert." | Jemand anderes hat gespeichert. Wählen Sie **Aktuelle Version laden** und wiederholen Sie die Änderung. |
 | "Sie dürfen das nicht tun." | Ihre Rolle erlaubt das nicht. Fragen Sie Ihre Administration. |

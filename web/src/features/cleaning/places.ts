@@ -48,7 +48,7 @@ export function placesBelow(tree: LocationItem[], top: string, present: string |
       return [];
     }
 
-    return [{ value: item.id, label: (way.length > 1 ? way.slice(1) : way).map(({ name }) => name).join(' / ') }];
+    return [{ value: item.id, label: (way.length > 1 ? way.slice(1) : way).map(({ name }) => name).join(' › ') }];
   });
 }
 

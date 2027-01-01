@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { ASSETS, BOOSTER, itemOf } from '../../../test/assets';
@@ -107,6 +107,13 @@ test('when picture and words name different assets, the page asks which one is r
   await waitFor(() => expect(screen.getByRole('button', { name: 'Approve and make the work' }).getAttribute('aria-disabled')).toBeNull());
 });
 
+test('the preview tells the time of the site, also to a person in another time zone', async () => {
+  const person = account({ permissions: [{ permission: 'ManageWorkOrders', facilityIds: null }, { permission: 'ViewAssets', facilityIds: null }] });
+  await openApp(PAGE, planner(LEAK_DRAFT, { 'GET /me': { ...person, user: { ...person.user, timeZone: 'America/New_York' } } }));
+  const preview = await groupOf('What would happen');
+  expect(await preview.findByText(/Dec 31, 2026, 10:00/)).toBeTruthy();
+});
+
 test('the preview names team, start and expected end, or why there is no proposal', async () => {
   const app = await openApp(PAGE, planner());
   const preview = await groupOf('What would happen');
@@ -160,6 +167,8 @@ test('a correction that comes too late keeps the words and offers the new state'
   await app.user.type(title, ' badly');
   await app.user.click(screen.getByRole('button', { name: 'Save' }));
   await app.user.click(await screen.findByRole('button', { name: 'Load the current version' }));
+  const question = within(await screen.findByRole('alertdialog', { name: 'Load the current version?' }));
+  await app.user.click(question.getByRole('button', { name: 'Replace and load' }));
   await waitFor(() => expect(screen.getByRole<HTMLInputElement>('textbox', { name: /^Subject/ }).value).toBe('Seal of the booster pump leaks'));
 });
 

@@ -1,9 +1,11 @@
+import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isConflict } from '../../api/queries';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -42,7 +44,11 @@ interface Props { obligation: ObligationDetails; onAdd: () => void; onRefuse: (t
 export function Thresholds({ obligation: { item, thresholds, canChange }, onAdd, onRefuse, onSaved }: Props) {
   const { t } = useTranslation();
   const { approveThreshold, refresh } = useObligationSteps(item.id);
-  const approve = useMutation({ mutationFn: approveThreshold, onMutate: () => onSaved(false), onSuccess: () => onSaved(true) });
+  const amount = useAmount();
+  const [asked, setAsked] = useState<string | null>(null);
+  const approve = useMutation({
+    mutationFn: approveThreshold, onMutate: () => onSaved(false), onSuccess: () => onSaved(true), onSettled: () => setAsked(null),
+  });
   const draft = thresholds.find(({ state }) => state === 'Draft');
   const canDecide = draft?.canDecide === true;
   // The decision takes its own buttons away, whoever made it.
@@ -53,6 +59,10 @@ export function Thresholds({ obligation: { item, thresholds, canChange }, onAdd,
   };
   // The offer of the current version goes away with the error.
   useFocusAfter(isConflict(approve.error));
+  const values = draft && [
+    ...(draft.least === null ? [] : [`${t('environment.least')}: ${amount(draft.least, item.unit)}`]),
+    ...(draft.most === null ? [] : [`${t('environment.most')}: ${amount(draft.most, item.unit)}`]),
+  ].join(', ');
   return (
     <SettingsGroup title={t('environment.limits')} help={t('environment.limitsHelp')}>
       <ProblemBanner
@@ -71,8 +81,19 @@ export function Thresholds({ obligation: { item, thresholds, canChange }, onAdd,
       {draft && !canDecide && <Text>{t('environment.otherPerson')}</Text>}
       {draft && canDecide && (
         <HStack gap={2} wrap="wrap">
-          <Button label={t('environment.approveLimit')} variant="primary" isLoading={approve.isPending} onClick={() => approve.mutate(draft.id)} />
-          <Button label={t('environment.refuseLimit')} isDisabled={approve.isPending} onClick={() => onRefuse(draft)} />
+          <Button label={t('environment.approveLimit')} variant="primary" onClick={() => setAsked(draft.id)} />
+          <Button label={t('environment.refuseLimit')} onClick={() => onRefuse(draft)} />
+          <AlertDialog
+            isOpen={asked === draft.id}
+            onOpenChange={() => setAsked(null)}
+            title={t('environment.approveLimit')}
+            description={t('environment.approveLimitQuestion', { values })}
+            actionLabel={t('environment.approveLimit')}
+            actionVariant="primary"
+            cancelLabel={t('common.cancel')}
+            isActionLoading={approve.isPending}
+            onAction={() => approve.mutate(draft.id)}
+          />
         </HStack>
       )}
       {canChange && !draft && <HStack><Button label={t('environment.newLimit')} onClick={onAdd} /></HStack>}

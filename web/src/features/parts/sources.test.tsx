@@ -138,7 +138,7 @@ test('after a conflict the entries stay, and the next try uses the newer version
   await send(app, 'Book a list');
   await waitFor(() => expect(server.asked(`GET ${SOURCES}`)).toHaveLength(2));
   expect(line(1).getByRole('spinbutton', { name: /^Quantity/ })).toHaveValue('7');
-  await waitFor(() => expect(inDialog().getByRole('button', { name: 'Book a list' })).toBeEnabled());
+  await waitFor(() => expect(inDialog().getByRole('button', { name: 'Book a list' })).not.toHaveAttribute('aria-disabled', 'true'));
   await send(app, 'Book a list');
   await closed();
   expect(server.sent(LIST)).toEqual([expect.objectContaining({ version: 5 }), expect.objectContaining({ version: 6 })]);

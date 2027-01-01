@@ -3,11 +3,12 @@ import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { isAllowedSomewhere } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { useLocationTree } from '../locations/locations';
@@ -81,10 +82,11 @@ export function PlanList() {
           </>
         )}
         none={t('annualBudgets.none')}
+        isNoneForFilters
         error={error}
         data={data}
       >
-        <Table<AnnualBudget & Record<string, unknown>>
+        <RecordTable<AnnualBudget & Record<string, unknown>>
           aria-label={t('annualBudgets.title')}
           data={[...data?.items ?? []]}
           idKey="id"

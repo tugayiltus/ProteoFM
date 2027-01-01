@@ -125,6 +125,13 @@ test('a copy that arrived without its marks goes again when the person cancels',
   expect(await screen.findByText(/^It is not certain that this was saved/)).toBeInTheDocument();
 
   await user.click(screen.getByRole('button', { name: 'Cancel' }));
+  const asked = within(await screen.findByRole('alertdialog', { name: 'Discard the marks' }));
+  await user.click(asked.getByRole('button', { name: 'Cancel' }));
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+  expect(state.pieces.map(({ removedAt }) => removedAt)).toEqual([null, null]);
+
+  await user.click(screen.getByRole('button', { name: 'Cancel' }));
+  await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Discard the marks' }));
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Save the photo with the marks' })).not.toBeInTheDocument());
   expect(state.pieces.map(({ id, removedAt }) => [id, removedAt !== null])).toEqual([[PIECE, false], [copy, true]]);
 });
@@ -171,6 +178,23 @@ test('whoever does not give the position goes on with a reason', async () => {
   await user.type(await place.findByRole('textbox', { name: /^Reason/ }), 'No signal');
   expect(await place.findByText('Saved')).toBeInTheDocument();
   expect(api.sent(PLACE)).toEqual([{ version: 0, answer: { type: 'notApplicable', fieldId: POSITION, reason: 'No signal' } }]);
+});
+
+test('the answer from before comes back when the question applies after all', async () => {
+  giveDevice((done: (position: { coords: object }) => void) => done({ coords: { latitude: 41.0082, longitude: 28.9784, accuracy: 12 } }));
+  const api = apiOf(inspectionServer().routes);
+  const { user } = await openApp(PAGE, api);
+  const place = await question('Where were you?');
+  await user.click(place.getByRole('button', { name: 'Take the position' }));
+  await waitFor(() => expect(api.sent(PLACE)).toHaveLength(1));
+  const box = place.getByRole('checkbox', { name: /does not apply here/ });
+  await user.click(box);
+  await user.type(await place.findByRole('textbox', { name: /^Reason/ }), 'No signal');
+  await waitFor(() => expect(api.sent(PLACE)).toHaveLength(2));
+  await user.click(box);
+  await waitFor(() => expect(api.sent(PLACE)).toHaveLength(3));
+  const answers = (api.sent(PLACE) as { answer: unknown }[]).map(({ answer }) => answer);
+  expect(answers[2]).toEqual(answers[0]);
 });
 
 test('an answer that was saved does not count on while the reason why it does not apply is missing', async () => {
@@ -241,6 +265,9 @@ test('nobody signs while an answer is not saved, or without having seen the answ
   expect(await field.findByText('You can sign when all answers are saved.')).toBeInTheDocument();
   expect(field.getByRole('button', { name: 'Sign' })).toHaveAttribute('aria-disabled', 'true');
   await user.click(await leaks.findByRole('button', { name: 'Discard my answer' }));
+  const discarding = within(await screen.findByRole('alertdialog', { name: 'Discard my answer' }));
+  expect(discarding.getByText('“Yes” is not saved and will be lost.')).toBeInTheDocument();
+  await user.click(discarding.getByRole('button', { name: 'Discard my answer' }));
 
   answerElsewhere(LEAKING);
   await user.click(field.getByRole('button', { name: 'Sign' }));

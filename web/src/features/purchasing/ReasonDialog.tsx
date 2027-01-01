@@ -17,7 +17,7 @@ export function ReasonDialog({ title, subtitle, help, send, onClose }: {
     },
   });
   return (
-    <PurchaseDialog title={title} subtitle={subtitle} saveLabel={title} form={form} onClose={onClose}>
+    <PurchaseDialog title={title} subtitle={subtitle} saveLabel={title} isDestructive form={form} onClose={onClose}>
       <TextArea {...form.field('reason')} label={t('approvals.reason')} description={help} />
     </PurchaseDialog>
   );

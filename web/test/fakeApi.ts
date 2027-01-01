@@ -1,5 +1,5 @@
 import { weekFrom } from '../src/features/maintenance/days';
-import { EMPTY_OVERVIEW } from './overview';
+import { EMPTY_OVERVIEW, NO_FIGURES } from './overview';
 import { NORTH, SOUTH } from './people';
 import { NOT_OFFERED } from './trial';
 import { NO_WORK } from './workBoard';
@@ -70,6 +70,8 @@ export class FakeApi {
       [`GET /orgs/${NORTH.id}/work-orders/week`]: (_body, _path, query) => (
         weekFrom(query?.get('from') ?? '').map((date) => ({ date, due: 0, completed: 0 }))
       ),
+      [`GET /orgs/${NORTH.id}/work-orders`]: () => ({ items: [], total: 0 }),
+      [`GET /orgs/${NORTH.id}/work-orders/summary`]: () => NO_FIGURES,
       [`GET /orgs/${NORTH.id}/dashboard/overview`]: () => EMPTY_OVERVIEW,
       [`GET /orgs/${NORTH.id}/reports/work-distribution`]: () => NO_WORK,
       [`GET /orgs/${NORTH.id}/support-requests`]: () => ({ items: [], total: 0 }),

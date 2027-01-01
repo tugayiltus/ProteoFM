@@ -12,10 +12,13 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
 import { isAllowedIn } from '../../api/session';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { StackedGroups } from '../../shell/groupForm';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -30,6 +33,8 @@ import { FindingHistory } from './FindingHistory';
 import { RelatedWork } from './RelatedWork';
 import { VerdictDialog } from './VerdictDialog';
 import { FINDINGS_ADDRESS, SEVERITY_COLORS, STATE_COLORS, useFinding, useSendFinding, type FindingDetails } from './findings';
+
+const WRITTEN = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } as const;
 
 const OUTCOME_COLORS = { Passed: 'success', Failed: 'error', Reopened: 'warning' } as const;
 
@@ -49,13 +54,13 @@ function Corrections({ finding: { corrections, verifications } }: { finding: Fin
               label={signed(correctedByName, correctedAt)}
               description={(
                 <VStack gap={2}>
-                  <Text>{`${t('findings.rootCause')}: ${rootCause}`}</Text>
-                  <Text>{`${t('findings.correction')}: ${correction}`}</Text>
-                  {prevention && <Text>{`${t('findings.prevention')}: ${prevention}`}</Text>}
+                  <Text style={WRITTEN}>{`${t('findings.rootCause')}: ${rootCause}`}</Text>
+                  <Text style={WRITTEN}>{`${t('findings.correction')}: ${correction}`}</Text>
+                  {prevention && <Text style={WRITTEN}>{`${t('findings.prevention')}: ${prevention}`}</Text>}
                   {verifications.filter(({ correctionId }) => correctionId === id).map((one) => (
                     <VStack key={one.id} gap={1}>
                       <HStack><Badge variant={OUTCOME_COLORS[one.outcome]} label={t(`findings.outcome.${one.outcome}`)} /></HStack>
-                      <Text>{one.reason}</Text>
+                      <Text style={WRITTEN}>{one.reason}</Text>
                       <Text color="secondary">{signed(one.decidedByName, one.decidedAt)}</Text>
                     </VStack>
                   ))}
@@ -106,8 +111,8 @@ function Details({ finding: { item, description, createdByName, canSeeInspection
         <Badge variant={STATE_COLORS[state]} label={t(`findings.state.${state}`)} />
         {isOverdue && <Badge variant="error" label={t('findings.overdue')} />}
       </HStack>
-      {description && <Text>{description}</Text>}
-      <MetadataList>
+      {description && <Text style={WRITTEN}>{description}</Text>}
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('findings.severity')}>
           <Badge variant={SEVERITY_COLORS[severity]} label={t(`assets.${severity}`)} />
         </MetadataListItem>
@@ -170,32 +175,45 @@ export default function FindingPage() {
   });
   const suggestion = useSuggestFrom('Finding');
   useFocusAfter(open !== null || order.isPending || suggestion.isPending);
+  const hasStep = data && (data.canVerify || data.canCorrect || data.canAssign || data.canCreateOrder || data.canReopen);
+  const waits = data?.item.state === 'AwaitingVerification' && !data.canVerify;
+  // Without a correction to write, the first thing that is missing is the person who writes it.
+  const needsPerson = data && !data.canCorrect && !data.canVerify && !data.item.responsibleName;
   return (
     <Page
       title={data?.item.title ?? t('findings.finding')}
-      actions={(
-        <>
-          {data?.canVerify && <Button label={t('findings.verify')} variant="primary" onClick={() => setOpen('verify')} />}
-          {data?.canCorrect && <Button label={t('findings.correct')} onClick={() => setOpen('correct')} />}
-          {data?.canAssign && <Button label={t('findings.assign')} onClick={() => setOpen('assign')} />}
-          {data?.canCreateOrder && <Button label={t('findings.createOrder')} isLoading={order.isPending} onClick={() => order.mutate()} />}
-          {data?.canCreateOrder && <Button label={t('suggestions.start')} isLoading={suggestion.isPending} onClick={() => suggestion.mutate(id)} />}
-          {data?.canReopen && <Button label={t('findings.reopen')} onClick={() => setOpen('reopen')} />}
-          <Link href={FINDINGS_ADDRESS}>{t('findings.all')}</Link>
-        </>
-      )}
+      actions={<Link href={FINDINGS_ADDRESS}>{t('findings.all')}</Link>}
     >
       <ProblemBanner error={error ?? order.error ?? suggestion.error} />
       <Unconfirmed error={order.error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
         <>
-          {data.item.state === 'AwaitingVerification' && !data.canVerify && <Text color="secondary">{t('findings.waitsForSecond')}</Text>}
-          {data.isFollowedElsewhere && <Text color="secondary">{t('findings.followedElsewhere')}</Text>}
-          <Details finding={data} />
-          <Corrections finding={data} />
-          {data.canSeeInspection && data.item.inspectionId && <ComplianceDocuments source={{ inspectionId: data.item.inspectionId }} />}
-          <FindingHistory id={id} />
+          {(hasStep || waits || data.isFollowedElsewhere) && (
+            <StackedGroups value>
+              <SettingsGroup title={t('permits.next')}>
+                {waits && <Text color="secondary">{t('findings.waitsForSecond')}</Text>}
+                {data.isFollowedElsewhere && <Text color="secondary">{t('findings.followedElsewhere')}</Text>}
+                {hasStep && (
+                  <HStack gap={2} wrap="wrap">
+                    {data.canVerify && <Button label={t('findings.verify')} variant="primary" onClick={() => setOpen('verify')} />}
+                    {data.canCorrect && <Button label={t('findings.correct')} variant="primary" onClick={() => setOpen('correct')} />}
+                    {data.canAssign && (
+                      <Button label={t('findings.assign')} {...(needsPerson && { variant: 'primary' })} onClick={() => setOpen('assign')} />
+                    )}
+                    {data.canCreateOrder && <Button label={t('findings.createOrder')} isLoading={order.isPending} onClick={() => order.mutate()} />}
+                    {data.canCreateOrder && <Button label={t('suggestions.start')} isLoading={suggestion.isPending} onClick={() => suggestion.mutate(id)} />}
+                    {data.canReopen && <Button label={t('findings.reopen')} onClick={() => setOpen('reopen')} />}
+                  </HStack>
+                )}
+              </SettingsGroup>
+            </StackedGroups>
+          )}
+          <DetailColumns facts={<Details finding={data} />}>
+            <Corrections finding={data} />
+            {data.canSeeInspection && data.item.inspectionId && <ComplianceDocuments source={{ inspectionId: data.item.inspectionId }} />}
+            <FindingHistory id={id} />
+          </DetailColumns>
         </>
       )}
       {data && open === 'assign' && <AssignFindingDialog finding={data} onClose={close} />}

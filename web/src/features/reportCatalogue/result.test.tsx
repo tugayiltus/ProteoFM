@@ -2,7 +2,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
-import { BOOSTER } from '../../../test/assets';
+import { BOOSTER, itemOf } from '../../../test/assets';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { OTHER_SITE, SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
@@ -104,6 +104,13 @@ test('another site takes the asset of the old one away', async () => {
   await waitFor(() => expect(address()).toBe(page(COMPLETED_WORK.id, `?site=${OTHER_SITE.id}`)));
 });
 
+test('an asset chosen as a filter keeps the focus and stands in the address', async () => {
+  const server = reports({ [`GET ${ORG}/assets`]: () => ({ items: [itemOf(BOOSTER)], total: 1 }) });
+  const { address, user } = await openApp(page(COMPLETED_WORK.id, `?site=${SITE.id}`), server);
+  await chooseEntry(user, await screen.findByRole('combobox', { name: /^Asset/ }), `${BOOSTER.name} (${BOOSTER.code})`);
+  await waitFor(() => expect(address()).toBe(page(COMPLETED_WORK.id, `?site=${SITE.id}&asset=${BOOSTER.id}`)));
+});
+
 test('the chosen groups stand in the address, and days are drawn as a line', async () => {
   const { address, user } = await openApp(page(COMPLETED_WORK.id), reports());
   const groups = await screen.findByRole('combobox', { name: 'Group by' });
@@ -152,4 +159,11 @@ test('a person and a budget have no page to open', () => {
   expect(recordAddress('Person', 'x')).toBeNull();
   expect(recordAddress('Budget', 'x')).toBeNull();
   expect(recordAddress('Certificate', 'x')).toBe('/checks/certificates/x');
+});
+
+test('an asset whose name is refused says so and can be taken away', async () => {
+  const server = reports({ [`GET ${ORG}/assets/${BOOSTER.id}`]: () => problem(404, 'not_found') });
+  const { address } = await openApp(page(COMPLETED_WORK.id, `?site=${SITE.id}&asset=${BOOSTER.id}`), server);
+  expect(await screen.findByRole('button', { name: /Chosen, but you cannot see its name/ })).toBeInTheDocument();
+  expect(address()).toContain(BOOSTER.id);
 });

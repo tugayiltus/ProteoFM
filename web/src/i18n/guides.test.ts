@@ -13,7 +13,7 @@ const texts = (tree: Tree): string[] =>
   Object.values(tree).flatMap((value) => (typeof value === 'string' ? [value] : texts(value)));
 const catalogue = (locale: string) => {
   const tree = JSON.parse(readFileSync(join(import.meta.dirname, `locales/${locale}.json`), 'utf8')) as Tree;
-  return new Set(texts(tree).map((text) => text.replaceAll(/\{\{\w+\}\}/g, '…')));
+  return new Set(texts(tree).map((text) => text.replaceAll(/\{\{\w+\}\}/g, '…').replaceAll(/\s+/g, ' ')));
 };
 const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).length;
 

@@ -187,6 +187,20 @@ test('a glossary that somebody else has published is not overwritten', async () 
   await expectAlert('Someone else has changed this');
   api.on({ [`GET ${GLOSSARY}`]: () => ({ ...TERMS, number: 3, terms: TERMS.terms.slice(1) }) });
   await user.click(within(screen.getByRole('main')).getByRole('button', { name: 'Load the current version' }));
+  // The draft is lost only after an answer.
+  await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Load the current version' }));
   expect(await screen.findByText(/^Version 3, published/)).toBeInTheDocument();
   await rowOf('Chiller');
+});
+
+test('a newer glossary that is read meanwhile does not throw the draft away', async () => {
+  const api = server();
+  const { user } = await openApp('/settings/translations?tab=glossary', api);
+  await user.click(await screen.findByRole('button', { name: 'Remove Chiller' }));
+  api.on({ [`GET ${GLOSSARY}`]: () => ({ ...TERMS, number: 3 }) });
+  const reads = api.asked(`GET ${GLOSSARY}`).length;
+  window.dispatchEvent(new Event('visibilitychange'));
+  await waitFor(() => expect(api.asked(`GET ${GLOSSARY}`).length).toBeGreaterThan(reads));
+  expect(screen.getByText(/^Version 2, published/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Remove Chiller' })).not.toBeInTheDocument();
 });

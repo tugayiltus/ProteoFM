@@ -42,7 +42,7 @@ export function RuleList({ rules, chosen, faulty, onChoose, onChange, addVisit =
               key={rule.id}
               itemKey={rule.id}
               label={rule.name.trim() || t('requestRouting.unnamed')}
-              description={`${t('requestRouting.place', { order: rule.order })} · ${t('requestRouting.conditionCount', { count: rankOf(rule) })}`}
+              description={<Text type="supporting">{`${t('requestRouting.place', { order: rule.order })} · ${t('requestRouting.conditionCount', { count: rankOf(rule) })}`}</Text>}
               isSelected={rule.id === chosen}
               onClick={() => onChoose(rule.id)}
               {...(faulty.includes(rule.id) && { endContent: <Badge variant="warning" label={t('requestCatalog.fault')} /> })}

@@ -67,7 +67,8 @@ test('the loss of value is calculated on a phone and says that it is no accounti
   await open(page, `/assets/${BOOSTER.id}?tab=life`, api);
   await expect(page.getByText('A calculation for planning, not accounting')).toBeVisible();
   await page.getByRole('spinbutton', { name: /^Price of the asset/ }).fill('12000');
-  await page.getByRole('textbox', { name: /^Currency/ }).fill('EUR');
+  await page.getByRole('button', { name: /^Currency/ }).click();
+  await page.getByRole('option', { name: 'EUR · Euro' }).click();
   await page.getByRole('spinbutton', { name: /^Planned use in months/ }).fill('48');
   await press(page, page.getByRole('button', { name: 'Calculate' }));
   await expect(page.getByRole('table', { name: 'Calculated loss of value' })).toBeVisible();
@@ -84,7 +85,7 @@ test('a move is accepted on a phone with the keyboard only, after a decision abo
   });
   await open(page, '/assets/transfers', api);
   await expectUsable(page);
-  await press(page, page.getByRole('button', { name: `Accept ${BOOSTER.name} for ${HALF_ACCEPTED.toFacilityName}` }));
+  await press(page, page.getByRole('button', { name: `Accept for ${HALF_ACCEPTED.toFacilityName}: ${BOOSTER.name}` }));
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText(`What stays at ${HALF_ACCEPTED.fromFacilityName}`)).toBeVisible();
   await press(page, dialog.getByRole('button', { name: 'Accept the move' }));

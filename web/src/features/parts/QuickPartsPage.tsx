@@ -1,13 +1,14 @@
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import type { components } from '../../api/schema';
 import { isAllowedIn, isAllowedSomewhere } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -70,7 +71,7 @@ export default function QuickPartsPage() {
   const { dateTime } = useDates();
   const address = useAddressFilter();
   const canFindAssets = isAllowedSomewhere(useSignedIn(), 'ViewAssets');
-  const { data: warehouses } = useAllWarehouses();
+  const { data: warehouses, error: warehousesError } = useAllWarehouses();
   const warehouseId = address.id('warehouse');
   // Without the choice nobody could see or remove the filter.
   const assetId = canFindAssets ? address.id('asset') : null;
@@ -93,15 +94,16 @@ export default function QuickPartsPage() {
               hasSearch
             />
             {canFindAssets && (
-              <AssetChoice value={assetId} onChange={(id) => address.change('asset', id)} placeholder={t('quickParts.anyAsset')} />
+              <AssetChoice value={assetId} onChange={(id) => address.choose('asset', id)} placeholder={t('quickParts.anyAsset')} />
             )}
           </>
         )}
         none={t('quickParts.none')}
-        error={error}
+        isNoneForFilters
+        error={error ?? warehousesError}
         data={data}
       >
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('nav.quickParts')}
           idKey="id"
           data={data?.items.map((item) => ({ ...item })) ?? []}
@@ -110,7 +112,12 @@ export default function QuickPartsPage() {
               key: 'partName',
               header: t('parts.part'),
               width: proportional(2, { minWidth: NAME_WIDTH }),
-              renderCell: ({ partId, sku, partName }) => <PartName id={partId} sku={sku} name={partName} />,
+              renderCell: ({ partId, sku, partName, variant }) => (
+                <VStack gap={0}>
+                  <PartName id={partId} sku={sku} name={partName} />
+                  {variant && <Text type="supporting" color="secondary" style={WRITTEN}>{variant}</Text>}
+                </VStack>
+              ),
             },
             {
               key: 'outsideCode',
@@ -123,12 +130,6 @@ export default function QuickPartsPage() {
               header: t('quickParts.makerCode'),
               width: proportional(1, { minWidth: SHORT_WIDTH }),
               renderCell: ({ makerCode }) => <Text style={WRITTEN}>{makerCode ?? '–'}</Text>,
-            },
-            {
-              key: 'variant',
-              header: t('quickParts.variant'),
-              width: proportional(1, { minWidth: SHORT_WIDTH }),
-              renderCell: ({ variant }) => <Text style={WRITTEN}>{variant ?? '–'}</Text>,
             },
             {
               key: 'stock',
@@ -155,7 +156,7 @@ export default function QuickPartsPage() {
               ),
             },
             {
-              key: 'order',
+              key: 'actions',
               header: t('quickParts.actions'),
               width: proportional(1, { minWidth: SHORT_WIDTH }),
               renderCell: (item) => <WayToOrder item={item} />,

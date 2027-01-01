@@ -18,7 +18,7 @@ import { AUTOMATIC_WORK, ruleKey } from './findings';
 
 type Rule = components['schemas']['FindingRuleItem'];
 
-function RuleForm({ rule, onSaved }: { rule: Rule; onSaved: () => void }) {
+function RuleForm({ rule, isSaved, onSaved }: { rule: Rule; isSaved: boolean; onSaved: (isSaved: boolean) => void }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const client = useQueryClient();
@@ -27,9 +27,10 @@ function RuleForm({ rule, onSaved }: { rule: Rule; onSaved: () => void }) {
     initial: { automaticWork: rule.automaticWork },
     required: ['automaticWork'],
     submit: async (values) => {
+      onSaved(false);
       const body = { version: rule.version, automaticWork: oneOf(AUTOMATIC_WORK, values.automaticWork) ?? rule.automaticWork };
       await unwrap(api.PUT('/api/v1/orgs/{orgId}/finding-rule', { params: { path: { orgId } }, body }));
-      onSaved();
+      onSaved(true);
       await refresh();
     },
   });
@@ -37,6 +38,7 @@ function RuleForm({ rule, onSaved }: { rule: Rule; onSaved: () => void }) {
     <form {...form.formProps}>
       <UnsavedChanges isUnsaved={form.isUnsaved} />
       <VStack gap={6}>
+        {isSaved && !form.isUnsaved && <Done text={t('common.saved')} />}
         <ProblemBanner
           error={form.error}
           endContent={isConflict(form.error) ? <Button label={t('common.reload')} onClick={() => void refresh()} /> : undefined}
@@ -68,9 +70,8 @@ export default function FindingRulePage() {
     <Page title={t('nav.findingRule')}>
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
-      {isSaved && <Done text={t('common.saved')} />}
       {/* The form starts again with the saved value, also after somebody else has changed it. */}
-      {data && <RuleForm key={data.version} rule={data} onSaved={() => setIsSaved(true)} />}
+      {data && <RuleForm key={data.version} rule={data} isSaved={isSaved} onSaved={setIsSaved} />}
     </Page>
   );
 }

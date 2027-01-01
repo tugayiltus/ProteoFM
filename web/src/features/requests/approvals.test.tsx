@@ -51,6 +51,16 @@ test('the filters go to the server, and the age becomes a time', async () => {
   expect(Math.round(waited / 3_600_000)).toBe(72);
 });
 
+test('a request says for how many days it waits, and a new one says nothing', async () => {
+  const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+  const fresh = { ...WAITING, id: 'fresh', title: 'Lamp is broken', createdAt: hoursAgo(2) };
+  await openApp('/operations/approvals', queue({
+    [LIST]: () => ({ items: [{ ...WAITING, createdAt: hoursAgo(50) }, fresh], total: 2 }),
+  }));
+  expect((await rowOf(WAITING.title)).getByText('Waiting for 2 days')).toBeInTheDocument();
+  expect((await rowOf(fresh.title)).queryByText(/^Waiting for/)).toBeNull();
+});
+
 test('the filter offers every category, also those of a later answer', async () => {
   const many = Array.from({ length: 101 }, (_, index) => ({ ...WATER, id: `category-${index}`, name: `Category ${index}` }));
   const categories = `GET ${ORG}/request-categories`;
@@ -125,6 +135,13 @@ test('a decision that came too late is told and loads the list again', async () 
   server.on({ [LIST]: () => ({ items: [], total: 0 }) });
   await app.user.click(dialog.getByRole('button', { name: 'Load the current version' }));
   expect(await screen.findByText('No request waits for a decision here.')).toBeInTheDocument();
+  expect(screen.getByText(new RegExp(`^“${WAITING.title}” does not wait here any more`))).toBeInTheDocument();
+});
+
+test('filters whose choices cannot be read are told', async () => {
+  await openApp('/operations/approvals', queue({ [`GET ${ORG}/departments`]: () => problem(500, 'server.error') }));
+  await rowOf(WAITING.title);
+  expect(await screen.findByRole('alert')).toBeInTheDocument();
 });
 
 test('the answers of the form stand beside the decision', async () => {

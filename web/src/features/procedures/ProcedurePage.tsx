@@ -6,7 +6,7 @@ import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList'
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,8 @@ import { Done } from '../../shell/Done';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -43,7 +45,7 @@ function Versions({ procedure, onCopy }: { procedure: ProcedureItem; onCopy: ((n
       <Heading level={3} accessibilityLevel={2}>{t('procedures.versions')}</Heading>
       <Text type="supporting" color="secondary">{t('procedures.versionsHelp')}</Text>
       <ListFrame address={address} none={t('procedures.noVersions')} error={error} data={data}>
-        <Table<PublishedProcedureItem & Record<string, unknown>>
+        <RecordTable<PublishedProcedureItem & Record<string, unknown>>
           aria-label={t('procedures.versions')}
           idKey="number"
           data={data?.items ?? []}
@@ -77,7 +79,7 @@ function Details({ procedure }: { procedure: ProcedureItem }) {
     <VStack gap={3}>
       <HStack gap={2}><ProcedureBadge procedure={procedure} /></HStack>
       {procedure.description && <Text>{procedure.description}</Text>}
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('locations.code')}>{procedure.code}</MetadataListItem>
         <MetadataListItem label={t('procedures.version')}>{procedure.publishedNumber ?? '–'}</MetadataListItem>
         <MetadataListItem label={t('procedures.sector')}><Sector procedure={procedure} /></MetadataListItem>

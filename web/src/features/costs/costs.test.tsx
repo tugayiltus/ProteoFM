@@ -4,7 +4,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { BOOSTER } from '../../../test/assets';
 import {
-  COST_LINES, COST_SUMMARY, COSTS, CRANE, MANAGING_COSTS, onCosts, READING_COSTS, SUMMARY, SUMMARY_WITHOUT_LABOUR,
+  COST_LINES, COST_SUMMARY, COSTS, CRANE, LABOUR, MANAGING_COSTS, onCosts, READING_COSTS, SUMMARY, SUMMARY_WITHOUT_LABOUR,
 } from '../../../test/costs';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { SITE, TREE } from '../../../test/locations';
@@ -41,7 +41,7 @@ async function describeCrane({ user }: App, dialog: Awaited<ReturnType<typeof di
   await user.click(await listOf(kind).findByRole('option', { name: 'Other cost', hidden: true }));
   await user.type(dialog.getByLabelText(/^Day/), '2026-12-26{Enter}');
   await user.type(dialog.getByRole('spinbutton', { name: /^Amount/ }), amount);
-  await user.type(dialog.getByRole('textbox', { name: /^Currency/ }), 'try');
+  await chooseEntry(user, dialog.getByRole('button', { name: /^Currency/ }), 'TRY · Turkish Lira');
   await user.type(dialog.getByRole('textbox', { name: /^What was it for/ }), ' Crane for one day ');
 }
 
@@ -64,6 +64,11 @@ test('the sums stand apart for each currency, as the server has counted them', a
   expect(table.getAllByText('€0.00').length).toBeGreaterThan(0);
   expect(table.getByRole('columnheader', { name: 'Total' })).toBeVisible();
   expect(screen.queryByText('Labour is left out')).toBeNull();
+});
+
+test('a long time is written with its separator', async () => {
+  await openApp('/costs', costs({ [`GET ${COSTS}`]: () => ({ items: [{ ...LABOUR, minutes: 1200, unitPrice: 300, amount: 6000 }], total: 1, isWithoutLabour: false }) }));
+  expect((await lines()).getByText('1,200 min at TRY 300.00 an hour')).toBeVisible();
 });
 
 test('without the right to the rates the page says that labour is left out and shows neither a zero nor a full total', async () => {
@@ -187,6 +192,25 @@ test('a refusal of the server stays in the dialog', async () => {
   expect(dialog.getByRole('textbox', { name: /^Reason/ })).toHaveValue('Paid twice');
 });
 
+test('a refusal stays readable when the list cannot be read again after it', async () => {
+  let isBroken = false;
+  const server = costs({
+    [`GET ${COSTS}`]: () => (isBroken ? problem(404, 'not_found') : { items: [CRANE], total: 1, isWithoutLabour: false }),
+    [`POST ${COSTS}/${CRANE.id}/reverse`]: () => {
+      isBroken = true;
+      return problem(403, 'auth.forbidden');
+    },
+  });
+  const app = await openApp('/costs', server);
+  await press(app, /^Take back TRY\s250\.00$/);
+  const dialog = await dialogOf('Take back a cost');
+  await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'Paid twice');
+  await app.user.click(dialog.getByRole('button', { name: 'Take back a cost' }));
+  expect(await dialog.findByText('You are not allowed to do this.')).toBeInTheDocument();
+  await waitFor(() => expect(server.asked(`GET ${COSTS}`).length).toBeGreaterThan(1));
+  expect(dialog.getByRole('textbox', { name: /^Reason/ })).toHaveValue('Paid twice');
+});
+
 test('the currency narrows the lines, the sums and the file', async () => {
   const server = costs({ [`GET ${COSTS}/export`]: () => new Response('kind', { headers: { 'Content-Type': 'text/csv' } }) });
   const app = await openApp('/costs', server);
@@ -223,4 +247,15 @@ test('a cost of an order that is already counted is refused, and the entries sta
   expect(server.sent(add)).toEqual([expect.objectContaining({ purchaseOrderId: DRAFT.id, amount: 250 })]);
   expect(dialog.getByRole('spinbutton', { name: /^Amount/ })).toHaveValue('250');
   expect(new URLSearchParams(server.asked(`GET ${ORDERS}`)[0]).get('facilityId')).toBe(SITE.id);
+});
+
+test('the department of an address has its name after a reload', async () => {
+  const [, electric] = DEPARTMENTS;
+  await openApp(`/costs?department=${electric?.id}`, costs());
+  expect(await screen.findByRole('button', { name: /Operations › Electric/ })).toBeInTheDocument();
+});
+
+test('a department that is not there any more says so', async () => {
+  await openApp(`/costs?department=${SITE.id}`, costs());
+  expect(await screen.findByRole('button', { name: /Chosen, but you cannot see its name/ })).toBeInTheDocument();
 });

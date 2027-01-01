@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { expectAlert } from '../../test/alerts';
 import { FakeApi, problem } from '../../test/fakeApi';
 import { openApp } from '../../test/openApp';
-import { account, administrator, memberOfTwo } from '../../test/people';
+import { account, administrator, memberOfTwo, WHOLE_ORGANIZATION } from '../../test/people';
+import { openGroup } from '../../test/queries';
+import en from '../i18n/locales/en.json';
 import { leaveTo } from '../leave';
+import { entryOf, navigationFor } from './navigation';
 
 vi.mock('../leave', () => ({ leaveTo: vi.fn() }));
 
@@ -37,6 +40,82 @@ test('the navigation marks the current page and moves the focus to the new headi
 
   const heading = await page('Menu');
   await waitFor(() => expect(heading).toHaveFocus());
+});
+
+test('a long menu opens the group of the page only', async () => {
+  const person = account({ permissions: WHOLE_ORGANIZATION });
+  await openApp('/profile/security', new FakeApi({ 'GET /me': person }));
+  await page('Security');
+  const menu = await navigation();
+  expect(menu.getByRole('button', { name: 'Account' })).toHaveAttribute('aria-expanded', 'true');
+  expect(menu.getByRole('link', { name: 'Security' })).toHaveAttribute('aria-current', 'page');
+  for (const { title } of navigationFor(person).filter(({ title }) => title !== 'main' && title !== 'account')) {
+    expect(menu.getByRole('button', { name: en.nav[title] })).toHaveAttribute('aria-expanded', 'false');
+  }
+
+  expect(menu.queryByRole('link', { name: 'Members' })).toBeNull();
+});
+
+test('a group opens by keyboard, and stays open when a page of another group is opened', async () => {
+  const app = await openApp('/', new FakeApi({ 'GET /me': account({ permissions: WHOLE_ORGANIZATION }) }));
+  await page('Overview');
+  const menu = await navigation();
+  const upkeep = menu.getByRole('button', { name: 'Assets and upkeep' });
+  act(() => upkeep.focus());
+  await app.user.keyboard('{Enter}');
+  expect(upkeep).toHaveAttribute('aria-expanded', 'true');
+  expect(menu.getByRole('link', { name: 'Assets' })).toBeInTheDocument();
+
+  await openGroup(app.user, 'Account');
+  await app.user.click(menu.getByRole('link', { name: 'Profile' }));
+  await page('Profile');
+  expect(upkeep).toHaveAttribute('aria-expanded', 'true');
+
+  await app.user.click(upkeep);
+  expect(upkeep).toHaveAttribute('aria-expanded', 'false');
+  expect(menu.queryByRole('link', { name: 'Assets' })).toBeNull();
+});
+
+test('a page that is opened from another place opens its group', async () => {
+  const app = await openApp('/', new FakeApi({ 'GET /me': account({ permissions: WHOLE_ORGANIZATION }) }));
+  await page('Overview');
+  const menu = await navigation();
+  expect(menu.getByRole('button', { name: 'Account' })).toHaveAttribute('aria-expanded', 'false');
+  await act(() => app.router.navigate('/profile/security'));
+  await page('Security');
+  expect(menu.getByRole('link', { name: 'Security' })).toHaveAttribute('aria-current', 'page');
+});
+
+test('a short menu starts with every group open', async () => {
+  await openApp('/', new FakeApi({ 'GET /me': account() }));
+  await page('Overview');
+  expect((await navigation()).getByRole('link', { name: 'Security' })).toBeInTheDocument();
+});
+
+test('a page below an entry of the menu leaves that entry marked', () => {
+  const reader = account({ permissions: [{ permission: 'ViewWorkOrders', facilityIds: null }, { permission: 'ViewReports', facilityIds: null }] });
+  const groups = navigationFor(reader);
+  expect(entryOf(groups, '/work-orders/0199b3a0-0000-7000-8000-0000000000f1')).toBe('/work-orders');
+  expect(entryOf(groups, '/reports/work-orders')).toBe('/reports/work-orders');
+  expect(entryOf(groups, '/profile/security')).toBe('/profile/security');
+  expect(entryOf(groups, '/nowhere')).toBeUndefined();
+});
+
+test('a page that is reached from the page of an entry leaves that entry marked', () => {
+  const planner = navigationFor(account({ permissions: [{ permission: 'ViewWorkOrders', facilityIds: null }, { permission: 'ViewStock', facilityIds: null }] }));
+  expect(entryOf(planner, '/stock/slow')).toBe('/warehouses');
+  expect(entryOf(planner, '/cleaning/programs/new')).toBe('/cleaning/rounds');
+  expect(entryOf(planner, '/security/routes')).toBe('/security/patrols');
+  // The menu of this person has no costs.
+  expect(entryOf(planner, '/budgets')).toBeUndefined();
+});
+
+test('the menu is divided by subject, and a subject without pages is left out', async () => {
+  await openApp('/menu', new FakeApi({ 'GET /me': account({ permissions: [{ permission: 'ViewAssets', facilityIds: null }] }) }));
+  await page('Menu');
+  const pages = within(screen.getByRole('main'));
+  expect(pages.getByRole('heading', { level: 2, name: 'Assets and upkeep' })).toBeInTheDocument();
+  expect(pages.queryByRole('heading', { level: 2, name: 'Stock, purchases and costs' })).toBeNull();
 });
 
 test('only somebody who manages the organization finds the administration', async () => {

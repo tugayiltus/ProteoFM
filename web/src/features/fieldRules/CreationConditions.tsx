@@ -1,3 +1,4 @@
+import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
@@ -51,7 +52,7 @@ function CreationField({ condition: { id, kind, subject, target, radiusMeters },
       )}
       {kind === 'Place' && <PlaceField position={creation.given.position} onChange={creation.place} />}
       {!isDeclared && <Text type="supporting" color="secondary">{t('fieldRules.checkedOnSend')}</Text>}
-      {refusal && <Text>{problemText(t, refusal)}</Text>}
+      {refusal && <Banner status="error" container="card" title={problemText(t, refusal)} />}
     </VStack>
   );
 }

@@ -34,6 +34,7 @@ export function ReviewDialog({ measurement: { id, unit }, reading, isAccepted, o
       error={form.error}
       isUnsaved={form.isUnsaved}
       isSaving={form.isPending}
+      saveLabel={t(isAccepted ? 'measurements.accept' : 'measurements.refuse')}
       form={formId}
       onReload={() => void refresh()}
       onClose={onClose}

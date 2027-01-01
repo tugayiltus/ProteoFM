@@ -1,16 +1,17 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useMoney } from '../purchasing/useMoney';
-import { CostLinks } from './CostLinks';
+import { CostTabs } from './CostTabs';
 import { NewRateDialog } from './NewRateDialog';
 import { useRates, type RateItem } from './rates';
 
@@ -25,16 +26,15 @@ export default function RatesPage() {
   const { t } = useTranslation();
   const address = useAddressFilter();
   const { day } = useDates();
-  const { money } = useMoney();
+  const { unitPrice } = useMoney();
   const [isAdding, setIsAdding] = useState(false);
   const { data, error } = useRates(address.page);
   return (
-    <Page title={t('rates.title')}>
+    <Page title={t('rates.title')} actions={<Button label={t('rates.add')} variant="primary" onClick={() => setIsAdding(true)} />}>
+      <CostTabs />
       <Text color="secondary">{t('rates.help')}</Text>
-      <CostLinks />
-      <HStack><Button label={t('rates.add')} onClick={() => setIsAdding(true)} /></HStack>
       <ListFrame address={address} none={t('rates.none')} error={error} data={data}>
-        <Table<RateItem & Record<string, unknown>>
+        <RecordTable<RateItem & Record<string, unknown>>
           aria-label={t('rates.title')}
           data={data?.items ?? []}
           idKey="id"
@@ -54,7 +54,7 @@ export default function RatesPage() {
               key: 'hourlyRate',
               header: t('rates.hourlyRate'),
               width: proportional(1, { minWidth: TEXT_WIDTH }),
-              renderCell: ({ hourlyRate, currency }) => <Text>{money(hourlyRate, currency)}</Text>,
+              renderCell: ({ hourlyRate, currency }) => <Text>{unitPrice(hourlyRate, currency)}</Text>,
             },
             {
               key: 'startsOn',

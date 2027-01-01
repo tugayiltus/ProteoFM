@@ -32,6 +32,8 @@ export function BulkCancelDialog({ chosen, onDone, onClose }: BulkDialogProps) {
       isUnsaved={form.isUnsaved}
       isSaving={form.isPending}
       saveLabel={t('workOrders.cancel')}
+      isDestructive
+      cancelLabel={t('workOrders.keep')}
       form={formId}
       onReload={() => void refresh()}
       onClose={onClose}

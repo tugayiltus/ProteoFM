@@ -4,11 +4,12 @@ import { Heading } from '@astryxdesign/core/Heading';
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -20,6 +21,7 @@ import { useAmounts } from './useAmounts';
 
 /** The narrowest column, in pixels. On a phone the table scrolls inside its own frame. */
 const CELL_WIDTH = 150;
+const VALUE_WIDTH = 200;
 
 /** Every reading, correction and reset, as a chart and as a table of the same lines. */
 export function MeterHistory({ meter, canManage }: { meter: MeterDetails; canManage: boolean }) {
@@ -42,7 +44,7 @@ export function MeterHistory({ meter, canManage }: { meter: MeterDetails; canMan
       {data && data.items.length > 0 && (
         <>
           <MeterChart name={name} unit={unit} lines={data.items} />
-          <Table<MeterLine & Record<string, unknown>>
+          <RecordTable<MeterLine & Record<string, unknown>>
             aria-label={t('meters.readings')}
             idKey="id"
             data={data.items}
@@ -52,7 +54,7 @@ export function MeterHistory({ meter, canManage }: { meter: MeterDetails; canMan
                 renderCell: ({ observedAt }) => <Text>{dateTime(observedAt)}</Text>,
               },
               {
-                key: 'value', header: t('meters.value'), width: proportional(1, { minWidth: CELL_WIDTH }),
+                key: 'value', header: t('meters.value'), width: proportional(1, { minWidth: VALUE_WIDTH }),
                 renderCell: ({ value, kind, correctsId, correctedById }) => (
                   <HStack gap={1} wrap="wrap">
                     <Text>{amount(value, unit)}</Text>
@@ -86,7 +88,9 @@ export function MeterHistory({ meter, canManage }: { meter: MeterDetails; canMan
                     <Button
                       label={t('meters.correctNamed', { value: amount(line.value, unit), at: dateTime(line.observedAt) })}
                       onClick={() => setWrong(line)}
-                    />
+                    >
+                      {t('rowActions.correct')}
+                    </Button>
                   )
                   : <Text>–</Text>),
               }] : []),
@@ -94,7 +98,7 @@ export function MeterHistory({ meter, canManage }: { meter: MeterDetails; canMan
           />
         </>
       )}
-      {data && data.total > PAGE_SIZE && <Pagination page={page} onChange={setPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
+      {data && data.total > PAGE_SIZE && <Pagination label={t('checks.pages', { list: t('meters.readings') })} page={page} onChange={setPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
       {wrong && <CorrectDialog meter={meter} line={wrong} onClose={() => setWrong(null)} />}
     </VStack>
   );

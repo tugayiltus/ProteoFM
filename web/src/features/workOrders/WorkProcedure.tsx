@@ -13,6 +13,7 @@ import { isAllowedIn } from '../../api/session';
 import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { useOrgId } from '../assets/assets';
@@ -75,7 +76,7 @@ function FollowUps({ workOrder, templateId }: { workOrder: WorkOrderDetails; tem
   const canSeeAssets = isAllowedIn(account, 'ViewAssets', workOrder.facilityId);
   return (
     <VStack gap={2}>
-      <ProblemBanner error={error} />
+      <ProblemBanner error={error ?? bound.error} />
       {offered.length > 0 && (
         <>
           <Text type="label">{t('workProcedure.followUps')}</Text>
@@ -87,7 +88,7 @@ function FollowUps({ workOrder, templateId }: { workOrder: WorkOrderDetails; tem
                 <ListItem
                   key={fieldId}
                   label={<Link href={followUpAddress(opens, workOrder, canSeeAssets)}>{t('workProcedure.enterFollowUp', { name: templateName })}</Link>}
-                  {...(question && { description: t('workProcedure.afterQuestion', { name: question }) })}
+                  {...(question && { description: <Text type="supporting">{t('workProcedure.afterQuestion', { name: question })}</Text> })}
                 />
               );
             })}
@@ -124,7 +125,7 @@ export function WorkProcedure({ workOrder }: { workOrder: WorkOrderDetails }) {
     <SettingsGroup title={t('workProcedure.title')} help={t('workProcedure.help')}>
       {!procedure && <Text color="secondary">{t('workProcedure.none')}</Text>}
       {(procedure ?? template) && (
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           {procedure && <MetadataListItem label={t('procedures.name')}>{procedure.title}</MetadataListItem>}
           {procedure && <MetadataListItem label={t('procedures.version')}>{procedure.number}</MetadataListItem>}
           {template && <MetadataListItem label={t('templates.template')}>{template.name}</MetadataListItem>}

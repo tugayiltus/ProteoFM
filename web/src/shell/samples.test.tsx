@@ -177,7 +177,7 @@ test('the list and the page of the own jobs mark work and asset', async () => {
     },
   });
   const app = await openApp('/field/my-jobs', api);
-  const jobs = within(await screen.findByRole('list', { name: 'My jobs' }));
+  const jobs = within(await screen.findByRole('group', { name: 'My jobs' }));
   expect(jobs.getAllByText('Sample')).toHaveLength(1);
   expect(jobs.getByText('Booster pump (P-1) · Sample')).toBeInTheDocument();
   app.unmount();
@@ -248,7 +248,7 @@ test('the choices for site, place, category and asset name the samples', async (
   expect(await choicesOf(app, /^Site/)).toEqual(['Main site · Sample', 'West site']);
   await app.user.click(screen.getByRole('option', { name: 'Main site · Sample', hidden: true }));
   // The floor is real. That it lies in a sample does not make it one.
-  expect(await choicesOf(app, /^Location in the site/)).toEqual(['Laboratory · Sample', 'Laboratory / Second floor']);
+  expect(await choicesOf(app, /^Location in the site/)).toEqual(['Laboratory · Sample', 'Laboratory › Second floor']);
 
   await app.user.click(screen.getByRole('combobox', { name: /^Category/ }));
   expect(await screen.findByRole('option', { name: 'Pumps · Sample', hidden: true })).toBeInTheDocument();
@@ -271,7 +271,7 @@ test('a procedure can be written for a sample category, and the choice says that
 
 test('the places that can hold a location name the samples', async () => {
   const app = await openApp(`/locations/${FLOOR.id}`, server());
-  expect(await choicesOf(app, /^Located in/)).toEqual(['Main site · Sample', 'Main site / Laboratory · Sample']);
+  expect(await choicesOf(app, /^Located in/)).toEqual(['Main site · Sample', 'Main site › Laboratory · Sample']);
 });
 
 test('work and plans that start with a sample show it in the chosen asset', async () => {

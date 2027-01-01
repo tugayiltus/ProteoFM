@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { oneOf } from '../assets/assets';
 import { SEVERITIES } from '../findings/findings';
@@ -24,7 +25,7 @@ export default function IncidentsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const address = useAddressFilter();
-  const { data: tree } = useLocationTree();
+  const { data: tree, error: treeError } = useLocationTree();
   const [isRecording, setIsRecording] = useState(false);
   const site = address.id('site');
   const state = oneOf(INCIDENT_STATES, address.text('status'));
@@ -47,6 +48,7 @@ export default function IncidentsPage() {
       )}
     >
       <Text color="secondary">{t('incidents.help')}</Text>
+      <ProblemBanner error={treeError} />
       <ListFrame
         address={address}
         filters={(

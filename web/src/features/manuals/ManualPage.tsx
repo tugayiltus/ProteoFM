@@ -9,9 +9,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -71,7 +73,7 @@ function Editions({ seriesId }: { seriesId: string }) {
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && <ManualTable label={t('manuals.editions')} items={data.items} />}
-      {data && data.total > PAGE_SIZE && <Pagination page={page} onChange={setPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
+      {data && data.total > PAGE_SIZE && <Pagination label={t('checks.pages', { list: t('manuals.editions') })} page={page} onChange={setPage} totalItems={data.total} pageSize={PAGE_SIZE} />}
     </Section>
   );
 }
@@ -90,7 +92,7 @@ function Details({ manual }: { manual: ManualItem }) {
           description={t('approvals.stepReason', { reason: withdrawalReason ?? '–' })}
         />
       )}
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('locations.state')}><ManualBadge manual={manual} /></MetadataListItem>
         <MetadataListItem label={t('assets.brand')}>{manufacturer}</MetadataListItem>
         <MetadataListItem label={t('assets.model')}>{model}</MetadataListItem>
@@ -132,10 +134,11 @@ function Manual({ id }: { id: string }) {
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
         <>
-          <Details manual={data} />
-          <ManualFile manual={data} canWrite={canWrite} />
-          <Editions seriesId={data.seriesId} />
-          {canWrite && <ManualProcedures manualId={id} />}
+          <DetailColumns facts={<Details manual={data} />}>
+            <ManualFile manual={data} canWrite={canWrite} />
+            <Editions seriesId={data.seriesId} />
+            {canWrite && <ManualProcedures manualId={id} />}
+          </DetailColumns>
           {open === 'next' && <ManualDialog before={data} onClose={close} />}
           {open === 'withdraw' && <WithdrawDialog manual={data} onClose={close} />}
         </>

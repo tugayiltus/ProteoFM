@@ -8,6 +8,7 @@ import { chosenFile, PHOTO } from '../../../test/files';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { listOf } from '../../../test/queries';
+import { screenOf } from '../../../test/screens';
 import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { CLOSURE_CODES } from '../../../test/workCatalog';
 import { BY_HAND, JOB, MEASURED, RUNNING, sideRoutes, WORK_HISTORY, workItem } from '../../../test/workOrders';
@@ -96,7 +97,7 @@ test('the list asks only for the own unfinished work and puts the most urgent fi
   } });
   await openApp('/field/my-jobs', server);
 
-  const list = within(await screen.findByRole('list', { name: 'My jobs' }));
+  const list = within(await screen.findByRole('group', { name: 'My jobs' }));
   expect(list.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(
     ['urgent', 'sooner', 'later', 'undated'].map((id) => `/field/my-jobs/${id}`),
   );
@@ -116,12 +117,27 @@ test('the server decides which work is late, also for work that waits for a revi
   } });
   await openApp('/field/my-jobs', server);
 
-  const list = within(await screen.findByRole('list', { name: 'My jobs' }));
+  const list = within(await screen.findByRole('group', { name: 'My jobs' }));
   const rowOf = (title: string) => list.getAllByRole('listitem').find((row) => within(row).queryByText(title))?.textContent;
   expect(rowOf('Handed in')).toContain('Overdue since');
   // The clock of this work stopped before its target. Only the server knows that.
   expect(rowOf('Standing still')).not.toContain('Overdue since');
   expect(list.getAllByText(/^Overdue since/)).toHaveLength(1);
+});
+
+test('the list puts what runs, what is late and what is due today above the rest', async () => {
+  const job = { ...workItem(JOB), dueAt: null, status: 'Assigned' as const };
+  const mine = [{ ...job, id: 'rest' }, { ...job, id: 'today', dueAt: new Date().toISOString() }, { ...job, id: 'late' }, { ...job, id: 'running', status: 'InProgress' as const }];
+  const server = field(JOB);
+  server.on({ [LIST]: () => {
+    const query = new URLSearchParams(server.asked(LIST).at(-1));
+    return items(query.has('measure') ? mine.slice(2, 3) : mine.filter((item) => item.status === query.get('status')));
+  } });
+  await openApp('/field/my-jobs', server);
+
+  const group = within(await screen.findByRole('group', { name: 'My jobs' }));
+  expect(group.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)).toEqual(['In progress', 'Overdue', 'Due today', 'Other work']);
+  expect(group.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['running', 'late', 'today', 'rest'].map((id) => `/field/my-jobs/${id}`));
 });
 
 test('without work the list says so', async () => {
@@ -276,6 +292,7 @@ test('what was written for a delivery is there again after the photo was added',
   await user.click(dialog.getByRole('button', { name: 'Submit for review' }));
   await expectAlert('Add a photo of the finished work first.');
   await user.click(dialog.getByRole('button', { name: 'Cancel' }));
+  await user.click(within(await screen.findByRole('alertdialog', { name: 'Close without saving?' })).getByRole('button', { name: 'Close without saving' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
   const again = await openDialog(user, 'Submit for review');
@@ -324,6 +341,7 @@ test('time without an answer is still there after its dialog was closed', async 
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   await dialog.findByText(TIME_UNCONFIRMED);
   await user.click(dialog.getByRole('button', { name: 'Cancel' }));
+  await user.click(within(await screen.findByRole('alertdialog', { name: 'Close without saving?' })).getByRole('button', { name: 'Close without saving' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
   expect(screen.getByText(TIME_UNCONFIRMED)).toBeInTheDocument();
@@ -660,7 +678,15 @@ test('time by hand says what it was for, and time that is there already is refus
   expect(server.sent(ADD_TIME)).toMatchObject([{ activity: 'Travel' }]);
 });
 
+test.each([[1, '1 minute'], [25, '25 minutes']])('a recorded time of %i reads as "%s"', async (minutes, words) => {
+  screenOf(1600);
+  await openApp(PAGE, field(JOB, { [`GET ${ONE}/time-entries`]: () => items([{ ...MEASURED, minutes }]) }));
+  const table = within(await screen.findByRole('table', { name: 'Recorded time' }));
+  expect(table.getByText(words)).toBeInTheDocument();
+});
+
 test('recorded time shows its activity, and its cost only to somebody who gets one', async () => {
+  screenOf(1600);
   const cost = { hourlyRate: 300, currency: 'TRY', rateId: MEASURED.id, rateStartsOn: '2026-12-01', total: 450 };
   const server = field(JOB, { [`GET ${ONE}/time-entries`]: () => items([{ ...MEASURED, activity: 'Preparation', minutes: 90, cost }, RUNNING]) });
   const { unmount } = await openApp(PAGE, server);

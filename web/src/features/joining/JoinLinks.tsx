@@ -7,18 +7,20 @@ import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
+import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { RoleLines } from '../members/RoleLines';
-import { useJoinLinks, useJoinMailLimit, useRefreshJoining, type JoinLinkItem } from './joining';
+import { LINK_COLORS, useJoinLinks, useJoinMailLimit, useRefreshJoining, type JoinLinkItem } from './joining';
 
 const ROLE_WIDTH = 220;
 const TIME_WIDTH = 150;
@@ -50,11 +52,12 @@ export function JoinLinks({ siteName }: { siteName: (id: string) => string }) {
     <VStack gap={4}>
       <Heading level={2}>{t('join.links')}</Heading>
       <ProblemBanner error={error ?? limit.error ?? revoke.error} />
+      {revoke.isSuccess && <Done text={t('join.linkRevoked')} />}
       {limit.data?.isReached && <Banner status="warning" container="card" title={t('join.mailLimit')} />}
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.items.length === 0 && <EmptyState title={t('join.noLinks')} />}
       {data && data.items.length > 0 && (
-        <Table<LinkRow>
+        <RecordTable<LinkRow>
           aria-label={t('join.links')}
           data={data.items}
           idKey="id"
@@ -66,7 +69,7 @@ export function JoinLinks({ siteName }: { siteName: (id: string) => string }) {
               renderCell: ({ role, facilityId, status }) => (
                 <VStack gap={0}>
                   <RoleLines grants={[{ role, facilityId }]} siteName={siteName} />
-                  <HStack><Badge label={t(`join.${status}`)} /></HStack>
+                  <HStack><Badge variant={LINK_COLORS[status]} label={t(`join.${status}`)} /></HStack>
                 </VStack>
               ),
             },

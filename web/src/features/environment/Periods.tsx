@@ -4,7 +4,7 @@ import { Heading } from '@astryxdesign/core/Heading';
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,7 @@ import { useNavigate } from 'react-router';
 import { isConflict } from '../../api/queries';
 import { ListFrame } from '../../shell/ListFrame';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
@@ -24,6 +25,8 @@ import { PERIOD_COLORS, PERIOD_STATES, useAmount, useObligationSteps, usePeriods
 const CELL_WIDTH = 170;
 /** The column with the button. A button that does not fit cuts its text off. */
 const RECORD_WIDTH = 230;
+/** As wide as the longest text of a badge. */
+const STATE_WIDTH = 222;
 
 /** What was measured in each period. The filter and the page stand in the address. */
 export function Periods({ obligationId, canRecord }: { obligationId: string; canRecord: boolean }) {
@@ -69,10 +72,11 @@ export function Periods({ obligationId, canRecord }: { obligationId: string; can
           />
         )}
         none={t('environment.noPeriods')}
+        isNoneForFilters
         error={error}
         data={data}
       >
-        <Table<PeriodItem & Record<string, unknown>>
+        <RecordTable<PeriodItem & Record<string, unknown>>
           aria-label={t('environment.periods')}
           idKey="firstDay"
           data={[...data?.items ?? []]}
@@ -87,7 +91,7 @@ export function Periods({ obligationId, canRecord }: { obligationId: string; can
               ),
             },
             {
-              key: 'state', header: t('requests.status'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              key: 'state', header: t('requests.status'), width: proportional(1, { minWidth: STATE_WIDTH }),
               renderCell: ({ state: result, isLate, thresholdNumber }) => (
                 <VStack gap={1}>
                   <HStack gap={1} wrap="wrap">
