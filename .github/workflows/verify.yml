@@ -22,7 +22,8 @@ jobs:
         # missing here.
         part: [code, integration-1, integration-2, integration-3, integration-4, integration-5, integration-6,
                integration-7, integration-8, integration-9, integration-10, integration-11, integration-12,
-               integration-13, integration-14, integration-15, integration-16, integration-17, integration-18, web,
+               integration-13, integration-14, integration-15, integration-16, integration-17, integration-18,
+               integration-19, integration-20, integration-21, integration-22, integration-23, integration-24, web,
                pages-1, pages-2, pages-3, pages-4, deployment, recovery, clean-install]
     runs-on: ubuntu-24.04
     # A part takes 20 to 45 minutes, and up to twice as long on a slow machine of GitHub.
