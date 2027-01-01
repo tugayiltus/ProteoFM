@@ -69,12 +69,12 @@ test('on a narrow screen a planner reviews the steps of a manual that ended', as
     },
   });
   await open(page, `/procedures/${PUMP_ROUND.id}/edit`, api);
-  const heading = page.getByRole('heading', { level: 2, name: 'Steps of a manual that ended' });
+  const heading = page.getByRole('heading', { level: 3, name: 'Steps of a manual that ended' });
   await expect(heading).toBeVisible();
   await expectUsable(page);
 
   await page.getByRole('button', { name: 'Go to the step: Pressure' }).click();
-  await expect(page.getByRole('heading', { level: 2, name: /Pressure/ })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 3, name: /Pressure/ })).toBeFocused();
   await expect(page.getByText('This step comes from a manual.', { exact: true })).toBeVisible();
   await expectUsable(page);
 

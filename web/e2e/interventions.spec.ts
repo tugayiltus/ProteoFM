@@ -42,7 +42,9 @@ for (const [size, viewport] of [['a wide screen', WIDE_SCREEN], ['a phone', NARR
       },
     });
     await open(page, `/dashboard?site=${SITE.id}`, api);
-    await page.getByRole('link', { name: LATE_WORK, exact: true }).click();
+    // The whole card takes the click, so it lies over its link.
+    await expect(page.getByRole('link', { name: LATE_WORK, exact: true })).toHaveAttribute('href', new RegExp(`site=${SITE.id}`));
+    await page.getByText(LATE_WORK, { exact: true }).click();
     await expect(title(page, LATE_WORK)).toBeVisible();
     await expect.poll(() => last(api, LATE)).toMatchObject({ facilityId: SITE.id, page: '1' });
     await page.getByRole('combobox', { name: /^Priority/ }).click();
@@ -94,7 +96,10 @@ for (const [size, viewport] of [['a wide screen', WIDE_SCREEN], ['a phone', NARR
     await open(page, '/reports/operations/A13', api);
     await expect(title(page, PAUSED_WORK)).toBeVisible();
     await expectUsable(page);
-    await page.getByRole('button', { name: `Actions for ${PUMP_CHECK.number}` }).focus();
+    const actions = page.getByRole('button', { name: `Actions for ${PUMP_CHECK.number}` });
+    await actions.focus();
+    // WebKit scrolls to the focus a moment later. A person presses the key when the button is in sight.
+    await expect(actions).toBeInViewport();
     await page.keyboard.press('Enter');
     await page.getByRole('menuitem', { name: 'Continue the work', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Continue the work' });
