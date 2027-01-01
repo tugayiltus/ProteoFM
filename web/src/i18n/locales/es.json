@@ -19,7 +19,11 @@
     "choose": "Elegir",
     "open": "Abrir",
     "join": "Unirse",
-    "disconnect": "Desconectar"
+    "disconnect": "Desconectar",
+    "copy": "Copiar",
+    "copied": "Copiado.",
+    "notCopied": "El navegador no permitió la copia. Seleccione el texto y cópielo a mano.",
+    "copyOf": "Copiar: {{name}}"
   },
   "language": {
     "label": "Idioma",
@@ -379,7 +383,11 @@
     "disconnect": "Desconectar {{name}}",
     "disconnectConfirm": "Ya no podrá iniciar sesión con {{name}}. Las sesiones iniciadas así terminan.",
     "connect": "Conectar {{name}}",
-    "connected": "El acceso está conectado."
+    "connected": "El acceso está conectado.",
+    "mfaStopped": "El acceso en dos pasos se ha desactivado.",
+    "copyKey": "Copiar la clave",
+    "copyCodes": "Copiar los códigos",
+    "saveCodes": "Guardar los códigos en un archivo"
   },
   "forgot": {
     "title": "Restablecer la contraseña",
@@ -8933,9 +8941,6 @@
       "key": "Clave",
       "once": "Este texto no vuelve a mostrarse",
       "onceHelp": "Guarde este texto ahora en el sistema externo. Cuando cierre esta ventana, ni esta página ni el servidor podrán mostrarlo de nuevo.",
-      "copy": "Copiar",
-      "copied": "Copiado.",
-      "notCopied": "El navegador no permitió la copia. Seleccione el texto en el campo y cópielo a mano.",
       "done": "He guardado el texto",
       "webhookTitle": "Secreto de los mensajes",
       "webhook": "Secreto"

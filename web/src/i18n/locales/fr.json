@@ -19,7 +19,11 @@
     "choose": "Choisir",
     "open": "Ouvrir",
     "join": "Rejoindre",
-    "disconnect": "Dissocier"
+    "disconnect": "Dissocier",
+    "copy": "Copier",
+    "copied": "Copié.",
+    "notCopied": "Le navigateur n’a pas permis la copie. Sélectionnez le texte et copiez-le à la main.",
+    "copyOf": "Copier : {{name}}"
   },
   "language": {
     "label": "Langue",
@@ -379,7 +383,11 @@
     "disconnect": "Dissocier {{name}}",
     "disconnectConfirm": "Vous ne pourrez plus vous connecter avec {{name}}. Les sessions ouvertes par ce moyen prennent fin.",
     "connect": "Relier {{name}}",
-    "connected": "La connexion est reliée."
+    "connected": "La connexion est reliée.",
+    "mfaStopped": "La connexion en deux étapes vient d’être désactivée.",
+    "copyKey": "Copier la clé",
+    "copyCodes": "Copier les codes",
+    "saveCodes": "Enregistrer les codes dans un fichier"
   },
   "forgot": {
     "title": "Réinitialiser le mot de passe",
@@ -8933,9 +8941,6 @@
       "key": "Clé",
       "once": "Ce texte ne revient pas",
       "onceHelp": "Enregistrez ce texte maintenant dans le système externe. Après la fermeture de cette fenêtre, ni cette page ni le serveur ne pourront le montrer à nouveau.",
-      "copy": "Copier",
-      "copied": "Copié.",
-      "notCopied": "Le navigateur n’a pas permis la copie. Sélectionnez le texte dans le champ et copiez-le à la main.",
       "done": "J’ai enregistré le texte",
       "webhookTitle": "Secret des messages",
       "webhook": "Secret"

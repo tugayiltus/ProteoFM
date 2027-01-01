@@ -235,4 +235,5 @@ test('a provider connection shows the addresses that the provider must know', as
   await openApp(at(OIDC), administration([OIDC]));
   expect(await screen.findByText(`${window.location.origin}/api/v1/auth/oidc/${OIDC.id}/callback`)).toBeInTheDocument();
   expect(screen.getByText(`${window.location.origin}/api/v1/auth/oidc/${OIDC.id}/backchannel-logout`)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Copy: Return address after sign-in' })).toBeInTheDocument();
 });

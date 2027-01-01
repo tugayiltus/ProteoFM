@@ -92,6 +92,7 @@ export function IdentitiesGroup({ security }: { security: AccountSecurity }) {
           <ConfirmForm
             key={chosen.id}
             hasSecondFactor={security.mfaEnabled}
+            action={t('security.connect', { name: chosen.name })}
             directory={chosen.kind === 'Ldap' ? chosen.name : undefined}
             onConfirm={(confirmation) => connect(chosen, confirmation)}
             onCancel={() => setChosen(undefined)}

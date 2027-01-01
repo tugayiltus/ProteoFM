@@ -28,6 +28,7 @@ export function SecondFactorField({ form, kind, onKindChange, hasAutoFocus = fal
         {...form.field(kind)}
         label={t(`field.${kind}`)}
         autoComplete={isCode ? 'one-time-code' : 'off'}
+        inputMode={isCode ? 'numeric' : 'text'}
         hasAutoFocus={hasAutoFocus}
       />
       <Button label={t(isCode ? 'signIn.useRecovery' : 'signIn.useCode')} variant="ghost" onClick={change} />

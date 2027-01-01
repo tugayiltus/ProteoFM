@@ -3,12 +3,13 @@ import { Code } from '@astryxdesign/core/Code';
 import { Link } from '@astryxdesign/core/Link';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList';
-import { HStack } from '@astryxdesign/core/Stack';
+import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { api, unwrap } from '../../api/client';
 import { ConfirmButton } from '../../shell/ConfirmButton';
+import { CopyButton } from '../../shell/CopyButton';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -99,12 +100,22 @@ function AddressesGroup({ id }: { id: string }) {
   const { t } = useTranslation();
   const { origin } = window.location;
   const provider = `${origin}/api/v1/auth/oidc/${id}`;
+  const addresses = [
+    { label: t('providers.returnAddress'), address: `${provider}/callback` },
+    { label: t('providers.leaveAddress'), address: `${origin}/sign-in` },
+    { label: t('providers.endAddress'), address: `${provider}/backchannel-logout` },
+  ];
   return (
     <SettingsGroup title={t('providers.addresses')} help={t('providers.addressesHelp')}>
       <MetadataList label={HALF_FOR_LABELS}>
-        <MetadataListItem label={t('providers.returnAddress')}><Code>{`${provider}/callback`}</Code></MetadataListItem>
-        <MetadataListItem label={t('providers.leaveAddress')}><Code>{`${origin}/sign-in`}</Code></MetadataListItem>
-        <MetadataListItem label={t('providers.endAddress')}><Code>{`${provider}/backchannel-logout`}</Code></MetadataListItem>
+        {addresses.map(({ label, address }) => (
+          <MetadataListItem key={address} label={label}>
+            <VStack gap={2}>
+              <Code>{address}</Code>
+              <CopyButton text={address} label={t('common.copyOf', { name: label })}>{t('common.copy')}</CopyButton>
+            </VStack>
+          </MetadataListItem>
+        ))}
       </MetadataList>
     </SettingsGroup>
   );

@@ -57,6 +57,7 @@ export function GuestPhone({ code, form }: { code: string; form: PhoneForm }) {
             label={t('phone.code')}
             description={t('phone.codeHelp')}
             autoComplete="one-time-code"
+            inputMode="numeric"
             size="lg"
           />
         </>

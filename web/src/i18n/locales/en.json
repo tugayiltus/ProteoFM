@@ -19,7 +19,11 @@
     "choose": "Choose",
     "open": "Open",
     "join": "Join",
-    "disconnect": "Disconnect"
+    "disconnect": "Disconnect",
+    "copy": "Copy",
+    "copied": "Copied.",
+    "notCopied": "The browser did not allow the copy. Select the text and copy it by hand.",
+    "copyOf": "Copy: {{name}}"
   },
   "language": {
     "label": "Language",
@@ -378,7 +382,11 @@
     "disconnect": "Disconnect {{name}}",
     "disconnectConfirm": "You can no longer sign in with {{name}}. Sessions that began with it end.",
     "connect": "Connect {{name}}",
-    "connected": "The sign-in is connected."
+    "connected": "The sign-in is connected.",
+    "mfaStopped": "Two-step sign-in is turned off now.",
+    "copyKey": "Copy the key",
+    "copyCodes": "Copy the codes",
+    "saveCodes": "Save the codes as a file"
   },
   "forgot": {
     "title": "Reset your password",
@@ -8821,9 +8829,6 @@
       "key": "Key",
       "once": "It does not come back",
       "onceHelp": "Store it in the outside system now. After you close this window, neither this page nor the server can show it again.",
-      "copy": "Copy",
-      "copied": "Copied.",
-      "notCopied": "The browser did not allow the copy. Select the text in the field and copy it by hand.",
       "done": "I have stored it",
       "webhookTitle": "Secret of the messages",
       "webhook": "Secret"

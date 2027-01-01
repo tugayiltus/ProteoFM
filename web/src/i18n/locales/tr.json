@@ -19,7 +19,11 @@
     "choose": "Seç",
     "open": "Aç",
     "join": "Katıl",
-    "disconnect": "Bağlantısını kes"
+    "disconnect": "Bağlantısını kes",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı.",
+    "notCopied": "Tarayıcı kopyalamaya izin vermedi. Metni seçip elle kopyalayın.",
+    "copyOf": "Kopyala: {{name}}"
   },
   "language": {
     "label": "Dil",
@@ -378,7 +382,11 @@
     "disconnect": "{{name}} bağlantısını kes",
     "disconnectConfirm": "Artık {{name}} ile giriş yapamazsınız. Onunla başlayan oturumlar kapanır.",
     "connect": "{{name}} bağla",
-    "connected": "Giriş bağlandı."
+    "connected": "Giriş bağlandı.",
+    "mfaStopped": "İki adımlı giriş şimdi kapatıldı.",
+    "copyKey": "Anahtarı kopyala",
+    "copyCodes": "Kodları kopyala",
+    "saveCodes": "Kodları dosya olarak kaydet"
   },
   "forgot": {
     "title": "Parolanızı sıfırlayın",
@@ -8821,9 +8829,6 @@
       "key": "Anahtar",
       "once": "Bir daha gösterilmez",
       "onceHelp": "Bunu şimdi dış sisteme kaydedin. Pencere kapanınca bu sayfa da sunucu da onu bir daha gösteremez.",
-      "copy": "Kopyala",
-      "copied": "Kopyalandı.",
-      "notCopied": "Tarayıcı kopyalamaya izin vermedi. Metni alandan seçip elle kopyalayın.",
       "done": "Kaydettim, kapat",
       "webhookTitle": "Mesajların gizli anahtarı",
       "webhook": "Gizli anahtar"
