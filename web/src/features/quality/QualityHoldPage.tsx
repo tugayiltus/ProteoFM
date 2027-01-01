@@ -22,6 +22,8 @@ import { DecisionDialog } from './DecisionDialog';
 import { IsolationDialog } from './IsolationDialog';
 import { HOLD_COLORS, HOLDS_ADDRESS, useHold, type QualityHoldItem } from './holds';
 
+const WRITTEN = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } as const;
+
 /** The work that sets the batch apart and the confirmation of a person. The end of the work confirms nothing. */
 function Isolation({ hold, onConfirm }: { hold: QualityHoldItem; onConfirm: () => void }) {
   const { t } = useTranslation();
@@ -39,7 +41,7 @@ function Isolation({ hold, onConfirm }: { hold: QualityHoldItem; onConfirm: () =
         ? (
           <MetadataList label={HALF_FOR_LABELS}>
             <MetadataListItem label={t('qualityHolds.where')}>{isolation.place}</MetadataListItem>
-            {isolation.note && <MetadataListItem label={t('fieldWork.note')}>{isolation.note}</MetadataListItem>}
+            {isolation.note && <MetadataListItem label={t('fieldWork.note')}><Text style={WRITTEN}>{isolation.note}</Text></MetadataListItem>}
             <MetadataListItem label={t('qualityHolds.confirmedBy')}>
               {`${isolation.confirmedByName ?? t('workPage.formerMember')}, ${dateTimeIn(timeZone, isolation.confirmedAt)}`}
             </MetadataListItem>
@@ -63,7 +65,7 @@ function Decision({ hold, onDecide }: { hold: QualityHoldItem; onDecide: () => v
             <MetadataListItem label={t('qualityHolds.decision')}>
               <Badge variant={HOLD_COLORS[decision.outcome]} label={t(`qualityHolds.state.${decision.outcome}`)} />
             </MetadataListItem>
-            <MetadataListItem label={t('approvals.reason')}>{decision.reason}</MetadataListItem>
+            <MetadataListItem label={t('approvals.reason')}><Text style={WRITTEN}>{decision.reason}</Text></MetadataListItem>
             <MetadataListItem label={t('qualityHolds.decidedBy')}>
               {`${decision.decidedByName ?? t('workPage.formerMember')}, ${dateTimeIn(timeZone, decision.decidedAt)}`}
             </MetadataListItem>

@@ -36,6 +36,8 @@ import { FIELD_SERVICE_ADDRESS, useCall, useVisitsOf, type ServiceCallDetails } 
 import { useContinue } from './useContinue';
 import { useMeasures } from './useMeasures';
 
+const WRITTEN = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } as const;
+
 const ENDED: readonly WorkOrderDetails['status'][] = ['PendingReview', 'Closed', 'Cancelled'];
 
 /** Who called. The number stands on this page only, and only for somebody who plans the work of the site. */
@@ -54,7 +56,7 @@ function Caller({ call: { call, source } }: { call: ServiceCallDetails }) {
         )}
         {call?.department && <MetadataListItem label={t('fieldService.callerDepartment')}>{call.department.name}</MetadataListItem>}
         {call?.documentNumber && <MetadataListItem label={t('fieldService.documentNumber')}>{call.documentNumber}</MetadataListItem>}
-        {call?.placeNote && <MetadataListItem label={t('fieldService.placeNote')}>{call.placeNote}</MetadataListItem>}
+        {call?.placeNote && <MetadataListItem label={t('fieldService.placeNote')}><Text style={WRITTEN}>{call.placeNote}</Text></MetadataListItem>}
         {call?.point && <MetadataListItem label={t('fieldService.faultPoint')}>{point(call.point)}</MetadataListItem>}
       </MetadataList>
     </SettingsGroup>
@@ -72,7 +74,7 @@ function Work({ workOrder }: { workOrder: WorkOrderDetails }) {
         <Badge variant={STATUS_COLORS[status]} label={statusName(status)} />
         {workOrder.isSample && <SampleMark />}
       </HStack>
-      {workOrder.cancelReason && <Text>{workOrder.cancelReason}</Text>}
+      {workOrder.cancelReason && <Text style={WRITTEN}>{workOrder.cancelReason}</Text>}
       <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{workOrder.description}</Text>
       <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('requests.number')}>{workOrder.number}</MetadataListItem>

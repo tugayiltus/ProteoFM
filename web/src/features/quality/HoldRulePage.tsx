@@ -73,7 +73,7 @@ function RuleForm({ procedureId, rule, names, isSaved, onSaved }: Props) {
         >
           {AUTOMATIC_WORK.map((value) => <RadioListItem key={value} value={value} label={t(`findings.automatic.${value}`)} />)}
         </RadioList>
-        <Selector {...form.field('batchFieldId')} label={t('holdRule.batchQuestion')} description={t('holdRule.batchHelp')} options={options} />
+        <Selector {...form.field('batchFieldId')} label={t('holdRule.batchQuestion')} description={t('holdRule.batchHelp')} placeholder={t('common.choose')} options={options} />
         <Selector
           {...form.field('productFieldId')}
           label={t('holdRule.productQuestion')}

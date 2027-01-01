@@ -10,6 +10,8 @@ import { placeName } from '../assets/assets';
 import { visitAddress, type VisitItem, type VisitState } from './fieldService';
 import { useMeasures } from './useMeasures';
 
+const WRITTEN = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } as const;
+
 const VISIT_COLORS: Record<VisitState, NonNullable<BadgeProps['variant']>> = {
   Planned: 'info', Arrived: 'warning', Finished: 'success', Cancelled: 'neutral', Closed: 'neutral',
 };
@@ -49,7 +51,7 @@ export function VisitList({ label, visits, timeZone, address }: {
                 </HStack>
                 <Text color="secondary">{t('workforce.fromTo', { from: dateTimeIn(zone, plannedStartAt), to: dateTimeIn(zone, plannedEndAt) })}</Text>
                 {seen && <Text color="secondary">{placeName(seen.work.place)}</Text>}
-                {seen?.placeNote && <Text color="secondary">{seen.placeNote}</Text>}
+                {seen?.placeNote && <Text color="secondary" style={WRITTEN}>{seen.placeNote}</Text>}
                 {seen?.point && <Text color="secondary">{t('fieldService.faultAt', { point: point(seen.point) })}</Text>}
               </VStack>
             )}

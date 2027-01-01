@@ -26,6 +26,8 @@ import { StepOutcomeBanners, VisitStepForm, type StepOutcome } from './VisitStep
 import { FIELD_SERVICE_ADDRESS, useVisit, type VisitItem, type VisitStep } from './fieldService';
 import { useMeasures } from './useMeasures';
 
+const WRITTEN = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } as const;
+
 /** The step that the person of the visit can take now. */
 const NEXT_STEP: Partial<Record<VisitItem['state'], VisitStep>> = { Planned: 'Arrive', Arrived: 'Finish' };
 
@@ -46,10 +48,10 @@ function Facts({ visit }: { visit: VisitItem }) {
         {arrivedAt && <MetadataListItem label={t('fieldService.arrivedAt')}>{at(arrivedAt)}</MetadataListItem>}
         {finishedAt && <MetadataListItem label={t('fieldService.finishedAt')}>{at(finishedAt)}</MetadataListItem>}
         {minutes !== null && <MetadataListItem label={t('fieldService.onSite')}>{span(minutes)}</MetadataListItem>}
-        {note && <MetadataListItem label={t('fieldService.visitNote')}>{note}</MetadataListItem>}
+        {note && <MetadataListItem label={t('fieldService.visitNote')}><Text style={WRITTEN}>{note}</Text></MetadataListItem>}
         {closedAt && <MetadataListItem label={t('fieldService.closedAt')}>{at(closedAt)}</MetadataListItem>}
         {closedByName && <MetadataListItem label={t('fieldService.closedBy')}>{closedByName}</MetadataListItem>}
-        {closeReason && <MetadataListItem label={t('approvals.reason')}>{closeReason}</MetadataListItem>}
+        {closeReason && <MetadataListItem label={t('approvals.reason')}><Text style={WRITTEN}>{closeReason}</Text></MetadataListItem>}
       </MetadataList>
     </SettingsGroup>
   );
@@ -69,7 +71,7 @@ function Where({ visit: { work: seen, isMine } }: { visit: VisitItem }) {
         <MetadataListItem label={t('requests.number')}>{work.number}</MetadataListItem>
         <MetadataListItem label={t('requests.place')}>{placeName(work.place)}</MetadataListItem>
         {work.asset && <MetadataListItem label={t('requests.asset')}>{assetEntry(t, work.asset).label}</MetadataListItem>}
-        {placeNote && <MetadataListItem label={t('fieldService.placeNote')}>{placeNote}</MetadataListItem>}
+        {placeNote && <MetadataListItem label={t('fieldService.placeNote')}><Text style={WRITTEN}>{placeNote}</Text></MetadataListItem>}
         {fault && <MetadataListItem label={t('fieldService.faultPoint')}>{point(fault)}</MetadataListItem>}
       </MetadataList>
       <HStack>
