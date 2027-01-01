@@ -10,6 +10,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
@@ -118,12 +119,11 @@ export default function RoutePage() {
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
-        <VStack gap={6}>
+        <DetailColumns rest={<Terms route={data} />}>
           {data.program.canStart && <StartPatrol key={id} id={id} />}
           <Link href={patrolsOf(id)}>{t('patrolRoutes.patrols')}</Link>
           <Points route={data} />
-          <Terms route={data} />
-        </VStack>
+        </DetailColumns>
       )}
     </Page>
   );

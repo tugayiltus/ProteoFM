@@ -7,6 +7,7 @@ import { openApp } from '../../../test/openApp';
 import { account, WHOLE_ORGANIZATION } from '../../../test/people';
 import { CAUSE, CHECKS, CLOSING, FORM, LEAKS, OLD_ROUND, PRESSURE, PROCEDURES, procedureServer, PUMP_ROUND } from '../../../test/procedures';
 import { chooseEntry, listOf, typeOver } from '../../../test/queries';
+import { screenWith } from '../../../test/screens';
 import type { components } from '../../api/schema';
 
 type Change = components['schemas']['ProcedureDraftChange'];
@@ -56,6 +57,20 @@ function heldBack({ library, server }: Pick<Awaited<ReturnType<typeof openEditor
   } });
   return () => { letGo(); };
 }
+
+test('beside the list stands the saved draft to try out, until a field is chosen or something is changed', async () => {
+  screenWith('(min-width: 64rem)');
+  const { user } = await openEditor();
+  expect(await screen.findByRole('button', { name: 'Check answers' })).toBeInTheDocument();
+  await openField(user, /^Pressure/);
+  expect(screen.queryByRole('button', { name: 'Check answers' })).toBeNull();
+  await user.click(within(screen.getByRole('list', { name: 'Sections' })).getByRole('button', { name: /^Checks/ }));
+  expect(await screen.findByRole('button', { name: 'Check answers' })).toBeInTheDocument();
+  await newTitle(user, 'Other checks');
+  expect(screen.queryByRole('button', { name: 'Check answers' })).toBeNull();
+  await save(user);
+  expect(await screen.findByRole('button', { name: 'Check answers' })).toBeInTheDocument();
+});
 
 test('a field of every kind can be added', async () => {
   const { user, saved } = await openEditor();

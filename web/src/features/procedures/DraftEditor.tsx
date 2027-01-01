@@ -5,6 +5,7 @@ import { Grid } from '@astryxdesign/core/Grid';
 import { Link } from '@astryxdesign/core/Link';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
+import { useMediaQuery } from '@astryxdesign/core/hooks';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -21,6 +22,7 @@ import { useManualSources } from '../manuals/manualSources';
 import { AttachmentsGroup } from './AttachmentsGroup';
 import { ClosedNote, type Closed } from './ClosedNote';
 import { ConflictDialog } from './ConflictDialog';
+import { DraftPreview } from './DraftPreview';
 import { FaultList } from './FaultList';
 import { FieldPanel } from './FieldPanel';
 import { LastControlChoice } from './LastControlChoice';
@@ -35,6 +37,9 @@ import { useFreshFaults } from './useFreshFaults';
 
 /** The narrowest column of the editor, in pixels. On a phone the field stands below the list. */
 const COLUMN_WIDTH = 320;
+
+/** From here on the list and the preview stand side by side beside the menu. */
+const WIDE_SCREEN = '(min-width: 64rem)';
 
 /** What is open in the editor. The number grows with every choice, so that the same place can take the focus again. */
 interface Place {
@@ -83,6 +88,8 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
   );
   const visitOf = (add: Place['add']) => (place.add === add ? place.visit : 0);
   const canPublish = !closed && !isUnsaved && !hasUnread && !editor.isSaving && saved.faults.length === 0;
+  // The server tries out what is saved. On a narrow screen the preview would stand below the list, so it stays a page of its own.
+  const hasPreview = useMediaQuery(WIDE_SCREEN) && !closed && !isUnsaved && saved.faults.length === 0;
   return (
     <Page
       title={t('procedures.editTitle', { name: procedure.title })}
@@ -191,7 +198,10 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
               }}
             />
           )}
-          {section && !field && <EmptyState title={t(section.fields.length > 0 ? 'procedures.chooseField' : 'procedures.noFields')} />}
+          {section && !field && (hasPreview && files.data
+            ? <DraftPreview procedure={procedure} draft={saved} files={files.data} />
+            : <EmptyState title={t(section.fields.length > 0 ? 'procedures.chooseField' : 'procedures.noFields')} />
+          )}
         </Grid>
       </UnreadEntries>
       <LastControlChoice

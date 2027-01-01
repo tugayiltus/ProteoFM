@@ -51,6 +51,16 @@ test('the filters go to the server, and the age becomes a time', async () => {
   expect(Math.round(waited / 3_600_000)).toBe(72);
 });
 
+test('a request says for how many days it waits, and a new one says nothing', async () => {
+  const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+  const fresh = { ...WAITING, id: 'fresh', title: 'Lamp is broken', createdAt: hoursAgo(2) };
+  await openApp('/operations/approvals', queue({
+    [LIST]: () => ({ items: [{ ...WAITING, createdAt: hoursAgo(50) }, fresh], total: 2 }),
+  }));
+  expect((await rowOf(WAITING.title)).getByText('Waiting for 2 days')).toBeInTheDocument();
+  expect((await rowOf(fresh.title)).queryByText(/^Waiting for/)).toBeNull();
+});
+
 test('the filter offers every category, also those of a later answer', async () => {
   const many = Array.from({ length: 101 }, (_, index) => ({ ...WATER, id: `category-${index}`, name: `Category ${index}` }));
   const categories = `GET ${ORG}/request-categories`;

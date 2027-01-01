@@ -11,6 +11,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { isAllowedIn } from '../../api/session';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
@@ -119,7 +120,7 @@ export default function ProgramPage() {
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
-        <VStack gap={6}>
+        <DetailColumns rest={<Terms program={data} />}>
           {data.canStart && <StartRound key={id} id={id} />}
           <HStack gap={4} wrap="wrap">
             <Link href={`${ROUNDS_ADDRESS}?program=${id}`}>{t('inspectionPrograms.rounds')}</Link>
@@ -128,8 +129,7 @@ export default function ProgramPage() {
             )}
           </HStack>
           <Checkpoints program={data} />
-          <Terms program={data} />
-        </VStack>
+        </DetailColumns>
       )}
     </Page>
   );

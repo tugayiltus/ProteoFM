@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { ConfirmButton } from '../../shell/ConfirmButton';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
@@ -111,15 +112,14 @@ export default function ConnectionPage() {
       <ProblemBanner error={error} />
       {!connection && !error && <Spinner label={t('common.loading')} />}
       {connection && (
-        <VStack gap={8}>
+        <DetailColumns facts={<Details connection={connection} />}>
           {isClosed && <Banner status="info" container="card" title={t('integrations.closed')} />}
-          <Details connection={connection} />
           {!isClosed && <KeyGroup connection={connection} />}
           {!isClosed && <WebhookGroup connection={connection} />}
           {isSending && <SyncGroup connectionId={connection.id} />}
           {isSending && <CompareGroup connection={connection} />}
           {!isClosed && <CloseGroup connection={connection} />}
-        </VStack>
+        </DetailColumns>
       )}
     </Page>
   );

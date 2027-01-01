@@ -1,11 +1,11 @@
 import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { Spinner } from '@astryxdesign/core/Spinner';
-import { VStack } from '@astryxdesign/core/Stack';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { isAllowedIn } from '../../api/session';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -53,10 +53,15 @@ function Obligation({ id }: { id: string }) {
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
-        <VStack gap={6}>
+        <DetailColumns
+          facts={(
+            <>
+              <ObligationFacts item={data.item} />
+              <ObligationCounts counts={data.item.counts} />
+            </>
+          )}
+        >
           {hasSaved && <Done text={t('common.saved')} />}
-          <ObligationFacts item={data.item} />
-          <ObligationCounts counts={data.item.counts} />
           <Thresholds
             obligation={data}
             onAdd={() => ask({ kind: 'limit' })}
@@ -74,7 +79,7 @@ function Obligation({ id }: { id: string }) {
           {step?.kind === 'limit' && <ThresholdDialog item={data.item} onSaved={saved} onClose={close} />}
           {step?.kind === 'refuse' && <RefuseThresholdDialog item={data.item} threshold={step.threshold} onSaved={saved} onClose={close} />}
           {step?.kind === 'document' && <DocumentDialog item={data.item} renewed={step.renewed} onSaved={saved} onClose={close} />}
-        </VStack>
+        </DetailColumns>
       )}
     </Page>
   );
