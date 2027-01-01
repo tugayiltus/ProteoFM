@@ -89,3 +89,8 @@ twelve were cancelled at 60 minutes and three more took over 50. The rules for t
 Four machines share the browser tests, `pages-1` to `pages-4`, and each runs two browsers at a time instead of four. On a slow
 machine a test of WebKit took 32 seconds, which is over its limit of 30, and 38 tests took over 20. In the run before, the same
 test took 17 seconds. The limit stays as it is.
+
+## Amendment 2027-01-01: twenty-four parts
+
+Twenty-four machines share the integration tests, as `integration-1` to `integration-24`. In a run with all cards of phase F4
+one of eighteen parts reached the limit of 90 minutes, and three others took about 80. The limit and the tests stay.
