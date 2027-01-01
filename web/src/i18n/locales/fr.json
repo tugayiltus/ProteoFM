@@ -1,5 +1,7 @@
 {
   "common": {
+    "filters": "Filtres",
+    "filtersSet": "Filtres ({{number}})",
     "activated": "Activation effectuée : {{name}}",
     "deactivated": "Désactivation effectuée : {{name}}",
     "save": "Enregistrer",
@@ -2222,7 +2224,9 @@
     "anyCategory": "Toutes les catégories",
     "anyDepartment": "Tous les départements",
     "anyAsset": "Tous les équipements",
+    "figures": "Le travail en chiffres",
     "moreFilters": "Plus de filtres",
+    "moreFiltersSet": "Plus de filtres ({{number}})",
     "permitStopped": "Travail arrêté parce que son permis n’est plus valable",
     "permitsRequired": "Permis de travail exigé",
     "permitsKept": "Permis de travail toujours exigé après la modification",

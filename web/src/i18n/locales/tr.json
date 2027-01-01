@@ -1,5 +1,7 @@
 {
   "common": {
+    "filters": "Filtreler",
+    "filtersSet": "Filtreler ({{number}})",
     "activated": "Etkinleştirildi: {{name}}",
     "deactivated": "Pasifleştirildi: {{name}}",
     "save": "Kaydet",
@@ -2204,7 +2206,9 @@
     "anyCategory": "Tüm kategoriler",
     "anyDepartment": "Tüm departmanlar",
     "anyAsset": "Tüm varlıklar",
+    "figures": "Rakamlarla işler",
     "moreFilters": "Diğer filtreler",
+    "moreFiltersSet": "Diğer filtreler ({{number}})",
     "permitStopped": "İzni artık geçerli olmadığı için iş durdu",
     "permitsRequired": "Çalışma izni gerekli kılındı",
     "permitsKept": "Değişiklikten sonra da çalışma izni gerekli",

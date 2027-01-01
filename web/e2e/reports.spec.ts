@@ -91,6 +91,7 @@ test('on a phone the activity of a person is found with the keyboard only', asyn
     },
   });
   await open(page, '/activity', api);
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
   await page.getByRole('combobox', { name: /^Person/ }).focus();
   await searchFor(page, 'Bora');
   // The field first offers everybody. It takes no key for a choice until the answer to the typed name is there.

@@ -2,7 +2,7 @@ import { TextInput } from '@astryxdesign/core/TextInput';
 import { useState } from 'react';
 
 /** The search field of a list. It keeps the typed text itself, because the address follows a little later. */
-export function ListSearch({ label, value, onChange }: { label: string; value: string; onChange: (text: string) => void }) {
+export function ListSearch({ label, value, width, onChange }: { label: string; value: string; width?: number; onChange: (text: string) => void }) {
   const [text, setText] = useState(value);
   return (
     <TextInput
@@ -14,6 +14,7 @@ export function ListSearch({ label, value, onChange }: { label: string; value: s
         onChange(next);
       }}
       startIcon="search"
+      {...(width !== undefined && { width })}
       hasClear
     />
   );

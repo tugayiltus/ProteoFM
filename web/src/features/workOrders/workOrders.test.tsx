@@ -10,6 +10,7 @@ import { BUILDING, OTHER_SITE, ROOM, SITE, TREE } from '../../../test/locations'
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry, rowOf } from '../../../test/queries';
+import { SUMMARY } from '../../../test/reports';
 import { SENT_FORM } from '../../../test/requestCatalog';
 import { NIGHT, TEAMS } from '../../../test/teams';
 import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
@@ -21,6 +22,7 @@ type CreationProof = components['schemas']['CreationProof'];
 
 const ORG = `/orgs/${NORTH.id}`;
 const LIST = `GET ${ORG}/work-orders`;
+const SUMMARY_OF_WORK = `GET ${ORG}/work-orders/summary`;
 const CREATE = `POST ${ORG}/work-orders`;
 const ONE = `${ORG}/work-orders/${PUMP_CHECK.id}`;
 const PLANNER = ['ViewLocations', 'ViewTeams', 'ViewAssets', 'ViewWorkOrders', 'ManageWorkOrders'] as const;
@@ -81,6 +83,46 @@ test('an asset chosen under the further filters keeps the focus and goes to the 
   await user.click(await screen.findByRole('button', { name: /^More filters/ }));
   await chooseEntry(user, await screen.findByRole('combobox', { name: /^Asset/ }), `${BOOSTER.name} (${BOOSTER.code})`);
   await waitFor(() => expect(new URLSearchParams(server.asked(LIST).at(-1)).get('assetId')).toBe(BOOSTER.id));
+});
+
+test('the button of the further filters says how many of them are set', async () => {
+  await openApp(`/work-orders?team=${NIGHT.id}&dueFrom=2027-01-04&priority=High`, work());
+  expect(await screen.findByRole('button', { name: 'More filters (2)' })).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('each figure above the list opens the work that it has counted, at the same site and in the same view', async () => {
+  const server = work({ [SUMMARY_OF_WORK]: () => SUMMARY });
+  await openApp(`/work-orders?site=${SITE.id}&type=${INSPECTION.id}&measure=Overdue&priority=High&view=board`, server);
+  const figures = within(await screen.findByRole('group', { name: 'The work in figures' }));
+  const address = (measure: string) => `/work-orders?measure=${measure}&type=${INSPECTION.id}&site=${SITE.id}&view=board`;
+  const links = figures.getAllByRole('link');
+  expect(links.map((link) => link.getAttribute('href'))).toEqual(
+    ['Open', 'Overdue', 'DueToday', 'Unassigned', 'WaitingForApproval'].map(address),
+  );
+  expect(figures.getByText('1,240')).toBeInTheDocument();
+  expect(links.filter((link) => link.getAttribute('aria-current') === 'true')).toEqual([links[1]]);
+  expect(Object.fromEntries(new URLSearchParams(server.asked(SUMMARY_OF_WORK)[0]))).toEqual({ facilityId: SITE.id, workTypeId: INSPECTION.id });
+});
+
+test('whoever decides about no work sees no figure for it, and the list works without the figures', async () => {
+  const first = await openApp('/work-orders', work({ [SUMMARY_OF_WORK]: () => ({ ...SUMMARY, waitingForApproval: null }) }));
+  const figures = within(await screen.findByRole('group', { name: 'The work in figures' }));
+  expect(figures.getAllByRole('link')).toHaveLength(4);
+  first.unmount();
+  await openApp('/work-orders', work({ [SUMMARY_OF_WORK]: () => problem(500, 'server.error') }));
+  await rowOf(PUMP_CHECK.title);
+});
+
+test('on a narrow screen the filters stand behind one button that counts them', async () => {
+  const wide = window.matchMedia('print');
+  vi.spyOn(window, 'matchMedia').mockImplementation((media) => ({ ...wide, media, matches: media === '(max-width: 40rem)' }));
+  const { user } = await openApp(`/work-orders?priority=High&site=${SITE.id}&search=pump&page=2`, work());
+  const button = await screen.findByRole('button', { name: 'Filters (2)' });
+  expect(screen.getByRole('searchbox', { name: /^Search/ })).toHaveValue('pump');
+  expect(screen.queryByRole('button', { name: /^Priority/ })).not.toBeInTheDocument();
+  await user.click(button);
+  expect(await screen.findByRole('button', { name: /^Priority/ })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'More filters' })).toBeInTheDocument();
 });
 
 test('work without a person is a choice of its own', async () => {
@@ -156,10 +198,12 @@ test('the list shows who has the work and when it is due at the site', async () 
 
 test('whoever only does the work gets no button for new work and no filter for teams', async () => {
   const server = work({ 'GET /me': may(TECHNICIAN) });
-  await openApp('/work-orders', server);
+  const { user } = await openApp('/work-orders', server);
   await rowOf(PUMP_CHECK.title);
+  await user.click(screen.getByRole('button', { name: 'More filters' }));
+  expect(await screen.findByRole('combobox', { name: /^Work type/ })).toBeInTheDocument();
   expect(screen.queryByRole('link', { name: 'New work order' })).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: /^Team/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('combobox', { name: /^Team/ })).not.toBeInTheDocument();
   expect(server.asked(`GET ${ORG}/teams`)).toEqual([]);
 });
 

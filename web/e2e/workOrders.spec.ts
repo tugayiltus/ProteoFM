@@ -124,6 +124,23 @@ test('on a phone several records go to a technician, and the refused one says wh
   expect(api.sent(assign)).toHaveLength(1);
 });
 
+test('on a screen of 320 px all filters of the work open with the keyboard only and fit', async ({ page }) => {
+  await page.setViewportSize(NARROW_SCREEN);
+  const api = server();
+  await open(page, '/work-orders', api);
+  await page.getByRole('button', { name: 'Filters', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('combobox', { name: /^Priority/ }).click();
+  await page.getByRole('option', { name: 'High', exact: true }).click();
+  await expect(page).toHaveURL('/work-orders?priority=High');
+  await expect(page.getByRole('button', { name: 'Filters (1)' })).toBeVisible();
+  await page.getByRole('button', { name: 'More filters' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('combobox', { name: /^Work type/ })).toBeVisible();
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+});
+
 test('on a screen of 320 px work moves on the board with the keyboard only', async ({ page }) => {
   await page.setViewportSize(NARROW_SCREEN);
   const one = `/orgs/${NORTH.id}/work-orders/${JOB.id}`;

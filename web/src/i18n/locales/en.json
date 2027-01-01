@@ -1,5 +1,7 @@
 {
   "common": {
+    "filters": "Filters",
+    "filtersSet": "Filters ({{number}})",
     "activated": "Activated: {{name}}",
     "deactivated": "Deactivated: {{name}}",
     "save": "Save",
@@ -2204,7 +2206,9 @@
     "anyCategory": "Any category",
     "anyDepartment": "Any department",
     "anyAsset": "Any asset",
+    "figures": "The work in figures",
     "moreFilters": "More filters",
+    "moreFiltersSet": "More filters ({{number}})",
     "permitStopped": "Work stopped because its permit is not valid any more",
     "permitsRequired": "Work permit required",
     "permitsKept": "Work permit still required after the change",

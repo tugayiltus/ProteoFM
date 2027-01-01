@@ -1,5 +1,7 @@
 {
   "common": {
+    "filters": "Filter",
+    "filtersSet": "Filter ({{number}})",
     "activated": "Aktiviert: {{name}}",
     "deactivated": "Deaktiviert: {{name}}",
     "save": "Speichern",
@@ -2204,7 +2206,9 @@
     "anyCategory": "Jede Kategorie",
     "anyDepartment": "Jede Abteilung",
     "anyAsset": "Jede Anlage",
+    "figures": "Die Arbeit in Zahlen",
     "moreFilters": "Weitere Filter",
+    "moreFiltersSet": "Weitere Filter ({{number}})",
     "permitStopped": "Arbeit gestoppt, weil der Erlaubnisschein nicht mehr gilt",
     "permitsRequired": "Erlaubnisschein verlangt",
     "permitsKept": "Erlaubnisschein nach der Änderung weiter nötig",

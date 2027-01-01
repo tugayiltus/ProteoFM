@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowedSomewhere } from '../../api/session';
 import { Done } from '../../shell/Done';
-import { ListSearch } from '../../shell/ListSearch';
+import { ListFilters } from '../../shell/ListFilters';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { PAGE_SIZE, type useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
@@ -84,7 +84,7 @@ function SiteDay({ sites, site: { id: site, timeZone: siteZone }, address }: Pro
         <Button label={t('maintenance.today')} onClick={() => address.change('day', null)} />
         <Button label={t('maintenance.later')} onClick={() => address.change('day', stepFrom('day', day, 1))} />
       </HStack>
-      <ListSearch label={t('people.search')} value={address.search} onChange={(text) => address.change('search', text)} />
+      <ListFilters address={address} searchLabel={t('people.search')} />
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (

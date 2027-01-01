@@ -103,20 +103,22 @@ interface CountedWork {
   period: Period;
   site: string | null;
   measure?: WorkMeasure;
-  type?: string;
-  team?: string;
+  type?: string | null;
+  team?: string | null;
   stage?: WorkStage;
   column?: WorkColumn;
   person?: string;
   show?: Shown;
   priority?: WorkPriority;
   department?: string;
+  /** The form in which the page shows the work. */
+  view?: string | null;
 }
 
 /** The list with the work that a figure has counted. */
 export function countedWorkAddress({ period, ...filter }: CountedWork) {
-  const { measure, type, team, site, stage, column, person, show, priority, department } = filter;
-  const filters = Object.entries({ measure, type, team, site, stage, column, person, show, priority, department, ...periodAddress(period) })
+  const { measure, type, team, site, stage, column, person, show, priority, department, view } = filter;
+  const filters = Object.entries({ measure, type, team, site, stage, column, person, show, priority, department, ...periodAddress(period), view })
     .filter((entry): entry is [string, string] => Boolean(entry[1]));
   return filters.length > 0 ? `${WORK_ORDERS_ADDRESS}?${new URLSearchParams(filters)}` : WORK_ORDERS_ADDRESS;
 }

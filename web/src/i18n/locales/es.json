@@ -1,5 +1,7 @@
 {
   "common": {
+    "filters": "Filtros",
+    "filtersSet": "Filtros ({{number}})",
     "activated": "Activación realizada: {{name}}",
     "deactivated": "Desactivación realizada: {{name}}",
     "save": "Guardar",
@@ -2222,7 +2224,9 @@
     "anyCategory": "Cualquier categoría",
     "anyDepartment": "Cualquier departamento",
     "anyAsset": "Cualquier activo",
+    "figures": "El trabajo en cifras",
     "moreFilters": "Más filtros",
+    "moreFiltersSet": "Más filtros ({{number}})",
     "permitStopped": "Trabajo parado porque su permiso ya no es válido",
     "permitsRequired": "Permiso de trabajo exigido",
     "permitsKept": "Permiso de trabajo aún necesario tras el cambio",

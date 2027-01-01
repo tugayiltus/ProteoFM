@@ -8,7 +8,7 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ListSearch } from '../../shell/ListSearch';
+import { ListFilters } from '../../shell/ListFilters';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useAddressFilter } from '../../shell/useAddressFilter';
@@ -54,7 +54,7 @@ export default function CataloguePage() {
   return (
     <Page title={t('reportCatalogue.title')}>
       <ProblemBanner error={error} />
-      <ListSearch label={t('reportCatalogue.search')} value={address.search} onChange={(text) => address.change('search', text)} />
+      <ListFilters address={address} searchLabel={t('reportCatalogue.search')} />
       {!reports && !error && <Spinner label={t('common.loading')} />}
       {reports && found.length === 0 && ownPages.length === 0 && <EmptyState title={t('reportCatalogue.none')} headingLevel={2} />}
       {REPORT_GROUPS.map((group) => {

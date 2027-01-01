@@ -5,6 +5,9 @@ export const PAGE_SIZE = 25;
 const LAST_PAGE = 21_474_836;
 const ID = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
+/** What the address keeps besides the filters: the place in the list and the form in which it is shown. */
+const NO_FILTERS: readonly string[] = ['page', 'search', 'tab', 'view', 'viewPage', 'saved', 'week'];
+
 export type StateFilter = 'active' | 'inactive' | null;
 
 /** The address of another page that knows the filter for the site. */
@@ -42,6 +45,8 @@ export function useAddressFilter() {
     (current) => withFilters(current, { [name]: value }), { replace: true, flushSync: true },
   );
   return {
+    /** How many filters are set. The search is not one of them, because its field is always in view. */
+    filterCount: [...address].filter(([name, value]) => value !== '' && !NO_FILTERS.includes(name)).length,
     search: address.get('search') ?? '',
     state,
     page: Number.isInteger(page) && page > 0 ? Math.min(page, LAST_PAGE) : 1,
