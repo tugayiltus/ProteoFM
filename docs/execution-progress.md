@@ -72,6 +72,7 @@ table, and each one is checked on GitHub when its turn comes.
 | X1 | Merged | #75 | f6f684a8 | 0082 |
 | Gate F4 | Merged | #75 | f6f684a8 | – |
 | Gate F3 | Merged | #75 | f6f684a8 | – |
+| Tour of all web screens | Merged | #81 | 6db35a76 | – |
 | N1, N2, G11 (F5, mobile) | Second version, not started | – | – | – |
 
 ## F0
@@ -826,6 +827,7 @@ person. It could be short for 300 text answers of the full length.
 
 ## Where to resume
 
-1. Every card of the first version is in `main`. Branch `ui/tour`: a tour of all web screens that corrects interface and use.
-2. Then the pictures of the guides and the tests by Tugay.
+1. Every card of the first version is in `main`, and so is the tour of all web screens: 249 addresses, 218 of them on a local
+   server and 31 with invented data only. The guides have pictures in five languages.
+2. Next come the tests by Tugay. A fault that they find is corrected first.
 3. The mobile phase F5 begins only when Tugay asks for it.
