@@ -79,7 +79,7 @@ export default function ProposalPage() {
             {data.decidedBy && <MetadataListItem label={t('proposals.decidedBy')}>{data.decidedBy}</MetadataListItem>}
             {data.reason && <MetadataListItem label={t('approvals.reason')}>{data.reason}</MetadataListItem>}
           </MetadataList>
-          <Text color="secondary">{t('proposals.acceptHelp')}</Text>
+          {data.state === 'Open' && <Text color="secondary">{t('proposals.acceptHelp')}</Text>}
           {data.state === 'Accepted' && canSeeRequests(account) && (
             <HStack><Link href={requestsOfPartAddress(data.partId)}>{t('proposals.request')}</Link></HStack>
           )}

@@ -160,3 +160,10 @@ test('a person and a budget have no page to open', () => {
   expect(recordAddress('Budget', 'x')).toBeNull();
   expect(recordAddress('Certificate', 'x')).toBe('/checks/certificates/x');
 });
+
+test('an asset whose name is refused says so and can be taken away', async () => {
+  const server = reports({ [`GET ${ORG}/assets/${BOOSTER.id}`]: () => problem(404, 'not_found') });
+  const { address } = await openApp(page(COMPLETED_WORK.id, `?site=${SITE.id}&asset=${BOOSTER.id}`), server);
+  expect(await screen.findByRole('button', { name: /Chosen, but you cannot see its name/ })).toBeInTheDocument();
+  expect(address()).toContain(BOOSTER.id);
+});

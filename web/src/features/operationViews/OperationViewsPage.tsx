@@ -48,10 +48,10 @@ function ViewEntry({ view: { id, obstacle }, reports }: { view: OperationViewIte
 export default function OperationViewsPage() {
   const { t } = useTranslation();
   const { data: views, error } = useOperationViews();
-  const { data: reports } = useCatalogue();
+  const { data: reports, error: reportsError } = useCatalogue();
   return (
     <Page title={t('operationViews.title')} actions={<Button label={t('reportCatalogue.title')} href={CATALOGUE_ADDRESS} />}>
-      <ProblemBanner error={error} />
+      <ProblemBanner error={error ?? reportsError} />
       <Text>{t('operationViews.intro')}</Text>
       {!views && !error && <Spinner label={t('common.loading')} />}
       {views && (

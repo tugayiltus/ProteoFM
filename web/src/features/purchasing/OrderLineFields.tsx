@@ -1,3 +1,4 @@
+import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { Selector } from '@astryxdesign/core/Selector';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
@@ -12,7 +13,7 @@ import { useAmounts } from '../parts/useAmounts';
 import type { Numbers } from '../parts/useNumbers';
 import { PriceFields } from './PriceFields';
 import { OWN_PRICE } from './orderContent';
-import { useComparison, usePurchaseRequests, type OrderLine } from './purchasing';
+import { useComparison, usePurchaseRequests, type ComparedOffer, type OrderLine } from './purchasing';
 import { useMoney } from './useMoney';
 
 /** Which offers there are does not depend on the quantity, so the list stays the same while somebody types. */
@@ -28,6 +29,7 @@ function PriceSource({ form, line, part, facilityId, vendorId, before }: {
   const { day } = useDates();
   const { amount } = useAmounts();
   const { money } = useMoney();
+  const [asked, setAsked] = useState<ComparedOffer | null>(null);
   const { data, error } = useComparison(part && facilityId && vendorId ? { facilityId, partId: part.id, quantity: ANY_QUANTITY } : null);
   const offers = (data?.offers ?? []).filter(({ vendor, obstacle }) => vendor.id === vendorId && obstacle === null);
   // The order keeps its price, also when the offer has ended since.
@@ -35,6 +37,12 @@ function PriceSource({ form, line, part, facilityId, vendorId, before }: {
     ? [{ value: before.quoteLineId, label: t('purchases.keptPrice') }]
     : [];
   const field = form.field(`${line}.source`);
+  // All lines of an order share its currency.
+  const currency = form.values.currency;
+  const take = (offer: ComparedOffer) => {
+    field.onChange(offer.quoteLineId);
+    form.set('currency', offer.currency);
+  };
   const chosen = offers.find(({ quoteLineId }) => quoteLineId === field.value);
   return (
     <>
@@ -42,10 +50,13 @@ function PriceSource({ form, line, part, facilityId, vendorId, before }: {
       <Selector
         {...field}
         onChange={(source) => {
-          field.onChange(source);
           const offer = offers.find(({ quoteLineId }) => quoteLineId === source);
-          if (offer) {
-            form.set('currency', offer.currency);
+          if (!offer) {
+            field.onChange(source);
+          } else if (currency && offer.currency !== currency) {
+            setAsked(offer);
+          } else {
+            take(offer);
           }
         }}
         label={t('purchases.priceFrom')}
@@ -64,6 +75,20 @@ function PriceSource({ form, line, part, facilityId, vendorId, before }: {
           ...kept,
           { value: OWN_PRICE, label: t('purchases.ownPrice') },
         ]}
+      />
+      <AlertDialog
+        isOpen={asked !== null}
+        onOpenChange={() => setAsked(null)}
+        title={t('purchases.otherCurrency')}
+        description={t('purchases.otherCurrencyQuestion', { before: currency, after: asked?.currency })}
+        actionLabel={t('purchases.takeCurrency')}
+        cancelLabel={t('common.back')}
+        onAction={() => {
+          if (asked) {
+            take(asked);
+            setAsked(null);
+          }
+        }}
       />
     </>
   );

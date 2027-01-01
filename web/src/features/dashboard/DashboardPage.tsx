@@ -45,7 +45,8 @@ export default function DashboardPage() {
   const chosen = periodOf(address.text);
   const period = isEmpty(chosen) ? TODAY : chosen;
   const { data, error } = useDashboard({ site, period });
-  const { data: overview, error: overviewError } = useWorkOverview({ site, period }, isAllowedSomewhere(account, 'ViewWorkOrders'));
+  const canSeeWork = isAllowedSomewhere(account, 'ViewWorkOrders');
+  const { data: overview, error: overviewError } = useWorkOverview({ site, period }, canSeeWork);
   const shortcuts = shortcutsIn(site);
   const hasFigures = FIGURE_RIGHTS.some((right) => isAllowedSomewhere(account, right));
   return (
@@ -56,7 +57,8 @@ export default function DashboardPage() {
           <PeriodFilter address={address} period={chosen} isTodayDefault />
         </HStack>
       )}
-      <ProblemBanner error={error ?? overviewError} />
+      <ProblemBanner error={error} />
+      <ProblemBanner error={overviewError} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && data.shortcuts.length > 0 && (
         <VStack gap={2}>
@@ -67,8 +69,9 @@ export default function DashboardPage() {
         </VStack>
       )}
       {data && <ViewLinks address={address} />}
+      {data && canSeeWork && !overview && !overviewError && <Spinner label={t('common.loading')} />}
       {data && overview && <DailySections overview={overview} site={site} period={period} />}
-      {data && isAllowedSomewhere(account, 'ViewWorkOrders') && <DepartmentSection address={address} site={site} period={period} />}
+      {data && canSeeWork && <DepartmentSection address={address} site={site} period={period} />}
       {data?.summary && <WorkSections dashboard={data} summary={data.summary} site={site} period={period} />}
       {data?.criticalAssets && <AssetSection critical={data.criticalAssets} site={site} />}
       {data && overview && <WarningSection assets={overview.criticalAssets} />}

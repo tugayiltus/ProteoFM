@@ -13,7 +13,7 @@ const width = proportional(1, { minWidth: AMOUNT_WIDTH });
 
 /** The sums of the server. Amounts of two currencies are never added up, and a sum without all labour says so in its own name. */
 export function CostTotals({ filter }: { filter: CostFilter }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { money } = useMoney();
   const { data, error } = useCostSummary(filter);
   if (!data) {
@@ -25,7 +25,7 @@ export function CostTotals({ filter }: { filter: CostFilter }) {
     <VStack gap={3}>
       <ProblemBanner error={error} />
       {isWithoutLabour && <Banner status="info" title={t('costs.noLabour')} description={t('costs.noLabourHelp')} />}
-      {uncountedMinutes > 0 && <Text>{t('costs.uncounted', { count: uncountedMinutes })}</Text>}
+      {uncountedMinutes > 0 && <Text>{t('costs.uncounted', { count: uncountedMinutes, minutes: new Intl.NumberFormat(i18n.language).format(uncountedMinutes) })}</Text>}
       {unpricedMovements > 0 && <Text>{t('costs.unpriced', { count: unpricedMovements })}</Text>}
       {totals.length > 0 && (
         <Table<CostTotal & Record<string, unknown>>

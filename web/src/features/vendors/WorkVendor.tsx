@@ -25,7 +25,7 @@ const CLOSED_WORK = new Set(['Closed', 'Cancelled', 'Rejected', 'PendingApproval
 
 function Job({ job, workOrder, canManage }: { job: VendorJobItem; workOrder: WorkOrderDetails; canManage: boolean }) {
   const { t } = useTranslation();
-  const { dateTime, dateTimeIn } = useDates();
+  const { dateTimeIn } = useDates();
   const { complete, hideFile } = useVendorChanges();
   const [open, setOpen] = useState<JobText | 'share' | 'rate' | null>(null);
   const close = () => setOpen(null);
@@ -67,7 +67,7 @@ function Job({ job, workOrder, canManage }: { job: VendorJobItem; workOrder: Wor
                   {update.text && <Text>{update.text}</Text>}
                   {update.plannedArrivalAt && <Text>{time(update.plannedArrivalAt)}</Text>}
                   <Text color="secondary">
-                    {[update.recordedByName, t(`vendorJobs.sources.${update.source}`), dateTime(update.recordedAt)].filter(Boolean).join(' · ')}
+                    {[update.recordedByName, t(`vendorJobs.sources.${update.source}`), time(update.recordedAt)].filter(Boolean).join(' · ')}
                   </Text>
                 </VStack>
               )}

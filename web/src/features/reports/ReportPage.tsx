@@ -45,8 +45,8 @@ export default function ReportPage() {
   const { data, error } = useReport(filter, address.page);
   const file = useExport(filter);
   const canSeeTeams = isAllowedSomewhere(account, 'ViewTeams');
-  const { data: teams } = useAllTeams(canSeeTeams);
-  const { data: types } = useAllWorkTypes(isAllowedSomewhere(account, 'ViewWorkOrders'));
+  const { data: teams, error: teamsError } = useAllTeams(canSeeTeams);
+  const { data: types, error: typesError } = useAllWorkTypes(isAllowedSomewhere(account, 'ViewWorkOrders'));
   const person = data?.byPerson.find(({ id }) => id === filter.person)?.name;
   const exportAs = (format: 'Csv' | 'Xlsx', label: string) => (
     <Button
@@ -120,7 +120,7 @@ export default function ReportPage() {
           </>
         )}
         none={t('workOrders.none')}
-        error={error}
+        error={error ?? teamsError ?? typesError}
         data={data?.rows}
       >
         {data && <ReportFigures report={data} linkWith={address.linkWith} />}

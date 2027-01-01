@@ -40,6 +40,7 @@ export function usePortalJobs(page: number) {
     ...LIVE,
     queryKey: [...root(orgId), 'list', page],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/vendor-portal/jobs', { params: { path: { orgId }, query }, signal })),
+    placeholderData: (previous) => previous,
   });
 }
 
@@ -82,6 +83,7 @@ export function usePortalOrders(page: number) {
     ...LIVE,
     queryKey: [...root(orgId), 'orders', page],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/vendor-portal/orders', { params: { path: { orgId }, query }, signal })),
+    placeholderData: (previous) => previous,
   });
 }
 

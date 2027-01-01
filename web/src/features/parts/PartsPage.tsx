@@ -110,7 +110,7 @@ export default function PartsPage() {
   const [isFinding, setIsFinding] = useState(false);
   const view = oneOf(VIEWS, address.text('view')) ?? 'list';
   const by = oneOf(GROUPINGS, address.text('by')) ?? 'Category';
-  const { data: warehouses } = useAllWarehouses();
+  const { data: warehouses, error: warehousesError } = useAllWarehouses();
   const filter = {
     search: useDebounced(address.search),
     category: address.text('category'),
@@ -178,7 +178,7 @@ export default function PartsPage() {
           </>
         )}
         none={t('parts.none')}
-        error={view === 'groups' ? groups.error : parts.error}
+        error={(view === 'groups' ? groups.error : parts.error) ?? warehousesError}
         data={view === 'groups' ? groups.data : parts.data}
       >
         {view === 'list' && <PartTable parts={parts.data?.items ?? []} />}

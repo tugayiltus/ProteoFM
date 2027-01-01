@@ -71,6 +71,7 @@ export function useCostSummary(filter: CostFilter) {
   return useQuery({
     queryKey: [...costsRoot(orgId), 'summary', query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/costs/summary', { params: { path: { orgId }, query }, signal })),
+    placeholderData: (previous) => previous,
   });
 }
 

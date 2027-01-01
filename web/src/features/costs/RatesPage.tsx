@@ -25,7 +25,7 @@ export default function RatesPage() {
   const { t } = useTranslation();
   const address = useAddressFilter();
   const { day } = useDates();
-  const { money } = useMoney();
+  const { unitPrice } = useMoney();
   const [isAdding, setIsAdding] = useState(false);
   const { data, error } = useRates(address.page);
   return (
@@ -54,7 +54,7 @@ export default function RatesPage() {
               key: 'hourlyRate',
               header: t('rates.hourlyRate'),
               width: proportional(1, { minWidth: TEXT_WIDTH }),
-              renderCell: ({ hourlyRate, currency }) => <Text>{money(hourlyRate, currency)}</Text>,
+              renderCell: ({ hourlyRate, currency }) => <Text>{unitPrice(hourlyRate, currency)}</Text>,
             },
             {
               key: 'startsOn',

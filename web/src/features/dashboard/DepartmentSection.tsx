@@ -1,6 +1,7 @@
 import { Grid } from '@astryxdesign/core/Grid';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Selector } from '@astryxdesign/core/Selector';
+import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
@@ -53,6 +54,7 @@ export function DepartmentSection({ address, site, period }: { address: ReturnTy
         )}
       </HStack>
       <ProblemBanner error={error ?? teamsError} />
+      {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.departments.length === 0 && <Text color="secondary">{t('dashboard.noDepartmentWork')}</Text>}
       <Grid columns={{ minWidth: CARD_WIDTH }} gap={3}>
         {data?.departments.map((share) => (

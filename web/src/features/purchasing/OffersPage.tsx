@@ -14,14 +14,14 @@ import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
-import type { Entry } from '../assets/assets';
 import { PartPicker } from '../parts/StockFields';
-import type { PartEntry } from '../parts/parts';
 import { useAmounts } from '../parts/useAmounts';
 import { PurchasingLinks } from './PurchasingLinks';
 import { VendorPicker } from './VendorPicker';
 import { NEW_OFFER_ADDRESS, usePurchaseChanges, useSupplierOffers, type SupplierOffer } from './purchasing';
 import { useMoney } from './useMoney';
+import { usePartFilter } from './usePartFilter';
+import { useVendorFilter } from './useVendorFilter';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 200;
@@ -68,8 +68,8 @@ export default function OffersPage() {
   const account = useSignedIn();
   const address = useAddressFilter();
   const { withdrawOffer } = usePurchaseChanges();
-  const [vendor, setVendor] = useState<Entry | null>(null);
-  const [part, setPart] = useState<PartEntry | null>(null);
+  const vendor = useVendorFilter(address);
+  const part = usePartFilter(address);
   const isWithdrawn = address.text('withdrawn') === 'true';
   const { data, error } = useSupplierOffers({ vendorId: address.id('vendor'), partId: address.id('part'), isWithdrawn }, address.page);
   // A withdrawn offer leaves the list, and its button with it. Only after that the question gives the focus back.
@@ -86,22 +86,8 @@ export default function OffersPage() {
         address={address}
         filters={(
           <>
-            <VendorPicker
-              value={vendor}
-              onChange={(next) => {
-                setVendor(next);
-                address.change('vendor', next?.id ?? null);
-              }}
-            />
-            <PartPicker
-              value={part}
-              onChange={(next) => {
-                setPart(next);
-                address.change('part', next?.id ?? null);
-              }}
-              status={undefined}
-              isRequired={false}
-            />
+            <VendorPicker {...vendor} />
+            <PartPicker {...part} status={undefined} isRequired={false} />
             <CheckboxInput
               label={t('purchases.onlyWithdrawn')}
               value={isWithdrawn}

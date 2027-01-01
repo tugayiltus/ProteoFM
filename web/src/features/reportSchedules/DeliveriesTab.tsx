@@ -10,6 +10,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
+import { Done } from '../../shell/Done';
 import { ListFrame } from '../../shell/ListFrame';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
@@ -24,6 +25,17 @@ const ACTIONS_WIDTH = 90;
 
 const TONES: Readonly<Record<ReportRunState, BadgeProps['variant']>> = {
   Waiting: 'info', Sent: 'success', Refused: 'warning', Failed: 'error', Cancelled: 'neutral',
+};
+
+/** The server keeps only the name of the fault, which says nothing to most people. */
+const MAIL_FAULTS: Readonly<Partial<Record<string, 'noAddress' | 'mailUnreachable' | 'mailRefused' | 'mailSignIn'>>> = {
+  [NO_ADDRESS]: 'noAddress',
+  SocketException: 'mailUnreachable',
+  TimeoutException: 'mailUnreachable',
+  IOException: 'mailUnreachable',
+  SmtpProtocolException: 'mailUnreachable',
+  SmtpCommandException: 'mailRefused',
+  AuthenticationException: 'mailSignIn',
 };
 
 type Row = ReportRunItem & Record<string, unknown>;
@@ -68,7 +80,7 @@ export function DeliveriesTab({ address }: { address: ReturnType<typeof useAddre
       return null;
     }
 
-    return lastError === NO_ADDRESS ? t('reportSchedules.noAddress') : t('reportSchedules.lastError', { error: lastError });
+    return t(`reportSchedules.${MAIL_FAULTS[lastError] ?? 'mailUnknown'}`);
   };
   const times = ({ sentAt, expiresAt, downloadedAt, nextTryAt, attempts, state }: ReportRunItem) => [
     ...(attempts > 1 ? [t('reportSchedules.attempts', { number: attempts })] : []),
@@ -85,6 +97,7 @@ export function DeliveriesTab({ address }: { address: ReturnType<typeof useAddre
       )}
       <ProblemBanner error={failure} />
       <Unconfirmed error={failure} />
+      {retry.isSuccess && <Done text={t('reportSchedules.sentAgain')} />}
       <ListFrame address={address} none={t('reportSchedules.noDeliveries')} error={error} data={data}>
         <Table<Row>
           aria-label={t('reportSchedules.deliveries')}

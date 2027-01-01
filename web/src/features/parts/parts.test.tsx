@@ -6,7 +6,7 @@ import { ASSETS, BOOSTER, itemOf } from '../../../test/assets';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
-import { CATALOG, GREASE, LARGE_SEAL, MAIN_STORE, onParts, PARTS, SHELF, SMALL_SEAL, STOCK_RIGHTS } from '../../../test/parts';
+import { CATALOG, GREASE, LARGE_SEAL, MAIN_STORE, onParts, PARTS, SHELF, SMALL_SEAL, STOCK_RIGHTS, WAREHOUSES } from '../../../test/parts';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry, listOf, rowOf } from '../../../test/queries';
 
@@ -222,6 +222,13 @@ test('the same property twice is refused before anything is sent', async () => {
   expect(changes(server)).toEqual([]);
 });
 
+test('taking a property away leaves the focus at the button that adds one', async () => {
+  const app = await openApp(`${PAGE}/edit`, catalog());
+  await press(app, 'Remove property 1');
+  expect(screen.queryByRole('textbox', { name: /^Property 1/ })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Add a property' })).toHaveFocus();
+});
+
 test('the change of a part sends the version that the person has seen, and says that somebody else was faster', async () => {
   const route = `PUT ${ONE}`;
   const server = catalog({ [route]: () => problem(409, 'version.conflict') });
@@ -255,4 +262,16 @@ test('something is received for the part of the page', async () => {
   await app.user.type(inDialog().getByRole('spinbutton', { name: /^Quantity/ }), '6');
   await app.user.click(inDialog().getByRole('button', { name: 'Receive' }));
   await waitFor(() => expect(server.sent(route)).toEqual([{ partId: SMALL_SEAL.id, binId: SHELF.id, quantity: 6, reason: null }]));
+});
+
+test('warehouses that cannot be read for the filter are an error, and the parts stay', async () => {
+  await openApp('/parts', catalog({ [`GET ${WAREHOUSES}`]: () => problem(403, 'auth.forbidden') }));
+  await expectAlert('You are not allowed to do this.');
+  expect(await rowOf(SMALL_SEAL.sku)).toBeDefined();
+});
+
+test('a price of less than a cent keeps its digits', async () => {
+  const items = [{ ...SMALL_SEAL, unitCost: 0.0125, currency: 'TRY' }];
+  await openApp('/parts', catalog({ [`GET ${PARTS}`]: () => ({ items, total: 1 }) }));
+  expect((await rowOf(SMALL_SEAL.sku)).getByText('TRY 0.0125')).toBeVisible();
 });

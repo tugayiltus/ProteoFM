@@ -7,6 +7,7 @@ import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { isPassing } from '../../api/queries';
 import { isAllowedSomewhere } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
@@ -28,7 +29,7 @@ export default function WarehousesPage() {
   const address = useAddressFilter();
   const site = address.id('site');
   const { data, error } = useWarehouses(site, address.state && address.state === 'active', address.page);
-  const { data: tree } = useLocationTree();
+  const { data: tree, error: treeError } = useLocationTree();
   const [isAdding, setIsAdding] = useState(false);
   return (
     <Page
@@ -59,7 +60,7 @@ export default function WarehousesPage() {
           />
         )}
         none={t('warehouses.none')}
-        error={error}
+        error={error ?? (isPassing(treeError) ? treeError : null)}
         data={data}
       >
         <Table<WarehouseItem & Record<string, unknown>>

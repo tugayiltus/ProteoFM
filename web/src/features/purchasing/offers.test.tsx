@@ -104,7 +104,7 @@ test('an offer is withdrawn after a question and leaves the list', async () => {
 const startOffer = async (server: FakeApi) => {
   const app = await openApp('/purchasing/offers/new', server);
   await chooseEntry(app.user, await screen.findByRole('combobox', { name: /^Vendor/ }), 'Pump Care');
-  await app.user.type(screen.getByLabelText(/^Currency/), 'try');
+  await chooseEntry(app.user, screen.getByRole('button', { name: /^Currency/ }), 'TRY · Turkish Lira');
   for (const [name, day] of [['Valid from', '2027-01-01{Enter}'], ['Valid until', '2027-02-28{Enter}']] as const) {
     await app.user.type(screen.getByLabelText(new RegExp(`^${name}`)), day);
   }
@@ -163,4 +163,12 @@ test('a price that cannot be read stops the offer', async () => {
   await press(app, 'Save');
   expect(await line(1).findByText('Enter a number.')).toBeVisible();
   expect(server.sent(`POST ${OFFERS}`)).toEqual([]);
+});
+
+test('the filters of an address name their vendor and their part after a reload', async () => {
+  const server = purchases();
+  await openApp(`/purchasing/offers?vendor=${PUMP_CARE.id}&part=${SMALL_SEAL.id}`, server);
+  expect(await screen.findByRole('button', { name: /Pump Care/ })).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: new RegExp(SEAL) })).toBeInTheDocument();
+  expect(server.asked(`GET ${OFFERS}`).at(-1)).toContain(`vendorId=${PUMP_CARE.id}`);
 });

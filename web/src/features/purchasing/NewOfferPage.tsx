@@ -13,6 +13,7 @@ import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 import { DayInput } from '../assets/DayInput';
 import type { Entry } from '../assets/assets';
+import { CurrencyField } from '../parts/CurrencyField';
 import { PartPicker } from '../parts/StockFields';
 import type { PartEntry } from '../parts/parts';
 import { useNumbers } from '../parts/useNumbers';
@@ -73,7 +74,7 @@ export default function NewOfferPage() {
               isRequired
             />
             <TextInput {...form.field('reference')} label={t('purchases.reference')} description={t('purchases.referenceHelp')} />
-            <TextInput {...form.field('currency')} label={t('parts.currency')} description={t('parts.currencyHelp')} />
+            <CurrencyField field={form.field('currency')} />
             <DayInput label={t('purchases.validFrom')} input={form.field('validFrom')} onEntryErrorChange={numbers.watch('validFrom')} />
             <DayInput label={t('purchases.validUntil')} input={form.field('validUntil')} onEntryErrorChange={numbers.watch('validUntil')} />
           </SettingsGroup>

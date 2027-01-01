@@ -22,6 +22,11 @@ const press = async ({ user }: App, name: string) => user.click(await screen.fin
 const dialogOf = async (name: string) => within(await screen.findByRole('dialog', { name }));
 const closed = () => waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
+test('a rate shows every digit that was entered', async () => {
+  await openApp('/costs/rates', costs({ [`GET ${RATES}`]: () => ({ items: [{ ...SITE_RATE, hourlyRate: 12.3456 }], total: 1 }) }));
+  expect(within(await screen.findByRole('table', { name: 'Hourly rates' })).getByText('TRY 12.3456')).toBeVisible();
+});
+
 test('the list of rates keeps the old ones and marks the one that counts today', async () => {
   await openApp('/costs/rates', costs());
   const table = within(await screen.findByRole('table', { name: 'Hourly rates' }));
@@ -40,7 +45,7 @@ test('a new rate of a site counts from a day on', async () => {
   const dialog = await dialogOf('Add a rate');
   await chooseEntry(app.user, dialog.getByRole('button', { name: /^Site/ }), SITE.name);
   await app.user.type(dialog.getByRole('spinbutton', { name: /^Price of one hour/ }), '330.5');
-  await app.user.type(dialog.getByRole('textbox', { name: /^Currency/ }), 'try');
+  await chooseEntry(app.user, dialog.getByRole('button', { name: /^Currency/ }), 'TRY · Turkish Lira');
   await app.user.click(dialog.getByRole('button', { name: 'Add a rate' }));
   // Without its first day the rate is none.
   expect(server.sent(add)).toEqual([]);
@@ -59,7 +64,7 @@ test('a first day that cannot be read stops the rate', async () => {
   const dialog = await dialogOf('Add a rate');
   await chooseEntry(app.user, dialog.getByRole('button', { name: /^Site/ }), SITE.name);
   await app.user.type(dialog.getByRole('spinbutton', { name: /^Price of one hour/ }), '330.5');
-  await app.user.type(dialog.getByRole('textbox', { name: /^Currency/ }), 'TRY');
+  await chooseEntry(app.user, dialog.getByRole('button', { name: /^Currency/ }), 'TRY · Turkish Lira');
   const day = dialog.getByLabelText<HTMLInputElement>(/^Counts from/);
   await app.user.type(day, '2027-01-01{Enter}');
   await app.user.type(day, 'sometime', { initialSelectionStart: 0, initialSelectionEnd: day.value.length });
@@ -110,7 +115,7 @@ test('a budget is added for a department, and an overlap stays in the dialog', a
   await app.user.type(dialog.getByLabelText(/^First day/), '2027-01-01{Enter}');
   await app.user.type(dialog.getByLabelText(/^Last day/), '2027-12-31{Enter}');
   await app.user.type(dialog.getByRole('spinbutton', { name: /^Planned/ }), '5000');
-  await app.user.type(dialog.getByRole('textbox', { name: /^Currency/ }), 'TRY');
+  await chooseEntry(app.user, dialog.getByRole('button', { name: /^Currency/ }), 'TRY · Turkish Lira');
   await app.user.click(dialog.getByRole('button', { name: 'Add a budget' }));
   expect((await dialog.findAllByText('This department already has a budget for part of this time.'))[0]).toBeVisible();
 
@@ -133,7 +138,7 @@ test.each(['First day', 'Last day'])('a budget with "%s" that cannot be read is 
   await app.user.type(dialog.getByLabelText(/^First day/), '2027-01-01{Enter}');
   await app.user.type(dialog.getByLabelText(/^Last day/), '2027-12-31{Enter}');
   await app.user.type(dialog.getByRole('spinbutton', { name: /^Planned/ }), '5000');
-  await app.user.type(dialog.getByRole('textbox', { name: /^Currency/ }), 'TRY');
+  await chooseEntry(app.user, dialog.getByRole('button', { name: /^Currency/ }), 'TRY · Turkish Lira');
   const day = dialog.getByLabelText<HTMLInputElement>(new RegExp(`^${name}`));
   await app.user.type(day, 'sometime', { initialSelectionStart: 0, initialSelectionEnd: day.value.length });
   await app.user.tab();

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { screen, waitFor } from '@testing-library/react';
 import { expect, test } from 'vitest';
+import { expectAlert } from '../../../test/alerts';
 import { BOOSTER, itemOf } from '../../../test/assets';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { SITE, TREE } from '../../../test/locations';
@@ -89,4 +90,12 @@ test('a window that is too long is explained at its last day', async () => {
 test('days without a need say so', async () => {
   await openApp(WINDOW, store({ [NEEDS]: () => [] }));
   expect(await screen.findByRole('heading', { name: 'No open work of these days needs parts.' })).toBeVisible();
+});
+
+test('places that cannot be read are an error and not a list that loads for ever', async () => {
+  const server = store({ [`GET /orgs/${NORTH.id}/locations/tree`]: () => problem(403, 'auth.forbidden') });
+  await openApp(WINDOW, server);
+  await expectAlert('You are not allowed to do this.');
+  expect(screen.queryByRole('status', { name: 'Loading' })).toBeNull();
+  expect(server.asked(NEEDS)).toEqual([]);
 });

@@ -25,7 +25,7 @@ export default function ProposalsPage() {
   const address = useAddressFilter();
   const state = oneOf(PROPOSAL_STATES, address.text('decision'));
   const warehouseId = address.id('warehouse');
-  const { data: warehouses } = useAllWarehouses();
+  const { data: warehouses, error: warehousesError } = useAllWarehouses();
   const { data, error } = useProposals({ state, warehouseId }, address.page);
   return (
     <Page title={t('proposals.title')} actions={<Link href={WAREHOUSES_ADDRESS}>{t('warehouses.all')}</Link>}>
@@ -54,7 +54,7 @@ export default function ProposalsPage() {
           </>
         )}
         none={t('proposals.none')}
-        error={error}
+        error={error ?? warehousesError}
         data={data}
       >
         <Table<ProposalItem & Record<string, unknown>>

@@ -1,3 +1,4 @@
+import { Spinner } from '@astryxdesign/core/Spinner';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -23,6 +24,7 @@ export function FindPartDialog({ onClose }: { onClose: () => void }) {
   return (
     <StockDialog title={t('parts.findByCode')} subtitle={t('parts.findByCodeHelp')} saveLabel={t('parts.open')} form={form} onClose={onClose}>
       <ProblemBanner error={scan.error} />
+      {scan.isPending && <Spinner label={t('common.loading')} />}
       <Camera
         onText={(text) => {
           scan.mutate(text);

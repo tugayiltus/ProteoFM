@@ -42,7 +42,7 @@ export default function WindowNeedsPage() {
   const { day } = useDates();
   const { amount } = useAmounts();
   const address = useAddressFilter();
-  const { data: tree } = useLocationTree();
+  const { data: tree, error: treeError } = useLocationTree();
   const facilityId = address.id('site');
   const assetId = address.id('asset');
   // A day starts at another moment in each time zone. The days are those of the site.
@@ -84,7 +84,7 @@ export default function WindowNeedsPage() {
         address={address}
         filters={(
           <>
-            <SiteFilter address={address} rights={['ViewStock']} />
+            {(tree || !treeError) && <SiteFilter address={address} rights={['ViewStock']} />}
             <DayInput label={t('period.from')} input={dayField('from', from)} />
             <DayInput label={t('period.to')} input={dayField('to', to)} />
             {facilityId && (
@@ -99,7 +99,7 @@ export default function WindowNeedsPage() {
           </>
         )}
         none={t(facilityId === null ? 'windowNeeds.chooseSite' : 'windowNeeds.none')}
-        error={isTooLong ? null : error}
+        error={isTooLong ? null : error ?? (tree ? null : treeError)}
         data={items && { items, total: items.length }}
       >
         <Table<Row>

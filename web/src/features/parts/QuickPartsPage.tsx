@@ -70,7 +70,7 @@ export default function QuickPartsPage() {
   const { dateTime } = useDates();
   const address = useAddressFilter();
   const canFindAssets = isAllowedSomewhere(useSignedIn(), 'ViewAssets');
-  const { data: warehouses } = useAllWarehouses();
+  const { data: warehouses, error: warehousesError } = useAllWarehouses();
   const warehouseId = address.id('warehouse');
   // Without the choice nobody could see or remove the filter.
   const assetId = canFindAssets ? address.id('asset') : null;
@@ -98,7 +98,7 @@ export default function QuickPartsPage() {
           </>
         )}
         none={t('quickParts.none')}
-        error={error}
+        error={error ?? warehousesError}
         data={data}
       >
         <Table<Row>

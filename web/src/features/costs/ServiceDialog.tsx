@@ -1,12 +1,13 @@
 import { Selector } from '@astryxdesign/core/Selector';
 import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
-import { TextInput } from '@astryxdesign/core/TextInput';
 import { useTranslation } from 'react-i18next';
 import { useForm } from '../../shell/useForm';
 import { DayInput } from '../assets/DayInput';
+import { CurrencyField } from '../parts/CurrencyField';
 import { NumberField } from '../parts/StockFields';
 import { useNumbers } from '../parts/useNumbers';
+import { useMoney } from '../purchasing/useMoney';
 import type { VendorJobItem } from '../vendors/vendors';
 import type { WorkOrderDetails } from '../workOrders/workOrders';
 import { CostDialog } from './CostDialog';
@@ -17,7 +18,8 @@ const HOURS: (typeof BASES)[number] = 'hours';
 
 /** What the job of a vendor on this work costs: its hours at the agreed price, or its invoice. The server counts a job once. */
 export function ServiceDialog({ workOrder, jobs, onClose }: { workOrder: WorkOrderDetails; jobs: VendorJobItem[]; onClose: () => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { money } = useMoney();
   const numbers = useNumbers();
   const { add } = useCostChanges();
   const form = useForm({
@@ -49,7 +51,8 @@ export function ServiceDialog({ workOrder, jobs, onClose }: { workOrder: WorkOrd
       onClose();
     },
   });
-  const { basis, minutes, hourlyRate } = form.values;
+  const { basis, minutes, hourlyRate, currency } = form.values;
+  const written = (amount: number) => (currency ? money(amount, currency) : new Intl.NumberFormat(i18n.language).format(amount));
   return (
     <CostDialog title={t('costs.addService')} subtitle={workOrder.title} saveLabel={t('costs.addService')} form={form} onClose={onClose}>
       <Selector
@@ -69,11 +72,11 @@ export function ServiceDialog({ workOrder, jobs, onClose }: { workOrder: WorkOrd
           <NumberField label={t('costs.serviceMinutes')} field={form.field('minutes')} numbers={numbers} units={t('workOrders.minutes')} isInteger />
           <NumberField label={t('rates.hourlyRate')} field={form.field('hourlyRate')} numbers={numbers} />
           {minutes !== '' && hourlyRate !== '' && (
-            <Text aria-live="polite">{t('costs.serviceAmount', { amount: priceOfHours(Number(minutes), Number(hourlyRate)).toFixed(2) })}</Text>
+            <Text aria-live="polite">{t('costs.serviceAmount', { amount: written(priceOfHours(Number(minutes), Number(hourlyRate))) })}</Text>
           )}
         </>
       ) : <NumberField label={t('costs.amount')} field={form.field('amount')} numbers={numbers} />}
-      <TextInput {...form.field('currency')} label={t('parts.currency')} description={t('parts.currencyHelp')} />
+      <CurrencyField field={form.field('currency')} />
       <DayInput label={t('costs.day')} input={form.field('costOn')} onEntryErrorChange={numbers.watch('costOn')} />
       <TextArea {...form.field('description')} label={t('costs.description')} />
     </CostDialog>

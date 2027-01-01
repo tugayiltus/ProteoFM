@@ -25,12 +25,14 @@ const AMOUNT_WIDTH = 140;
 function Origin({ cost: { minutes, quantity, unitPrice, currency } }: { cost: CostItem }) {
   const { t, i18n } = useTranslation();
   const { unitPrice: price } = useMoney();
+  const number = new Intl.NumberFormat(i18n.language);
   if (minutes !== null) {
-    return <Text>{unitPrice === null ? t('costs.minutes', { minutes }) : t('costs.time', { minutes, price: price(unitPrice, currency) })}</Text>;
+    const time = number.format(minutes);
+    return <Text>{unitPrice === null ? t('costs.minutes', { minutes: time }) : t('costs.time', { minutes: time, price: price(unitPrice, currency) })}</Text>;
   }
 
   if (quantity !== null && unitPrice !== null) {
-    return <Text>{t('costs.quantity', { quantity: new Intl.NumberFormat(i18n.language).format(quantity), price: price(unitPrice, currency) })}</Text>;
+    return <Text>{t('costs.quantity', { quantity: number.format(quantity), price: price(unitPrice, currency) })}</Text>;
   }
 
   return null;

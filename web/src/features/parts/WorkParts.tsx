@@ -132,6 +132,7 @@ function Issued({ workOrderId }: { workOrderId: string }) {
   return (
     <>
       <ProblemBanner error={error} />
+      {!data && !error && <Spinner label={t('common.loading')} />}
       {data && data.items.length > 0 && (
         <List hasDividers header={t('workParts.issued')} aria-label={t('workParts.issued')}>
           {data.items.map((item) => (

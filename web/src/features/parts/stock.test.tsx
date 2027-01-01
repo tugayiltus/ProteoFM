@@ -354,6 +354,7 @@ test('a person accepts a proposal, and its page says that nothing is sent', asyn
   expect(await screen.findByText('Accepted')).toBeVisible();
   expect(screen.getByText('Ada Yılmaz')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Accept the proposal' })).toBeNull();
+  expect(screen.queryByText(/ProteoFM sends nothing to a supplier/)).toBeNull();
   expect(server.sent(route)).toEqual([{ version: 1 }]);
   expect(screen.queryByRole('link', { name: 'Show the purchase requests for this part' })).toBeNull();
 });
