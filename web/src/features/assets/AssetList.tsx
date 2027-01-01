@@ -16,8 +16,8 @@ import { CategoryFilter } from './CategoryFilter';
 import { assetAddress, CRITICALITIES, oneOf, placeName, STATUSES, useAssets, type AssetItem } from './assets';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
-const NAME_WIDTH = 200;
-const PLACE_WIDTH = 180;
+const NAME_WIDTH = 220;
+const PLACE_WIDTH = 144;
 const SHORT_WIDTH = 130;
 
 /** Assets below each other, with a link to each card. */

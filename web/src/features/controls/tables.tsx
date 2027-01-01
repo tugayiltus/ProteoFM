@@ -21,7 +21,7 @@ import { AssetLink, CertificateBadge, Inspector, LastControlBadge, PlanState, To
 const TITLE_WIDTH = 220;
 const CELL_WIDTH = 140;
 const ASSIGN_WIDTH = 180;
-const STATE_WIDTH = 156;
+const STATE_WIDTH = 176;
 const wide = proportional(2, { minWidth: TITLE_WIDTH });
 const narrow = proportional(1, { minWidth: CELL_WIDTH });
 /** As wide as the longest text of a badge. */

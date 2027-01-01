@@ -6914,7 +6914,7 @@
     "newSerial": "Richtige Seriennummer",
     "refuse": "Umzug ablehnen",
     "cancel": "Umzug abbrechen",
-    "acceptOne": "{{name}} für {{site}} zustimmen",
+    "acceptOne": "Zustimmen für {{site}}: {{name}}",
     "refuseOne": "Umzug von {{name}} ablehnen",
     "cancelOne": "Umzug von {{name}} abbrechen"
   },

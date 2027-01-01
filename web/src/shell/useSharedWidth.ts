@@ -20,7 +20,10 @@ const LETTER_WIDTH = 8;
 const CELL_EDGES = 24;
 
 /** The text of a button or a badge takes no second line, so the columns that hold them never shrink. */
-const RIGID = new Set(['actions', 'state', 'status', 'outcome', 'review', 'isInForce', 'isWithinTolerance']);
+const RIGID = new Set([
+  'actions', 'base', 'copy', 'correct', 'decide', 'isInForce', 'isWithinTolerance', 'needsReview', 'outcome', 'review', 'score', 'state', 'status',
+  'visited',
+]);
 
 /** A header breaks between words, never inside one, so a column is at least as wide as the longest word of its header. */
 const headerWidth = (header: unknown) => (

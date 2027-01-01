@@ -7009,7 +7009,7 @@
     "newSerial": "Número de serie correcto",
     "refuse": "Rechazar el traslado",
     "cancel": "Cancelar el traslado",
-    "acceptOne": "Aceptar {{name}} por {{site}}",
+    "acceptOne": "Aceptar por {{site}}: {{name}}",
     "refuseOne": "Rechazar el traslado de {{name}}",
     "cancelOne": "Cancelar el traslado de {{name}}"
   },

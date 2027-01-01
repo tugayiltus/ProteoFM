@@ -14,8 +14,9 @@ import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { JOB_COLORS, useJobsOfVendor } from './vendors';
 
-const NAME_WIDTH = 220;
+const NAME_WIDTH = 185;
 const TEXT_WIDTH = 150;
+const STATE_WIDTH = 185;
 
 type Row = components['schemas']['VendorJobSummary'] & Record<string, unknown>;
 
@@ -51,7 +52,7 @@ export function VendorJobs({ id }: { id: string }) {
             {
               key: 'status',
               header: t('locations.state'),
-              width: proportional(1, { minWidth: TEXT_WIDTH }),
+              width: proportional(1, { minWidth: STATE_WIDTH }),
               renderCell: ({ status }) => <Badge variant={JOB_COLORS[status]} label={t(`vendorJobs.statuses.${status}`)} />,
             },
             column('facilityName', t('members.site'), ({ facilityName }) => facilityName),

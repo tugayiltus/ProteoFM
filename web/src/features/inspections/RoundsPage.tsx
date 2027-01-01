@@ -18,8 +18,9 @@ import { PROGRAMS_ADDRESS } from './programs';
 import { ROUND_COLORS, ROUND_STATES, roundAddress, useRounds, type RoundItem } from './rounds';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
-const TITLE_WIDTH = 200;
+const TITLE_WIDTH = 190;
 const CELL_WIDTH = 150;
+const RESULT_WIDTH = 134;
 const MINE = 'mine';
 const SITE_RIGHTS = ['ViewWorkOrders'] as const;
 
@@ -101,7 +102,7 @@ export default function RoundsPage() {
               renderCell: ({ settled, checkpoints }) => <Text>{t('inspectionRounds.settled', { settled, all: checkpoints })}</Text>,
             },
             {
-              key: 'score', header: t('inspections.result'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              key: 'score', header: t('inspections.result'), width: proportional(1, { minWidth: RESULT_WIDTH }),
               renderCell: ({ state: current, isNonconforming, score }) => (
                 current === 'Finished' ? <ResultBadge isNonconforming={isNonconforming} score={score} /> : <Text>–</Text>
               ),

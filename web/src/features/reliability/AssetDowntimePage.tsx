@@ -37,6 +37,7 @@ import { useAssetReliability, useDowntimes, type DowntimeItem } from './reliabil
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const CELL_WIDTH = 160;
+const END_WIDTH = 205;
 const TEXT_WIDTH = 220;
 const ACTIONS_WIDTH = 90;
 
@@ -81,7 +82,7 @@ function Downtimes({ asset }: { asset: AssetDetails }) {
               renderCell: ({ values }) => time(values.startedAt),
             },
             {
-              key: 'endedAt', header: t('fieldWork.endedAt'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              key: 'endedAt', header: t('fieldWork.endedAt'), width: proportional(1, { minWidth: END_WIDTH }),
               renderCell: ({ values }) => (values.endedAt ? time(values.endedAt) : <Badge variant="warning" label={t('reliability.goingOn')} />),
             },
             {

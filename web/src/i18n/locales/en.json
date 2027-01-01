@@ -6914,7 +6914,7 @@
     "newSerial": "Right serial number",
     "refuse": "Refuse the move",
     "cancel": "Cancel the move",
-    "acceptOne": "Accept {{name}} for {{site}}",
+    "acceptOne": "Accept for {{site}}: {{name}}",
     "refuseOne": "Refuse the move of {{name}}",
     "cancelOne": "Cancel the move of {{name}}"
   },

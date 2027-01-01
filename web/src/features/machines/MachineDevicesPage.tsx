@@ -21,7 +21,7 @@ import { useDeviceChanges, useMachineDevices, type MachineDeviceItem } from './m
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const CELL_WIDTH = 150;
-const ACTION_WIDTH = 190;
+const ACTION_WIDTH = 220;
 
 type Row = MachineDeviceItem & Record<string, unknown>;
 

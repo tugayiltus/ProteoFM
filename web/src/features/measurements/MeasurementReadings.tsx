@@ -19,7 +19,7 @@ import { useMeasurementReadings, type MeasurementItem, type MeasurementReading }
 /** The narrowest column, in pixels. On a phone the table scrolls inside its own frame. */
 const CELL_WIDTH = 150;
 /** The decision is a badge, which takes no second line. */
-const DECISION_WIDTH = 170;
+const DECISION_WIDTH = 185;
 
 const isWaiting = ({ reviewReason, review }: MeasurementReading) => reviewReason !== null && review === null;
 

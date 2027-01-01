@@ -56,15 +56,15 @@ function Steps({ transfer, onChoose }: { transfer: AssetTransferItem; onChoose: 
   const isOld = isAllowedIn(account, 'ManageAssets', fromFacilityId);
   const isNew = isAllowedIn(account, 'ManageAssets', toFacilityId);
   const steps = status !== 'Requested' ? [] : [
-    { step: 'from' as const, isShown: isOld && fromAcceptedAt === null, label: t('transfers.acceptOne', { name: assetName, site: fromFacilityName }) },
-    { step: 'to' as const, isShown: isNew && toAcceptedAt === null, label: t('transfers.acceptOne', { name: assetName, site: toFacilityName }) },
-    { step: 'refuse' as const, isShown: isOld || isNew, label: t('transfers.refuseOne', { name: assetName }) },
-    { step: 'cancel' as const, isShown: isOld, label: t('transfers.cancelOne', { name: assetName }) },
+    { step: 'from' as const, isShown: isOld && fromAcceptedAt === null, label: t('transfers.acceptOne', { name: assetName, site: fromFacilityName }), text: t('transfers.acceptFor', { site: fromFacilityName }) },
+    { step: 'to' as const, isShown: isNew && toAcceptedAt === null, label: t('transfers.acceptOne', { name: assetName, site: toFacilityName }), text: t('transfers.acceptFor', { site: toFacilityName }) },
+    { step: 'refuse' as const, isShown: isOld || isNew, label: t('transfers.refuseOne', { name: assetName }), text: t('rowActions.refuse') },
+    { step: 'cancel' as const, isShown: isOld, label: t('transfers.cancelOne', { name: assetName }), text: t('rowActions.cancel') },
   ];
   return (
     <VStack gap={2}>
-      {steps.filter(({ isShown }) => isShown).map(({ step, label }) => (
-        <Button key={step} label={label} size="sm" onClick={() => onChoose({ transfer, step })} />
+      {steps.filter(({ isShown }) => isShown).map(({ step, label, text }) => (
+        <Button key={step} label={label} size="sm" onClick={() => onChoose({ transfer, step })}>{text}</Button>
       ))}
     </VStack>
   );

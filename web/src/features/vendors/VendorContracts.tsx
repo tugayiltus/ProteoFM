@@ -24,8 +24,9 @@ import {
   endState, todayIn, useRefreshVendors, useVendorChanges, useVendorContracts, type VendorContractItem, type VendorDetails,
 } from './vendors';
 
-const NAME_WIDTH = 200;
+const NAME_WIDTH = 170;
 const TEXT_WIDTH = 140;
+const STATE_WIDTH = 160;
 const ACTIONS_WIDTH = 90;
 const USUAL_NOTICE = 30;
 
@@ -177,7 +178,7 @@ export function VendorContracts({ vendor: { id, canEdit } }: { vendor: VendorDet
             {
               key: 'state',
               header: t('locations.state'),
-              width: proportional(1, { minWidth: TEXT_WIDTH }),
+              width: proportional(1, { minWidth: STATE_WIDTH }),
               renderCell: (contract) => <ContractState contract={contract} />,
             },
             column('startsOn', t('vendors.startsOn'), ({ startsOn }) => day(startsOn)),

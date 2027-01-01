@@ -17,7 +17,7 @@ import { useOwnSessions, type SharingSessionRow } from './sharing';
 
 const SHIFT_WIDTH = 160;
 const TIME_WIDTH = 170;
-const TRACK_WIDTH = 170;
+const TRACK_WIDTH = 235;
 
 type Row = SharingSessionRow & Record<string, unknown>;
 

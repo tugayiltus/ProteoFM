@@ -14,7 +14,7 @@ import { StatusNamesDialog } from './StatusNamesDialog';
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const BASE_WIDTH = 180;
 const NAMES_WIDTH = 240;
-const ACTIONS_WIDTH = 160;
+const ACTIONS_WIDTH = 170;
 
 const STATES: readonly WorkOrderStatus[] = ['PendingApproval', ...WORK_STATUSES];
 

@@ -21,6 +21,7 @@ import { useAmounts } from './useAmounts';
 
 /** The narrowest column, in pixels. On a phone the table scrolls inside its own frame. */
 const CELL_WIDTH = 150;
+const VALUE_WIDTH = 200;
 
 /** Every reading, correction and reset, as a chart and as a table of the same lines. */
 export function MeterHistory({ meter, canManage }: { meter: MeterDetails; canManage: boolean }) {
@@ -53,7 +54,7 @@ export function MeterHistory({ meter, canManage }: { meter: MeterDetails; canMan
                 renderCell: ({ observedAt }) => <Text>{dateTime(observedAt)}</Text>,
               },
               {
-                key: 'value', header: t('meters.value'), width: proportional(1, { minWidth: CELL_WIDTH }),
+                key: 'value', header: t('meters.value'), width: proportional(1, { minWidth: VALUE_WIDTH }),
                 renderCell: ({ value, kind, correctsId, correctedById }) => (
                   <HStack gap={1} wrap="wrap">
                     <Text>{amount(value, unit)}</Text>

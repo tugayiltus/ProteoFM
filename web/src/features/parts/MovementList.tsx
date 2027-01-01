@@ -23,7 +23,7 @@ import { useAmounts } from './useAmounts';
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 200;
 const TEXT_WIDTH = 150;
-const KIND_WIDTH = 190;
+const KIND_WIDTH = 215;
 const AMOUNT_WIDTH = 120;
 
 type Row = MovementItem & Record<string, unknown>;

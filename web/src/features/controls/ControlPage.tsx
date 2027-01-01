@@ -27,7 +27,7 @@ import { CHECKS_ADDRESS, useControl, useControlRecords, useControls, type Contro
 import { AssetLink, Inspector, Notice, Outcome, PlanState } from './labels';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
-const NOTE_WIDTH = 220;
+const NOTE_WIDTH = 205;
 const CELL_WIDTH = 140;
 
 function Records({ id }: { id: string }) {

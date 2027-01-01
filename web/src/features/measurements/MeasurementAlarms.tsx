@@ -16,6 +16,7 @@ import { useMeasurementAlarms, type MeasurementAlarm, type MeasurementItem } fro
 
 /** The narrowest column, in pixels. On a phone the table scrolls inside its own frame. */
 const CELL_WIDTH = 150;
+const WORK_WIDTH = 245;
 
 /** Every alarm from its first reading outside the limits to the first one that is in order again. */
 export function MeasurementAlarms({ measurement: { id, unit, facilityId } }: { measurement: MeasurementItem }) {
@@ -48,7 +49,7 @@ export function MeasurementAlarms({ measurement: { id, unit, facilityId } }: { m
             ),
           },
           {
-            key: 'work', header: t('meters.work'), width: proportional(1, { minWidth: CELL_WIDTH }),
+            key: 'work', header: t('meters.work'), width: proportional(1, { minWidth: WORK_WIDTH }),
             renderCell: ({ id: alarmId, startedAt, work }) => {
               if (work) {
                 return <WorkLink work={work} />;

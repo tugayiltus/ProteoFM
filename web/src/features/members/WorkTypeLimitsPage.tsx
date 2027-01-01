@@ -20,7 +20,7 @@ import { LIMITS, useWorkTypeLimits, type MemberWorkTypes } from './workTypeLimit
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const PERSON_WIDTH = 220;
 const TYPES_WIDTH = 260;
-const ACTIONS_WIDTH = 140;
+const ACTIONS_WIDTH = 160;
 
 /** Which kinds of work each member may see and do. The limit narrows what the roles allow, and never widens it. */
 export default function WorkTypeLimitsPage() {

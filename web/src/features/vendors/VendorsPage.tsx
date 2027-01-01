@@ -16,7 +16,7 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { NEW_VENDOR_ADDRESS, todayIn, useVendors, vendorAddress, type VendorItem } from './vendors';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
-const NAME_WIDTH = 220;
+const NAME_WIDTH = 265;
 const TEXT_WIDTH = 160;
 
 type Row = VendorItem & Record<string, unknown>;

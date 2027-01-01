@@ -85,7 +85,7 @@ test('a move is accepted on a phone with the keyboard only, after a decision abo
   });
   await open(page, '/assets/transfers', api);
   await expectUsable(page);
-  await press(page, page.getByRole('button', { name: `Accept ${BOOSTER.name} for ${HALF_ACCEPTED.toFacilityName}` }));
+  await press(page, page.getByRole('button', { name: `Accept for ${HALF_ACCEPTED.toFacilityName}: ${BOOSTER.name}` }));
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText(`What stays at ${HALF_ACCEPTED.fromFacilityName}`)).toBeVisible();
   await press(page, dialog.getByRole('button', { name: 'Accept the move' }));

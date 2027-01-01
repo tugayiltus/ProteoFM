@@ -62,7 +62,7 @@ export function MeasurementTable({ label, items, hasPlace = true }: { label: str
       data={items}
       columns={[
         {
-          key: 'name', header: t('locations.name'), width: proportional(2, { minWidth: NAME_WIDTH }),
+          key: 'name', header: t('locations.name'), width: proportional(1.8, { minWidth: NAME_WIDTH }),
           renderCell: ({ id, name, kind }) => (
             <VStack gap={0}>
               <Link href={measurementAddress(id)}>{name}</Link>

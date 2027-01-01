@@ -21,9 +21,9 @@ import { REVIEW_STATES, REVIEW_TONES, useReviews, type SkuReviewItem } from './i
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TEXT_WIDTH = 180;
 const SHORT_WIDTH = 140;
-const ACTION_WIDTH = 100;
+const ACTION_WIDTH = 115;
 /** As wide as the longest text of a badge. */
-const STATE_WIDTH = 160;
+const STATE_WIDTH = 185;
 
 type ReviewRow = SkuReviewItem & Record<string, unknown>;
 

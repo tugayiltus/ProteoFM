@@ -124,7 +124,7 @@ export default function VisitorsPage() {
               renderCell: ({ id, name, clearAt, timeZone }) => (
                 <VStack gap={1}>
                   <Text>{dateTimeIn(timeZone, clearAt)}</Text>
-                  {canRemove && <ConfirmButton label={t('files.delete', { name })} question={t('visitors.removeQuestion')} onConfirm={() => remove(id)} />}
+                  {canRemove && <ConfirmButton label={t('files.delete', { name })} question={t('visitors.removeQuestion')} onConfirm={() => remove(id)}>{t('rowActions.delete')}</ConfirmButton>}
                 </VStack>
               ),
             },

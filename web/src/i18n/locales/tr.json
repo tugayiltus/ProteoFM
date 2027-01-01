@@ -6914,7 +6914,7 @@
     "newSerial": "Doğru seri numarası",
     "refuse": "Taşımayı reddet",
     "cancel": "Taşımayı iptal et",
-    "acceptOne": "{{name}} için {{site}} adına onayla",
+    "acceptOne": "{{site}} adına onayla: {{name}}",
     "refuseOne": "{{name}} taşımasını reddet",
     "cancelOne": "{{name}} taşımasını iptal et"
   },
