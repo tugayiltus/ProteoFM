@@ -75,6 +75,14 @@ test('the filters go to the server, and the days become times of the person', as
   expect(asked).not.toHaveProperty('unassigned');
 });
 
+test('an asset chosen under the further filters keeps the focus and goes to the server', async () => {
+  const server = work();
+  const { user } = await openApp('/work-orders', server);
+  await user.click(await screen.findByRole('button', { name: /^More filters/ }));
+  await chooseEntry(user, await screen.findByRole('combobox', { name: /^Asset/ }), `${BOOSTER.name} (${BOOSTER.code})`);
+  await waitFor(() => expect(new URLSearchParams(server.asked(LIST).at(-1)).get('assetId')).toBe(BOOSTER.id));
+});
+
 test('work without a person is a choice of its own', async () => {
   const server = work();
   await openApp('/work-orders?show=Unassigned', server);

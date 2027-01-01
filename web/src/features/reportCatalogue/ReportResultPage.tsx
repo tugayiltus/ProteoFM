@@ -75,7 +75,7 @@ function Filters({ report, address }: { report: ReportItem; address: ReturnType<
             placeholder={t('reportResult.anyAsset')}
             site={site}
             value={assetId ? (asset ? assetEntry(t, asset) : { id: assetId, label: t('common.loading') }) : null}
-            onChange={(next) => address.change('asset', next?.id ?? null)}
+            onChange={(next) => address.choose('asset', next?.id ?? null)}
             status={undefined}
           />
         )}

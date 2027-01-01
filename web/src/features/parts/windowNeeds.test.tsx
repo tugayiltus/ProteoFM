@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 import { screen, waitFor } from '@testing-library/react';
 import { expect, test } from 'vitest';
+import { BOOSTER, itemOf } from '../../../test/assets';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { onParts, STOCK, WINDOW_NEED } from '../../../test/parts';
 import { account, NORTH } from '../../../test/people';
 import { onPurchases, REQUESTS } from '../../../test/purchasing';
-import { rowOf } from '../../../test/queries';
+import { chooseEntry, rowOf } from '../../../test/queries';
 import type { Permission } from '../../api/session';
 
 const NEEDS = `GET ${STOCK}/window-needs`;
@@ -68,6 +69,13 @@ test('the page asks for a site before it asks the server', async () => {
   await openApp(PAGE, server);
   expect(await screen.findByRole('heading', { name: 'Choose a site to see what its work needs.' })).toBeVisible();
   expect(server.asked(NEEDS)).toEqual([]);
+});
+
+test('an asset chosen as a filter keeps the focus and goes to the server', async () => {
+  const server = store({ [`GET /orgs/${NORTH.id}/assets`]: () => ({ items: [itemOf(BOOSTER)], total: 1 }) }, [...VIEWER, 'ViewAssets']);
+  const { user } = await openApp(WINDOW, server);
+  await chooseEntry(user, await screen.findByRole('combobox', { name: /^Asset/ }), `${BOOSTER.name} (${BOOSTER.code})`);
+  await waitFor(() => expect(new URLSearchParams(server.asked(NEEDS).at(-1)).get('assetId')).toBe(BOOSTER.id));
 });
 
 test('a window that is too long is explained at its last day', async () => {

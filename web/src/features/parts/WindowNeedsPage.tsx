@@ -92,7 +92,7 @@ export default function WindowNeedsPage() {
                 key={facilityId}
                 site={facilityId}
                 value={assetId}
-                onChange={(id) => address.change('asset', id)}
+                onChange={(id) => address.choose('asset', id)}
                 placeholder={t('windowNeeds.anyAsset')}
               />
             )}
