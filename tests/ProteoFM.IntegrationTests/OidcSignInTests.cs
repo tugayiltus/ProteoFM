@@ -422,11 +422,11 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
         string[] invalid =
         [
             "not-a-token",
-            issuer.CreateLogoutToken(person, claims => claims["nonce"] = "n"),
-            issuer.CreateLogoutToken(person, claims => claims.Remove("events")),
-            issuer.CreateLogoutToken(person, claims => claims["aud"] = "another-client"),
-            issuer.CreateLogoutToken(person, claims => claims["iss"] = other.Issuer),
-            other.CreateLogoutToken(person, claims => claims["iss"] = issuer.Issuer),
+            TokenOf(issuer, person, claims => claims["nonce"] = "n"),
+            TokenOf(issuer, person, claims => claims.Remove("events")),
+            TokenOf(issuer, person, claims => claims["aud"] = "another-client"),
+            TokenOf(issuer, person, claims => claims["iss"] = other.Issuer),
+            TokenOf(other, person, claims => claims["iss"] = issuer.Issuer),
         ];
         foreach (var token in invalid)
         {
@@ -434,10 +434,18 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
         }
 
         var stranger = new OidcPerson("stranger", "stranger@example.test");
-        Assert.Equal(HttpStatusCode.OK, await LogOutAsync(api, provider, issuer.CreateLogoutToken(stranger)));
+        Assert.Equal(HttpStatusCode.OK, await LogOutAsync(api, provider, TokenOf(issuer, stranger)));
         Assert.Equal(HttpStatusCode.OK, await StatusAsync(browser));
-        Assert.Equal(HttpStatusCode.OK, await LogOutAsync(api, provider, issuer.CreateLogoutToken(person)));
+        Assert.Equal(HttpStatusCode.OK, await LogOutAsync(api, provider, TokenOf(issuer, person)));
         Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(browser));
+
+        // The provider and the installation have the same time, also when the test needs longer than the tolerance.
+        string TokenOf(OidcIssuer from, OidcPerson about, Action<Dictionary<string, object>>? change = null) =>
+            from.CreateLogoutToken(about, claims =>
+            {
+                claims["iat"] = api.Clock.GetUtcNow().ToUnixTimeSeconds();
+                change?.Invoke(claims);
+            });
     }
 
     [Fact]

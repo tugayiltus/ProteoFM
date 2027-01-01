@@ -182,7 +182,7 @@ public sealed class TranscriptTests(DatabaseFixture database, StorageFixture sto
 
         // It becomes sensitive after the recording came in.
         var waiting = await SpokenAsync(requester);
-        Assert.Equal(HttpStatusCode.OK, (await MakeSensitiveAsync(Category)).Status);
+        Assert.Equal(HttpStatusCode.OK, (await MakeSensitiveAsync(Category, await CreateTeamAsync())).Status);
         await DeliverAsync();
         Assert.Equal("Withheld", TextOf(await TranscriptAsync(requester, waiting), "state"));
         Assert.Equal("Withheld", TextOf((await SpeakAsync(requester)).Body, "state"));
