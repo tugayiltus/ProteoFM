@@ -2113,6 +2113,7 @@
     "create": "Crear la orden de trabajo",
     "fixed": "Esta orden de trabajo ha terminado o pertenece a otra persona, así que no se puede cambiar aquí.",
     "cancel": "Cancelar la orden de trabajo",
+    "keep": "No cancelar",
     "cancelHelp": "La orden de trabajo termina definitivamente. El motivo queda en su página.",
     "enteredBy": "Registrada por",
     "enteredAt": "Registrada",

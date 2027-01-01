@@ -2098,6 +2098,7 @@
     "create": "İş emri oluştur",
     "fixed": "Bu iş emri bitmiş ya da başkasına ait, bu yüzden buradan değiştirilemez.",
     "cancel": "İş emrini iptal et",
+    "keep": "İptal etme",
     "cancelHelp": "İş emri kalıcı olarak biter. Neden, sayfasında kalır.",
     "enteredBy": "Giren",
     "enteredAt": "Giriş zamanı",

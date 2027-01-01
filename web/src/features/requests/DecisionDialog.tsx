@@ -68,6 +68,7 @@ export function DecisionDialog({ item, onDone, onReload, onClose }: {
       isUnsaved={form.isUnsaved}
       isSaving={form.isPending}
       saveLabel={t(isRejection ? 'approvals.reject' : 'approvals.approve')}
+      isDestructive={isRejection}
       form={formId}
       onReload={() => {
         form.reset();

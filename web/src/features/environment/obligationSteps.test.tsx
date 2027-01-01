@@ -6,7 +6,7 @@ import { expectAlert } from '../../../test/alerts';
 import { CONTRACT, CURRENT_LIMIT, DRAFT_LIMIT, ENDED_PERMIT, NOISE, OBLIGATIONS, onEnvironment, WASTE_WATER } from '../../../test/environment';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { chosenFile } from '../../../test/files';
-import { SITE, TREE } from '../../../test/locations';
+import { OTHER_SITE, SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { FORM, PRESSURE, PUMP_ROUND } from '../../../test/procedures';
@@ -238,6 +238,31 @@ test('a new obligation names its site, its form and who is responsible', async (
     facilityId: SITE.id, medium: 'Water', name: 'Waste water', source: 'Discharge contract', responsibleId: CAN.id, teamId: null, procedureId: PUMP_ROUND.id,
     fieldId: PRESSURE, periodUnit: 'Month', periodEvery: 1, startsOn: '2027-01-01', graceDays: 7, endsOn: null,
   }]);
+});
+
+test('another site asks first, because the responsible person belongs to the site', async () => {
+  const { user } = await openApp('/environment/obligations/new', server());
+  const site = await screen.findByRole('button', { name: /^Site/ });
+  const chooseSite = async (name: string) => {
+    await user.click(site);
+    await user.click(await listOf(site).findByRole('option', { name, hidden: true }));
+  };
+  await chooseSite(SITE.name);
+  await chooseEntry(user, await screen.findByRole('combobox', { name: /^Person/ }), CAN.name);
+
+  await chooseSite(OTHER_SITE.name);
+  const question = { name: 'Change the site' };
+  await user.click(within(await screen.findByRole('alertdialog', question)).getByRole('button', { name: 'Cancel' }));
+  expect(site).toHaveTextContent(SITE.name);
+
+  await chooseSite(OTHER_SITE.name);
+  await user.click(within(await screen.findByRole('alertdialog', question)).getByRole('button', question));
+  await waitFor(() => expect(site).toHaveTextContent(OTHER_SITE.name));
+
+  // Nothing is left that could be lost, so the way back asks nothing.
+  await chooseSite(SITE.name);
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  expect(site).toHaveTextContent(SITE.name);
 });
 
 test('a change keeps the site and the form, and a change by somebody else offers the current version', async () => {

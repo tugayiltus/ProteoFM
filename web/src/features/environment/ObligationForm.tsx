@@ -18,6 +18,7 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { DayInput } from '../assets/DayInput';
 import { RecordPicker } from '../assets/RecordPicker';
 import { oneOf, type Entry } from '../assets/assets';
+import { SiteSelector } from '../inspections/SiteSelector';
 import type { LocationItem } from '../locations/locations';
 import { numberInput, useWrongEntries } from '../maintenance/schedule';
 import { ProcedurePicker } from '../procedures/ProcedurePicker';
@@ -104,14 +105,7 @@ export function ObligationForm({ tree, edited, onSave, onReload }: Props) {
             {edited && <Text>{edited.facilityName}</Text>}
             {!edited && (
               <>
-                <Selector
-                  {...field('facilityId')}
-                  label={t('members.site')}
-                  placeholder={t('common.choose')}
-                  options={sites.map(({ id, name }) => ({ value: id, label: name }))}
-                  onChange={changeSite}
-                  hasSearch
-                />
+                <SiteSelector input={field('facilityId')} sites={sites} hasEntries={person !== null || team !== null} onChange={changeSite} />
                 <Selector
                   {...field('medium')}
                   label={t('environment.medium')}

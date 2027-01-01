@@ -67,6 +67,7 @@ export function StepDialog({ item, step, readAt, onDone, onReload, onClose }: {
       isUnsaved={form.isUnsaved}
       isSaving={form.isPending}
       saveLabel={t(SAVE_LABELS[decision])}
+      isDestructive={decision === 'reject'}
       {...(mayAct && { form: formId })}
       onReload={() => {
         form.reset();

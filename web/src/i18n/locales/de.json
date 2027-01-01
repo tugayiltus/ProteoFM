@@ -2098,6 +2098,7 @@
     "create": "Arbeitsauftrag anlegen",
     "fixed": "Dieser Arbeitsauftrag ist beendet oder gehört jemand anderem und lässt sich hier nicht ändern.",
     "cancel": "Arbeitsauftrag stornieren",
+    "keep": "Nicht stornieren",
     "cancelHelp": "Der Arbeitsauftrag endet endgültig. Der Grund bleibt auf seiner Seite stehen.",
     "enteredBy": "Erfasst von",
     "enteredAt": "Erfasst",

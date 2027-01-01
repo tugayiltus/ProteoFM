@@ -2098,6 +2098,7 @@
     "create": "Create the work order",
     "fixed": "This work order has ended or belongs to somebody else, so it cannot be changed here.",
     "cancel": "Cancel the work order",
+    "keep": "Do not cancel",
     "cancelHelp": "The work order ends for good. The reason stays on its page.",
     "enteredBy": "Entered by",
     "enteredAt": "Entered",

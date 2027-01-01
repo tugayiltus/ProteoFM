@@ -2113,6 +2113,7 @@
     "create": "Créer l’ordre de travail",
     "fixed": "Cet ordre de travail est terminé ou appartient à quelqu’un d’autre : il ne peut pas être modifié ici.",
     "cancel": "Annuler l’ordre de travail",
+    "keep": "Ne pas annuler",
     "cancelHelp": "L’ordre de travail prend fin définitivement. Le motif reste sur sa page.",
     "enteredBy": "Saisi par",
     "enteredAt": "Saisi le",

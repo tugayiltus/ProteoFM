@@ -21,6 +21,10 @@ interface Props {
   isSaving: boolean;
   /** What the save button says when it does more than save. */
   saveLabel?: string;
+  /** Whether saving takes something away for good or refuses it. */
+  isDestructive?: boolean;
+  /** What the button that only closes says, where "Cancel" could be taken for the action of the dialog. */
+  cancelLabel?: string;
   /** Saves without a form. */
   onSave?: () => void;
   /** The id of the form that the save button sends. Without a form and `onSave` there is nothing to save, and no button for it. */
@@ -34,7 +38,9 @@ interface Props {
 }
 
 /** A dialog that changes one record and never throws a change away without a question. */
-export function EditDialog({ title, subtitle, error, isUnsaved, isPageUnsaved = false, isSaving, saveLabel, onSave, form, onReload, isKept = false, onClose, children }: Props) {
+export function EditDialog({
+  title, subtitle, error, isUnsaved, isPageUnsaved = false, isSaving, saveLabel, isDestructive = false, cancelLabel, onSave, form, onReload, isKept = false, onClose, children,
+}: Props) {
   const { t } = useTranslation();
   const [asked, setAsked] = useState<'close' | 'reload' | null>(null);
   const losesEntries = isUnsaved && !isKept;
@@ -84,11 +90,11 @@ export function EditDialog({ title, subtitle, error, isUnsaved, isPageUnsaved = 
         footer={(
           <LayoutFooter hasDivider>
             <HStack gap={2} hAlign="end" wrap="wrap">
-              <Button label={t('common.cancel')} isDisabled={isSaving} onClick={close} />
+              <Button label={cancelLabel ?? t('common.cancel')} isDisabled={isSaving} onClick={close} />
               {(form ?? onSave) && (
                 <Button
                   label={saveLabel ?? t('common.save')}
-                  variant="primary"
+                  variant={isDestructive ? 'destructive' : 'primary'}
                   isLoading={isSaving}
                   {...(form ? { type: 'submit' as const, form } : { onClick: onSave })}
                 />

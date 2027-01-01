@@ -34,7 +34,7 @@ function Leaving({ visitor: { id, name, leftAt, timeZone } }: { visitor: Visitor
   const { dateTimeIn } = useDates();
   const { signOut } = useVisitorSteps();
   return leftAt ? <Text>{dateTimeIn(timeZone, leftAt)}</Text> : (
-    <ConfirmButton label={t('visitors.leavesNow', { name })} question={t('visitors.leavesQuestion')} onConfirm={() => signOut(id)} isRepeatable>
+    <ConfirmButton label={t('visitors.leavesNow', { name })} question={t('visitors.leavesQuestion')} onConfirm={() => signOut(id)} isRepeatable isNeutral>
       {t('visitors.leaves')}
     </ConfirmButton>
   );

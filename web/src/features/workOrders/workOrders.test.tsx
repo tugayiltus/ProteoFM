@@ -452,6 +452,9 @@ test('a cancellation needs a reason', async () => {
   const { user } = await openApp(`/work-orders/${PUMP_CHECK.id}`, server);
   await user.click(await screen.findByRole('button', { name: 'Cancel the work order' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Cancel the work order' }));
+  // "Cancel" beside "Cancel the work order" could be taken for the same.
+  expect(dialog.getByRole('button', { name: 'Do not cancel' })).toBeInTheDocument();
+  expect(dialog.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
   await user.click(dialog.getByRole('button', { name: 'Cancel the work order' }));
   expect(await dialog.findByText('Fill in this field.')).toBeInTheDocument();
   expect(server.sent(cancel)).toEqual([]);
