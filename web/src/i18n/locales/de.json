@@ -7654,6 +7654,7 @@
       "HandBack": "Ort zurückgeben",
       "Close": "Erlaubnisschein schließen"
     },
+    "withdrawQuestion": "Der Erlaubnisschein wird zurückgezogen und kann nicht wieder aufgenommen werden. Wird die Arbeit noch gebraucht, muss ein neuer Erlaubnisschein beantragt werden.",
     "steps": {
       "Edit": "Geändert",
       "Submit": "Eingereicht",

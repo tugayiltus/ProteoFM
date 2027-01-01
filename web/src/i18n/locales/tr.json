@@ -7654,6 +7654,7 @@
       "HandBack": "Yeri geri teslim et",
       "Close": "İzni kapat"
     },
+    "withdrawQuestion": "İzin geri çekilir ve yeniden kullanılamaz. İşe hâlâ ihtiyaç varsa yeni bir izin istenmesi gerekir.",
     "steps": {
       "Edit": "Değiştirildi",
       "Submit": "Sunuldu",

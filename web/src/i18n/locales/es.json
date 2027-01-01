@@ -7749,6 +7749,7 @@
       "HandBack": "Devolver el lugar",
       "Close": "Cerrar el permiso"
     },
+    "withdrawQuestion": "El permiso se retira y no se puede recuperar. Si el trabajo sigue siendo necesario, hay que pedir un permiso nuevo.",
     "steps": {
       "Edit": "Cambiado",
       "Submit": "Presentado",

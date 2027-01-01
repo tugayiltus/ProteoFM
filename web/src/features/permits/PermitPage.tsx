@@ -1,3 +1,4 @@
+import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
@@ -35,7 +36,7 @@ import {
 } from './permits';
 
 const WRITTEN = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } as const;
-/** The steps that ask nothing. The other ones open a dialog. */
+/** The steps that ask for no entry. The other ones open a dialog. */
 const PLAIN = { Submit: 'submit', Review: 'review', Withdraw: 'withdraw', Close: 'close' } as const satisfies Partial<Record<PermitAction, string>>;
 type PlainStep = keyof typeof PLAIN;
 type AskingStep = Exclude<PermitAction, PlainStep>;
@@ -48,13 +49,25 @@ function Steps({ permit, onAsk, onDone }: { permit: PermitDetails; onAsk: (step:
   const { t } = useTranslation();
   const isOnline = useIsOnline();
   const steps = usePermitSteps(permit.item.id);
+  const [isAsking, setIsAsking] = useState(false);
   const run = useMutation({
     mutationFn: (step: PlainStep) => steps[PLAIN[step]]({ version: permit.version }),
     onSuccess: onDone,
     onError: () => void steps.refresh(),
+    onSettled: () => setIsAsking(false),
   });
   // A plain step takes its own button away.
   useFocusAfter(run.isPending);
+  const take = (step: PermitAction) => {
+    if (!isPlain(step)) {
+      onAsk(step);
+    } else if (step === 'Withdraw') {
+      // Nobody can bring a withdrawn permit back, so this step asks first.
+      setIsAsking(true);
+    } else {
+      run.mutate(step);
+    }
+  };
   const { state } = permit.item;
   const waitsForOthers = permit.isOwn && ['Submitted', 'Reviewed', 'HandedBack'].includes(state);
   if (permit.actions.length === 0 && !waitsForOthers && !run.error) {
@@ -75,10 +88,21 @@ function Steps({ permit, onAsk, onDone }: { permit: PermitDetails; onAsk: (step:
             variant={FORWARD.includes(step) ? 'primary' : 'secondary'}
             isDisabled={!isOnline || (run.isPending && run.variables !== step)}
             isLoading={run.isPending && run.variables === step}
-            onClick={() => (isPlain(step) ? run.mutate(step) : onAsk(step))}
+            onClick={() => take(step)}
           />
         ))}
       </HStack>
+      <AlertDialog
+        isOpen={isAsking}
+        onOpenChange={setIsAsking}
+        title={t('permits.actions.Withdraw')}
+        description={t('permits.withdrawQuestion')}
+        actionLabel={t('permits.actions.Withdraw')}
+        actionVariant="destructive"
+        cancelLabel={t('common.cancel')}
+        isActionLoading={run.isPending}
+        onAction={() => run.mutate('Withdraw')}
+      />
     </SettingsGroup>
   );
 }

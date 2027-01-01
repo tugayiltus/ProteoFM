@@ -124,6 +124,21 @@ test('whoever has a part in the work reads that somebody else goes on', async ()
   expect(screen.queryByRole('button', { name: 'Approve and sign' })).not.toBeInTheDocument();
 });
 
+test('withdrawing a permit asks first', async () => {
+  const api = server();
+  const { user } = await openApp(pageOf(OWN_PERMIT), api);
+  await user.click(await screen.findByRole('button', { name: 'Withdraw' }));
+  const question = within(await screen.findByRole('alertdialog', { name: 'Withdraw' }));
+  expect(question.getByText(/cannot be taken up again/)).toBeInTheDocument();
+  await user.click(question.getByRole('button', { name: 'Cancel' }));
+  expect(api.sent(post(OWN_PERMIT, 'withdraw'))).toEqual([]);
+
+  await user.click(screen.getByRole('button', { name: 'Withdraw' }));
+  await user.click(within(await screen.findByRole('alertdialog', { name: 'Withdraw' })).getByRole('button', { name: 'Withdraw' }));
+  expect(await screen.findByText('Your changes are saved.')).toBeInTheDocument();
+  expect(api.sent(post(OWN_PERMIT, 'withdraw'))).toEqual([{ version: 5 }]);
+});
+
 test('a refusal of the server stays readable, and the signature is not sent as a new file', async () => {
   const api = server({ [post(REVIEWED_PERMIT, 'approve')]: () => problem(409, 'work_permit.own_decision') });
   const { user } = await openApp(pageOf(REVIEWED_PERMIT), api);

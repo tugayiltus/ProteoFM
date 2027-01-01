@@ -7654,6 +7654,7 @@
       "HandBack": "Hand the place back",
       "Close": "Close the permit"
     },
+    "withdrawQuestion": "The permit is withdrawn and cannot be taken up again. If the work is still needed, a new permit has to be asked for.",
     "steps": {
       "Edit": "Changed",
       "Submit": "Submitted",

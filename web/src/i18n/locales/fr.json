@@ -7749,6 +7749,7 @@
       "HandBack": "Rendre le lieu",
       "Close": "Clore le permis"
     },
+    "withdrawQuestion": "Le permis est retiré et ne peut pas être repris. Si le travail reste nécessaire, il faut demander un nouveau permis.",
     "steps": {
       "Edit": "Modifié",
       "Submit": "Soumis",
