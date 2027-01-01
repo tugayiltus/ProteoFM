@@ -1,4 +1,5 @@
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
+import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { HALF_FOR_LABELS } from '../../shell/labelWidth';
@@ -43,9 +44,13 @@ function Outcome({ workOrder }: { workOrder: WorkOrderDetails }) {
     <SettingsGroup title={t('fieldWork.progress')}>
       <MetadataList label={HALF_FOR_LABELS}>
         {holdReason && <MetadataListItem label={t('fieldWork.heldFor')}>{t(`holdReason.${holdReason}`)}</MetadataListItem>}
-        {holdNote && <MetadataListItem label={t('fieldWork.note')}>{holdNote}</MetadataListItem>}
+        {holdNote && (
+          <MetadataListItem label={t('fieldWork.note')}><Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{holdNote}</Text></MetadataListItem>
+        )}
         {postponedUntil && <MetadataListItem label={t('fieldWork.postponedUntil')}>{dateTimeIn(timeZone, postponedUntil)}</MetadataListItem>}
-        {reviewNote && <MetadataListItem label={t('fieldWork.reviewNote')}>{reviewNote}</MetadataListItem>}
+        {reviewNote && (
+          <MetadataListItem label={t('fieldWork.reviewNote')}><Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{reviewNote}</Text></MetadataListItem>
+        )}
         {solution && (
           <MetadataListItem label={t('fieldWork.solution')}>
             <TranslatedText kind="Report" shown="solution" source={{ id: workOrder.id, texts: { solution } }} />

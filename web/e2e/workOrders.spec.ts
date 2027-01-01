@@ -76,7 +76,7 @@ test('on a phone work is given to a technician with the keyboard only', async ({
   await page.keyboard.press('Enter');
   // The chosen person takes the focus one frame later. Before that, it would take it back from the next button.
   await expect(dialog.getByRole('button', { name: new RegExp(`^Person.*${ECE.name}`) })).toBeFocused();
-  await dialog.getByRole('button', { name: 'Save' }).focus();
+  await dialog.getByRole('button', { name: 'Assign the work' }).focus();
   await page.keyboard.press('Enter');
 
   await expect(dialog).toBeHidden();
@@ -114,7 +114,7 @@ test('on a phone several records go to a technician, and the refused one says wh
   const dialog = page.getByRole('dialog', { name: 'Assign the work' });
   await dialog.getByRole('combobox', { name: /^Person/ }).fill('Ece');
   await page.getByRole('option', { name: ECE.name }).click();
-  await dialog.getByRole('button', { name: 'Save' }).click();
+  await dialog.getByRole('button', { name: 'Assign the work' }).click();
 
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('list', { name: '1 record was not changed.' }).getByText(DRIP.title)).toBeVisible();

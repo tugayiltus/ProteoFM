@@ -288,7 +288,13 @@
     "profileHint": "Legen Sie Name, Sprache und Zeitzone fest.",
     "securityHint": "Ändern Sie Ihr Passwort und schalten Sie die Anmeldung in zwei Schritten ein.",
     "authenticationHint": "Verbinden Sie die Organisation mit ihrem eigenen Verzeichnis oder Identitätsanbieter.",
-    "organizationHint": "Legen Sie Name, Logo, Sprache und Zeitzone der Organisation fest."
+    "organizationHint": "Legen Sie Name, Logo, Sprache und Zeitzone der Organisation fest.",
+    "tasks": "Was Sie tun können",
+    "newRequestHint": "Melden Sie eine Störung oder bitten Sie um eine Leistung.",
+    "requestsHint": "Sehen Sie, wie weit Ihre Anfragen sind.",
+    "myJobsHint": "Die Arbeit, die Ihnen zugewiesen ist.",
+    "approvalsHint": "Anfragen, die auf eine Entscheidung warten.",
+    "notificationsHint": "Was sich seit Ihrem letzten Besuch geändert hat."
   },
   "menu": {
     "title": "Menü"
@@ -842,7 +848,8 @@
     "Withdrawn": "Zurückgezogen",
     "mailLimit": "Die Links senden zurzeit keine E-Mails, weil eine neue Organisation in den ersten Tagen nur wenigen Adressen schreiben darf. Ziehen Sie einen Link zurück, den Fremde benutzen.",
     "phoneHelp": "Sie können das Feld leer lassen. Wer entscheidet, sieht die Nummer mit Ihrer Anfrage.",
-    "linkRevoked": "Der Link ist nicht mehr gültig."
+    "linkRevoked": "Der Link ist nicht mehr gültig.",
+    "copyAddress": "Adresse kopieren"
   },
   "guests": {
     "title": "Meldung senden",
@@ -877,7 +884,8 @@
     "days_other": "{{count}} Tage",
     "labelHelp": "Drucken Sie den QR-Code und bringen Sie ihn am Ort an. Die Meldungen gehen wie alle anderen zur Genehmigung.",
     "actions": "Aktionen für den Link zu {{place}}",
-    "revokeQuestion": "Der Link und sein QR-Code funktionieren sofort nicht mehr. Bereits gesendete Meldungen laufen weiter, und ihre Gäste können den Stand noch sehen."
+    "revokeQuestion": "Der Link und sein QR-Code funktionieren sofort nicht mehr. Bereits gesendete Meldungen laufen weiter, und ihre Gäste können den Stand noch sehen.",
+    "anotherQuestion": "Diese Adresse steht nur hier. Ohne sie können Sie den Stand Ihrer Anfrage nicht sehen. Weiter, ohne sie aufzubewahren?"
   },
   "onboarding": {
     "registerTitle": "Organisation eröffnen",
@@ -1817,7 +1825,8 @@
     "publishQuestion": "Eine veröffentlichte Version kann nicht mehr geändert oder gelöscht werden.",
     "delete": "Löschen",
     "deleteTitle": "Entwurf von {{name}} löschen?",
-    "deleteQuestion": "Der Entwurf ist endgültig weg. Veröffentlichte Versionen bleiben."
+    "deleteQuestion": "Der Entwurf ist endgültig weg. Veröffentlichte Versionen bleiben.",
+    "copyMonday": "Montag auf die Tage bis Freitag kopieren"
   },
   "policies": {
     "title": "Zielzeiten",
@@ -1839,7 +1848,8 @@
     "none": "Es gibt noch keine Zielzeiten.",
     "noneHelp": "Arbeit hat keine berechnete Frist, bis Zielzeiten veröffentlicht sind.",
     "calendarFirst": "Veröffentlichen Sie zuerst Arbeitszeiten.",
-    "publishQuestion": "Neue Arbeit folgt ab jetzt diesen Zielen. Laufende Arbeit behält ihre eigenen. Eine veröffentlichte Version kann nicht mehr geändert oder gelöscht werden."
+    "publishQuestion": "Neue Arbeit folgt ab jetzt diesen Zielen. Laufende Arbeit behält ihre eigenen. Eine veröffentlichte Version kann nicht mehr geändert oder gelöscht werden.",
+    "durationHelp": "Stunden und Minuten, zum Beispiel 4:30."
   },
   "escalations": {
     "title": "Eskalationen",
@@ -2035,7 +2045,10 @@
     "stepReads": "Das lesen die Personen, die Anfragen bearbeiten.",
     "ruleTarget": "Wenn Sie hier niemanden wählen, geht die Arbeit an das Ziel der Regel.",
     "rule": "Regel",
-    "ruleOf": "{{name}} (Version {{number}})"
+    "ruleOf": "{{name}} (Version {{number}})",
+    "lapsed": "„{{name}}“ wartet hier nicht mehr. Inzwischen hat jemand entschieden oder etwas geändert.",
+    "show": "Anzeigen",
+    "showOn": "{{name}} anzeigen"
   },
   "workStatus": {
     "PendingApproval": "Wartet auf Entscheidung",
@@ -2190,7 +2203,14 @@
     "permitsRequired": "Erlaubnisschein verlangt",
     "permitsKept": "Erlaubnisschein nach der Änderung weiter nötig",
     "permitsLifted": "Erlaubnisschein nicht mehr nötig",
-    "postpone": "Arbeit verschieben"
+    "postpone": "Arbeit verschieben",
+    "replacesTarget_one": "Wählen Sie eine Person, ein Team oder eine Abteilung. Die Wahl ersetzt Person, Team und Abteilung von {{count}} Eintrag.",
+    "replacesTarget_other": "Wählen Sie eine Person, ein Team oder eine Abteilung. Die Wahl ersetzt Person, Team und Abteilung von {{count}} Einträgen.",
+    "unassign": "Zuweisung entfernen",
+    "unassignQuestion_one": "Person, Team und Abteilung werden von {{count}} Eintrag entfernt. Die Arbeit ist wieder offen, und eine laufende Zeit endet.",
+    "unassignQuestion_other": "Person, Team und Abteilung werden von {{count}} Einträgen entfernt. Die Arbeit ist wieder offen, und laufende Zeiten enden.",
+    "reloadQuestion": "Die aktuelle Fassung ersetzt, was Sie auf dieser Seite eingegeben haben.",
+    "teamOrDepartment": "Arbeit wartet bei einem Team oder bei einer Abteilung. Wer eines wählt, leert das andere."
   },
   "fieldWork": {
     "title": "Meine Arbeiten",
@@ -2391,7 +2411,10 @@
       "WorkPermitSubmitted": "Ein Erlaubnisschein wartet auf Ihre Entscheidung",
       "WorkPermitDecided": "Über Ihren Erlaubnisschein wurde entschieden",
       "WorkPermitEnded": "Ein Erlaubnisschein gilt nicht mehr, deshalb muss die Arbeit ruhen"
-    }
+    },
+    "allRead": "Alle Benachrichtigungen sind als gelesen markiert.",
+    "noneUnread": "Sie haben keine ungelesenen Benachrichtigungen.",
+    "linkAt": "{{what}}, {{time}}"
   },
   "preferences": {
     "title": "Benachrichtigungen einstellen",
@@ -4503,7 +4526,10 @@
     "previewHelp": "Das ist der gespeicherte Entwurf, wie ihn die gewählte Person sehen würde. Nichts wird gesendet oder gespeichert.",
     "isOffered": "Mit dieser Auswahl bietet das Portal den Service an.",
     "isNotOffered": "Mit dieser Auswahl bietet das Portal den Service nicht an.",
-    "check": "Antworten prüfen"
+    "check": "Antworten prüfen",
+    "limits": "Von {{least}} bis {{most}}.",
+    "noFacilities": "Es gibt keinen Ort zum Ausprobieren",
+    "noFacilitiesHelp": "Legen Sie zuerst einen Standort an. Dann sehen Sie hier, was eine Person dort bekommt."
   },
   "trial": {
     "title": "Kostenloser Testzeitraum",
@@ -6086,7 +6112,12 @@
     "record": "Ton aufnehmen",
     "listen": "{{name}} anhören",
     "stopListening": "{{name}} anhalten",
-    "cannotPlay": "Der Ton hat nicht begonnen. Versuchen Sie es noch einmal oder nehmen Sie einen anderen Browser."
+    "cannotPlay": "Der Ton hat nicht begonnen. Versuchen Sie es noch einmal oder nehmen Sie einen anderen Browser.",
+    "clearSearch": "Suche leeren",
+    "fileLoading": "Eine Datei wird noch hinzugefügt. Danach können Sie die Nachricht senden.",
+    "recordingWaits": "Ihre Aufnahme gehört noch nicht zur Nachricht. Fügen Sie sie vor dem Senden hinzu oder verwerfen Sie sie.",
+    "throwAwayQuestion": "Die Nachricht und ihre Dateien gehen verloren. Entfernen?",
+    "throwAwayUnconfirmed": "Die Nachricht ist vielleicht trotzdem angekommen. Von dieser Seite entfernen?"
   },
   "workColumn": {
     "New": "Neu",
@@ -6910,7 +6941,8 @@
         "description": "Was zu tun ist",
         "descriptionHelp": "Nummer und Titel der ersten Arbeit stehen davor. Ort, Anlage und Kategorie bleiben gleich.",
         "priority": "Priorität der neuen Arbeit",
-        "days": "Tage bis zur Fälligkeit"
+        "days": "Tage bis zur Fälligkeit",
+        "daysUnit": "Tage"
       },
       "draft": "Entwurf",
       "try": "Entwurf ausprobieren",
@@ -6950,7 +6982,8 @@
         "work_order_wrong_target": "Team, Person, Ort oder Arbeitsart passt nicht mehr.",
         "work_type_grant_not_allowed": "Wer die Regel veröffentlicht hat, darf diese Arbeitsart nicht sehen.",
         "unknown": "Der Server hat es nicht zugelassen."
-      }
+      },
+      "unreadName": "Der Name konnte nicht gelesen werden"
     },
     "roles": {
       "help": "Eine eigene Rolle ist ein Teil der Rechte unter einem eigenen Namen. Die Rollen der App bleiben, wie sie sind. Vergeben Sie eigene Rollen auf der Seite Rollen.",
@@ -7022,7 +7055,8 @@
       "change": "Namen ändern",
       "changeFor": "Namen ändern von {{name}}",
       "editTitle": "Namen des Status {{name}}",
-      "editHelp": "Eine leere Sprache zeigt den Namen der App."
+      "editHelp": "Eine leere Sprache zeigt den Namen der App.",
+      "appName": "Name aus der App"
     }
   },
   "translations": {
@@ -7131,7 +7165,8 @@
       "description": "Beschreibung",
       "instructions": "Anleitung",
       "note": "Hinweis"
-    }
+    },
+    "reloadQuestion": "Die aktuelle Fassung ersetzt, was Sie hier geändert und nicht gespeichert haben."
   },
   "assistance": {
     "title": "Maschinelle Hilfe",

@@ -108,6 +108,7 @@ test('a draft is published only after a question', async () => {
   expect(api.sent(publish)).toEqual([]);
   await app.user.click(question.getByRole('button', { name: 'Publish' }));
   await waitFor(() => expect(api.sent(publish)).toEqual([{ version: 3 }]));
+  expect(await screen.findByText('Your changes are saved.')).toBeInTheDocument();
 });
 
 test('a draft is deleted with its version', async () => {

@@ -27,9 +27,9 @@ const queue = (more: Record<string, Handler | Reply> = {}, item: object = IN_STE
   ...more,
 });
 
-async function open(server: FakeApi) {
+async function open(server: FakeApi, button = /^Decide on/) {
   const app = await openApp('/operations/approvals', server);
-  await app.user.click((await rowOf(IN_STEPS.title)).getByRole('button', { name: /^Decide on/ }));
+  await app.user.click((await rowOf(IN_STEPS.title)).getByRole('button', { name: button }));
   return { app, dialog: within(await screen.findByRole('dialog', { name: IN_STEPS.title })) };
 }
 
@@ -101,7 +101,7 @@ const LATER = new Date(Date.now() + 86_400_000).toISOString();
 const ofOther = (more: object) => ({ ...IN_STEPS, steps: [{ ...OWN_STEP, isMine: false, ...more }, NEXT_STEP] });
 
 test('nobody is offered to pass on the step of somebody who can still decide in time', async () => {
-  const { dialog } = await open(queue({}, ofOther({ dueAt: LATER })));
+  const { dialog } = await open(queue({}, ofOther({ dueAt: LATER })), /^Show/);
   expect(dialog.getByText(new RegExp(`^This step waits for ${ADA.displayName}\\. Others can pass it on only`))).toBeInTheDocument();
   expect(dialog.queryByRole('textbox')).toBeNull();
   expect(dialog.queryByRole('button', { name: 'Pass on' })).toBeNull();

@@ -76,7 +76,7 @@ function FollowUps({ workOrder, templateId }: { workOrder: WorkOrderDetails; tem
   const canSeeAssets = isAllowedIn(account, 'ViewAssets', workOrder.facilityId);
   return (
     <VStack gap={2}>
-      <ProblemBanner error={error} />
+      <ProblemBanner error={error ?? bound.error} />
       {offered.length > 0 && (
         <>
           <Text type="label">{t('workProcedure.followUps')}</Text>

@@ -9,6 +9,7 @@ import { isAllowedIn, isAllowedSomewhere } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { ListSearch } from '../../shell/ListSearch';
 import { Page } from '../../shell/Page';
+import { ProblemBanner } from '../../shell/ProblemBanner';
 import { namedOption } from '../../shell/samples';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
@@ -157,6 +158,9 @@ export default function WorkOrdersPage() {
   const filter = { ...chosen, search: useDebounced(chosen.search) };
   const view = oneOf(VIEWS, address.text('view')) ?? 'list';
   const props = { address, filter };
+  // The filters show nothing to choose when their lists cannot be read.
+  const { error: treeError } = useLocationTree();
+  const { error: teamsError } = useAllTeams(isAllowedSomewhere(account, 'ViewTeams'));
   return (
     <Page
       title={t('workOrders.title')}
@@ -173,6 +177,7 @@ export default function WorkOrdersPage() {
       </HStack>
       <CountedBy {...props} />
       <MoreFilters {...props} />
+      <ProblemBanner error={treeError ?? teamsError} />
       {/* A kept filter brings its own search text, so the search field starts again with it. */}
       {view === 'list' ? <WorkList key={address.id('saved')} {...props} /> : (
         <VStack key={address.id('saved')} gap={3}>

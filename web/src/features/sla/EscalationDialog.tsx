@@ -1,13 +1,13 @@
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Selector } from '@astryxdesign/core/Selector';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import { TextInput } from '@astryxdesign/core/TextInput';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError, unwrap } from '../../api/client';
 import { EditDialog } from '../../shell/EditDialog';
-import { useForm } from '../../shell/useForm';
+import { useForm, type Form } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { HandoverChoice } from './Handover';
 import { readPercent, RECIPIENTS, useRefreshRuleSets, type EscalationRuleSetItem } from './escalations';
@@ -32,6 +32,28 @@ interface Props {
   onClose: () => void;
 }
 
+/** A text that is no number stays with its field, so the number before it must not be saved. */
+const UNREAD = '?';
+const LEAST_PERCENT = 1;
+
+function PercentInput({ number, form, onUnread }: { number: number; form: Form<string>; onUnread: (isUnread: boolean) => void }) {
+  const { t } = useTranslation();
+  const { value, ...field } = form.field(`percent${number}`);
+  return (
+    <NumberInput
+      {...field}
+      label={t('escalations.level', { number })}
+      units="%"
+      value={value === '' ? null : Number(value)}
+      onChange={(next) => form.set(`percent${number}`, next?.toString() ?? '')}
+      onEntryErrorChange={(error) => onUnread(error !== null)}
+      min={LEAST_PERCENT}
+      isIntegerOnly
+      hasClear
+    />
+  );
+}
+
 /** Changes the rules of one scope, or adds them. The scope stays as it was chosen. */
 export function EscalationDialog({ source, name, isEverywhereFree, sites, onClose }: Props) {
   const { t } = useTranslation();
@@ -41,6 +63,7 @@ export function EscalationDialog({ source, name, isEverywhereFree, sites, onClos
   const formId = useId();
   // What the person saw stays the base, also when the list behind it is read again.
   const [start] = useState(source);
+  const unread = useRef<Partial<Record<number, boolean>>>({});
   const form = useForm<string>({
     initial: {
       facilityId: start?.facilityId ?? (isEverywhereFree || start ? EVERYWHERE : ''),
@@ -59,7 +82,7 @@ export function EscalationDialog({ source, name, isEverywhereFree, sites, onClos
     submit: async (values) => {
       const rows = LEVELS.map((number) => ({
         number,
-        text: (values[`percent${number}`] ?? '').trim(),
+        text: unread.current[number] ? UNREAD : (values[`percent${number}`] ?? '').trim(),
         recipients: RECIPIENTS.filter((recipient) => values[`${recipient}${number}`] === YES),
         handover: readHandover(values, number),
       }));
@@ -125,7 +148,13 @@ export function EscalationDialog({ source, name, isEverywhereFree, sites, onClos
           <Text type="supporting">{t('escalations.handoverHelp')}</Text>
           {LEVELS.map((number) => (
             <VStack key={number} gap={2}>
-              <TextInput {...form.field(`percent${number}`)} label={t('escalations.level', { number })} />
+              <PercentInput
+                number={number}
+                form={form}
+                onUnread={(isUnread) => {
+                  unread.current[number] = isUnread;
+                }}
+              />
               {RECIPIENTS.map((recipient) => (
                 <CheckboxInput
                   key={recipient}

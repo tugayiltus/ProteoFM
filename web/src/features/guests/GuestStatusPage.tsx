@@ -3,6 +3,7 @@ import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Spinner } from '@astryxdesign/core/Spinner';
+import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -36,7 +37,9 @@ function State({ trackingKey }: { trackingKey: string }) {
       </MetadataListItem>
       <MetadataListItem label={t('requests.service')}>{data.serviceTitle}</MetadataListItem>
       <MetadataListItem label={t('requests.subject')}>{data.title}</MetadataListItem>
-      <MetadataListItem label={t('requests.description')}>{data.description}</MetadataListItem>
+      <MetadataListItem label={t('requests.description')}>
+        <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{data.description}</Text>
+      </MetadataListItem>
       <MetadataListItem label={t('requests.sentAt')}>{sentAt}</MetadataListItem>
     </MetadataList>
   );

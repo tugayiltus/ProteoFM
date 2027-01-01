@@ -82,6 +82,7 @@ export function AddDependentDialog({ workOrder, version: shownVersion, onClose }
       error={form.error}
       isUnsaved={form.isUnsaved}
       isSaving={form.isPending}
+      saveLabel={t('dependents.add')}
       form={formId}
       onReload={() => void refresh()}
       onClose={onClose}

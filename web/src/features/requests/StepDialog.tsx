@@ -11,7 +11,7 @@ import { useForm } from '../../shell/useForm';
 import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
 import { useOrgId, type Entry } from '../assets/assets';
 import { RequestFacts } from './RequestFacts';
-import { requesterReads, useRefreshApprovals, type ApprovalItem, type ApprovalStep } from './approvals';
+import { mayActOn, requesterReads, useRefreshApprovals, type ApprovalItem, type ApprovalStep } from './approvals';
 
 const STEP = '/api/v1/orgs/{orgId}/work-orders/{id}/approval-steps/{stepId}';
 const SAVE_LABELS = { approve: 'approvals.approve', reject: 'approvals.reject', passOn: 'approvals.passOn' } as const;
@@ -35,9 +35,7 @@ export function StepDialog({ item, step, readAt, onDone, onReload, onClose }: {
   const formId = useId();
   const [approver, setApprover] = useState<Entry | null>(null);
   const mayDecide = step.isMine && step.mayDecide;
-  const isLate = step.dueAt !== null && Date.parse(step.dueAt) < readAt;
-  // While the approver can decide in time, nobody else may give the step away.
-  const mayAct = step.isMine || !step.mayDecide || isLate;
+  const mayAct = mayActOn(step, readAt);
   const form = useForm({
     initial: { decision: mayDecide ? 'approve' : 'passOn', reason: '', internalNote: '', approverId: '' },
     required: ({ decision }) => (decision === 'approve' ? [] : decision === 'reject' ? ['reason'] : ['reason', 'approverId']),
@@ -79,7 +77,7 @@ export function StepDialog({ item, step, readAt, onDone, onReload, onClose }: {
     >
       <RequestFacts item={item} />
       {!step.mayDecide && <Banner status="warning" container="card" title={t('approvals.noRight', { name: step.approverName })} />}
-      {step.mayDecide && !step.isMine && <Text>{t(isLate ? 'approvals.notYourStep' : 'approvals.stepWaits', { name: step.approverName })}</Text>}
+      {step.mayDecide && !step.isMine && <Text>{t(mayAct ? 'approvals.notYourStep' : 'approvals.stepWaits', { name: step.approverName })}</Text>}
       {mayAct && (
         <>
           <form id={formId} {...form.formProps}>

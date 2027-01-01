@@ -176,7 +176,7 @@ test('a new link is shown once with its QR code', async () => {
   await app.user.type(uses, '40');
   await app.user.click(dialog.getByRole('button', { name: 'Save', hidden: true }));
   expect(await screen.findByRole('textbox', { name: 'Link' })).toHaveValue(CREATED.address);
-  await app.user.click(screen.getByRole('button', { name: 'Copy' }));
+  await app.user.click(screen.getByRole('button', { name: 'Copy the address' }));
   expect(await screen.findByText('Copied.')).toBeInTheDocument();
   await expect(navigator.clipboard.readText()).resolves.toBe(CREATED.address);
   expect(screen.getByRole('img', { name: 'QR code of the link' })).toHaveAttribute('src', expect.stringMatching(/^data:image\/svg\+xml/));

@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { isAllowed } from '../../api/session';
+import { Done } from '../../shell/Done';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -48,14 +49,20 @@ export default function ClosureCodesPage() {
       return refresh();
     },
   });
+  /** A new action takes the message of the last one away. */
+  const show = (next: Open) => {
+    state.reset();
+    setOpen(next);
+  };
   const canManage = isAllowed(account, 'ManageCategories');
   const closing = open?.what === 'deactivate' ? open.item : null;
   return (
     <Page
       title={t('closureCodes.title')}
-      actions={canManage && <Button label={t('closureCodes.add')} variant="primary" onClick={() => setOpen({ what: 'add' })} />}
+      actions={canManage && <Button label={t('closureCodes.add')} variant="primary" onClick={() => show({ what: 'add' })} />}
     >
       <ProblemBanner error={state.error} />
+      {state.isSuccess && <Done text={t('common.saved')} />}
       <ListFrame
         address={address}
         searchLabel={t('closureCodes.search')}
@@ -88,9 +95,9 @@ export default function ClosureCodesPage() {
                 <RowMenu
                   name={item.name}
                   isActive={item.isActive}
-                  items={[{ label: t('departments.edit'), onClick: () => setOpen({ what: 'edit', item }) }]}
+                  items={[{ label: t('departments.edit'), onClick: () => show({ what: 'edit', item }) }]}
                   onActivate={() => state.mutate(item)}
-                  onDeactivate={() => setOpen({ what: 'deactivate', item })}
+                  onDeactivate={() => show({ what: 'deactivate', item })}
                 />
               ),
             }] : []),

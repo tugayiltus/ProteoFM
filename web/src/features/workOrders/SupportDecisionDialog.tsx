@@ -77,6 +77,7 @@ export function SupportDecisionDialog({ workOrder, request, decision, onClose }:
                 form.set('assigneeId', next?.id ?? '');
               }}
               status={form.field('assigneeId').status}
+              isRequired
             />
           )}
           <TextArea {...form.field('note')} label={t('support.note')} description={t('support.noteHelp')} />

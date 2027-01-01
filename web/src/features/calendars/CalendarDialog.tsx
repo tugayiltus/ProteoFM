@@ -1,5 +1,6 @@
+import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
-import { VStack } from '@astryxdesign/core/Stack';
+import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useId, useState } from 'react';
@@ -12,6 +13,7 @@ import { readDays, readHours, useRefreshCalendars, WEEKDAYS, weekdayName, writeH
 
 const INVALID = 400;
 const USUAL_HOURS = '08:00-17:00';
+const COPIES_OF_MONDAY = ['Tuesday', 'Wednesday', 'Thursday', 'Friday'] as const satisfies readonly Weekday[];
 
 interface Props {
   /** The version that the form starts with, or null for a new calendar. */
@@ -88,12 +90,17 @@ export function CalendarDialog({ source, onClose }: Props) {
             options={[...new Set([start?.timeZone ?? timeZone, ...Intl.supportedValuesOf('timeZone')])]}
           />
           {WEEKDAYS.map((day) => (
-            <TextInput
-              key={day}
-              {...form.field(day)}
-              label={weekdayName(day, i18n.language)}
-              {...(day === 'Monday' && { description: t('calendars.hoursHelp') })}
-            />
+            <VStack key={day} gap={2}>
+              <TextInput {...form.field(day)} label={weekdayName(day, i18n.language)} description={t('calendars.hoursHelp')} />
+              {day === 'Monday' && (
+                <HStack>
+                  <Button
+                    label={t('calendars.copyMonday')}
+                    onClick={() => COPIES_OF_MONDAY.forEach((copy) => form.set(copy, form.values.Monday))}
+                  />
+                </HStack>
+              )}
+            </VStack>
           ))}
           <TextArea {...form.field('holidays')} label={t('calendars.holidays')} description={t('calendars.holidaysHelp')} hasSpellCheck={false} />
         </VStack>

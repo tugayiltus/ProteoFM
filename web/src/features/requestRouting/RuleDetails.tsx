@@ -54,7 +54,7 @@ export function RuleDetails({ rule, names }: { rule: Rule; names: RoutingNames }
       <VStack gap={2}>
         <Text weight="semibold">{t('requestRouting.result')}</Text>
         <MetadataList label={HALF_FOR_LABELS}>
-          <MetadataListItem label={t('approvals.person')}>{target.assigneeId ? nameIn(names.personEntries, target.assigneeId) : '–'}</MetadataListItem>
+          <MetadataListItem label={t('workOrders.responsible')}>{target.assigneeId ? nameIn(names.personEntries, target.assigneeId) : '–'}</MetadataListItem>
           {target.teamId && <MetadataListItem label={t('approvals.team')}>{nameIn(names.teams, target.teamId)}</MetadataListItem>}
           {target.departmentId && (
             <MetadataListItem label={t('departments.department')}>{nameIn(names.departments, target.departmentId)}</MetadataListItem>

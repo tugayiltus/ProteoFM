@@ -3,14 +3,16 @@ import { List, ListItem } from '@astryxdesign/core/List';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
-import { isAllowed } from '../../api/session';
+import { isAllowed, isAllowedSomewhere } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { SetupTour } from '../onboarding/SetupTour';
+import { newRequestAddress } from '../requests/requests';
 
 export default function HomePage() {
   const { t } = useTranslation();
   const account = useSignedIn();
+  const canRequest = isAllowedSomewhere(account, 'CreateRequests');
   return (
     <Page title={t('home.title')}>
       <VStack gap={1}>
@@ -18,6 +20,20 @@ export default function HomePage() {
         <Text type="body" color="secondary">{t('home.organization', { name: account.organization.name })}</Text>
       </VStack>
       {isAllowed(account, 'ManageOrgSettings') && <SetupTour />}
+      <VStack gap={2}>
+        <Heading level={3} accessibilityLevel={2}>{t('home.tasks')}</Heading>
+        <List aria-label={t('home.tasks')} hasDividers>
+          {canRequest && <ListItem label={t('requests.new')} description={t('home.newRequestHint')} href={newRequestAddress()} />}
+          {canRequest && <ListItem label={t('nav.requests')} description={t('home.requestsHint')} href="/portal/requests" />}
+          {isAllowedSomewhere(account, 'ViewWorkOrders') && (
+            <ListItem label={t('nav.myJobs')} description={t('home.myJobsHint')} href="/field/my-jobs" />
+          )}
+          {isAllowedSomewhere(account, 'ManageWorkOrders') && (
+            <ListItem label={t('nav.approvals')} description={t('home.approvalsHint')} href="/operations/approvals" />
+          )}
+          <ListItem label={t('nav.notifications')} description={t('home.notificationsHint')} href="/notifications" />
+        </List>
+      </VStack>
       <VStack gap={2}>
         <Heading level={3} accessibilityLevel={2}>{t('home.next')}</Heading>
         <List hasDividers>

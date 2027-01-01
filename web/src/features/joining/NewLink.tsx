@@ -2,10 +2,9 @@ import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import { TextInput } from '@astryxdesign/core/TextInput';
 import { useTranslation } from 'react-i18next';
-import { CopyButton } from '../../shell/CopyButton';
 import { Done } from '../../shell/Done';
+import { CopyAddress } from './CopyAddress';
 
 const QR_SIZE = 200;
 
@@ -24,8 +23,7 @@ export function NewLink({ created, help, onClose }: {
         <Done text={t('join.newLink')} />
         {created.qrCode && <Text type="body">{t('join.newLinkHelp')}</Text>}
         {help && <Text type="body">{help}</Text>}
-        <TextInput label={t('join.address')} value={created.address} onChange={() => undefined} isReadOnly />
-        <CopyButton key={created.address} text={created.address} />
+        <CopyAddress key={created.address} label={t('join.address')} address={created.address} />
         {created.qrCode && (
           <img
             src={`data:image/svg+xml,${encodeURIComponent(created.qrCode)}`}

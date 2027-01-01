@@ -43,6 +43,13 @@ test('the list says what is unread and what is muted, and the search asks the se
   await waitFor(() => expect(server.asked(`GET ${CONVERSATIONS}`).at(-1)).toContain('search=Bora'));
 });
 
+test('a search without a hit can be cleared', async () => {
+  const app = await openApp(`${LIST}?search=nobody`, signedIn({ [`GET ${CONVERSATIONS}`]: { items: [], total: 0 } }));
+  await app.user.click(await screen.findByRole('button', { name: 'Clear the search' }));
+  await waitFor(() => expect(app.address()).toBe(LIST));
+  expect(screen.getByRole('searchbox', { name: 'Search conversations' })).toHaveValue('');
+});
+
 test('a new conversation is opened with a person or with an own department', async () => {
   const server = signedIn({ [`POST ${CONVERSATIONS}`]: DIRECT });
   const { user, address } = await openApp(LIST, server);
@@ -155,6 +162,12 @@ test('a message that did not arrive is sent again with the same key', async () =
   expect(await shown.findByText('Not sent')).toBeInTheDocument();
   await expectAlert('Trying again does not send it twice.');
   expect(shown.queryByRole('button', { name: 'Change the message' })).not.toBeInTheDocument();
+  // Taking it away asks first, because the message may be lost by one wrong touch.
+  await user.click(shown.getByRole('button', { name: 'Remove the message' }));
+  const question = within(await screen.findByRole('alertdialog'));
+  expect(question.getByText('The message may have arrived all the same. Remove it from this page?')).toBeInTheDocument();
+  await user.click(question.getByRole('button', { name: 'Cancel' }));
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
   await user.click(shown.getByRole('button', { name: 'Try again' }));
   await waitFor(() => expect(keysOf(server)).toHaveLength(2));
   await waitFor(() => expect(shown.queryByText('Is it off?')).not.toBeInTheDocument());
@@ -252,9 +265,14 @@ test('a recording asks for the microphone only when it begins, and can be heard 
   expect(screen.queryByText('Your recording')).not.toBeInTheDocument();
   expect(server.sent(FILES)).toEqual([]);
   await record();
+  // A message does not go without the recording that waits beside it.
+  const sending = screen.getByRole('button', { name: 'Send' });
+  expect(sending).toHaveAttribute('aria-disabled', 'true');
+  expect(screen.getByText(/^Your recording is not part of the message yet/)).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Add to the message' }));
   await waitFor(() => expect(server.sent(FILES)).toEqual([{ type: 'audio/mp4', text: 'hum' }]));
   expect(await screen.findByRole('button', { name: '1 file added' })).toBeInTheDocument();
+  await waitFor(() => expect(sending).not.toHaveAttribute('aria-disabled', 'true'));
 });
 
 test('a sound in a message is loaded and played only at a press', async () => {

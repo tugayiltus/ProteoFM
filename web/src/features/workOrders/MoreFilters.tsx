@@ -4,6 +4,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowed, isAllowedSomewhere } from '../../api/session';
+import { ProblemBanner } from '../../shell/ProblemBanner';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { fullName, useAllDepartments } from '../departments/departments';
@@ -20,9 +21,9 @@ function Choices({ address, filter }: Props) {
   const { t } = useTranslation();
   const account = useSignedIn();
   const canSeeDepartments = isAllowedSomewhere(account, 'ViewTeams');
-  const { data: types } = useAllWorkTypes(true);
-  const { data: categories } = useAllRequestCategories();
-  const { data: departments } = useAllDepartments(canSeeDepartments);
+  const { data: types, error: typesError } = useAllWorkTypes(true);
+  const { data: categories, error: categoriesError } = useAllRequestCategories();
+  const { data: departments, error: departmentsError } = useAllDepartments(canSeeDepartments);
   const person = useMemberName(filter.person);
   const named = (records: { id: string; name: string }[] | undefined) => (records ?? []).map(({ id, name }) => ({ value: id, label: name }));
   const choices: { name: 'stage' | 'source' | 'type' | 'category' | 'department'; label: string; any: string; options: { value: string; label: string }[] }[] = [
@@ -40,6 +41,7 @@ function Choices({ address, filter }: Props) {
   ];
   return (
     <VStack gap={3}>
+      <ProblemBanner error={typesError ?? categoriesError ?? departmentsError} />
       <HStack gap={3} wrap="wrap" vAlign="end">
         {choices.map(({ name, label, any, options }) => (
           <Selector

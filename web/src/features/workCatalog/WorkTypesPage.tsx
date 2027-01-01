@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { api, unwrap } from '../../api/client';
 import { isAllowed } from '../../api/session';
+import { Done } from '../../shell/Done';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -52,15 +53,21 @@ export default function WorkTypesPage() {
       return refresh();
     },
   });
+  /** A new action takes the message of the last one away. */
+  const show = (next: Open) => {
+    state.reset();
+    setOpen(next);
+  };
   const canManage = isAllowed(account, 'ManageCategories');
   const closing = open?.what === 'deactivate' ? open.item : null;
   return (
     <Page
       title={t('workTypes.title')}
-      actions={canManage && <Button label={t('workTypes.add')} variant="primary" onClick={() => setOpen({ what: 'add' })} />}
+      actions={canManage && <Button label={t('workTypes.add')} variant="primary" onClick={() => show({ what: 'add' })} />}
     >
       {canManage && <ConflictsBanner />}
       <ProblemBanner error={state.error} />
+      {state.isSuccess && <Done text={t('common.saved')} />}
       <ListFrame
         address={address}
         searchLabel={t('requestCategories.search')}
@@ -98,10 +105,10 @@ export default function WorkTypesPage() {
                   isActive={item.isActive}
                   items={[
                     { label: t('fieldRules.title'), onClick: () => void navigate(rulesAddress(item.id)) },
-                    ...(item.key ? [] : [{ label: t('departments.edit'), onClick: () => setOpen({ what: 'edit', item }) }]),
+                    ...(item.key ? [] : [{ label: t('departments.edit'), onClick: () => show({ what: 'edit', item }) }]),
                   ]}
                   onActivate={() => state.mutate(item)}
-                  onDeactivate={() => setOpen({ what: 'deactivate', item })}
+                  onDeactivate={() => show({ what: 'deactivate', item })}
                 />
               ),
             }] : []),

@@ -11,16 +11,18 @@ interface Props {
   label?: string;
   /** A shorter text on the button, where its row has no room for the label. */
   children?: ReactNode;
+  onCopied?: () => void;
 }
 
 /** Copies a text that is shown beside it, and tells whether that has worked. */
-export function CopyButton({ text, label, children }: Props) {
+export function CopyButton({ text, label, children, onCopied }: Props) {
   const { t } = useTranslation();
   const [copy, setCopy] = useState<'none' | 'copied' | 'refused'>('none');
   const copyText = async () => {
     try {
       await navigator.clipboard.writeText(text);
       setCopy('copied');
+      onCopied?.();
     } catch {
       // Without a secure connection or the permission the browser refuses. The page says so, and the text can still be selected.
       setCopy('refused');

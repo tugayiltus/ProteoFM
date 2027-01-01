@@ -1,4 +1,5 @@
 import { VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import type { Form } from '../../shell/useForm';
 import { DepartmentPicker, RecordPicker } from '../assets/RecordPicker';
@@ -40,6 +41,7 @@ export function TargetFields({ target, field, site }: Props) {
         status={field('teamId').status}
       />
       <DepartmentPicker value={target.department} onChange={target.chooseDepartment} status={field('departmentId').status} />
+      <Text type="supporting" color="secondary">{t('workOrders.teamOrDepartment')}</Text>
     </VStack>
   );
 }

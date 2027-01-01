@@ -44,6 +44,7 @@ export function StatusNamesTab() {
                 {LOCALES.flatMap((locale) => (names[locale]
                   ? [<Text key={locale}>{t('workflows.states.nameIn', { language: t(`language.${locale}`), name: names[locale] })}</Text>]
                   : []))}
+                {LOCALES.every((locale) => !names[locale]) && <Text color="secondary">{t('workflows.states.appName')}</Text>}
               </VStack>
             ),
           },

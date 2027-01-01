@@ -56,10 +56,10 @@ test('a technician opens work for another team with a diagnosis and a reason', a
   await chooseEntry(user, dialog.getByRole('combobox', { name: /^Work type/ }), 'Cleaning');
   await user.type(dialog.getByRole('textbox', { name: /^Diagnosis/ }), 'The shaft is bent.');
   await user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'The motor cannot turn.');
-  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await user.click(dialog.getByRole('button', { name: 'Open work for another team' }));
   expect(api.sent(ADD)).toEqual([]);
   await chooseEntry(user, dialog.getByRole('combobox', { name: /^Team/ }), 'Night shift');
-  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await user.click(dialog.getByRole('button', { name: 'Open work for another team' }));
   await expectClosed();
   expect(api.sent(ADD)).toEqual([{
     version: 7, title: 'Change the shaft', workTypeId: CLEANING.id, priority: 'High', dueAt: null, isRequired: true,
@@ -77,7 +77,7 @@ test('a planner chooses a person, and work that is not required does not hold th
   await user.type(dialog.getByRole('textbox', { name: /^Diagnosis/ }), 'Rust');
   await user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'It spreads.');
   await user.click(dialog.getByRole('checkbox', { name: /^This work has to be finished first/ }));
-  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await user.click(dialog.getByRole('button', { name: 'Open work for another team' }));
   await expectClosed();
   expect(api.sent(ADD)).toEqual([expect.objectContaining({
     isRequired: false, assignment: { assigneeId: CAN.id, teamId: null, departmentId: null },
@@ -94,7 +94,7 @@ test('work for another team is not opened while the time of its due date cannot 
   await user.type(dialog.getByRole('textbox', { name: /^Diagnosis/ }), 'Rust');
   await user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'It spreads.');
   await enterNoTime(user, dialog.getByRole('textbox', { name: /^Due/ }));
-  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await user.click(dialog.getByRole('button', { name: 'Open work for another team' }));
   await expectUnreadRefused();
   expect(api.sent(ADD)).toEqual([]);
 });
@@ -114,7 +114,7 @@ test('when the work takes no more work of others, the focus goes to the title', 
   await chooseEntry(user, dialog.getByRole('combobox', { name: /^Work/ }), `${PUMP_CHECK.number} ${PUMP_CHECK.title}`);
   await user.type(dialog.getByRole('textbox', { name: /^Diagnosis/ }), 'The shaft is bent.');
   await user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'The motor cannot turn.');
-  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await user.click(dialog.getByRole('button', { name: 'Link existing work' }));
   await expectClosed();
   expect(screen.queryByRole('button', { name: 'Link existing work' })).not.toBeInTheDocument();
   await expectTitleFocused();
@@ -159,7 +159,7 @@ test('existing work is linked, and the page says why a circle is refused', async
   await chooseEntry(user, dialog.getByRole('combobox', { name: /^Work/ }), `${PUMP_CHECK.number} ${PUMP_CHECK.title}`);
   await user.type(dialog.getByRole('textbox', { name: /^Diagnosis/ }), 'The shaft is bent.');
   await user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'The motor cannot turn.');
-  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await user.click(dialog.getByRole('button', { name: 'Link existing work' }));
   await expectAlert('This work would depend on itself. Choose other work.');
   expect(api.sent(LINK)).toEqual([{
     version: 7, workOrderId: PUMP_CHECK.id, diagnosis: 'The shaft is bent.', reason: 'The motor cannot turn.', isRequired: true,
