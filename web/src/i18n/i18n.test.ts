@@ -29,6 +29,11 @@ test('the texts of the client are complete in the five languages, and each in it
   expect(problemsOf(catalogues())).toEqual([]);
 });
 
+test('a French sign never stands alone at the start of a line', () => {
+  const textsOf = (value: Tree[string]): string[] => (typeof value === 'string' ? [value] : Object.values<Tree[string]>(value).flatMap(textsOf));
+  expect(textsOf(read('fr')).filter((text) => / [:;?!»%]|« /.test(text))).toEqual([]);
+});
+
 test.each([
   ['Mail/account-mails.json', []],
   ['Mail/notification-mails.json', []],
