@@ -34,6 +34,13 @@ export function useAddressFilter() {
   const changeAll = (values: Record<string, string | null>) => void setAddress(
     (current) => withFilters(current, values), { replace: true },
   );
+  /**
+   * Changes a filter before the next frame. A field that searches gives the focus to the chosen entry in that frame, and the
+   * usual change of the address can come later. Then nothing is there yet that could take the focus.
+   */
+  const choose = (name: string, value: string | null) => void setAddress(
+    (current) => withFilters(current, { [name]: value }), { replace: true, flushSync: true },
+  );
   return {
     search: address.get('search') ?? '',
     state,
@@ -46,6 +53,7 @@ export function useAddressFilter() {
     },
     change: (name: string, value: string | null) => changeAll({ [name]: value }),
     changeAll,
+    choose,
     /** The address of the same list with another filter, for a link. */
     linkWith: (values: Record<string, string | null>) => `${pathname}?${withFilters(address, values)}`,
     /** The address of another page that carries the filters and the page of the list along, so that a link back finds them. */
