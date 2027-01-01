@@ -170,10 +170,9 @@ public sealed class IntervalProposalTests(DatabaseFixture database) : DowntimeTe
         var proposal = await ProposeAsync(plan);
         Assert.Equal([("TRY", 547.5m, 273.75m)], CostsOf(proposal.Body));
         await Organization.ExecuteAsync(
-            "UPDATE org.work_orders SET work_type_id = $1 WHERE id = $2", WorkType, other);
+            "UPDATE org.work_orders SET work_type_id = $1 WHERE id = $2", await TypeOfAsync("calibration"), other);
 
-        await LimitToAsync(person.Member, (string)(await Organization.ExecuteAsync(
-            "SELECT key FROM org.work_types WHERE id = $1", WorkType))!);
+        await LimitToAsync(person.Member, "calibration");
         var seen = await person.Client.ReadAsync($"{Proposals}/{proposal.Id}");
 
         Assert.Equal([("TRY", 182.5m, 91.25m)], CostsOf(seen));

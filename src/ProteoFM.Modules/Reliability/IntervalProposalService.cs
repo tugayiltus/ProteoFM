@@ -142,8 +142,10 @@ public sealed class IntervalProposalService(
         {
             await idempotency.EnterAsync(key, token);
             var seen = plans.Within(await access.LockAsync(active, Permission.ManageWorkOrders, token));
+            // The plans are only read, and without this the whole question would be, so the decision would be lost.
             var proposal = await context.IntervalProposals
-                .SingleOrDefaultAsync(row => row.Id == id && seen.Any(plan => plan.Id == row.PlanId), token)
+                .Where(row => row.Id == id && seen.Any(plan => plan.Id == row.PlanId)).AsTracking()
+                .SingleOrDefaultAsync(token)
                 ?? throw NotFound();
             Decide(proposal, decision, IntervalProposalState.Rejected, active.UserId);
             idempotency.Complete(key, $"{collection}/{id}");
