@@ -468,6 +468,7 @@
     "secretNew": "Saisissez de nouveau le secret après un changement d’adresse.",
     "testTitle": "Test",
     "testHelp": "Le test vérifie l’adresse, le certificat et le secret.",
+    "testAfterSave": "Enregistrez d’abord les modifications ci-dessus. Le test utilise les réglages enregistrés.",
     "sampleLogin": "Nom d’utilisateur pour un aperçu",
     "sampleLoginHelp": "Montre les informations que l’annuaire renvoie pour cette personne.",
     "test": "Lancer le test",

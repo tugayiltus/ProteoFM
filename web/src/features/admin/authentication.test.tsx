@@ -101,6 +101,20 @@ test('a failed test names the reason', async () => {
   await expectAlert('The provider reports another issuer address.');
 });
 
+test('a test waits until the changed settings are saved', async () => {
+  const server = administration([LDAP]);
+  const { user } = await openApp(at(LDAP), server);
+  const name = await screen.findByRole('textbox', { name: /^Name/ });
+  const start = screen.getByRole('button', { name: 'Run the test' });
+  await user.type(name, 'x');
+  expect(await screen.findByText('Save the changes above first. The test uses the saved settings.')).toBeInTheDocument();
+  expect(start).toHaveAttribute('aria-disabled', 'true');
+  await user.type(screen.getByRole('textbox', { name: /^User name for a preview/ }), 'can{Enter}');
+  expect(server.sent(`POST ${LIST}/${LDAP.id}/test`)).toHaveLength(0);
+  await user.type(name, '{Backspace}');
+  await waitFor(() => expect(start).not.toHaveAttribute('aria-disabled'));
+});
+
 test('a passed test of a directory shows a preview of a person', async () => {
   const sample = { subjectId: 'e7a1', email: 'can@north.test', displayName: 'Can Demir' };
   const server = administration([LDAP], { [`POST ${LIST}/${LDAP.id}/test`]: { passed: true, code: null, sample } });

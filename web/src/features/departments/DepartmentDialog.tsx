@@ -8,23 +8,36 @@ import { EditDialog } from '../../shell/EditDialog';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { PeoplePicker, type PersonItem } from '../members/PeoplePicker';
-import { fullName, useRefreshDepartments, type DepartmentItem } from './departments';
+import { fullName, useAllDepartments, useRefreshDepartments, type DepartmentItem } from './departments';
 
 const LARGEST_ANSWER = 20;
 
 interface Parent { id: string; label: string }
 
-/** Finds active departments by name or code, without the one that is being edited. */
+/** The department and everything below it. */
+function withAllBelow(ownId: string, departments: readonly DepartmentItem[]): ReadonlySet<string> {
+  const found = new Set([ownId]);
+  // The set grows while it is read, so the departments further down follow.
+  for (const id of found) {
+    departments.filter(({ parentId }) => parentId === id).forEach((below) => found.add(below.id));
+  }
+
+  return found;
+}
+
+/** Finds active departments by name or code, without the one that is being edited and those below it. */
 function useParentSource(ownId: string | undefined): SearchSource<Parent> {
   const orgId = useSignedIn().organization.id;
+  const { data: all } = useAllDepartments(ownId !== undefined);
   return useMemo(() => {
+    const refused = ownId === undefined ? new Set<string>() : withAllBelow(ownId, all ?? []);
     const find = async (search: string) => {
       const query = { ...(search.trim() && { search: search.trim() }), active: true, pageSize: LARGEST_ANSWER };
       const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/departments', { params: { path: { orgId }, query } }));
-      return items.filter(({ id }) => id !== ownId).map(({ id, path, name }) => ({ id, label: fullName(path, name) }));
+      return items.filter(({ id }) => !refused.has(id)).map(({ id, path, name }) => ({ id, label: fullName(path, name) }));
     };
     return { search: (text) => find(text), bootstrap: () => find('') };
-  }, [orgId, ownId]);
+  }, [orgId, ownId, all]);
 }
 
 /** The name, the place and the manager of a new or an existing department. */

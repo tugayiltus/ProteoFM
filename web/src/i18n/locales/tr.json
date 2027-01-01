@@ -467,6 +467,7 @@
     "secretNew": "Adres değişince sırrı yeniden yazın.",
     "testTitle": "Test",
     "testHelp": "Test adresi, sertifikayı ve sırrı kontrol eder.",
+    "testAfterSave": "Önce yukarıdaki değişiklikleri kaydedin. Test, kayıtlı ayarları kullanır.",
     "sampleLogin": "Önizleme için kullanıcı adı",
     "sampleLoginHelp": "Dizinin bu kişi için verdiği bilgileri gösterir.",
     "test": "Testi çalıştır",

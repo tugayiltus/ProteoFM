@@ -3,7 +3,7 @@ import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList';
 import { VStack } from '@astryxdesign/core/Stack';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../api/client';
 import { isConflict } from '../../api/queries';
@@ -24,6 +24,8 @@ interface Props {
   connection?: Connection;
   isSaved?: boolean;
   onSave: (values: NewSettings) => Promise<unknown>;
+  /** Tells whether the form holds something that is not saved. */
+  onUnsavedChange?: (isUnsaved: boolean) => void;
 }
 
 type FieldsProps = Pick<Form<SettingsField>, 'field'>;
@@ -59,7 +61,7 @@ function LdapFields({ field }: FieldsProps) {
 }
 
 /** The settings of a new or an existing connection. A stored secret is never shown, only that there is one. */
-export function SettingsForm({ kind, connection, isSaved = false, onSave }: Props) {
+export function SettingsForm({ kind, connection, isSaved = false, onSave, onUnsavedChange }: Props) {
   const { t } = useTranslation();
   const refresh = useRefresh();
   // The field keeps a text that is no number to itself, so the form would send the value before it.
@@ -76,6 +78,8 @@ export function SettingsForm({ kind, connection, isSaved = false, onSave }: Prop
       await onSave({ name: values.name.trim(), settings: toSettings(kind, values), secret: values.secret || null });
     },
   });
+  const { isUnsaved } = form;
+  useEffect(() => onUnsavedChange?.(isUnsaved), [isUnsaved, onUnsavedChange]);
   const [followed, setFollowed] = useState(kind);
   if (followed !== kind) {
     // The name and the other entries stay. The secret belongs to the kind before.

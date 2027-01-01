@@ -467,6 +467,7 @@
     "secretNew": "Enter the secret again after a change of the address.",
     "testTitle": "Test",
     "testHelp": "The test checks the address, the certificate and the secret.",
+    "testAfterSave": "Save the changes above first. The test uses the saved settings.",
     "sampleLogin": "User name for a preview",
     "sampleLoginHelp": "Shows which details the directory returns for this person.",
     "test": "Run the test",

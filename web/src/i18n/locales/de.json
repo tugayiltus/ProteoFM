@@ -467,6 +467,7 @@
     "secretNew": "Geben Sie das Geheimnis nach einer Änderung der Adresse erneut ein.",
     "testTitle": "Test",
     "testHelp": "Der Test prüft die Adresse, das Zertifikat und das Geheimnis.",
+    "testAfterSave": "Speichern Sie zuerst die Änderungen oben. Der Test verwendet die gespeicherten Einstellungen.",
     "sampleLogin": "Benutzername für eine Vorschau",
     "sampleLoginHelp": "Zeigt, welche Angaben das Verzeichnis zu dieser Person liefert.",
     "test": "Test starten",

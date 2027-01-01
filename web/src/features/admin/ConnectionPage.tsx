@@ -126,6 +126,7 @@ export function ConnectionPage({ connection }: { connection: Connection }) {
   const orgId = useOrgId();
   const refresh = useRefresh();
   const [isSaved, setIsSaved] = useState(false);
+  const [isUnsaved, setIsUnsaved] = useState(false);
   const save = async (values: NewSettings) => {
     setIsSaved(false);
     await unwrap(api.PUT('/api/v1/orgs/{orgId}/auth-providers/{id}', {
@@ -139,10 +140,13 @@ export function ConnectionPage({ connection }: { connection: Connection }) {
     <Page title={connection.name} actions={<ListLink />}>
       <StateGroup connection={connection} />
       <SettingsGroup title={t('providers.settings')} help={t('providers.settingsHelp')}>
-        <SettingsForm key={connection.revision} kind={connection.kind} connection={connection} isSaved={isSaved} onSave={save} />
+        <SettingsForm
+          key={connection.revision} kind={connection.kind} connection={connection} isSaved={isSaved} onSave={save}
+          onUnsavedChange={setIsUnsaved}
+        />
       </SettingsGroup>
       {connection.kind === 'Oidc' && <AddressesGroup id={connection.id} />}
-      <TestGroup key={connection.revision} connection={connection} />
+      <TestGroup key={connection.revision} connection={connection} isBlocked={isUnsaved} />
       <DomainsGroup connection={connection} />
       <PeopleGroup id={connection.id} />
       <HistoryGroup id={connection.id} />

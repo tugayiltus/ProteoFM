@@ -9,7 +9,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { accountKey, isConflict } from '../../api/queries';
@@ -37,8 +37,8 @@ type Step = components['schemas']['SetupStep'];
 const LOGO_SIZE = 96;
 
 /** Where a step is done. The logo is on this page. */
-const STEP_PAGES: Record<Step, string | undefined> = {
-  Logo: undefined, Locations: '/locations', Members: '/admin/invitations', Categories: '/admin/categories', Assets: '/assets',
+const STEP_PAGES: Record<Exclude<Step, 'Logo'>, string> = {
+  Locations: '/locations', Members: '/admin/invitations', Categories: '/admin/categories', Assets: '/assets',
 };
 
 /** The longest text that the server takes. */
@@ -134,7 +134,7 @@ function SettingsForm({ settings, isSaved, onSaved }: { settings: Settings; isSa
   );
 }
 
-function Logo({ settings: { logoId, logoState } }: { settings: Settings }) {
+function Logo({ settings: { logoId, logoState }, headingRef }: { settings: Settings; headingRef: Ref<HTMLHeadingElement> }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const refresh = useRefresh();
@@ -149,7 +149,7 @@ function Logo({ settings: { logoId, logoState } }: { settings: Settings }) {
     void client.invalidateQueries({ queryKey: accountKey });
   }, [client, logoId]);
   return (
-    <SettingsGroup title={t('organization.logo')} help={t('organization.logoWhere')}>
+    <SettingsGroup title={t('organization.logo')} help={t('organization.logoWhere')} headingRef={headingRef}>
       {logoId && <OrganizationLogo organizationId={orgId} logoId={logoId} size={LOGO_SIZE} alt={t('organization.currentLogo')} />}
       {logoState && logoState !== 'Clean' && <Text color="secondary">{t(`files.state.${logoState}`)}</Text>}
       <Upload
@@ -164,7 +164,7 @@ function Logo({ settings: { logoId, logoState } }: { settings: Settings }) {
   );
 }
 
-function SetupSteps() {
+function SetupSteps({ onLogo }: { onLogo: () => void }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const { data, error } = useQuery({
@@ -183,7 +183,7 @@ function SetupSteps() {
             <ListItem
               key={step}
               label={t(`organization.${step}`)}
-              href={STEP_PAGES[step]}
+              {...(step === 'Logo' ? { onClick: onLogo } : { href: STEP_PAGES[step] })}
               endContent={<Badge variant={isDone ? 'success' : 'neutral'} label={t(isDone ? 'organization.done' : 'organization.open')} />}
             />
           ))}
@@ -198,6 +198,7 @@ function SetupSteps() {
 export default function OrganizationPage() {
   const { t } = useTranslation();
   const orgId = useOrgId();
+  const logo = useRef<HTMLHeadingElement>(null);
   const [savedVersion, setSavedVersion] = useState<number>();
   const { data: settings, error } = useQuery({
     queryKey: settingsKey(orgId),
@@ -210,14 +211,14 @@ export default function OrganizationPage() {
       {!settings && !error && <Spinner label={t('common.loading')} />}
       {settings && (
         <>
-          <SetupSteps />
+          <SetupSteps onLogo={() => logo.current?.focus()} />
           <SettingsForm
             key={settings.version}
             settings={settings}
             isSaved={savedVersion !== undefined && savedVersion !== settings.version}
             onSaved={() => setSavedVersion(settings.version)}
           />
-          <Logo settings={settings} />
+          <Logo settings={settings} headingRef={logo} />
         </>
       )}
     </Page>

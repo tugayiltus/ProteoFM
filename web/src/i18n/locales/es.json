@@ -468,6 +468,7 @@
     "secretNew": "Escriba de nuevo el secreto tras cambiar la dirección.",
     "testTitle": "Prueba",
     "testHelp": "La prueba comprueba la dirección, el certificado y el secreto.",
+    "testAfterSave": "Guarde primero los cambios de arriba. La prueba usa los ajustes guardados.",
     "sampleLogin": "Nombre de usuario para una vista previa",
     "sampleLoginHelp": "Muestra los datos que el directorio devuelve para esta persona.",
     "test": "Ejecutar la prueba",

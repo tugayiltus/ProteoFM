@@ -15,6 +15,9 @@ const ROOT = `/orgs/${NORTH.id}/departments`;
 const LIST = `GET ${ROOT}`;
 const PEOPLE = `GET /orgs/${NORTH.id}/members`;
 
+const WATER = { ...ELECTRIC, id: 'w', parentId: ELECTRIC.id, path: ['Operations', 'Electric'], code: 'WA', name: 'Water' };
+const PUMPS = { ...WATER, id: 'p', parentId: WATER.id, path: ['Operations', 'Electric', 'Water'], code: 'PU', name: 'Pumps' };
+
 function person(facilityIds: string[] | null, permissions: Permission[] = ['ViewTeams', 'ManageTeams', 'ViewMembers']) {
   return account({ permissions: permissions.map((permission) => ({ permission, facilityIds })) });
 }
@@ -77,6 +80,18 @@ test('an existing department keeps what is not changed', async () => {
   await waitFor(() => expect(server.sent(route)).toEqual([{
     version: OPERATIONS.version, name: 'Operations 2', code: 'OPS', parentId: null, managerId: ADA.id,
   }]));
+});
+
+test('a department is not offered a parent that stands below it', async () => {
+  const app = await openApp('/admin/departments', departments({
+    [LIST]: () => ({ items: [...DEPARTMENTS, WATER, PUMPS], total: DEPARTMENTS.length + 2 }),
+  }));
+  await chooseAction(app.user, 'Electric', 'Edit');
+  const dialog = within(await screen.findByRole('dialog', { name: 'Edit Electric' }));
+  await app.user.click(await dialog.findByRole('button', { name: /^Operations/ }));
+  await app.user.type(await dialog.findByRole('combobox', { name: /Belongs to/ }), 'e');
+  expect(await screen.findByRole('option', { name: 'Operations › Archive', hidden: true })).toBeInTheDocument();
+  expect(screen.queryByRole('option', { name: /Electric|Water|Pumps/, hidden: true })).toBeNull();
 });
 
 test('a refused department keeps the text and tells the reason', async () => {

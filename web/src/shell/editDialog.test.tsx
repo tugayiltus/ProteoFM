@@ -74,13 +74,13 @@ test('a dialog cannot be closed while its change is sent', async () => {
   });
   await user.type(dialog.getByRole('textbox', { name: /^Name/ }), ' 2');
   await user.click(dialog.getByRole('button', { name: 'Save' }));
-  await waitFor(() => expect(dialog.getByRole('button', { name: 'Cancel' })).toBeDisabled());
+  await waitFor(() => expect(dialog.getByRole('button', { name: 'Cancel' })).toHaveAttribute('aria-disabled', 'true'));
   await user.keyboard('{Escape}');
   expectOpen();
 
   answer();
   expect(await dialog.findByText('This code is already in use.')).toBeInTheDocument();
-  expect(dialog.getByRole('button', { name: 'Cancel' })).toBeEnabled();
+  expect(dialog.getByRole('button', { name: 'Cancel' })).not.toHaveAttribute('aria-disabled');
 });
 
 test('the current version is loaded only after a question, because what was typed is lost', async () => {

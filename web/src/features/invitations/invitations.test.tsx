@@ -233,7 +233,8 @@ test('a link without its code leads to the page where the whole link is pasted',
   const field = await screen.findByRole('textbox', { name: /^Link from the email/ });
   await app.user.type(field, 'https://elsewhere.test/');
   await app.user.click(screen.getByRole('button', { name: 'Open the invitation' }));
-  await expectAlert('This is not a link of an invitation.');
+  await waitFor(() => expect(field).toHaveAccessibleDescription(/This is not a link of an invitation\./));
+  expect(field).toHaveFocus();
   expect(app.address()).toBe('/invitations');
   await app.user.clear(field);
   await app.user.type(field, `https://facility.test${LINK}`);

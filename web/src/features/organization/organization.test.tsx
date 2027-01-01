@@ -105,7 +105,7 @@ test('a logo that is being checked is not drawn yet', async () => {
 });
 
 test('the setup steps lead to their pages and say what is done', async () => {
-  await openApp(PAGE, server());
+  const { user } = await openApp(PAGE, server());
 
   const list = within(await screen.findByRole('list', { name: 'First steps' }));
   const [logo, locations, members] = list.getAllByRole('listitem') as [HTMLElement, HTMLElement, HTMLElement];
@@ -113,4 +113,6 @@ test('the setup steps lead to their pages and say what is done', async () => {
   expect(within(locations).getByText('Done')).toBeInTheDocument();
   expect(within(locations).getByRole('link')).toHaveAttribute('href', '/locations');
   expect(within(members).getByRole('link')).toHaveAttribute('href', '/admin/invitations');
+  await user.click(within(logo).getByRole('button'));
+  expect(screen.getByRole('heading', { name: 'Logo' })).toHaveFocus();
 });
