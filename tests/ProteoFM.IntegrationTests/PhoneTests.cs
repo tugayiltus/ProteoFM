@@ -13,6 +13,7 @@ using ProteoFM.Modules.Sms;
 namespace ProteoFM.IntegrationTests;
 
 [Collection(nameof(SendsMail))]
+[Collection(nameof(RunsAlone))]
 public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mail) : IAsyncLifetime
 {
     private const string Phone = "/api/v1/profile/phone";
