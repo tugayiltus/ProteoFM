@@ -15,7 +15,7 @@ export function useDepartmentFilter(address: ReturnType<typeof useAddressFilter>
   const { data, error } = useAllDepartments(canSee && id !== null && !isKnown);
   const read = (): Entry | null => {
     const found = data?.find((department) => department.id === id);
-    return id && { id, label: found ? fullName(found.path, found.name) : data ? t('insights.hiddenChoice') : unread(error) };
+    return id === null ? null : { id, label: found ? fullName(found.path, found.name) : data ? t('insights.hiddenChoice') : unread(error) };
   };
   return {
     value: isKnown ? chosen : read(),

@@ -6,7 +6,7 @@ import { ASSETS, BOOSTER, itemOf } from '../../../test/assets';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
-import { CATALOG, GREASE, LARGE_SEAL, MAIN_STORE, onParts, PARTS, SHELF, SMALL_SEAL, STOCK_RIGHTS } from '../../../test/parts';
+import { CATALOG, GREASE, LARGE_SEAL, MAIN_STORE, onParts, PARTS, SHELF, SMALL_SEAL, STOCK_RIGHTS, WAREHOUSES } from '../../../test/parts';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry, listOf, rowOf } from '../../../test/queries';
 

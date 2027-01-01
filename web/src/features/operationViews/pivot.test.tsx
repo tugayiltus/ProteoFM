@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { openApp } from '../../../test/openApp';
 import { KINDS_ANSWER } from '../../../test/interventions';
+import { openApp } from '../../../test/openApp';
 import { operationServer, OPERATION_ROUTE, PRODUCTIVITY_ANSWER } from '../../../test/operationViews';
 import { listOf } from '../../../test/queries';
 

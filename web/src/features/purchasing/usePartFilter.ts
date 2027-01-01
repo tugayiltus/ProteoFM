@@ -11,7 +11,13 @@ export function usePartFilter(address: ReturnType<typeof useAddressFilter>) {
   const isKnown = chosen?.id === id;
   const { data, error } = usePart(isKnown ? null : id);
   // The filter shows no quantity, so the unit does not matter while the part is not there.
-  const read = (): PartEntry | null => (data ? partEntry(data.part) : id && { id, label: unread(error), unit: 'Piece' });
+  const read = (): PartEntry | null => {
+    if (data) {
+      return partEntry(data.part);
+    }
+
+    return id === null ? null : { id, label: unread(error), unit: 'Piece' };
+  };
   return {
     value: isKnown ? chosen : read(),
     onChange: (next: PartEntry | null) => {

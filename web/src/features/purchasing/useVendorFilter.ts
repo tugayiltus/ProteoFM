@@ -11,8 +11,9 @@ export function useVendorFilter(address: ReturnType<typeof useAddressFilter>) {
   const id = address.id('vendor');
   const isKnown = chosen?.id === id;
   const { data, error } = useVendor(isKnown ? null : id);
+  const read = (): Entry | null => (id === null ? null : { id, label: data?.name ?? unread(error) });
   return {
-    value: isKnown ? chosen : id && { id, label: data?.name ?? unread(error) },
+    value: isKnown ? chosen : read(),
     onChange: (next: Entry | null) => {
       setChosen(next);
       address.change('vendor', next?.id ?? null);

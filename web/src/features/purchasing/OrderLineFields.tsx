@@ -13,7 +13,7 @@ import { useAmounts } from '../parts/useAmounts';
 import type { Numbers } from '../parts/useNumbers';
 import { PriceFields } from './PriceFields';
 import { OWN_PRICE } from './orderContent';
-import { useComparison, usePurchaseRequests, type OrderLine } from './purchasing';
+import { useComparison, usePurchaseRequests, type ComparedOffer, type OrderLine } from './purchasing';
 import { useMoney } from './useMoney';
 
 /** Which offers there are does not depend on the quantity, so the list stays the same while somebody types. */
