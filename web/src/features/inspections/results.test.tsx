@@ -109,6 +109,7 @@ test('the openings of a link are listed, and a link is withdrawn after a questio
   const openings = within(await screen.findByRole('list', { name: 'Openings by Lena Brandt' }));
   expect(openings.getByText('Taken as a PDF')).toBeInTheDocument();
   expect(openings.getByText('Read')).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Openings by Lena Brandt' })).toHaveFocus());
 
   await chooseAction(user, 'Lena Brandt', 'Withdraw');
   const question = within(await screen.findByRole('alertdialog', { name: 'Withdraw' }));

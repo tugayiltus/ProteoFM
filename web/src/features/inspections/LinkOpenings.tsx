@@ -6,7 +6,7 @@ import { Pagination } from '@astryxdesign/core/Pagination';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
@@ -19,11 +19,17 @@ export function LinkOpenings({ link: { id, recipientName }, onClose }: { link: R
   const { dateTime } = useDates();
   const [page, setPage] = useState(1);
   const { data, error } = useLinkOpenings(id, page);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    // The menu that opened this part gives the focus back to its button first.
+    const timer = setTimeout(() => heading.current?.focus());
+    return () => clearTimeout(timer);
+  }, []);
   const title = t('resultLinks.openingsOf', { name: recipientName });
   return (
     <Card padding={4}>
       <VStack gap={3}>
-        <Heading level={4} accessibilityLevel={3}>{title}</Heading>
+        <Heading level={4} accessibilityLevel={3} ref={heading} tabIndex={-1}>{title}</Heading>
         <ProblemBanner error={error} />
         {!data && !error && <Spinner label={t('common.loading')} />}
         {data?.total === 0 && <Text color="secondary">{t('resultLinks.neverOpened')}</Text>}

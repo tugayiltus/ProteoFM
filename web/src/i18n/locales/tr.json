@@ -3119,7 +3119,7 @@
     "plan": "Bakım planı",
     "change": "Aralık",
     "fromTo": "{{present}}, önerilen: {{proposed}}",
-    "anyState": "Her durum",
+    "anyState": "Tüm durumlar",
     "stateOpen": "Açık",
     "stateAccepted": "Kabul edildi",
     "stateRejected": "Reddedildi",
@@ -9286,7 +9286,7 @@
     "new": "Yeni kılavuz",
     "help": "Makinelerinizin kılavuzları. Bir prosedürün adımları yürürlükteki bir baskıdan gelebilir.",
     "search": "Başlık, marka veya modele göre ara",
-    "anyState": "Herhangi bir durum",
+    "anyState": "Tüm durumlar",
     "none": "Uyan kılavuz yok.",
     "notInForce": "Yürürlükte değil",
     "state": {
