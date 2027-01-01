@@ -3,7 +3,7 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -13,6 +13,7 @@ import { isAllowedIn } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { RowMenu } from '../../shell/RowMenu';
 import { Turned } from '../../shell/Turned';
 import { namedOption } from '../../shell/samples';
@@ -89,7 +90,7 @@ export default function TeamsPage() {
         error={error ?? locationsError}
         data={data}
       >
-        <Table<TeamRow>
+        <RecordTable<TeamRow>
           aria-label={t('teams.title')}
           data={data?.items ?? []}
           idKey="id"

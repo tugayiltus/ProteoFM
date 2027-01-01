@@ -1,10 +1,11 @@
 import { Link } from '@astryxdesign/core/Link';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useOrgId } from '../assets/assets';
@@ -37,7 +38,7 @@ function Parts({ workOrder, materials: { parts, isEnough, canRequestPurchase } }
     },
   });
   return (
-    <Table<Row>
+    <RecordTable<Row>
       aria-label={t('workMaterials.title')}
       data={parts}
       idKey="partId"

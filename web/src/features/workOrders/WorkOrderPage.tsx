@@ -5,14 +5,16 @@ import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList'
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { isAllowedIn } from '../../api/session';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { SampleMark } from '../../shell/SampleMark';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { HALF_FOR_LABELS } from '../../shell/labelWidth';
@@ -83,7 +85,7 @@ function History({ id, isGuest }: { id: string; isGuest: boolean }) {
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
-        <Table<WorkOrderHistoryItem & Record<string, unknown>>
+        <RecordTable<WorkOrderHistoryItem & Record<string, unknown>>
           aria-label={t('assets.history')}
           data={data.items}
           idKey="id"
@@ -123,62 +125,74 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
   const account = useSignedIn();
   const { status, facilityId, timeZone, asset, category, dueAt, estimateMinutes, assignee, team, department, files } = workOrder;
   return (
-    <VStack gap={6}>
-      <SupportRequests workOrder={workOrder} />
-      <FieldConditions workOrder={workOrder} />
-      <WorkPermits workOrder={workOrder} />
-      <SettingsGroup title={t('requests.status')}>
-        <HStack gap={1} wrap="wrap">
-          <Badge variant={STATUS_COLORS[status]} label={statusName(status)} />
-          {workOrder.isSample && <SampleMark />}
-        </HStack>
-        {workOrder.cancelReason && <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{workOrder.cancelReason}</Text>}
-        <MetadataList label={HALF_FOR_LABELS}>
-          <MetadataListItem label={t('requests.number')}>{workOrder.number}</MetadataListItem>
-          <MetadataListItem label={t('requestCategories.priority')}>{t(`priority.${workOrder.priority}`)}</MetadataListItem>
-          <MetadataListItem label={t('workOrders.due')}>{dueAt ? `${dateTimeIn(timeZone, dueAt)} (${timeZone})` : '–'}</MetadataListItem>
-          {estimateMinutes !== null && (
-            <MetadataListItem label={t('workOrders.estimate')}>{`${estimateMinutes} ${t('workOrders.minutes')}`}</MetadataListItem>
-          )}
-          <MetadataListItem label={t('workOrders.responsible')}>
-            {assignee ? (assignee.isActive ? assignee.name : t('workOrders.formerTechnician', { name: assignee.name })) : t('people.nobody')}
-          </MetadataListItem>
-          {team && <MetadataListItem label={t('approvals.team')}>{team.name}</MetadataListItem>}
-          {department && <MetadataListItem label={t('departments.department')}>{department.name}</MetadataListItem>}
-        </MetadataList>
-      </SettingsGroup>
+    <DetailColumns
+      facts={(
+        <SettingsGroup title={t('requests.status')}>
+          <HStack gap={1} wrap="wrap">
+            <Badge variant={STATUS_COLORS[status]} label={statusName(status)} />
+            {workOrder.isSample && <SampleMark />}
+          </HStack>
+          {workOrder.cancelReason && <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{workOrder.cancelReason}</Text>}
+          <MetadataList label={HALF_FOR_LABELS}>
+            <MetadataListItem label={t('requests.number')}>{workOrder.number}</MetadataListItem>
+            <MetadataListItem label={t('requestCategories.priority')}>{t(`priority.${workOrder.priority}`)}</MetadataListItem>
+            <MetadataListItem label={t('workOrders.due')}>{dueAt ? `${dateTimeIn(timeZone, dueAt)} (${timeZone})` : '–'}</MetadataListItem>
+            {estimateMinutes !== null && (
+              <MetadataListItem label={t('workOrders.estimate')}>{`${estimateMinutes} ${t('workOrders.minutes')}`}</MetadataListItem>
+            )}
+            <MetadataListItem label={t('workOrders.responsible')}>
+              {assignee ? (assignee.isActive ? assignee.name : t('workOrders.formerTechnician', { name: assignee.name })) : t('people.nobody')}
+            </MetadataListItem>
+            {team && <MetadataListItem label={t('approvals.team')}>{team.name}</MetadataListItem>}
+            {department && <MetadataListItem label={t('departments.department')}>{department.name}</MetadataListItem>}
+            <MetadataListItem label={t('requests.place')}>{placeName(workOrder.place)}</MetadataListItem>
+            {asset && (
+              <MetadataListItem label={t('requests.asset')}>
+                {isAllowedIn(account, 'ViewAssets', facilityId)
+                  ? <Link href={assetAddress(asset.id)}>{assetEntry(t, asset).label}</Link>
+                  : assetEntry(t, asset).label}
+              </MetadataListItem>
+            )}
+            <MetadataListItem label={t('approvals.workType')}>{typeName(t, workOrder.workType)}</MetadataListItem>
+            {category && <MetadataListItem label={t('requests.category')}>{category.name}</MetadataListItem>}
+            <MetadataListItem label={t(workOrder.isRequest ? 'approvals.requester' : 'workOrders.enteredBy')}>
+              {workOrder.isGuest ? t('approvals.guest') : workOrder.createdByName ?? '–'}
+            </MetadataListItem>
+            <MetadataListItem label={t('workOrders.enteredAt')}>{dateTime(workOrder.createdAt)}</MetadataListItem>
+          </MetadataList>
+        </SettingsGroup>
+      )}
+      rest={(
+        <>
+          <Recurrence workOrder={workOrder} />
+          <WorkPdf workOrder={workOrder} />
+          <ComplianceDocuments source={{ workOrderId: workOrder.id }} />
+        </>
+      )}
+    >
       <SettingsGroup title={t('workOrders.what')}>
         <TranslatedText
           kind="Work" shown="description"
           source={{ id: workOrder.id, texts: { title: workOrder.title, description: workOrder.description } }}
         />
-        <MetadataList label={HALF_FOR_LABELS}>
-          <MetadataListItem label={t('requests.place')}>{placeName(workOrder.place)}</MetadataListItem>
-          {asset && (
-            <MetadataListItem label={t('requests.asset')}>
-              {isAllowedIn(account, 'ViewAssets', facilityId)
-                ? <Link href={assetAddress(asset.id)}>{assetEntry(t, asset).label}</Link>
-                : assetEntry(t, asset).label}
-            </MetadataListItem>
-          )}
-          <MetadataListItem label={t('approvals.workType')}>{typeName(t, workOrder.workType)}</MetadataListItem>
-          {category && <MetadataListItem label={t('requests.category')}>{category.name}</MetadataListItem>}
-          <MetadataListItem label={t(workOrder.isRequest ? 'approvals.requester' : 'workOrders.enteredBy')}>
-            {workOrder.isGuest ? t('approvals.guest') : workOrder.createdByName ?? '–'}
-          </MetadataListItem>
-          <MetadataListItem label={t('workOrders.enteredAt')}>{dateTime(workOrder.createdAt)}</MetadataListItem>
-          {workOrder.requesterMessage && (
-            <MetadataListItem label={t('workOrders.toRequester')}>
-              <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{workOrder.requesterMessage}</Text>
-            </MetadataListItem>
-          )}
-          {workOrder.internalNote && (
-            <MetadataListItem label={t('approvals.note')}>
-              <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{workOrder.internalNote}</Text>
-            </MetadataListItem>
-          )}
-        </MetadataList>
+        {(workOrder.requesterMessage || workOrder.internalNote) && (
+          <MetadataList label={HALF_FOR_LABELS}>
+            {workOrder.requesterMessage && (
+              <MetadataListItem label={t('workOrders.toRequester')}>
+                <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{workOrder.requesterMessage}</Text>
+              </MetadataListItem>
+            )}
+            {workOrder.internalNote && (
+              <MetadataListItem label={t('approvals.note')}>
+                <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{workOrder.internalNote}</Text>
+              </MetadataListItem>
+            )}
+          </MetadataList>
+        )}
       </SettingsGroup>
+      <SupportRequests workOrder={workOrder} />
+      <FieldConditions workOrder={workOrder} />
+      <WorkPermits workOrder={workOrder} />
       {workOrder.form && (
         <SettingsGroup title={workOrder.form.title}><FormAnswers fields={workOrder.form.fields} /></SettingsGroup>
       )}
@@ -199,11 +213,8 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
       <WorkLastControls workOrder={workOrder} />
       <Comments workOrder={workOrder} />
       {files.length > 0 && <SettingsGroup title={t('requests.photos')}><Photos files={files} /></SettingsGroup>}
-      <Recurrence workOrder={workOrder} />
-      <WorkPdf workOrder={workOrder} />
-      <ComplianceDocuments source={{ workOrderId: workOrder.id }} />
       <History id={workOrder.id} isGuest={workOrder.isGuest} />
-    </VStack>
+    </DetailColumns>
   );
 }
 

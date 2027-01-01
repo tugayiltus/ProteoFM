@@ -2,13 +2,14 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useOrgId } from '../assets/assets';
@@ -74,7 +75,7 @@ export function FileList({ label, data, error, canManage, send, refresh }: Props
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.total === 0 && <EmptyState title={t('files.none')} />}
       {data && data.items.length > 0 && (
-        <Table<FileItem & Record<string, unknown>>
+        <RecordTable<FileItem & Record<string, unknown>>
           aria-label={label}
           idKey="id"
           data={data.items}

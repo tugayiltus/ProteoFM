@@ -2,12 +2,13 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -58,7 +59,7 @@ export default function EventsPage() {
         error={error ?? connectionsError}
         data={data}
       >
-        <Table<EntryRow>
+        <RecordTable<EntryRow>
           aria-label={t('integrations.inbox.title')}
           idKey="id"
           data={data?.items.map((item) => ({ ...item })) ?? []}

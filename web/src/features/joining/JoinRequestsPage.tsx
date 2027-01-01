@@ -4,7 +4,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -15,6 +15,7 @@ import { Done } from '../../shell/Done';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { namedOption } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
@@ -111,7 +112,7 @@ export default function JoinRequestsPage() {
         error={error ?? locationsError}
         data={data}
       >
-        <Table<RequestRow>
+        <RecordTable<RequestRow>
           aria-label={t('join.title')}
           data={data?.items ?? []}
           idKey="id"

@@ -1,10 +1,11 @@
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
+import { RecordTable } from '../../shell/RecordTable';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useLocationTree } from '../locations/locations';
@@ -48,7 +49,7 @@ export function CommitmentsTab({ id, address }: { id: string; address: ReturnTyp
         error={error}
         data={data}
       >
-        <Table<OpenCommitment & Record<string, unknown>>
+        <RecordTable<OpenCommitment & Record<string, unknown>>
           aria-label={t('annualBudgets.commitments')}
           data={(data?.items ?? []).map((item) => ({ ...item, key: `${item.orderLineId} ${item.facilityId} ${item.isReceived} ${item.expectedOn}` }))}
           idKey="key"

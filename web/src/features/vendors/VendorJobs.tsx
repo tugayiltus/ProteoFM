@@ -4,11 +4,12 @@ import { Link } from '@astryxdesign/core/Link';
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import type { components } from '../../api/schema';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { JOB_COLORS, useJobsOfVendor } from './vendors';
@@ -33,7 +34,7 @@ export function VendorJobs({ id }: { id: string }) {
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.total === 0 && <EmptyState title={t('vendors.noJobs')} headingLevel={2} />}
       {data && data.items.length > 0 && (
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('vendors.tabs.jobs')}
           data={data.items}
           idKey="id"

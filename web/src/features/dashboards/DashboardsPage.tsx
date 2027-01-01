@@ -1,10 +1,11 @@
 import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { dashboardAddress, NEW_DASHBOARD_ADDRESS, useDashboards, type DashboardSummary } from './dashboards';
 
@@ -29,7 +30,7 @@ export default function DashboardsPage() {
     <Page title={t('dashboards.all')} actions={<Button label={t('dashboards.new')} href={NEW_DASHBOARD_ADDRESS} />}>
       <Text>{t('dashboards.help')}</Text>
       <ListFrame address={address} none={t('dashboards.none')} noneActions={<Button label={t('dashboards.new')} href={NEW_DASHBOARD_ADDRESS} />} error={error} data={data}>
-        <Table<DashboardSummary & Record<string, unknown>>
+        <RecordTable<DashboardSummary & Record<string, unknown>>
           aria-label={t('dashboards.all')}
           idKey="id"
           data={data?.items.map((item) => ({ ...item })) ?? []}

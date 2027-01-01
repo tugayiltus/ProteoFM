@@ -1,11 +1,12 @@
 import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -56,7 +57,7 @@ export default function DeliveriesPage() {
         error={error ?? connectionsError}
         data={data}
       >
-        <Table<MessageRow>
+        <RecordTable<MessageRow>
           aria-label={t('integrations.outbox.title')}
           idKey="id"
           data={data?.items.map((item) => ({ ...item })) ?? []}

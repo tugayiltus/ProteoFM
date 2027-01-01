@@ -6,7 +6,7 @@ import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -15,6 +15,7 @@ import { api, unwrap } from '../../api/client';
 import { isAllowedIn } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { namedOption } from '../../shell/samples';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
@@ -80,7 +81,7 @@ export default function GuestLinksPage() {
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.items.length === 0 && <EmptyState title={t('guests.none')} />}
       {data && data.items.length > 0 && (
-        <Table<LinkRow>
+        <RecordTable<LinkRow>
           aria-label={t('guests.links')}
           data={data.items}
           idKey="id"

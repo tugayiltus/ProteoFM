@@ -4,7 +4,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -13,6 +13,7 @@ import { api, unwrap } from '../../api/client';
 import { Done } from '../../shell/Done';
 import { ListFrame } from '../../shell/ListFrame';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
@@ -99,7 +100,7 @@ export function DeliveriesTab({ address }: { address: ReturnType<typeof useAddre
       <Unconfirmed error={failure} />
       {retry.isSuccess && <Done text={t('reportSchedules.sentAgain')} />}
       <ListFrame address={address} none={t('reportSchedules.noDeliveries')} error={error} data={data}>
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('reportSchedules.deliveries')}
           idKey="id"
           data={data?.items.map((item) => ({ ...item })) ?? []}

@@ -3,13 +3,14 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Link } from '@astryxdesign/core/Link';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { ChangeHistory } from '../../shell/ChangeHistory';
 import { ListFrame } from '../../shell/ListFrame';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { SampleMark } from '../../shell/SampleMark';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { AssetTable } from '../assets/AssetList';
@@ -36,7 +37,7 @@ export function Below({ id }: { id: string }) {
       {!items && !error && <Spinner label={t('common.loading')} />}
       {items?.length === 0 && <EmptyState title={t('locations.noneBelow')} />}
       {items && items.length > 0 && (
-        <Table<LocationItem & Record<string, unknown>>
+        <RecordTable<LocationItem & Record<string, unknown>>
           aria-label={t('locations.below')}
           idKey="id"
           data={items}

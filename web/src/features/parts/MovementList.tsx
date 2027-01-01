@@ -2,12 +2,13 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowedIn } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -57,7 +58,7 @@ export function MovementList({ about, id }: { about: 'part' | 'warehouse'; id: s
         error={error}
         data={data}
       >
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('stock.movements')}
           data={data?.items ?? []}
           idKey="id"

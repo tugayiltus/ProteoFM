@@ -4,7 +4,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -14,6 +14,7 @@ import { Done } from '../../shell/Done';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useDebounced } from '../../shell/useDebounced';
@@ -103,7 +104,7 @@ export default function InvitationsPage() {
         error={error ?? locationsError}
         data={data}
       >
-        <Table<InvitationRow>
+        <RecordTable<InvitationRow>
           aria-label={t('invitations.title')}
           data={data?.items ?? []}
           idKey="id"

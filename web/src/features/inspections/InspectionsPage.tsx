@@ -3,11 +3,12 @@ import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { inSite, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -68,7 +69,7 @@ export default function InspectionsPage() {
         error={error}
         data={data}
       >
-        <Table<InspectionItem & Record<string, unknown>>
+        <RecordTable<InspectionItem & Record<string, unknown>>
           aria-label={t('inspections.title')}
           idKey="id"
           data={data?.items ?? []}

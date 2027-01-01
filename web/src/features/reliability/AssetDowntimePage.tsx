@@ -6,7 +6,7 @@ import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList'
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,7 @@ import { isAllowedIn } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { sampleName } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
@@ -70,7 +71,7 @@ function Downtimes({ asset }: { asset: AssetDetails }) {
         )}
       </HStack>
       <ListFrame address={address} none={t('reliability.none')} error={error} data={data}>
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('reliability.downtimes')}
           data={data?.items ?? []}
           idKey="id"

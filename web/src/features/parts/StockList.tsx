@@ -1,12 +1,13 @@
 import { Link } from '@astryxdesign/core/Link';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowedIn } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -47,7 +48,7 @@ export function StockList({ about, id }: { about: 'part' | 'warehouse'; id: stri
   return (
     <VStack gap={4}>
       <ListFrame address={address} none={t('stock.none')} error={error} data={data}>
-        <Table<Line>
+        <RecordTable<Line>
           aria-label={t('stock.title')}
           data={lines}
           idKey="id"

@@ -1,9 +1,10 @@
 import { Selector } from '@astryxdesign/core/Selector';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { oneOf } from '../assets/assets';
@@ -44,7 +45,7 @@ export function SerialList({ partId }: { partId: string }) {
         error={error}
         data={data}
       >
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('parts.tabs.serials')}
           data={data?.items ?? []}
           idKey="id"

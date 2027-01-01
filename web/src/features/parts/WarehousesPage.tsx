@@ -3,7 +3,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +11,7 @@ import { isPassing } from '../../api/queries';
 import { isAllowedSomewhere } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { namedOption } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -63,7 +64,7 @@ export default function WarehousesPage() {
         error={error ?? (isPassing(treeError) ? treeError : null)}
         data={data}
       >
-        <Table<WarehouseItem & Record<string, unknown>>
+        <RecordTable<WarehouseItem & Record<string, unknown>>
           aria-label={t('warehouses.title')}
           data={data?.items ?? []}
           idKey="id"

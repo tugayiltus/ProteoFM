@@ -3,12 +3,13 @@ import { Link } from '@astryxdesign/core/Link';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
@@ -76,7 +77,7 @@ export function AssetMaintenance({ id, canPlan, isActive }: { id: string; canPla
           <Link href={metersOfAssetAddress(id)}>{t('meters.ofAsset')}</Link>
           {data.plans.length === 0 && <Text>{t('maintenance.noPlans')}</Text>}
           {data.plans.length > 0 && (
-            <Table<Plan & Record<string, unknown>>
+            <RecordTable<Plan & Record<string, unknown>>
               aria-label={t('maintenance.plans')}
               idKey="id"
               data={data.plans}

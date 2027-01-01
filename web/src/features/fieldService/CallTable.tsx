@@ -1,9 +1,10 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { RecordTable } from '../../shell/RecordTable';
 import { SampleMark } from '../../shell/SampleMark';
 import { sampleName } from '../../shell/samples';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
@@ -28,7 +29,7 @@ export function CallTable({ items, address }: { items: ServiceCallItem[]; addres
   const { dateTimeIn } = useDates();
   const { span } = useMeasures();
   return (
-    <Table<Row>
+    <RecordTable<Row>
       aria-label={t('fieldService.tab.calls')}
       idKey="id"
       verticalAlign="top"

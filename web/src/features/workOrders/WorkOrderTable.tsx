@@ -1,9 +1,10 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table, type TablePlugin } from '@astryxdesign/core/Table';
+import { proportional, type TablePlugin } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { RecordTable } from '../../shell/RecordTable';
 import { SampleMark } from '../../shell/SampleMark';
 import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
@@ -28,7 +29,7 @@ export function WorkOrderTable({ label, items, plugins }: {
   const { dateTimeIn } = useDates();
   const { lasting } = useAmounts();
   return (
-    <Table<Row>
+    <RecordTable<Row>
       aria-label={label}
       idKey="id"
       {...(plugins && { plugins })}

@@ -1,9 +1,10 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { RecordTable } from '../../shell/RecordTable';
 import { useDates } from '../../shell/useDates';
 import { placeName } from '../assets/assets';
 import { workOrderAddress } from '../workOrders/workOrders';
@@ -18,7 +19,7 @@ export function PermitTable({ label, permits, isOfOneWork = false }: { label: st
   const { t } = useTranslation();
   const { dateTimeIn } = useDates();
   return (
-    <Table<PermitItem & Record<string, unknown>>
+    <RecordTable<PermitItem & Record<string, unknown>>
       aria-label={label}
       idKey="id"
       data={[...permits]}

@@ -2,10 +2,11 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { isAllowedIn } from '../../api/session';
+import { RecordTable } from '../../shell/RecordTable';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { findingAddress } from '../findings/findings';
@@ -28,7 +29,7 @@ export function ControlTable({ label, items, isOfAsset = false }: Props<ControlP
   const { t } = useTranslation();
   const { day } = useDates();
   return (
-    <Table<ControlPlanItem & Record<string, unknown>>
+    <RecordTable<ControlPlanItem & Record<string, unknown>>
       aria-label={label}
       idKey="id"
       data={items}
@@ -57,7 +58,7 @@ export function CertificateTable({ label, items, isOfAsset = false }: Props<Cert
   const { t } = useTranslation();
   const { day } = useDates();
   return (
-    <Table<CertificateItem & Record<string, unknown>>
+    <RecordTable<CertificateItem & Record<string, unknown>>
       aria-label={label}
       idKey="id"
       data={items}
@@ -80,7 +81,7 @@ export function CalibrationTable({ label, items, isOfAsset = false }: Props<Cali
   // Every digit counts here: a rounded value could stand on the other side of the tolerance.
   const write = (value: number, unit: string) => `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 20 }).format(value)} ${unit}`;
   return (
-    <Table<CalibrationItem & Record<string, unknown>>
+    <RecordTable<CalibrationItem & Record<string, unknown>>
       aria-label={label}
       idKey="id"
       data={items}
@@ -135,7 +136,7 @@ export function LastControlTable({ label, items, onAssign }: Props<LastControlIt
   const { t } = useTranslation();
   const { dateTime } = useDates();
   return (
-    <Table<LastControlItem & Record<string, unknown>>
+    <RecordTable<LastControlItem & Record<string, unknown>>
       aria-label={label}
       idKey="id"
       data={items}

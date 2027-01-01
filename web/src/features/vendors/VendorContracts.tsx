@@ -4,13 +4,14 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useForm } from '../../shell/useForm';
@@ -157,7 +158,7 @@ export function VendorContracts({ vendor: { id, canEdit } }: { vendor: VendorDet
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.length === 0 && <EmptyState title={t('vendors.noContracts')} headingLevel={2} />}
       {data && data.length > 0 && (
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('vendors.tabs.contracts')}
           data={data}
           idKey="id"

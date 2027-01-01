@@ -1,10 +1,11 @@
 import { Link } from '@astryxdesign/core/Link';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import type { components } from '../../api/schema';
 import { ListFrame } from '../../shell/ListFrame';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { workOrderAddress } from '../workOrders/workOrders';
@@ -28,7 +29,7 @@ export function RuleRuns({ id }: { id: string }) {
   const { data, error } = useRuleRuns(id, address.page);
   return (
     <ListFrame address={address} none={t('workflows.rules.runsNone')} error={error} data={data}>
-      <Table<Row>
+      <RecordTable<Row>
         aria-label={t('workflows.rules.runs')}
         data={data?.items ?? []}
         idKey="id"

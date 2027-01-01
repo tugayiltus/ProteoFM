@@ -5,12 +5,13 @@ import { Pagination } from '@astryxdesign/core/Pagination';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowedIn } from '../../api/session';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
@@ -182,7 +183,7 @@ export function WorkParts({ workOrder }: { workOrder: WorkOrderDetails }) {
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && parts.length === 0 && <Text color="secondary">{t('workParts.none')}</Text>}
       {data && parts.length > 0 && (
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('workParts.title')}
           data={parts}
           idKey="partId"

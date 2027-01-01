@@ -1,11 +1,12 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
+import { RecordTable } from '../../shell/RecordTable';
 import { namedOption } from '../../shell/samples';
 import { useDebounced } from '../../shell/useDebounced';
 import { useLocationTree } from '../locations/locations';
@@ -58,7 +59,7 @@ export function MemberList({ label, renderActions }: { label: string; renderActi
       error={error ?? locationsError}
       data={data}
     >
-      <Table<MemberRow>
+      <RecordTable<MemberRow>
         aria-label={label}
         data={data?.items ?? []}
         idKey="id"

@@ -1,6 +1,6 @@
 import { Link } from '@astryxdesign/core/Link';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,7 @@ import { ApiError } from '../../api/client';
 import { isAllowedIn } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -102,7 +103,7 @@ export default function WindowNeedsPage() {
         error={isTooLong ? null : error ?? (tree ? null : treeError)}
         data={items && { items, total: items.length }}
       >
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('windowNeeds.title')}
           data={items ?? []}
           idKey="partId"

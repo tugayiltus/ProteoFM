@@ -2,7 +2,7 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,7 @@ import { isAllowedSomewhere } from '../../api/session';
 import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -99,7 +100,7 @@ export default function OffersPage() {
         error={error}
         data={data}
       >
-        <Table<SupplierOffer & Record<string, unknown>>
+        <RecordTable<SupplierOffer & Record<string, unknown>>
           aria-label={t('purchases.offers')}
           data={data?.items ?? []}
           idKey="id"

@@ -1,12 +1,13 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useMoney } from '../purchasing/useMoney';
@@ -34,7 +35,7 @@ export default function RatesPage() {
       <CostLinks />
       <HStack><Button label={t('rates.add')} onClick={() => setIsAdding(true)} /></HStack>
       <ListFrame address={address} none={t('rates.none')} error={error} data={data}>
-        <Table<RateItem & Record<string, unknown>>
+        <RecordTable<RateItem & Record<string, unknown>>
           aria-label={t('rates.title')}
           data={data?.items ?? []}
           idKey="id"

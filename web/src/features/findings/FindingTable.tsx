@@ -1,9 +1,10 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { RecordTable } from '../../shell/RecordTable';
 import { useDates } from '../../shell/useDates';
 import { placeName } from '../assets/assets';
 import { findingAddress, SEVERITY_COLORS, STATE_COLORS, type FindingItem } from './findings';
@@ -17,7 +18,7 @@ export function FindingTable({ label, items }: { label: string; items: FindingIt
   const { t } = useTranslation();
   const { dateTimeIn } = useDates();
   return (
-    <Table<FindingItem & Record<string, unknown>>
+    <RecordTable<FindingItem & Record<string, unknown>>
       aria-label={label}
       idKey="id"
       data={items}

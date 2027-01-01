@@ -1,11 +1,12 @@
 import { Link } from '@astryxdesign/core/Link';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Done } from '../../shell/Done';
 import { ListFrame } from '../../shell/ListFrame';
+import { RecordTable } from '../../shell/RecordTable';
 import { problemText } from '../../shell/problemText';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
@@ -39,7 +40,7 @@ export function AffectedTab({ site, address }: { site: PlannedSite & { timeZone:
       <Text color="secondary">{t('workforce.affectedHelp')}</Text>
       {done && <Done text={done} />}
       <ListFrame address={address} none={t('workforce.noAffected')} error={error} data={data}>
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('workforce.affected')}
           data={(data?.items ?? []).map((item) => ({ ...item, id: item.work.id }))}
           idKey="id"

@@ -2,11 +2,12 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { oneOf } from '../assets/assets';
@@ -44,7 +45,7 @@ export default function QualityHoldsPage() {
         error={error}
         data={data}
       >
-        <Table<QualityHoldItem & Record<string, unknown>>
+        <RecordTable<QualityHoldItem & Record<string, unknown>>
           aria-label={t('nav.qualityHolds')}
           idKey="id"
           data={data?.items ?? []}

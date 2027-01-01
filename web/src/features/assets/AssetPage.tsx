@@ -16,6 +16,7 @@ import type { components } from '../../api/schema';
 import { isAllowedIn } from '../../api/session';
 import { ChangeHistory } from '../../shell/ChangeHistory';
 import { ConfirmButton } from '../../shell/ConfirmButton';
+import { DetailColumns } from '../../shell/DetailColumns';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SampleMark } from '../../shell/SampleMark';
@@ -203,43 +204,48 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
         </>
       )}
     >
-      <MetadataList label={HALF_FOR_LABELS}>
-        <MetadataListItem label={t('locations.code')}>{code}</MetadataListItem>
-        <MetadataListItem label={t('assets.place')}>{placeName(path)}</MetadataListItem>
-        {parent && <MetadataListItem label={t('assets.parent')}><Link href={assetAddress(parent.id)}>{sampleName(t, parent)}</Link></MetadataListItem>}
-        <MetadataListItem label={t('categories.category')}>{categoryName}</MetadataListItem>
-        <MetadataListItem label={t('assets.operatingStatus')}><OperatingState asset={asset} /></MetadataListItem>
-        <MetadataListItem label={t('assets.criticality')}>{t(`assets.${criticality}`)}</MetadataListItem>
-        <MetadataListItem label={t('locations.state')}>
-          <HStack gap={1} wrap="wrap">
-            <Badge variant={isActive ? 'success' : 'neutral'} label={t(isActive ? 'assets.active' : 'assets.inactive')} />
-            {isSample && <SampleMark />}
-          </HStack>
-        </MetadataListItem>
-      </MetadataList>
-      <TabList role="tablist" aria-label={t('assets.sections')} value={tab} onChange={(value) => address.change('tab', value)} hasDivider>
-        {TABS.map((value) => <Tab key={value} value={value} label={t(`assets.${value}`)} panelId={panelId} />)}
-      </TabList>
-      <VStack id={panelId} role="tabpanel" aria-label={t(`assets.${tab}`)}>
-        {tab === 'technical' && <Technical asset={asset} canManage={canManage} />}
-        {tab === 'service' && <Service asset={asset} />}
-        {tab === 'life' && <AssetLife asset={asset} />}
-        {tab === 'parts' && <Parts asset={asset} canManage={canManage} />}
-        {tab === 'maintenance' && (
-          <AssetMaintenance id={id} isActive={isActive} canPlan={isAllowedIn(account, 'ManageWorkOrders', asset.facilityId)} />
+      <DetailColumns
+        facts={(
+          <MetadataList label={HALF_FOR_LABELS}>
+            <MetadataListItem label={t('locations.code')}>{code}</MetadataListItem>
+            <MetadataListItem label={t('assets.place')}>{placeName(path)}</MetadataListItem>
+            {parent && <MetadataListItem label={t('assets.parent')}><Link href={assetAddress(parent.id)}>{sampleName(t, parent)}</Link></MetadataListItem>}
+            <MetadataListItem label={t('categories.category')}>{categoryName}</MetadataListItem>
+            <MetadataListItem label={t('assets.operatingStatus')}><OperatingState asset={asset} /></MetadataListItem>
+            <MetadataListItem label={t('assets.criticality')}>{t(`assets.${criticality}`)}</MetadataListItem>
+            <MetadataListItem label={t('locations.state')}>
+              <HStack gap={1} wrap="wrap">
+                <Badge variant={isActive ? 'success' : 'neutral'} label={t(isActive ? 'assets.active' : 'assets.inactive')} />
+                {isSample && <SampleMark />}
+              </HStack>
+            </MetadataListItem>
+          </MetadataList>
         )}
-        {tab === 'measurements' && (
-          <MeasurementsHere place={{ asset: id }} canAdd={isActive && isAllowedIn(account, 'ManageWorkOrders', asset.facilityId)} />
-        )}
-        {tab === 'compliance' && <AssetCompliance asset={asset} />}
-        {tab === 'files' && (
-          <VStack gap={6}>
-            <AssetFiles id={id} canManage={canManage} />
-            <AssetManuals assetId={id} canAsk={isActive && isAllowedIn(account, 'ManageWorkOrders', asset.facilityId)} />
-          </VStack>
-        )}
-        {tab === 'history' && <History id={id} />}
-      </VStack>
+      >
+        <TabList role="tablist" aria-label={t('assets.sections')} value={tab} onChange={(value) => address.change('tab', value)} hasDivider>
+          {TABS.map((value) => <Tab key={value} value={value} label={t(`assets.${value}`)} panelId={panelId} />)}
+        </TabList>
+        <VStack id={panelId} role="tabpanel" aria-label={t(`assets.${tab}`)}>
+          {tab === 'technical' && <Technical asset={asset} canManage={canManage} />}
+          {tab === 'service' && <Service asset={asset} />}
+          {tab === 'life' && <AssetLife asset={asset} />}
+          {tab === 'parts' && <Parts asset={asset} canManage={canManage} />}
+          {tab === 'maintenance' && (
+            <AssetMaintenance id={id} isActive={isActive} canPlan={isAllowedIn(account, 'ManageWorkOrders', asset.facilityId)} />
+          )}
+          {tab === 'measurements' && (
+            <MeasurementsHere place={{ asset: id }} canAdd={isActive && isAllowedIn(account, 'ManageWorkOrders', asset.facilityId)} />
+          )}
+          {tab === 'compliance' && <AssetCompliance asset={asset} />}
+          {tab === 'files' && (
+            <VStack gap={6}>
+              <AssetFiles id={id} canManage={canManage} />
+              <AssetManuals assetId={id} canAsk={isActive && isAllowedIn(account, 'ManageWorkOrders', asset.facilityId)} />
+            </VStack>
+          )}
+          {tab === 'history' && <History id={id} />}
+        </VStack>
+      </DetailColumns>
     </Page>
   );
 }

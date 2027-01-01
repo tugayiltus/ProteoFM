@@ -6,12 +6,13 @@ import { Pagination } from '@astryxdesign/core/Pagination';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Switch } from '@astryxdesign/core/Switch';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { notificationAddress, useMarkRead, useNotifications, type NotificationItem } from './notifications';
@@ -41,7 +42,7 @@ export default function NotificationsPage() {
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.items.length === 0 && <EmptyState title={t(isUnreadOnly ? 'notifications.noneUnread' : 'notifications.none')} />}
       {data && data.items.length > 0 && (
-        <Table<NotificationItem & Record<string, unknown>>
+        <RecordTable<NotificationItem & Record<string, unknown>>
           aria-label={t('notifications.title')}
           idKey="id"
           data={data.items}

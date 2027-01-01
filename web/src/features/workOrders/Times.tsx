@@ -2,11 +2,12 @@ import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -38,7 +39,7 @@ export function Times({ workOrder }: { workOrder: WorkOrderDetails }) {
       {data && data.length > 0 && (
         <>
           <Text>{t('fieldWork.total', { count: minutesOf(data) })}</Text>
-          <Table<TimeEntryItem & Record<string, unknown>>
+          <RecordTable<TimeEntryItem & Record<string, unknown>>
             aria-label={t('fieldWork.times')}
             idKey="id"
             data={data}

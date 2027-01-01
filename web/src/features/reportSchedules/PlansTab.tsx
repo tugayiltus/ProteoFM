@@ -3,7 +3,7 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -12,6 +12,7 @@ import { api, unwrap } from '../../api/client';
 import { isLocale } from '../../i18n';
 import { ListFrame } from '../../shell/ListFrame';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
@@ -60,7 +61,7 @@ export function PlansTab({ address }: { address: ReturnType<typeof useAddressFil
       <ProblemBanner error={stop.error ?? reportsError} />
       <Unconfirmed error={stop.error} />
       <ListFrame address={address} none={t('reportSchedules.none')} error={error} data={data}>
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('reportSchedules.plans')}
           idKey="id"
           data={data?.items.map((item) => ({ ...item })) ?? []}

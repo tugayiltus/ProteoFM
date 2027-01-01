@@ -2,7 +2,7 @@ import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -12,6 +12,7 @@ import { isAllowed } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { RowMenu } from '../../shell/RowMenu';
 import { SampleMark } from '../../shell/SampleMark';
 import { Turned } from '../../shell/Turned';
@@ -70,7 +71,7 @@ export default function CategoriesPage() {
         error={error}
         data={data}
       >
-        <Table<CategoryRow>
+        <RecordTable<CategoryRow>
           aria-label={t('categories.title')}
           data={data?.items ?? []}
           idKey="id"

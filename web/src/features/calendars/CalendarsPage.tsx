@@ -5,7 +5,7 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -14,6 +14,7 @@ import { api, unwrap } from '../../api/client';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { CalendarDialog } from './CalendarDialog';
@@ -83,7 +84,7 @@ export default function CalendarsPage() {
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.length === 0 && <EmptyState title={t('calendars.none')} />}
       {data && data.length > 0 && (
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('calendars.title')}
           data={data}
           idKey="id"

@@ -5,7 +5,7 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -14,6 +14,7 @@ import { api, unwrap } from '../../api/client';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { RecordTable } from '../../shell/RecordTable';
 import { namedOption } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -102,7 +103,7 @@ export default function PoliciesPage() {
         <EmptyState title={t('policies.none')} description={t(choices.length === 0 ? 'policies.calendarFirst' : 'policies.noneHelp')} />
       )}
       {isReady && data.length > 0 && (
-        <Table<Row>
+        <RecordTable<Row>
           aria-label={t('policies.title')}
           data={data}
           idKey="id"
