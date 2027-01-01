@@ -187,6 +187,25 @@ test('a refusal of the server stays in the dialog', async () => {
   expect(dialog.getByRole('textbox', { name: /^Reason/ })).toHaveValue('Paid twice');
 });
 
+test('a refusal stays readable when the list cannot be read again after it', async () => {
+  let isBroken = false;
+  const server = costs({
+    [`GET ${COSTS}`]: () => (isBroken ? problem(404, 'not_found') : { items: [CRANE], total: 1, isWithoutLabour: false }),
+    [`POST ${COSTS}/${CRANE.id}/reverse`]: () => {
+      isBroken = true;
+      return problem(403, 'auth.forbidden');
+    },
+  });
+  const app = await openApp('/costs', server);
+  await press(app, /^Take back TRY\s250\.00$/);
+  const dialog = await dialogOf('Take back a cost');
+  await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'Paid twice');
+  await app.user.click(dialog.getByRole('button', { name: 'Take back a cost' }));
+  expect(await dialog.findByText('You are not allowed to do this.')).toBeInTheDocument();
+  await waitFor(() => expect(server.asked(`GET ${COSTS}`).length).toBeGreaterThan(1));
+  expect(dialog.getByRole('textbox', { name: /^Reason/ })).toHaveValue('Paid twice');
+});
+
 test('the currency narrows the lines, the sums and the file', async () => {
   const server = costs({ [`GET ${COSTS}/export`]: () => new Response('kind', { headers: { 'Content-Type': 'text/csv' } }) });
   const app = await openApp('/costs', server);

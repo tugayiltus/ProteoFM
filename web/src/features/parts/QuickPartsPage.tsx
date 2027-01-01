@@ -93,7 +93,7 @@ export default function QuickPartsPage() {
               hasSearch
             />
             {canFindAssets && (
-              <AssetChoice value={assetId} onChange={(id) => address.change('asset', id)} placeholder={t('quickParts.anyAsset')} />
+              <AssetChoice value={assetId} onChange={(id) => address.choose('asset', id)} placeholder={t('quickParts.anyAsset')} />
             )}
           </>
         )}

@@ -54,7 +54,7 @@ function Choices({ address, filter }: Props) {
           />
         ))}
         {isAllowedSomewhere(account, 'ViewAssets') && (
-          <AssetChoice value={filter.asset} placeholder={t('workOrders.anyAsset')} onChange={(id) => address.change('asset', id)} />
+          <AssetChoice value={filter.asset} placeholder={t('workOrders.anyAsset')} onChange={(id) => address.choose('asset', id)} />
         )}
       </HStack>
       {isAllowed(account, 'ViewMembers') && (

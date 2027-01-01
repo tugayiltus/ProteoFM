@@ -9,7 +9,7 @@ import { BUILDING, SITE, TREE } from '../../../test/locations';
 import { BORA, MEMBERS } from '../../../test/members';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
-import { listOf, rowOf, typeOver } from '../../../test/queries';
+import { chooseEntry, listOf, rowOf, typeOver } from '../../../test/queries';
 import type { Permission } from '../../api/session';
 
 const ORG = `/orgs/${NORTH.id}`;
@@ -85,6 +85,20 @@ test('a chosen filter stands in the address, and an unknown one is left out', as
   await choose(app, /^Criticality/, 'Critical');
   await waitFor(() => expect(app.address()).toBe('/assets?status=Broken&criticality=Critical'));
   await waitFor(() => expect(server.asked(`GET ${ROOT}`)).toEqual(['page=3&pageSize=25', 'criticality=Critical&page=1&pageSize=25']));
+});
+
+test('a category chosen as a filter keeps the focus, also while the server has not named it yet', async () => {
+  const server = assets({ [`GET ${ORG}/asset-categories/${PUMP.id}`]: () => new Promise<Reply>(() => undefined) });
+  const app = await openApp('/assets', server);
+  await chooseEntry(app.user, await screen.findByRole('combobox', { name: /^Category/ }), PUMP.name);
+  await waitFor(() => expect(app.address()).toBe(`/assets?category=${PUMP.id}`));
+  // Without the choice the field is empty again and can be typed in at once.
+  await app.user.keyboard('{Backspace}');
+  await waitFor(() => expect(app.address()).toBe('/assets'));
+  const field = screen.getByRole('combobox', { name: /^Category/ });
+  expect(field).toHaveFocus();
+  await app.user.keyboard('Fan');
+  expect(field).toHaveValue('Fan');
 });
 
 test('the critical assets have a list of their own', async () => {

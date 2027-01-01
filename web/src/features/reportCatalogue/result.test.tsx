@@ -2,7 +2,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
-import { BOOSTER } from '../../../test/assets';
+import { BOOSTER, itemOf } from '../../../test/assets';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { OTHER_SITE, SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
@@ -102,6 +102,13 @@ test('another site takes the asset of the old one away', async () => {
   const { address, user } = await openApp(page(COMPLETED_WORK.id, `?site=${SITE.id}&asset=${BOOSTER.id}`), reports());
   await chooseEntry(user, await screen.findByRole('button', { name: /^Site/ }), OTHER_SITE.name);
   await waitFor(() => expect(address()).toBe(page(COMPLETED_WORK.id, `?site=${OTHER_SITE.id}`)));
+});
+
+test('an asset chosen as a filter keeps the focus and stands in the address', async () => {
+  const server = reports({ [`GET ${ORG}/assets`]: () => ({ items: [itemOf(BOOSTER)], total: 1 }) });
+  const { address, user } = await openApp(page(COMPLETED_WORK.id, `?site=${SITE.id}`), server);
+  await chooseEntry(user, await screen.findByRole('combobox', { name: /^Asset/ }), `${BOOSTER.name} (${BOOSTER.code})`);
+  await waitFor(() => expect(address()).toBe(page(COMPLETED_WORK.id, `?site=${SITE.id}&asset=${BOOSTER.id}`)));
 });
 
 test('the chosen groups stand in the address, and days are drawn as a line', async () => {
