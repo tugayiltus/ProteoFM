@@ -5,6 +5,7 @@ using ProteoFM.Modules.Identity;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>Known results of the reports about work and its promises.</summary>
+[Collection(nameof(RunsAlone))]
 public sealed class ReportOperationsTests(DatabaseFixture database) : ReportTestBase(database)
 {
     private const string Escalation = "Water in the lift.";

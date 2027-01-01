@@ -9,6 +9,7 @@ using ProteoFM.Modules.Platform;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>What goes out is signed, repeated for a while and then waits in the queue of errors.</summary>
+[Collection(nameof(RunsAlone))]
 public sealed class WebhookTests(DatabaseFixture database) : WebhookTestBase(database)
 {
     private const int MostAttempts = 6;
