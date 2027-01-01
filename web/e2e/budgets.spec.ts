@@ -52,7 +52,7 @@ for (const [size, screen] of [['a phone', NARROW_SCREEN], ['a wide screen', DESK
     await expect.poll(() => api.asked(`GET ${PLANS}`).at(-1)).toContain('search=Check');
     await page.getByRole('option', { name: /^Check the pump/ }).click();
     // The field gives the focus to the chosen entry one frame later.
-    await expect(page.getByRole('button', { name: /^Check the pump/ })).toBeFocused();
+    await expect(page.getByRole('button', { name: /^Maintenance plan.*Check the pump/ })).toBeFocused();
     const distance = page.getByRole('spinbutton', { name: 'Length of the interval' });
     await distance.fill('4');
     await distance.press('Tab');

@@ -74,7 +74,7 @@ test('the year and the site stand in the address and reach the server', async ()
   await app.user.type(await screen.findByRole('spinbutton', { name: 'Year' }), '2027');
   await app.user.tab();
   await waitFor(() => expect(app.address()).toBe(`/budgets?tab=annual&site=${SITE.id}&year=2027`));
-  await waitFor(() => expect(server.asked(`GET ${ANNUAL_BUDGETS}`).at(-1)).toMatchObject({ year: '2027', facilityId: SITE.id }));
+  await waitFor(() => expect(Object.fromEntries(new URLSearchParams(server.asked(`GET ${ANNUAL_BUDGETS}`).at(-1)))).toMatchObject({ year: '2027', facilityId: SITE.id }));
 });
 
 test('a new plan names a month only where one was chosen', async () => {

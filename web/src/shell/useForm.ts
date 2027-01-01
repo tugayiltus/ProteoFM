@@ -75,7 +75,8 @@ export function useForm<K extends string>({ initial, required = [], serverNames 
     setRefusals((count) => count + 1);
   };
 
-  const fromServer = (error: ApiError): Errors<K> => Object.fromEntries(names.flatMap((name) => {
+  // An optional field that nobody touched has no value yet, but the server can refuse it all the same.
+  const fromServer = (error: ApiError): Errors<K> => Object.fromEntries([...new Set([...names, ...Object.keys(error.fields) as K[]])].flatMap((name) => {
     const code = error.fields[serverNames[name] ?? name]?.[0];
     const key = code?.replaceAll('.', '_');
     return key === undefined ? [] : [[name, isFieldError(key) ? key : 'invalid']];
