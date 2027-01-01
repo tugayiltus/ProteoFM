@@ -20,9 +20,11 @@ const FIGURES = [['availability', 'availability'], ['performance', 'performance'
 const WHOLE = 1;
 
 /** Availability, performance and quality of some days. When one part is missing no figure is shown, and the part is named instead. */
-export function Effectiveness({ assetId, address }: { assetId: string; address: ReturnType<typeof useAddressFilter> }) {
+export function Effectiveness({ assetId, timeZone, address }: {
+  assetId: string; timeZone: string; address: ReturnType<typeof useAddressFilter>;
+}) {
   const { t } = useTranslation();
-  const { dateTime } = useDates();
+  const { dateTimeIn } = useDates();
   const { percent } = useAmounts();
   const { data, error } = useEffectiveness(assetId, daysOf(address));
   const figures = data?.figures;
@@ -34,7 +36,14 @@ export function Effectiveness({ assetId, address }: { assetId: string; address: 
       <HStack gap={3} wrap="wrap"><DaysFilter address={address} /></HStack>
       <ProblemBanner error={error} texts={{ 'validation.failed': t('health.badPeriod') }} />
       {!data && !error && <Spinner label={t('common.loading')} />}
-      {data && <Text type="supporting" color="secondary">{t('intervals.span', { from: dateTime(data.from), to: dateTime(data.to) })}</Text>}
+      {data && (
+        <VStack gap={1}>
+          <Text type="supporting" color="secondary">
+            {t('intervals.span', { from: dateTimeIn(timeZone, data.from), to: dateTimeIn(timeZone, data.to) })}
+          </Text>
+          <Text type="supporting" color="secondary">{t('workOrders.dueHelp', { zone: timeZone })}</Text>
+        </VStack>
+      )}
       {data?.records === 0 && <Text>{t('production.noRecords')}</Text>}
       {data && data.records > 0 && !isKnown && (
         <VStack gap={2}>

@@ -57,6 +57,7 @@ function Records({ asset, page }: { asset: AssetDetails; page: ReturnType<typeof
         <Heading level={3} accessibilityLevel={2}>{t('production.records')}</Heading>
         {canManage && asset.isActive && <Button variant="primary" label={t('production.add')} onClick={() => setOpen('add')} />}
       </HStack>
+      <Text type="supporting" color="secondary">{t('workOrders.dueHelp', { zone: timeZone })}</Text>
       <ListFrame address={page} none={t('production.none')} error={error} data={data}>
         <Table<ProductionRecord & Record<string, unknown>>
           aria-label={t('production.records')}
@@ -106,7 +107,7 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
     <Page title={t('production.titleOf', { asset: sampleName(t, asset) })} actions={<Link href={assetAddress(asset.id)}>{t('reliability.backToAsset')}</Link>}>
       <VStack gap={6}>
         {isAllowedIn(account, 'ViewReports', asset.facilityId)
-          ? <Effectiveness assetId={asset.id} address={address} />
+          ? <Effectiveness assetId={asset.id} timeZone={asset.timeZone} address={address} />
           : <Text color="secondary">{t('production.noReports')}</Text>}
         <Records asset={asset} page={address} />
       </VStack>
