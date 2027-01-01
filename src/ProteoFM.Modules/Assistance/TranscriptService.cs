@@ -102,12 +102,18 @@ public sealed class TranscriptService(
         }, cancellationToken);
 
     /// <summary>The recording behind a request.</summary>
-    public Task<TranscriptItem> ReadOfWorkAsync(ActiveSession active, Guid workOrderId, CancellationToken cancellationToken) =>
-        access.ExecuteForMemberAsync(active, async (grants, token) =>
+    /// <returns>Null for work that the person sees and that began without a recording.</returns>
+    public Task<TranscriptItem?> ReadOfWorkAsync(ActiveSession active, Guid workOrderId, CancellationToken cancellationToken) =>
+        access.ExecuteForMemberAsync<TranscriptItem?>(active, async (grants, token) =>
         {
             var row = await context.Transcripts.AsNoTracking()
                 .SingleOrDefaultAsync(found => found.WorkOrderId == workOrderId, token);
-            return row is not null && await MayReadAsync(context, workOrders, row, grants, active.UserId, token)
+            if (row is null)
+            {
+                return await SeesWorkAsync(workOrders, workOrderId, grants, active.UserId, token) ? null : throw NotFound();
+            }
+
+            return await MayReadAsync(context, workOrders, row, grants, active.UserId, token)
                 ? await DescribeAsync(row, token)
                 : throw NotFound();
         }, cancellationToken);
@@ -175,9 +181,14 @@ public sealed class TranscriptService(
             return AccessRules.ScopeOf(grants, Permission.CreateRequests) is not null;
         }
 
-        return row.WorkOrderId is { } workId && AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) is not null
-            && await workOrders.Visible(grants, userId).AnyAsync(work => work.Id == workId, cancellationToken);
+        return row.WorkOrderId is { } workId && await SeesWorkAsync(workOrders, workId, grants, userId, cancellationToken);
     }
+
+    private static async Task<bool> SeesWorkAsync(
+        WorkOrderReader workOrders, Guid workId, IReadOnlyCollection<AccessGrant> grants, Guid userId,
+        CancellationToken cancellationToken) =>
+        AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) is not null
+        && await workOrders.Visible(grants, userId).AnyAsync(work => work.Id == workId, cancellationToken);
 
     /// <summary>Holds the draft of this person. Those of others do not exist for them.</summary>
     internal async Task<Transcript> HoldDraftAsync(
