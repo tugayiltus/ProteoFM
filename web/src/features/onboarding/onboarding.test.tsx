@@ -56,7 +56,7 @@ test('the answer to an address does not tell whether it is known', async () => {
   expect(server.sent(MAIL)).toEqual([{ email: 'gul@mail.test', locale: 'en' }]);
   expect(screen.getByText('gul@mail.test')).toBeInTheDocument();
   await app.user.click(screen.getByRole('button', { name: 'Change' }));
-  expect(await screen.findByRole('textbox', { name: /^Email address/ })).toHaveValue(' gul@mail.test ');
+  expect(await screen.findByRole('textbox', { name: /^Email address/ })).toHaveValue('gul@mail.test');
 });
 
 test('a new person chooses a name and a password and goes on to the organization', async () => {

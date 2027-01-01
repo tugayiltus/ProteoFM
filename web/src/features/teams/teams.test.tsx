@@ -7,7 +7,7 @@ import { OTHER_SITE, SITE, TREE } from '../../../test/locations';
 import { ADA, BORA, CEM, MEMBERS } from '../../../test/members';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
-import { chooseAction, listOf, rowOf } from '../../../test/queries';
+import { chooseAction, listOf, rowOf, loadCurrentVersion } from '../../../test/queries';
 import { LIFTS, NIGHT, TEAMS } from '../../../test/teams';
 import type { Permission } from '../../api/session';
 
@@ -105,7 +105,7 @@ test('a team changed by another person is not overwritten', async () => {
   const app = await openApp('/admin/teams', server);
   await chooseAction(app.user, 'Night shift', 'Edit');
   await app.user.type(within(await screen.findByRole('dialog')).getByRole('textbox', { name: /Name/ }), ' 2{Enter}');
-  await app.user.click(await screen.findByRole('button', { name: 'Load the current version' }));
+  await loadCurrentVersion(app.user);
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   await waitFor(() => expect(server.asked(LIST)).toHaveLength(2));
 });

@@ -1,5 +1,7 @@
+// @vitest-environment jsdom
 import { render, screen } from '@testing-library/react';
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
+import { screenWith } from '../../test/screens';
 import { DetailColumns } from './DetailColumns';
 import { SettingsGroup } from './SettingsGroup';
 
@@ -17,8 +19,7 @@ test('on a narrow screen the facts come first and the rest comes last', () => {
 });
 
 test('on a wide screen the content comes first and the facts stand beside it', () => {
-  const narrow = window.matchMedia('print');
-  vi.spyOn(window, 'matchMedia').mockImplementation((media) => ({ ...narrow, media, matches: media === '(min-width: 64rem)' }));
+  screenWith('(min-width: 64rem)');
   show();
   expect(headings()).toEqual(['Content', 'Facts', 'Rest']);
 });

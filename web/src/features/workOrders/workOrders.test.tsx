@@ -12,6 +12,7 @@ import { account, NORTH } from '../../../test/people';
 import { chooseEntry, rowOf } from '../../../test/queries';
 import { SUMMARY } from '../../../test/reports';
 import { SENT_FORM } from '../../../test/requestCatalog';
+import { screenWith } from '../../../test/screens';
 import { NIGHT, TEAMS } from '../../../test/teams';
 import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { INSPECTION, WATER, WORK_TYPES } from '../../../test/workCatalog';
@@ -114,8 +115,7 @@ test('whoever decides about no work sees no figure for it, and the list works wi
 });
 
 test('on a narrow screen the filters stand behind one button that counts them', async () => {
-  const wide = window.matchMedia('print');
-  vi.spyOn(window, 'matchMedia').mockImplementation((media) => ({ ...wide, media, matches: media === '(max-width: 40rem)' }));
+  screenWith('(max-width: 40rem)');
   const { user } = await openApp(`/work-orders?priority=High&site=${SITE.id}&search=pump&page=2`, work());
   const button = await screen.findByRole('button', { name: 'Filters (2)' });
   expect(screen.getByRole('searchbox', { name: /^Search/ })).toHaveValue('pump');

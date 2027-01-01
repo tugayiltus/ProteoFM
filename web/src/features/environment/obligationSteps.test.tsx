@@ -82,7 +82,8 @@ test('another person approves the limit, and the page says so', async () => {
   expect(await screen.findByText(SAVED)).toBeInTheDocument();
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Approve the limit' })).not.toBeInTheDocument());
   expect(api.sent(approve)).toHaveLength(1);
-  await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+  // The limit is decided, so the next step stands where the buttons were.
+  await waitFor(() => expect(screen.getByRole('button', { name: 'New limit' })).toHaveFocus());
 });
 
 test('a limit that somebody decided meanwhile offers the current version', async () => {

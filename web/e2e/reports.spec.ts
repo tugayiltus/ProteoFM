@@ -55,6 +55,8 @@ test('on a phone the report is narrowed to a person and saved as a file with the
   await open(page, '/reports/work-orders?measure=Open', api);
   await page.getByRole('table', { name: 'By person' }).getByRole('link', { name: CAN.name, exact: true }).focus();
   await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Filters (2)' }).focus();
+  await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: new RegExp(`Person: ${CAN.name}`) })).toBeVisible();
 
   const download = page.waitForEvent('download');

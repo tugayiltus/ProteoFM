@@ -131,7 +131,8 @@ test('the label of a building is printed, and its address leads on a phone to a 
 
   await page.goto(`/q/${LABEL_CODE}`);
   await expect(page).toHaveURL(`/locations/${BUILDING.id}`);
-  await page.getByRole('link', { name: 'Report a problem' }).click();
+  await page.getByRole('button', { name: `Actions for ${BUILDING.name}` }).click();
+  await page.getByRole('menuitem', { name: 'Report a problem' }).click();
   await expect(page.getByRole('button', { name: new RegExp(`${SITE.name} › ${BUILDING.name}`) })).toBeVisible();
   await page.getByRole('combobox', { name: /^Category/ }).click();
   await page.getByRole('option', { name: WATER.name }).click();

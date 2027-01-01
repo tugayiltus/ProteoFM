@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { drag, listOf } from '../../../test/queries';
+import { screenWith } from '../../../test/screens';
 import { NIGHT, TEAMS } from '../../../test/teams';
 import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { WORK_TYPES } from '../../../test/workCatalog';
@@ -164,8 +165,7 @@ test('the open work shows what it needs and warns when nobody fits', async () =>
 });
 
 test('on a wide screen the open work stands beside the board in one column, except beside a month', async () => {
-  const wide = window.matchMedia('print');
-  vi.spyOn(window, 'matchMedia').mockImplementation((media) => ({ ...wide, media, matches: media === '(min-width: 80rem)' }));
+  screenWith('(min-width: 80rem)');
   const columns = async () => within(await screen.findByRole('table', { name: 'Open work' })).getAllByRole('columnheader').length;
   const app = await openApp(WEEK, schedule());
   expect(await columns()).toBe(1);

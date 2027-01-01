@@ -340,7 +340,7 @@ test('an asset out of use is put back where it was taken out of use', async () =
 test('the search for a person has the focus once it is open', async () => {
   const app = await openApp(`/assets/${BOOSTER.id}/edit`, assets());
   await app.user.click(await screen.findByRole('button', { name: `Choose: ${en.assets.responsible}` }));
-  await waitFor(() => expect(screen.getByRole('searchbox', { name: new RegExp(`^${en.assets.responsible}`) })).toHaveFocus());
+  await waitFor(() => expect(screen.getByRole('searchbox', { name: 'Search for a person' })).toHaveFocus());
 });
 
 test('an asset with active parts tells what stands in the way of taking it out of use', async () => {

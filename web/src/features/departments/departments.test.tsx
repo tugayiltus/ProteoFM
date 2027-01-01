@@ -88,7 +88,7 @@ test('a department is not offered a parent that stands below it', async () => {
   }));
   await chooseAction(app.user, 'Electric', 'Edit');
   const dialog = within(await screen.findByRole('dialog', { name: 'Edit Electric' }));
-  await app.user.click(await dialog.findByRole('button', { name: /^Operations/ }));
+  await app.user.click(await dialog.findByRole('button', { name: /^Belongs to.*Operations/ }));
   await app.user.type(await dialog.findByRole('combobox', { name: /Belongs to/ }), 'e');
   expect(await screen.findByRole('option', { name: 'Operations › Archive', hidden: true })).toBeInTheDocument();
   expect(screen.queryByRole('option', { name: /Electric|Water|Pumps/, hidden: true })).toBeNull();

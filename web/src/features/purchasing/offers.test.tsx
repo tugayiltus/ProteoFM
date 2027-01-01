@@ -168,7 +168,7 @@ test('a price that cannot be read stops the offer', async () => {
 test('the filters of an address name their vendor and their part after a reload', async () => {
   const server = purchases();
   await openApp(`/purchasing/offers?vendor=${PUMP_CARE.id}&part=${SMALL_SEAL.id}`, server);
-  expect(await screen.findByRole('button', { name: /Pump Care/ })).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: /^Vendor.*Pump Care/ })).toBeInTheDocument();
   expect(await screen.findByRole('button', { name: new RegExp(SEAL) })).toBeInTheDocument();
   expect(server.asked(`GET ${OFFERS}`).at(-1)).toContain(`vendorId=${PUMP_CARE.id}`);
 });

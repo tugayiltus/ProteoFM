@@ -116,7 +116,7 @@ test('a trial that does not start gives the reason and keeps the button', async 
 test('somebody else sees the state and what the end means, and can change nothing', async () => {
   await openApp('/trial', new FakeApi({ 'GET /me': account(), [STATE]: RUNNING }));
   await heading('Free trial');
-  expect(screen.getByText('Nothing is deleted at the end. People can still sign in and read everything.')).toBeInTheDocument();
+  expect(await screen.findByText('Nothing is deleted at the end. People can still sign in and read everything.')).toBeInTheDocument();
   expect(screen.getByText('The operator of this server decides whether changes stay possible after the end.')).toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'Samples' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /sample|start/i })).not.toBeInTheDocument();

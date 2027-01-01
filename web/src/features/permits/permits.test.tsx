@@ -12,7 +12,7 @@ import {
   APPROVED_PERMIT, DRAFT_PERMIT, HOT_WORK, onPermits, OWN_PERMIT, PERMITS, PUMP_PERMITS, PUMP_WORK, REVIEWED_PERMIT, SIGNED_FILE,
   SUSPENDED_PERMIT, TAKES_SIGNATURE,
 } from '../../../test/permits';
-import { chooseEntry, listOf, rowOf } from '../../../test/queries';
+import { listOf, rowOf } from '../../../test/queries';
 import { CAN, PUMP_CHECK, sideRoutes } from '../../../test/workOrders';
 
 vi.mock('../evidence/signaturePicture', async (original) => ({
@@ -237,7 +237,8 @@ test('another type of permit says that the chosen people were taken out', async 
   await user.click(await dialog.findByRole('checkbox', { name: CAN.name }));
   const taken = 'The people were taken out because the type of permit changed. Choose them again.';
   expect(dialog.queryByText(taken)).not.toBeInTheDocument();
-  await chooseEntry(user, dialog.getByRole('button', { name: /^Type of permit/ }), 'Confined space');
+  await user.click(dialog.getByRole('combobox', { name: /^Type of permit/ }));
+  await user.click(await screen.findByRole('option', { name: 'Confined space', hidden: true }));
   expect(await dialog.findByText(taken)).toBeInTheDocument();
   await user.click(await dialog.findByRole('checkbox', { name: CAN.name }));
   expect(dialog.queryByText(taken)).not.toBeInTheDocument();

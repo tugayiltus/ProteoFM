@@ -1,6 +1,8 @@
+// @vitest-environment jsdom
 import { proportional, type TableColumn } from '@astryxdesign/core/Table';
 import { render, renderHook, screen } from '@testing-library/react';
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
+import { screenWith } from '../../test/screens';
 import { DetailColumns } from './DetailColumns';
 import { FigureTable } from './FigureTable';
 import { RecordTable } from './RecordTable';
@@ -23,20 +25,13 @@ test('a wide screen shows each column of a record', () => {
 });
 
 test('a narrow screen shows everything of a record in one cell, each part with the name of its column', () => {
-  const wide = window.matchMedia('print');
-  vi.spyOn(window, 'matchMedia').mockImplementation((media) => ({ ...wide, media, matches: media === '(max-width: 40rem)' }));
+  screenWith('(max-width: 40rem)');
   show();
   expect(screen.getAllByRole('columnheader').map(({ textContent }) => textContent)).toEqual(['Name']);
   expect(screen.getAllByRole('cell').map(({ textContent }) => textContent)).toEqual([
     'PumpStateOpenPlacePlace of one', 'FanState–PlacePlace of two',
   ]);
 });
-
-/** A screen on which only these media queries hold. */
-const screenWith = (...queries: string[]) => {
-  const other = window.matchMedia('print');
-  vi.spyOn(window, 'matchMedia').mockImplementation((media) => ({ ...other, media, matches: queries.includes(media) }));
-};
 
 const showBesideFacts = () => render(
   <DetailColumns facts="Facts"><RecordTable<Row> aria-label="Records" idKey="id" data={ROWS} columns={COLUMNS} /></DetailColumns>,

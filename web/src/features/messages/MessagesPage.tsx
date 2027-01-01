@@ -12,6 +12,7 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useDebounced } from '../../shell/useDebounced';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { ConnectionNotice } from './ConnectionNotice';
 import { NewConversationDialog } from './NewConversationDialog';
 import { conversationAddress, useConversations, type ConversationItem } from './messages';
@@ -23,7 +24,15 @@ export default function MessagesPage() {
   const { page, text, change } = useAddressFilter();
   const search = text('search') ?? '';
   const { data, error } = useConversations(useDebounced(search), page);
+  const [cleared, setCleared] = useState(0);
+  const hasNoHit = search !== '' && data?.items.length === 0;
+  // The button that clears the search goes away with its offer.
+  useFocusAfter(hasNoHit);
   const [isStarting, setIsStarting] = useState(false);
+  const clearSearch = () => {
+    setCleared(cleared + 1);
+    change('search', null);
+  };
   const describe = ({ kind, lastMessageAt, isMuted }: ConversationItem) => [
     t(`messages.kind.${kind}`),
     lastMessageAt ? t('messages.latest', { when: dateTime(lastMessageAt) }) : t('messages.none'),
@@ -32,14 +41,15 @@ export default function MessagesPage() {
   return (
     <Page title={t('messages.title')} actions={<Button label={t('messages.start')} variant="primary" onClick={() => setIsStarting(true)} />}>
       <ConnectionNotice />
-      <ListSearch label={t('messages.search')} value={search} onChange={(value) => change('search', value)} />
+      {/* The field keeps its own text, so a search that is cleared from outside starts with a new one. */}
+      <ListSearch key={cleared} label={t('messages.search')} value={search} onChange={(value) => change('search', value)} />
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.items.length === 0 && (
         <EmptyState
           headingLevel={2}
           {...(search
-            ? { title: t('messages.notFound'), actions: <Button label={t('messages.clearSearch')} onClick={() => change('search', null)} /> }
+            ? { title: t('messages.notFound'), actions: <Button label={t('messages.clearSearch')} onClick={clearSearch} /> }
             : { title: t('messages.noConversations'), description: t('messages.noConversationsHelp') })}
         />
       )}

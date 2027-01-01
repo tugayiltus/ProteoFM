@@ -8,7 +8,7 @@ import { TREE } from '../../../test/locations';
 import { onMachines, PUMP_SIGNALS, SIGNALS, STOPPING, WARNING } from '../../../test/machines';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
-import { rowOf } from '../../../test/queries';
+import { rowOf, loadCurrentVersion } from '../../../test/queries';
 import { PUMP_CHECK } from '../../../test/workOrders';
 import type { Permission } from '../../api/session';
 
@@ -115,7 +115,7 @@ test('an alarm that is over already says so and offers the current state', async
   await app.user.click(dialog.getByRole('button', { name: 'End the alarm' }));
   await expectAlert('This alarm is over already.');
   const asked = server.asked(`GET ${SIGNALS}`).length;
-  await app.user.click(dialog.getByRole('button', { name: 'Load the current version' }));
+  await loadCurrentVersion(app.user);
   await waitFor(() => expect(server.asked(`GET ${SIGNALS}`).length).toBeGreaterThan(asked));
 });
 

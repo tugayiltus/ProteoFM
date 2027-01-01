@@ -38,11 +38,13 @@ test('the dialog fits a phone, and Escape does not lose a choice', async ({ page
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('checkbox', { name: /Organization administrator/ }).check();
   await page.keyboard.press('Escape');
+  await page.getByRole('alertdialog', { name: 'Close without saving?' }).getByRole('button', { name: 'Keep editing' }).click();
   await expect(dialog.getByRole('checkbox', { name: /Organization administrator/ })).toBeChecked();
   await expectNoSidewaysScroll(page);
   await expect(dialog.getByRole('button', { name: 'Save' })).toBeInViewport();
   await page.screenshot({ path: process.env.SHOT ?? 'test-results/roles.png' });
   await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('alertdialog', { name: 'Close without saving?' }).getByRole('button', { name: 'Close without saving' }).click();
   await expect(dialog).toBeHidden();
 });
 

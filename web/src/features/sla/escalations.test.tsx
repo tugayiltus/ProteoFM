@@ -199,7 +199,7 @@ test('a target stays when only a percentage changes', async () => {
   const { user } = await openApp(PAGE, api);
   await choose(user, SITE.name, 'Edit');
   const dialog = within(await screen.findByRole('dialog', { name: `Edit rules for ${SITE.name}` }));
-  const percent = dialog.getByRole('textbox', { name: /^Level 1: percent of the time/ });
+  const percent = dialog.getByRole('spinbutton', { name: /^Level 1: percent of the time/ });
   await user.clear(percent);
   await user.type(percent, '120');
   await user.click(dialog.getByRole('button', { name: 'Save' }));

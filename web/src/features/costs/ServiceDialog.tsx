@@ -71,12 +71,13 @@ export function ServiceDialog({ workOrder, jobs, onClose }: { workOrder: WorkOrd
         <>
           <NumberField label={t('costs.serviceMinutes')} field={form.field('minutes')} numbers={numbers} units={t('workOrders.minutes')} isInteger />
           <NumberField label={t('rates.hourlyRate')} field={form.field('hourlyRate')} numbers={numbers} />
-          {minutes !== '' && hourlyRate !== '' && (
-            <Text aria-live="polite">{t('costs.serviceAmount', { amount: written(priceOfHours(Number(minutes), Number(hourlyRate))) })}</Text>
-          )}
         </>
       ) : <NumberField label={t('costs.amount')} field={form.field('amount')} numbers={numbers} />}
       <CurrencyField field={form.field('currency')} />
+      {/* The line appears when the price is left. Above the next field it would push that field away from the click that leaves the price. */}
+      {basis === HOURS && minutes !== '' && hourlyRate !== '' && (
+        <Text aria-live="polite">{t('costs.serviceAmount', { amount: written(priceOfHours(Number(minutes), Number(hourlyRate))) })}</Text>
+      )}
       <DayInput label={t('costs.day')} input={form.field('costOn')} onEntryErrorChange={numbers.watch('costOn')} />
       <TextArea {...form.field('description')} label={t('costs.description')} />
     </CostDialog>

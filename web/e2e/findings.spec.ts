@@ -23,6 +23,7 @@ test.beforeEach(async ({ page }) => {
 test('on a phone the queue of missing signatures is opened', async ({ page }) => {
   await open(page, '/findings', server());
   await expect(page.getByRole('link', { name: LEAKING.item.title })).toBeVisible();
+  await page.getByRole('button', { name: /^Filters/ }).click();
   await page.getByRole('combobox', { name: 'Queue' }).click();
   await page.getByRole('option', { name: 'Signature missing' }).click();
   await expect(page.getByRole('table', { name: 'Signature missing' })).toContainText(UNSIGNED.procedure.title);
