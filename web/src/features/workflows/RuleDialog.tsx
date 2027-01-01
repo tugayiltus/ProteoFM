@@ -1,14 +1,16 @@
 import { Banner } from '@astryxdesign/core/Banner';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Selector } from '@astryxdesign/core/Selector';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../api/client';
 import { EditDialog } from '../../shell/EditDialog';
+import { ProblemBanner } from '../../shell/ProblemBanner';
 import { namedOption } from '../../shell/samples';
 import { useForm } from '../../shell/useForm';
 import { useLocationTree } from '../locations/locations';
@@ -22,6 +24,7 @@ import { NO, readRule, RECIPIENT_FIELD, ruleValues, serverNames, TARGET_FIELDS, 
 import { ACTIONS, TRIGGERS, useRuleChanges, type AutomationRule } from './workflows';
 
 const INVALID = 400;
+const LEAST_DAYS = 0;
 
 interface Props {
   /** The rule whose draft changes, or null for a new one. */
@@ -36,18 +39,21 @@ export function RuleDialog({ source, onClose, onSaved }: Props) {
   const changes = useRuleChanges();
   const recipientName = useRecipientName();
   const statusName = useStatusName();
-  const { data: locations } = useLocationTree();
-  const { data: types } = useAllWorkTypes(true);
-  const { data: categories } = useAllRequestCategories();
+  const { data: locations, error: locationsError } = useLocationTree();
+  const { data: types, error: typesError } = useAllWorkTypes(true);
+  const { data: categories, error: categoriesError } = useAllRequestCategories();
   const formId = useId();
   // What the person saw stays the base, also when the rule behind it is read again.
   const [start] = useState(source);
+  /** A text that is no number stays with its field, so the number before it must not be saved. */
+  const areDaysUnread = useRef(false);
   const form = useForm<string>({
     initial: ruleValues(start?.name ?? '', start?.definition ?? null),
     required: ({ action }) => ['name', 'trigger', 'action', ...(action === 'FollowUp' ? ['title', 'description', 'newWorkTypeId'] : [])],
     serverNames,
     submit: async (values) => {
-      const { definition, wrong } = readRule(values);
+      const { definition, wrong: unfit } = readRule(values);
+      const wrong = { ...unfit, ...(values.action === 'FollowUp' && areDaysUnread.current && { [serverNames.days]: ['number'] }) };
       if (Object.keys(wrong).length > 0) {
         throw new ApiError(INVALID, 'validation.failed', wrong);
       }
@@ -60,6 +66,7 @@ export function RuleDialog({ source, onClose, onSaved }: Props) {
     },
   });
   const { trigger, action, facilityId } = form.values;
+  const { value: days, ...daysField } = form.field('days');
   const optional = (name: string) => ({
     ...form.field(name),
     value: form.values[name] || null,
@@ -87,6 +94,7 @@ export function RuleDialog({ source, onClose, onSaved }: Props) {
     >
       <form id={formId} {...form.formProps}>
         <VStack gap={6}>
+          <ProblemBanner error={locationsError ?? typesError ?? categoriesError} />
           <TextInput {...form.field('name')} label={t('workflows.rules.name')} />
           <Selector
             {...form.field('trigger')}
@@ -166,7 +174,19 @@ export function RuleDialog({ source, onClose, onSaved }: Props) {
                 label={t('workflows.rules.followUp.priority')}
                 options={PRIORITIES.map((value) => ({ value, label: t(`priority.${value}`) }))}
               />
-              <TextInput {...form.field('days')} label={t('workflows.rules.followUp.days')} />
+              <NumberInput
+                {...daysField}
+                label={t('workflows.rules.followUp.days')}
+                units={t('workflows.rules.followUp.daysUnit')}
+                value={days === '' ? null : Number(days)}
+                onChange={(value) => form.set('days', value?.toString() ?? '')}
+                onEntryErrorChange={(error) => {
+                  areDaysUnread.current = error !== null;
+                }}
+                min={LEAST_DAYS}
+                isIntegerOnly
+                hasClear
+              />
             </>
           )}
           {action !== 'Notify' && (

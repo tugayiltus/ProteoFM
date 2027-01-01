@@ -12,6 +12,7 @@ import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { PRIORITIES, useRefreshRequestCategories, type RequestCategoryItem, type WorkPriority } from './workCatalog';
 
+const SHORTEST_TIME = 1;
 const BAD_REQUEST = 400;
 const YES = 'yes';
 const asText = (value: boolean | undefined) => (value ? YES : '');
@@ -93,6 +94,7 @@ export function RequestCategoryDialog({ category, onClose }: { category: Request
             onEntryErrorChange={(error) => {
               isTimeWrong.current = error !== null;
             }}
+            min={SHORTEST_TIME}
             isIntegerOnly
             hasClear
           />

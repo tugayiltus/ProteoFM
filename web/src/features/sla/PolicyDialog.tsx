@@ -112,8 +112,16 @@ export function PolicyDialog({ source, name, sites, calendars, onClose }: Props)
           <Text type="supporting">{t('policies.targetsHelp')}</Text>
           {PRIORITIES.map((priority) => (
             <VStack key={priority} gap={2}>
-              <TextInput {...form.field(`response${priority}`)} label={t('policies.responseOf', { priority: t(`priority.${priority}`) })} />
-              <TextInput {...form.field(`resolution${priority}`)} label={t('policies.resolutionOf', { priority: t(`priority.${priority}`) })} />
+              <TextInput
+                {...form.field(`response${priority}`)}
+                label={t('policies.responseOf', { priority: t(`priority.${priority}`) })}
+                description={t('policies.durationHelp')}
+              />
+              <TextInput
+                {...form.field(`resolution${priority}`)}
+                label={t('policies.resolutionOf', { priority: t(`priority.${priority}`) })}
+                description={t('policies.durationHelp')}
+              />
             </VStack>
           ))}
           <Text weight="semibold">{t('policies.pauses')}</Text>

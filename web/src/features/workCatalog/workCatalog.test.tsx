@@ -63,6 +63,7 @@ test('a request category is changed with the version that the person saw, and an
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit Water' })).not.toBeInTheDocument());
   await chooseAction(app.user, 'Heating', 'Activate');
   await waitFor(() => expect(server.sent(activate)).toEqual([{ version: 2 }]));
+  expect(await screen.findByText('Your changes are saved.')).toBeInTheDocument();
 });
 
 test('a closure code is added, and a name in use is told', async () => {
@@ -89,6 +90,7 @@ test('a closure code is renamed with the version that the person saw, and an ina
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit Repaired' })).not.toBeInTheDocument());
   await chooseAction(app.user, 'No fault found', 'Activate');
   await waitFor(() => expect(server.sent(activate)).toEqual([{ version: 2 }]));
+  expect(await screen.findByText('Your changes are saved.')).toBeInTheDocument();
 });
 
 test('the search finds a built-in type by its translated name', async () => {

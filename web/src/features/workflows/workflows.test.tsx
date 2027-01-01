@@ -105,7 +105,7 @@ test.each(['soon', '1.5'])('the days "%s" are not a whole number, so nothing is 
   const app = await openApp(RULE_PAGE, api);
   await app.user.click(await screen.findByRole('button', { name: 'Change the draft' }));
   const dialog = within(await screen.findByRole('dialog', { name: `Draft of ${WATER_RULE.name}` }));
-  const field = dialog.getByRole('textbox', { name: /^Days until it is due/ });
+  const field = dialog.getByRole('spinbutton', { name: /^Days until it is due/ });
   await app.user.clear(field);
   await app.user.type(field, days);
   await app.user.click(dialog.getByRole('button', { name: 'Save' }));
