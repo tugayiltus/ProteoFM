@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useLocationTree } from '../locations/locations';
@@ -28,7 +29,7 @@ export default function HandoversPage() {
   const { dateTimeIn } = useDates();
   const navigate = useNavigate();
   const address = useAddressFilter();
-  const { data: tree } = useLocationTree();
+  const { data: tree, error: treeError } = useLocationTree();
   const [isGiving, setIsGiving] = useState(false);
   const site = address.id('site');
   const { data, error } = useHandovers({ site, page: address.page });
@@ -48,6 +49,7 @@ export default function HandoversPage() {
         </>
       )}
     >
+      <ProblemBanner error={treeError} />
       <ListFrame
         address={address}
         filters={<SiteFilter address={address} rights={SITE_RIGHTS} />}

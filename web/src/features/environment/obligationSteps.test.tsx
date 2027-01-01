@@ -75,6 +75,10 @@ test('another person approves the limit, and the page says so', async () => {
   const button = await screen.findByRole('button', { name: 'Approve the limit' });
   expect(screen.queryByRole('button', { name: 'New limit' })).not.toBeInTheDocument();
   await user.click(button);
+  const question = within(await screen.findByRole('alertdialog', { name: 'Approve the limit' }));
+  expect(question.getByText(/New results are judged by this limit from now on/)).toHaveTextContent('Highest value: 5 bar');
+  expect(api.sent(approve)).toEqual([]);
+  await user.click(question.getByRole('button', { name: 'Approve the limit' }));
   expect(await screen.findByText(SAVED)).toBeInTheDocument();
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Approve the limit' })).not.toBeInTheDocument());
   expect(api.sent(approve)).toHaveLength(1);
@@ -86,6 +90,7 @@ test('a limit that somebody decided meanwhile offers the current version', async
   const api = server({ [approve]: () => problem(409, 'environment.already_decided') });
   const { user } = await openApp(PAGE, api);
   await user.click(await screen.findByRole('button', { name: 'Approve the limit' }));
+  await user.click(within(await screen.findByRole('alertdialog', { name: 'Approve the limit' })).getByRole('button', { name: 'Approve the limit' }));
   await expectAlert('Somebody has already decided about these limits.');
   expect(screen.queryByText(SAVED)).not.toBeInTheDocument();
   api.on({ [`GET ${WATER}`]: () => DECIDED });
@@ -251,6 +256,7 @@ test('a change keeps the site and the form, and a change by somebody else offers
   await user.type(name, 'Waste water');
   await user.click(screen.getByRole('button', { name: 'Save the obligation' }));
   await user.click(await screen.findByRole('button', { name: RELOAD }));
+  await user.click(within(await screen.findByRole('alertdialog', { name: RELOAD })).getByRole('button', { name: RELOAD }));
 
   await waitFor(() => expect(screen.getByRole('textbox', { name: /^Name of the obligation/ })).toHaveValue(WASTE_WATER.item.name));
   await user.click(screen.getByRole('button', { name: 'Save the obligation' }));

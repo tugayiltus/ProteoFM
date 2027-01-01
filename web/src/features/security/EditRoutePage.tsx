@@ -9,7 +9,7 @@ import { useLocationTree, type LocationItem } from '../locations/locations';
 import { RouteForm } from './RouteForm';
 import { patrolRouteAddress, usePatrolRoute, usePatrolRouteSteps, type RouteDetails } from './patrolRoutes';
 
-function EditRoute({ route, tree, onReload }: { route: RouteDetails; tree: LocationItem[]; onReload: () => void }) {
+function EditRoute({ route, tree, onReload }: { route: RouteDetails; tree: LocationItem[]; onReload: () => Promise<unknown> }) {
   const navigate = useNavigate();
   // What the person saw stays the base, also when the route is read again behind the form.
   const [start] = useState(route);
@@ -46,7 +46,7 @@ export default function EditRoutePage() {
     >
       <ProblemBanner error={problem} />
       {!(data && tree.data) && !problem && <Spinner label={t('common.loading')} />}
-      {data && tree.data && <EditRoute key={`${id}/${round}`} route={data} tree={tree.data} onReload={() => void reload()} />}
+      {data && tree.data && <EditRoute key={`${id}/${round}`} route={data} tree={tree.data} onReload={reload} />}
     </Page>
   );
 }

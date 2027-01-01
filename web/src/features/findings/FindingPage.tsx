@@ -32,6 +32,8 @@ import { RelatedWork } from './RelatedWork';
 import { VerdictDialog } from './VerdictDialog';
 import { FINDINGS_ADDRESS, SEVERITY_COLORS, STATE_COLORS, useFinding, useSendFinding, type FindingDetails } from './findings';
 
+const WRITTEN = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } as const;
+
 const OUTCOME_COLORS = { Passed: 'success', Failed: 'error', Reopened: 'warning' } as const;
 
 /** Every correction with the decisions about it. An earlier one stays when a later one follows. */
@@ -50,13 +52,13 @@ function Corrections({ finding: { corrections, verifications } }: { finding: Fin
               label={signed(correctedByName, correctedAt)}
               description={(
                 <VStack gap={2}>
-                  <Text>{`${t('findings.rootCause')}: ${rootCause}`}</Text>
-                  <Text>{`${t('findings.correction')}: ${correction}`}</Text>
-                  {prevention && <Text>{`${t('findings.prevention')}: ${prevention}`}</Text>}
+                  <Text style={WRITTEN}>{`${t('findings.rootCause')}: ${rootCause}`}</Text>
+                  <Text style={WRITTEN}>{`${t('findings.correction')}: ${correction}`}</Text>
+                  {prevention && <Text style={WRITTEN}>{`${t('findings.prevention')}: ${prevention}`}</Text>}
                   {verifications.filter(({ correctionId }) => correctionId === id).map((one) => (
                     <VStack key={one.id} gap={1}>
                       <HStack><Badge variant={OUTCOME_COLORS[one.outcome]} label={t(`findings.outcome.${one.outcome}`)} /></HStack>
-                      <Text>{one.reason}</Text>
+                      <Text style={WRITTEN}>{one.reason}</Text>
                       <Text color="secondary">{signed(one.decidedByName, one.decidedAt)}</Text>
                     </VStack>
                   ))}
@@ -107,7 +109,7 @@ function Details({ finding: { item, description, createdByName, canSeeInspection
         <Badge variant={STATE_COLORS[state]} label={t(`findings.state.${state}`)} />
         {isOverdue && <Badge variant="error" label={t('findings.overdue')} />}
       </HStack>
-      {description && <Text>{description}</Text>}
+      {description && <Text style={WRITTEN}>{description}</Text>}
       <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('findings.severity')}>
           <Badge variant={SEVERITY_COLORS[severity]} label={t(`assets.${severity}`)} />

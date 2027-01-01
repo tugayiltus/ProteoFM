@@ -141,8 +141,10 @@ test('no incident is lost when a shift is taken over while a new one comes', asy
 
 test('the gate signs a visitor in and out with the keyboard', async ({ page }) => {
   await open(page, '/security/visitors', server());
-  await press(page, 'button', `Sign out: ${PRESENT_VISITOR.name}`);
-  await expect(page.getByRole('button', { name: /^Sign out: / })).toBeHidden();
+  const departure = `Record departure: ${PRESENT_VISITOR.name}`;
+  await press(page, 'button', departure);
+  await page.getByRole('alertdialog').getByRole('button', { name: departure, exact: true }).press('Enter');
+  await expect(page.getByRole('button', { name: /^Record departure: / })).toBeHidden();
   await expectSomethingFocused(page);
   await expectUsable(page);
 

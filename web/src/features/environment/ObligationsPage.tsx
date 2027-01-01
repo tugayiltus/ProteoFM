@@ -1,5 +1,5 @@
+import { Button } from '@astryxdesign/core/Button';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
-import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
@@ -25,7 +25,7 @@ export default function ObligationsPage() {
   const hasMissing = address.text('missing') === 'yes';
   const { data, error } = useObligations({ medium, site: address.id('site'), hasMissing, page: address.page });
   return (
-    <Page title={t('environment.title')} actions={canManage && <Link href={`${OBLIGATIONS_ADDRESS}/new`}>{t('environment.new')}</Link>}>
+    <Page title={t('environment.title')} actions={canManage && <Button label={t('environment.new')} variant="primary" href={`${OBLIGATIONS_ADDRESS}/new`} />}>
       <Text color="secondary">{t('environment.help')}</Text>
       <ListFrame
         address={address}

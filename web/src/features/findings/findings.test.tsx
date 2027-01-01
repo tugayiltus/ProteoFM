@@ -294,14 +294,18 @@ test('the history names every step and the new responsible person', async () => 
 });
 
 test('the rule for automatic work is changed', async () => {
+  let rule = { automaticWork: 'Never', version: 2 };
   const api = server({
-    'GET /me': administrator(), [`GET ${RULE}`]: () => ({ automaticWork: 'Never', version: 2 }),
-    [`PUT ${RULE}`]: () => ({ automaticWork: 'CriticalOnly', version: 3 }),
+    'GET /me': administrator(), [`GET ${RULE}`]: () => rule,
+    [`PUT ${RULE}`]: () => (rule = { automaticWork: 'CriticalOnly', version: 3 }),
   });
   const { user } = await openApp('/admin/finding-rule', api);
   await user.click(await screen.findByRole('radio', { name: 'Only for critical findings' }));
   await user.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(api.sent(`PUT ${RULE}`)).toEqual([{ version: 2, automaticWork: 'CriticalOnly' }]));
+  expect(await screen.findByText('Your changes are saved.')).toBeInTheDocument();
+  await user.click(screen.getByRole('radio', { name: 'Never' }));
+  expect(screen.queryByText('Your changes are saved.')).not.toBeInTheDocument();
 });
 
 test('the work of a finding shows the own name of its state', async () => {

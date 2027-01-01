@@ -1,7 +1,6 @@
 import { Button } from '@astryxdesign/core/Button';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
-import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
@@ -10,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../api/client';
 import { isConflict } from '../../api/queries';
 import { isAllowedIn } from '../../api/session';
+import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
@@ -21,6 +21,7 @@ import type { Entry } from '../assets/assets';
 import { PlaceDialog } from '../cleaning/PlaceDialog';
 import { PlaceList } from '../cleaning/PlaceList';
 import { checkpointsOf, draftsOf, faultsOf, placesBelow, type PlaceDraft, type PlaceFault, type PlaceTexts } from '../cleaning/places';
+import { SiteSelector } from '../inspections/SiteSelector';
 import type { LocationItem } from '../locations/locations';
 import { ScheduleFields } from '../maintenance/ScheduleFields';
 import { numberInput, readSchedule, refused, REQUIRED_SCHEDULE, scheduleValues, useWrongEntries } from '../maintenance/schedule';
@@ -37,7 +38,7 @@ interface Props {
   edited?: RouteDetails;
   site?: string | null;
   onSave: (facilityId: string, terms: RouteTerms, patrol: PatrolTerms) => Promise<unknown>;
-  onReload?: () => void;
+  onReload?: () => Promise<unknown>;
 }
 
 /** When the patrols of a route come, and which points they visit. */
@@ -112,7 +113,7 @@ export function RouteForm({ tree, edited, site: firstSite = null, onSave, onRelo
       {!opened && <UnsavedChanges isUnsaved={form.isUnsaved} />}
       <ProblemBanner
         error={form.error}
-        endContent={onReload && isConflict(form.error) ? <Button label={t('common.reload')} onClick={onReload} /> : undefined}
+        endContent={onReload && isConflict(form.error) ? <ConfirmButton label={t('common.reload')} question={t('unsaved.text')} onConfirm={onReload} /> : undefined}
       />
       <Unconfirmed error={form.error} />
       <form {...form.formProps}>
@@ -120,14 +121,7 @@ export function RouteForm({ tree, edited, site: firstSite = null, onSave, onRelo
           <SettingsGroup title={t('patrolRoutes.one')} help={t(edited ? 'patrolRoutes.siteStays' : 'patrolRoutes.siteHelp')}>
             {edited && <Text>{edited.program.item.facilityName}</Text>}
             {!edited && (
-              <Selector
-                {...form.field('facilityId')}
-                label={t('members.site')}
-                placeholder={t('common.choose')}
-                options={sites.map(({ id, name }) => ({ value: id, label: name }))}
-                onChange={changeSite}
-                hasSearch
-              />
+              <SiteSelector input={form.field('facilityId')} sites={sites} hasEntries={points.length > 0 || team !== null} onChange={changeSite} />
             )}
             <TextInput {...form.field('name')} label={t('cleaningPrograms.name')} />
             <TextInput {...form.field('shift')} label={t('cleaningPrograms.shift')} description={t('patrolRoutes.shiftHelp')} />

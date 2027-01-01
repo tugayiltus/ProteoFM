@@ -1,3 +1,4 @@
+import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
@@ -6,14 +7,15 @@ import { Pagination } from '@astryxdesign/core/Pagination';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
+import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
-import { ConfirmButton } from '../../shell/ConfirmButton';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { Unconfirmed } from '../../shell/Unconfirmed';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -73,6 +75,7 @@ function PermitType({ id }: { id: string }) {
   const { publish } = usePermitTypeSteps();
   const [open, setOpen] = useState<'type' | 'terms' | 'needs' | null>(null);
   const [hasSaved, setHasSaved] = useState(false);
+  const [isAsking, setIsAsking] = useState(false);
   useFocusAfter(open !== null);
   const show = (next: typeof open) => {
     setHasSaved(false);
@@ -86,6 +89,14 @@ function PermitType({ id }: { id: string }) {
   const isPublished = data?.published !== null && JSON.stringify(data?.draft) === JSON.stringify(data?.published);
   // The button that published the version is gone with it.
   const thenTitle = useTitleAfter(isPublished);
+  const publishing = useMutation({
+    mutationFn: ({ version }: PermitTypeDetails['item']) => thenTitle(async () => {
+      setHasSaved(false);
+      await publish(id, { version });
+      setHasSaved(true);
+    }),
+    onSettled: () => setIsAsking(false),
+  });
   return (
     <Page
       title={data ? permitTypeName(t, data.item) : t('permits.type')}
@@ -105,19 +116,12 @@ function PermitType({ id }: { id: string }) {
           <SettingsGroup title={t('permitTypes.next')} help={t('permitTypes.nextHelp')}>
             <PermitTermsView terms={data.draft} canReadSkills />
             {isPublished && <Text color="secondary">{t('permitTypes.isPublished')}</Text>}
+            <ProblemBanner error={publishing.error} />
+            <Unconfirmed error={publishing.error} />
             <HStack gap={2} wrap="wrap">
               <Button label={t('permitTypes.write')} onClick={() => show('terms')} />
               {!isPublished && (
-                <ConfirmButton
-                  label={t('permitTypes.publish')}
-                  question={t('permitTypes.publishHelp')}
-                  isRepeatable
-                  onConfirm={() => thenTitle(async () => {
-                    setHasSaved(false);
-                    await publish(id, { version: data.item.version });
-                    setHasSaved(true);
-                  })}
-                />
+                <Button label={t('permitTypes.publish')} variant="primary" onClick={() => setIsAsking(true)} />
               )}
             </HStack>
           </SettingsGroup>
@@ -126,6 +130,17 @@ function PermitType({ id }: { id: string }) {
             <HStack><Button label={t('permitTypes.changeNeeds')} onClick={() => show('needs')} /></HStack>
           </SettingsGroup>
           <Versions id={id} />
+          <AlertDialog
+            isOpen={isAsking && !isPublished}
+            onOpenChange={setIsAsking}
+            title={t('permitTypes.publish')}
+            description={t('permitTypes.publishHelp')}
+            actionLabel={t('permitTypes.publish')}
+            actionVariant="primary"
+            cancelLabel={t('common.cancel')}
+            isActionLoading={publishing.isPending}
+            onAction={() => publishing.mutate(data.item)}
+          />
           {open === 'type' && <PermitTypeDialog edited={data.item} onSaved={saved} onClose={close} />}
           {open === 'terms' && <PermitTermsDialog type={data} onSaved={saved} onClose={close} />}
           {open === 'needs' && <PermitTypeNeedsDialog type={data} onSaved={saved} onClose={close} />}

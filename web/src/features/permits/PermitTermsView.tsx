@@ -3,6 +3,7 @@ import { List, ListItem } from '@astryxdesign/core/List';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useAllSkills } from '../workforce/workforce';
 import type { PermitTerms } from './permits';
 
@@ -33,6 +34,10 @@ export function PermitTermsView({ terms, canReadSkills }: { terms: PermitTerms; 
 
 function SkillNames({ ids }: { ids: readonly string[] }) {
   const { t } = useTranslation();
-  const { data } = useAllSkills();
+  const { data, error } = useAllSkills();
+  if (error) {
+    return <ProblemBanner error={error} />;
+  }
+
   return <Text>{`${t('permits.skills')}: ${ids.map((id) => data?.find((one) => one.id === id)?.name ?? '–').join(', ')}`}</Text>;
 }

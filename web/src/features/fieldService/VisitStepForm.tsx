@@ -9,6 +9,7 @@ import { isConflict, isPassing } from '../../api/queries';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useForm } from '../../shell/useForm';
 import { measurePosition, PositionError, type Position, type PositionProblem } from '../fieldRules/position';
 import { useRefreshWorkforce } from '../workforce/workforce';
@@ -65,12 +66,14 @@ export function VisitStepForm({ visit, step, onDone }: {
       }
     },
   });
+  const send = useRef<HTMLButtonElement>(null);
+  useFocusAfter(isConflict(form.error), send);
   return (
     <VStack gap={4}>
       <UnsavedChanges isUnsaved={form.isUnsaved} />
       <ProblemBanner
         error={form.error}
-        endContent={isConflict(form.error) ? <Button label={t('common.reload')} onClick={() => void refresh()} /> : undefined}
+        endContent={isConflict(form.error) ? <Button label={t('common.reload')} onClick={() => void refresh().then(form.reset)} /> : undefined}
       />
       <Unconfirmed error={form.error} />
       <form {...form.formProps}>
@@ -86,7 +89,7 @@ export function VisitStepForm({ visit, step, onDone }: {
             }}
           />
           <HStack>
-            <Button type="submit" size="lg" variant="primary" label={t(`fieldService.step.${step}`)} isLoading={form.isPending} />
+            <Button ref={send} type="submit" size="lg" variant="primary" label={t(`fieldService.step.${step}`)} isLoading={form.isPending} />
           </HStack>
         </VStack>
       </form>

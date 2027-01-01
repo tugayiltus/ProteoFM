@@ -79,7 +79,9 @@ test('a decision of somebody else is not overwritten', async () => {
   });
   const { user } = await openApp(PAGE, api);
   await user.click(await screen.findByRole('button', { name: 'Publish' }));
-  await user.click(await screen.findByRole('button', { name: 'Load the current version' }));
+  const name = 'Load the current version';
+  await user.click(await screen.findByRole('button', { name }));
+  await user.click(within(await screen.findByRole('alertdialog', { name })).getByRole('button', { name }));
 
   await waitFor(() => expect(screen.getByRole('spinbutton', { name: /^Hours to keep a position/ })).toHaveValue('8'));
 });

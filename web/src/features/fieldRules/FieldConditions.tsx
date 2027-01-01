@@ -14,6 +14,8 @@ import { DecisionDialog, type Decision } from './DecisionDialog';
 import { canFulfil, isOver, REPEATABLE, stagesAhead, useFieldConditions, type FieldConditionItem } from './conditions';
 import { useDetailOf } from './fieldRules';
 
+const WRITTEN = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } as const;
+
 type State = 'released' | 'met' | 'uncertain' | 'open';
 const STATE_COLORS = { released: 'info', met: 'success', uncertain: 'warning', open: 'neutral' } as const satisfies Record<State, string>;
 
@@ -68,7 +70,7 @@ function Condition({ workOrder, condition }: { workOrder: WorkOrderDetails; cond
       {!isMet && !isPast && kind === 'Evidence' && <Text type="supporting" color="secondary">{t('fieldRules.evidenceBelow')}</Text>}
       {place && <PlaceFacts place={place} />}
       {source === 'NotProven' && <Text type="supporting">{t('fieldRules.sourceNotProven')}</Text>}
-      {releaseReason && <Text type="supporting" color="secondary">{t('fieldRules.releasedBecause', { reason: releaseReason })}</Text>}
+      {releaseReason && <Text type="supporting" color="secondary" style={WRITTEN}>{t('fieldRules.releasedBecause', { reason: releaseReason })}</Text>}
       <ConditionAction
         workOrder={workOrder}
         condition={condition}

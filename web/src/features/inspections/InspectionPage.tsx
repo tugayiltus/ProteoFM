@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
 import { isAllowedIn } from '../../api/session';
+import { ConfirmButton } from '../../shell/ConfirmButton';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
@@ -123,7 +124,16 @@ function ReadOnly({ inspection, form, answers }: { inspection: InspectionDetails
           status="warning"
           container="card"
           title={t('inspections.closedUnsaved', { questions: lost.map((field) => readLabel(field, read).text).join(', ') })}
-          endContent={<Button label={t('inspections.save.giveUp')} onClick={() => lost.forEach(({ id }) => { answers.queue.drop(id); })} />}
+          endContent={(
+            <ConfirmButton
+              label={t('inspections.save.giveUp')}
+              question={t('inspections.save.giveUpAll', { count: lost.length })}
+              onConfirm={() => {
+                lost.forEach(({ id }) => { answers.queue.drop(id); });
+                return Promise.resolve();
+              }}
+            />
+          )}
         />
       )}
       {inspection.canStart && <Start inspection={inspection} />}

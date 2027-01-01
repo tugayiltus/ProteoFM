@@ -4,6 +4,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { isPassing } from '../../api/queries';
+import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import type { Field } from '../procedures/definition';
 import type { ReadPart } from '../procedures/readPart';
@@ -24,9 +25,9 @@ interface Props {
 export function SaveState({ field, draft, saved, queue, read }: Props) {
   const { t } = useTranslation();
   const write = useAnswerText();
+  const mine = draft?.answer ? write(field, draft.answer, read) : t('inspections.noAnswer');
   if (draft?.state === 'conflict') {
     const theirs = saved?.answer ? write(field, saved.answer, read) : t('inspections.noAnswer');
-    const mine = draft.answer ? write(field, draft.answer, read) : t('inspections.noAnswer');
     return (
       <Banner
         status="warning"
@@ -54,7 +55,14 @@ export function SaveState({ field, draft, saved, queue, read }: Props) {
           : <ProblemBanner error={draft.error} />}
         <HStack gap={2} wrap="wrap">
           <Button label={t('inspections.save.again')} onClick={() => queue.retry(field.id)} />
-          <Button label={t('inspections.save.giveUp')} variant="ghost" onClick={() => queue.drop(field.id)} />
+          <ConfirmButton
+            label={t('inspections.save.giveUp')}
+            question={t('inspections.save.giveUpQuestion', { answer: mine })}
+            onConfirm={() => {
+              queue.drop(field.id);
+              return Promise.resolve();
+            }}
+          />
         </HStack>
       </VStack>
     );

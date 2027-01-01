@@ -9,7 +9,7 @@ import { useLocationTree, type LocationItem } from '../locations/locations';
 import { ObligationForm } from './ObligationForm';
 import { obligationAddress, useObligation, useObligationSteps, type ObligationItem } from './environment';
 
-function EditObligation({ item, tree, onReload }: { item: ObligationItem; tree: LocationItem[]; onReload: () => void }) {
+function EditObligation({ item, tree, onReload }: { item: ObligationItem; tree: LocationItem[]; onReload: () => Promise<unknown> }) {
   const navigate = useNavigate();
   // What the person saw stays the base, also when the obligation is read again behind the form.
   const [start] = useState(item);
@@ -46,7 +46,7 @@ export default function EditObligationPage() {
     >
       <ProblemBanner error={problem} />
       {!(data && tree.data) && !problem && <Spinner label={t('common.loading')} />}
-      {data && tree.data && <EditObligation key={`${id}/${round}`} item={data.item} tree={tree.data} onReload={() => void reload()} />}
+      {data && tree.data && <EditObligation key={`${id}/${round}`} item={data.item} tree={tree.data} onReload={reload} />}
     </Page>
   );
 }

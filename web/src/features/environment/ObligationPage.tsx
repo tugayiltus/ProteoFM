@@ -1,3 +1,4 @@
+import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
@@ -44,7 +45,7 @@ function Obligation({ id }: { id: string }) {
       title={data?.item.name ?? t('environment.one')}
       actions={(
         <>
-          {data?.canChange && <Link href={`${obligationAddress(id)}/edit`}>{t('environment.edit')}</Link>}
+          {data?.canChange && <Button label={t('environment.edit')} href={`${obligationAddress(id)}/edit`} />}
           <Link href={OBLIGATIONS_ADDRESS}>{t('environment.all')}</Link>
         </>
       )}

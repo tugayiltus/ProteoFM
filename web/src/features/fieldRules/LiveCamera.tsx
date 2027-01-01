@@ -3,6 +3,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { bytesOf, newPaper } from '../evidence/pictures';
@@ -37,6 +38,7 @@ export function LiveCamera({ send, otherwise }: Props) {
   const [picture, setPicture] = useState<File | null>(null);
   const sending = useMutation({ mutationFn: send });
   const { stream } = camera;
+  const isUnsent = picture !== null && sending.isError;
 
   useEffect(() => {
     if (video.current) {
@@ -53,13 +55,13 @@ export function LiveCamera({ send, otherwise }: Props) {
       sending.mutate(taken);
     },
   });
-  const start = () => {
+  const start = async () => {
     // The new stream has shown nothing yet. A picture of it would be empty.
     setIsReady(false);
     setPicture(null);
     sending.reset();
     take.reset();
-    void camera.open();
+    await camera.open();
   };
   return (
     <VStack gap={3}>
@@ -90,10 +92,15 @@ export function LiveCamera({ send, otherwise }: Props) {
             />
             <Button size="lg" label={t('fieldRules.closeCamera')} onClick={camera.close} />
           </>
-        ) : (
-          <Button size="lg" label={t('fieldRules.openCamera')} isLoading={camera.isOpening || sending.isPending} onClick={start} />
+        ) : !isUnsent && (
+          <Button size="lg" label={t('fieldRules.openCamera')} isLoading={camera.isOpening || sending.isPending} onClick={() => void start()} />
         )}
-        {picture && sending.isError && <Button size="lg" label={t('fieldRules.sendPictureAgain')} onClick={() => sending.mutate(picture)} />}
+        {isUnsent && (
+          <>
+            <Button size="lg" label={t('fieldRules.sendPictureAgain')} onClick={() => sending.mutate(picture)} />
+            <ConfirmButton label={t('fieldRules.newPicture')} question={t('fieldRules.newPictureQuestion')} onConfirm={start} />
+          </>
+        )}
       </HStack>
       {camera.error !== null && otherwise}
     </VStack>

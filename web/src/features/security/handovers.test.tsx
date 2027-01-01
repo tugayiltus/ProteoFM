@@ -66,6 +66,15 @@ test('whoever gave the shift can take it back after a question, but not accept i
   expect(api.calls.filter(({ route }) => route === WITHDRAW)).toHaveLength(1);
 });
 
+test('a shift that nobody else can take says so', async () => {
+  const api = server({ [`GET /orgs/${NORTH.id}/security/people`]: () => [] });
+  const { user } = await openApp(`/security/handovers?site=${SITE.id}`, api);
+  await rowOf('Night');
+  await user.click(screen.getByRole('button', { name: 'Hand over a shift' }));
+  const dialog = within(await screen.findByRole('dialog'));
+  expect(await dialog.findByText('Nobody else handles incidents at this site. The shift cannot be handed over.')).toBeInTheDocument();
+});
+
 test('a shift is offered only to other people who handle incidents at the site', async () => {
   const api = server({ [OFFER]: () => ({ id: WAITING_HANDOVER.id }) });
   const { user, address } = await openApp(`/security/handovers?site=${SITE.id}`, api);

@@ -19,6 +19,8 @@ interface Props {
   texts: PlaceTexts;
   drafts: PlaceDraft[];
   faults: readonly PlaceFault[];
+  /** The stops whose place does not belong to the area of the round any more. */
+  outside?: ReadonlySet<string>;
   status: ReturnType<Form<string>['field']>['status'];
   /** Without the area of the round there are no places to choose from. */
   canAdd: boolean;
@@ -31,7 +33,7 @@ interface Props {
 }
 
 /** The stops of a round in their order. A handle moves them by dragging, and by keyboard with words for a screen reader. */
-export function PlaceList({ texts, drafts, faults, status, canAdd, addVisit, onChange, onRemove, onOpen }: Props) {
+export function PlaceList({ texts, drafts, faults, outside, status, canAdd, addVisit, onChange, onRemove, onOpen }: Props) {
   const { t } = useTranslation();
   const addButton = useFocusOnVisit<HTMLButtonElement>(addVisit);
   const isWrong = status !== undefined || faults.length > 0;
@@ -56,6 +58,7 @@ export function PlaceList({ texts, drafts, faults, status, canAdd, addVisit, onC
                 description={(
                   <VStack gap={0}>
                     <Text type="supporting">{`${draft.procedure.label} · ${draft.person.label}`}</Text>
+                    {outside?.has(draft.id) && <FieldStatus type="warning" variant="detached" message={t('cleaningPrograms.outsideZone')} />}
                     {faults.filter((one) => one.index === index).map(({ field, code }) => (
                       <FieldStatus
                         key={field}

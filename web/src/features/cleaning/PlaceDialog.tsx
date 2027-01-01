@@ -1,4 +1,5 @@
 import { Selector } from '@astryxdesign/core/Selector';
+import { VStack } from '@astryxdesign/core/Stack';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -55,30 +56,32 @@ export function PlaceDialog({ texts, site, places, edited, isPageUnsaved, onSave
       onClose={onClose}
     >
       <form id={formId} {...form.formProps}>
-        <Selector {...form.field('locationId')} label={t('assets.location')} placeholder={t('common.choose')} options={places} hasSearch />
-        <ProcedurePicker<Entry>
-          value={procedure}
-          onChange={(next) => {
-            setProcedure(next && { id: next.id, label: next.label });
-            form.set('procedureId', next?.id ?? '');
-          }}
-          status={form.field('procedureId').status}
-          isRequired
-        />
-        <RecordPicker
-          label={t(texts.person)}
-          placeholder={t('workOrders.findTechnician')}
-          none={t('people.none')}
-          find={findPeople}
-          value={person}
-          onChange={(next) => {
-            setPerson(next);
-            form.set('assigneeId', next?.id ?? '');
-          }}
-          status={form.field('assigneeId').status}
-          isRequired
-        />
-        <TextArea {...form.field('hint')} label={t('cleaningPrograms.hint')} description={t('cleaningPrograms.hintHelp')} />
+        <VStack gap={4}>
+          <Selector {...form.field('locationId')} label={t('assets.location')} placeholder={t('common.choose')} options={places} hasSearch />
+          <ProcedurePicker<Entry>
+            value={procedure}
+            onChange={(next) => {
+              setProcedure(next && { id: next.id, label: next.label });
+              form.set('procedureId', next?.id ?? '');
+            }}
+            status={form.field('procedureId').status}
+            isRequired
+          />
+          <RecordPicker
+            label={t(texts.person)}
+            placeholder={t('workOrders.findTechnician')}
+            none={t('people.none')}
+            find={findPeople}
+            value={person}
+            onChange={(next) => {
+              setPerson(next);
+              form.set('assigneeId', next?.id ?? '');
+            }}
+            status={form.field('assigneeId').status}
+            isRequired
+          />
+          <TextArea {...form.field('hint')} label={t('cleaningPrograms.hint')} description={t('cleaningPrograms.hintHelp')} />
+        </VStack>
       </form>
     </EditDialog>
   );
