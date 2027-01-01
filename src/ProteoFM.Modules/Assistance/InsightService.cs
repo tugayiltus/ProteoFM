@@ -38,6 +38,9 @@ public sealed record InsightItem(
     AnalysisState State, InsightRefusal? Refusal, string? Model, int PromptVersion, IReadOnlyList<string> Explanations,
     string? Text, InsightDecision Decision, string? Reason, DateTimeOffset? DecidedAt, DateTimeOffset CreatedAt, int Version);
 
+/// <summary>Whether the organization offers explanations at the moment.</summary>
+public sealed record InsightOffer(bool IsOffered);
+
 /// <summary>An accepted explanation.</summary>
 /// <param name="WrittenBy">The person who accepted it. Null when their data was cleared.</param>
 public sealed record InsightNote(
@@ -135,6 +138,10 @@ public sealed class InsightService(
             return Describe(row);
         }, cancellationToken);
     }
+
+    /// <summary>Tells every member whether the help is on. The settings themselves are only for administrators.</summary>
+    public Task<InsightOffer> ReadOfferAsync(ActiveSession active, CancellationToken cancellationToken) =>
+        access.ExecuteForMemberAsync(active, async (_, token) => new InsightOffer(await IsOnAsync(token)), cancellationToken);
 
     public Task<InsightItem> ReadAsync(ActiveSession active, Guid id, CancellationToken cancellationToken) =>
         access.ExecuteForMemberAsync(active, async (grants, token) =>
@@ -271,11 +278,14 @@ public sealed class InsightService(
 
     private async Task CheckOnAsync(CancellationToken cancellationToken)
     {
-        if (await gate.CheckAsync(AssistanceService.Explanation, isOpen: true, cancellationToken) == AssistanceState.Off)
+        if (!await IsOnAsync(cancellationToken))
         {
             throw Conflict("insight.off");
         }
     }
+
+    private async Task<bool> IsOnAsync(CancellationToken cancellationToken) =>
+        await gate.CheckAsync(AssistanceService.Explanation, isOpen: true, cancellationToken) != AssistanceState.Off;
 
     private async Task<AssistanceState> StateOfAsync(InsightData data, CancellationToken cancellationToken) =>
         await gate.CheckAsync(

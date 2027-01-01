@@ -231,6 +231,26 @@ public sealed class InsightProtectionTests(DatabaseFixture database, StorageFixt
     }
 
     [Fact]
+    public async Task EveryMemberLearnsWhetherExplanationsAreOffered()
+    {
+        Assert.False(await IsOfferedToAsync(Technician));
+
+        await AllowAsync();
+        Assert.True(await IsOfferedToAsync(Technician));
+        Assert.True(await IsOfferedToAsync(Planner));
+
+        await TurnOnAsync(("explains", false));
+        Assert.False(await IsOfferedToAsync(Technician));
+    }
+
+    private static async Task<bool> IsOfferedToAsync(Person person)
+    {
+        var answer = await person.Client.GetAsync($"{Insights}/offer");
+        Assert.Equal(HttpStatusCode.OK, answer.Status);
+        return answer.Body.GetProperty("isOffered").GetBoolean();
+    }
+
+    [Fact]
     public async Task WithoutTheSwitchEveryRouteRefusesAndTheRestGoesOn()
     {
         await AllowAsync();
