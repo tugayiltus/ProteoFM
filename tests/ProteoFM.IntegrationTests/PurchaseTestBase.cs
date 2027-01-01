@@ -83,10 +83,12 @@ public abstract class PurchaseTestBase(DatabaseFixture database, StorageFixture?
         return order;
     }
 
-    protected async Task SendAsync(Guid order)
+    /// <param name="order">The order to send.</param>
+    /// <param name="approver">Somebody else than whoever wrote it. The administrator when nobody is named.</param>
+    protected async Task SendAsync(Guid order, OrganizationClient? approver = null)
     {
         await SucceedAsync(MoveOrderAsync(Buyer.Client, order, "submit"));
-        await SucceedAsync(MoveOrderAsync(Admin, order, "approve"));
+        await SucceedAsync(MoveOrderAsync(approver ?? Admin, order, "approve"));
         await SucceedAsync(MoveOrderAsync(Buyer.Client, order, "send"));
     }
 
