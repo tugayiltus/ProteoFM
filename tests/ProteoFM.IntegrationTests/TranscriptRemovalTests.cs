@@ -27,6 +27,7 @@ public sealed class TranscriptRemovalTests(DatabaseFixture database, StorageFixt
 
         await SweepAsync();
         await DeliverAsync();
+        await CleanUpAsync();
 
         Assert.Equal(NotFound, (await Admin.GetAsync($"{Transcripts}/{old}")).Refusal);
         Assert.Equal(young, (await TranscriptAsync(Admin, young)).GetProperty("id").GetGuid());
@@ -72,10 +73,7 @@ public sealed class TranscriptRemovalTests(DatabaseFixture database, StorageFixt
             "UPDATE org.files SET scan_state = 'Refused', action_due_at = $2 WHERE tenant_id = $1",
             Organization.Id, Api.Clock.GetUtcNow().AddMinutes(-1));
 
-        await using (var worker = CreateWorker())
-        {
-            await worker.GetRequiredService<FileCleanup>().RunAsync(Token);
-        }
+        await CleanUpAsync();
 
         var draft = await TranscriptAsync(Admin, id);
         Assert.Equal(JsonValueKind.Null, draft.GetProperty("file").ValueKind);
@@ -88,6 +86,15 @@ public sealed class TranscriptRemovalTests(DatabaseFixture database, StorageFixt
     {
         await using var worker = CreateWorker();
         while (await worker.GetRequiredService<TranscriptSweep>().RunAsync(Token) > 0)
+        {
+        }
+    }
+
+    /// <summary>The event of a deleted file only notes its content. This takes it out of the store.</summary>
+    private async Task CleanUpAsync()
+    {
+        await using var worker = CreateWorker();
+        while (await worker.GetRequiredService<FileCleanup>().RunAsync(Token) > 0)
         {
         }
     }
