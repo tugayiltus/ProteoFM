@@ -63,7 +63,7 @@ test('on a phone a code gets a meaning, a machine its asset and an unclear messa
   await machine.getByRole('textbox', { name: /^System/ }).fill('plant-control');
   await machine.getByRole('textbox', { name: /^Key of the machine/ }).fill('line-3');
   await fits(page);
-  await machine.getByRole('button', { name: 'Save' }).click();
+  await machine.getByRole('button', { name: 'Connect a machine' }).click();
   await expect(machine).toBeHidden();
   expect(api.sent(connect)).toEqual([{ assetId: LINE.asset.id, sourceSystem: 'plant-control', key: 'line-3' }]);
 
@@ -75,7 +75,7 @@ test('on a phone a code gets a meaning, a machine its asset and an unclear messa
   const note = page.getByRole('dialog', { name: 'Mark as checked' });
   await note.getByRole('textbox', { name: /^Note/ }).fill('It ran the whole time');
   await fits(page);
-  await note.getByRole('button', { name: 'Save' }).click();
+  await note.getByRole('button', { name: 'Mark as checked' }).click();
   await expect(note).toBeHidden();
   await expect(page.getByRole('heading', { name: 'No messages found' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'Machine messages' })).toBeFocused();
@@ -94,7 +94,8 @@ test('on a phone an alarm leads to its downtime and is ended with a reason', asy
     },
   });
   await open(page, `/assets/${BOOSTER.id}`, api);
-  await page.getByRole('link', { name: 'Signals', exact: true }).click();
+  await page.getByRole('button', { name: `Actions for ${BOOSTER.name}` }).click();
+  await page.getByRole('menuitem', { name: 'Signals', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: /^Signals/ })).toBeVisible();
   await expect(page.getByRole('table', { name: 'Last values' }).getByText('Uncertain')).toBeVisible();
   await fits(page);
@@ -107,7 +108,7 @@ test('on a phone an alarm leads to its downtime and is ended with a reason', asy
   await expect(question.getByText(/It ends neither the downtime nor the work\./)).toBeVisible();
   await question.getByRole('textbox', { name: /^Reason/ }).fill('The sensor was replaced');
   await fits(page);
-  await question.getByRole('button', { name: 'Save' }).click();
+  await question.getByRole('button', { name: 'End the alarm' }).click();
   await expect(question).toBeHidden();
   await expect(page.getByRole('button', { name: /^End the alarm: F-12/ })).toBeHidden();
   // The button of the next alarm takes the place of the one that is gone.

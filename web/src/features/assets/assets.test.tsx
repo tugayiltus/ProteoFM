@@ -11,6 +11,7 @@ import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry, listOf, rowOf, typeOver } from '../../../test/queries';
 import type { Permission } from '../../api/session';
+import en from '../../i18n/locales/en.json';
 
 const ORG = `/orgs/${NORTH.id}`;
 const ROOT = `${ORG}/assets`;
@@ -320,6 +321,26 @@ test('the operating status changes, but not for an asset out of use', async () =
   await app.user.click(screen.getByRole('button', { name: 'Save the status' }));
   expect(server.sent(status(SCRAPPED))).toEqual([]);
   expect(screen.queryByRole('button', { name: 'Take out of use' })).toBeNull();
+});
+
+test('a status that is not saved yet is not lost without a question', async () => {
+  const app = await openApp(`/assets/${BOOSTER.id}`, assets());
+  await app.user.type(await screen.findByRole('textbox', { name: /^Reason/ }), 'Belt broke');
+  await app.user.click(screen.getByRole('tab', { name: 'History' }));
+  expect(await screen.findByRole('alertdialog', { name: 'Leave without saving?' })).toBeInTheDocument();
+  expect(app.address()).toBe(`/assets/${BOOSTER.id}`);
+});
+
+test('an asset out of use is put back where it was taken out of use', async () => {
+  const app = await openApp(`/assets/${SCRAPPED.id}`, assets());
+  await app.user.click(await screen.findByRole('button', { name: 'Put back into use' }));
+  expect(await screen.findByRole('dialog', { name: 'Put back into use' })).toBeInTheDocument();
+});
+
+test('the search for a person has the focus once it is open', async () => {
+  const app = await openApp(`/assets/${BOOSTER.id}/edit`, assets());
+  await app.user.click(await screen.findByRole('button', { name: `Choose: ${en.assets.responsible}` }));
+  await waitFor(() => expect(screen.getByRole('searchbox', { name: new RegExp(`^${en.assets.responsible}`) })).toHaveFocus());
 });
 
 test('an asset with active parts tells what stands in the way of taking it out of use', async () => {

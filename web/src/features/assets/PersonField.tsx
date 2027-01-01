@@ -3,7 +3,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { FieldStatus } from '@astryxdesign/core/FieldStatus';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Form } from '../../shell/useForm';
 import { PeoplePicker, type PersonItem } from '../members/PeoplePicker';
@@ -23,16 +23,25 @@ interface Props {
 export function PersonField({ label, person, onChange, site, canChoose, status }: Props) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
+  const picker = useRef<HTMLElement>(null);
+  // The button that opened the search is gone, so the focus goes on to the search.
+  useEffect(() => {
+    if (isOpen) {
+      picker.current?.querySelector('input')?.focus();
+    }
+  }, [isOpen]);
   if (canChoose && (isOpen || status)) {
     return (
-      <PeoplePicker
-        label={label}
-        chosen={person ? [person] : []}
-        onChange={([chosen]) => onChange(chosen ?? null)}
-        isSingle
-        worksIn={site}
-        {...(status && { status })}
-      />
+      <VStack ref={picker}>
+        <PeoplePicker
+          label={label}
+          chosen={person ? [person] : []}
+          onChange={([chosen]) => onChange(chosen ?? null)}
+          isSingle
+          worksIn={site}
+          {...(status && { status })}
+        />
+      </VStack>
     );
   }
 

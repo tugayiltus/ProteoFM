@@ -4,6 +4,7 @@ import { TextInput } from '@astryxdesign/core/TextInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../api/client';
+import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useForm } from '../../shell/useForm';
 import { placesIn, useLocationTree } from '../locations/locations';
 import { VendorDialog } from '../vendors/VendorDialog';
@@ -18,7 +19,7 @@ export function AcceptTransferDialog({ transfer, isNewSite, onClose }: {
   const { t } = useTranslation();
   const refresh = useRefreshAssets();
   const { accept } = useTransferSteps();
-  const { data: tree = [] } = useLocationTree();
+  const { data: tree = [], error: treeError } = useLocationTree();
   // Only the server sees every asset of the new site, so it tells when a decision about the number is needed.
   const [hasClash, setHasClash] = useState(false);
   const facilityId = isNewSite ? transfer.toFacilityId : transfer.fromFacilityId;
@@ -62,6 +63,7 @@ export function AcceptTransferDialog({ transfer, isNewSite, onClose }: {
     >
       <Text>{t(isLast ? 'transfers.movesNow' : 'transfers.waitsFor', { site: isNewSite ? transfer.fromFacilityName : transfer.toFacilityName })}</Text>
       <StaysBehind site={transfer.fromFacilityName} openWork={transfer.openWork} />
+      {isNewSite && <ProblemBanner error={treeError} />}
       {isNewSite && (
         <Selector
           {...place}
