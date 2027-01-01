@@ -154,6 +154,23 @@ test('a request is withdrawn after a question, and a decision that came first is
   expect(server.sent(route)).toEqual([{ version: 1 }]);
 });
 
+test('after a request is withdrawn, its button is gone and the focus goes to the title', async () => {
+  let request = LEAK;
+  const server = portal({
+    [`GET ${MINE}/${LEAK.id}`]: () => request,
+    [`POST ${MINE}/${LEAK.id}/cancel`]: () => {
+      request = { ...LEAK, status: 'Cancelled', canChange: false, version: 2 };
+      return request;
+    },
+  });
+  const { user } = await openApp(`/portal/requests/${LEAK.id}`, server);
+  const name = 'Withdraw the request';
+  await user.click(await screen.findByRole('button', { name }));
+  await user.click(within(await screen.findByRole('alertdialog', { name })).getByRole('button', { name }));
+  await waitFor(() => expect(screen.queryByRole('button', { name })).not.toBeInTheDocument());
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+});
+
 test('a request that the planner cancelled is not shown as withdrawn by the person', async () => {
   const cancelled = { ...REFUSED, status: 'Cancelled' };
   await openApp(`/portal/requests/${REFUSED.id}`, portal({ [`GET ${MINE}/${REFUSED.id}`]: () => cancelled }));
