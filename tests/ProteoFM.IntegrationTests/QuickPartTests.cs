@@ -664,7 +664,7 @@ public sealed class QuickPartTests(DatabaseFixture database) : IntegrationTestBa
         Assert.True(TextOf(answer, "state") == "Applied", answer.ToString());
         var read = await ReadOrderAsync(IdOf(answer, "purchaseOrderId"));
         var line = Assert.Single(RowsOf(RowsOf(read, "versions")[0], "lines"));
-        return (TextOf(line, "sku"), TextOf(line, "vendorCode"));
+        return (TextOf(line, "sku"), TextOf(line.GetProperty("price"), "vendorCode"));
     }
 
     private async Task<JsonElement> QuickPartAsync(string code) =>
