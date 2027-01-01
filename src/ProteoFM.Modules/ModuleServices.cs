@@ -22,6 +22,7 @@ using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Inspections;
+using ProteoFM.Modules.Integrations;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Identity.PersonalData;
@@ -119,6 +120,8 @@ public static class ModuleServices
         services.AddOptions<GuestOptions>().BindConfiguration(GuestOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<SecurityOptions>().BindConfiguration(SecurityOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<IntegrationOptions>().BindConfiguration(IntegrationOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddLogging(QuietLibraries);
         services.AddDataProtection().SetApplicationName(ApplicationName);
@@ -503,7 +506,24 @@ public static class ModuleServices
             .AddScoped<ProviderAdministration>()
             .AddScoped<FederatedSignIn>()
             .AddScoped<DirectorySignIn>()
-            .AddScoped<IdentityLinks>();
+            .AddScoped<IdentityLinks>()
+            .AddSingleton<IntegrationLimits>()
+            .AddScoped<IntegrationAccess>()
+            .AddScoped<ConnectorService>()
+            .AddScoped<OrderInbox>()
+            .AddScoped<PartInbox>()
+            .AddScoped<QuickPartService>()
+            .AddScoped<SkuReviewService>()
+            .AddScoped<IErpAdapter, FakeErpAdapter>()
+            .AddScoped<ErpSyncService>()
+            .AddScoped<DatasetService>()
+            .AddScoped<InboxProcessor>()
+            .AddScoped<InboxComparer>()
+            .AddScoped<InboxService>()
+            .AddScoped<InboxAdministration>()
+            .AddSingleton<WebhookSecrets>()
+            .AddScoped<WebhookWriter>()
+            .AddScoped<DeliveryService>();
     }
 
     /// <summary>Registers what the worker needs to handle records whose time has come.</summary>
@@ -525,7 +545,8 @@ public static class ModuleServices
             .AddSingleton<VisitorSweep>().AddScoped<PermitGate>().AddSingleton<PermitSweep>()
             .AddScoped<DependencyLinks>().AddScoped<CorrectiveWork>().AddScoped<EnvironmentCases>().AddSingleton<EnvironmentSweep>()
             .AddScoped<SharingFactReader>().AddSingleton<SharingSweep>()
-            .AddSingleton<ReportSweep>();
+            .AddSingleton<ReportSweep>()
+            .AddSingleton<IntegrationSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
     public static IServiceCollection AddFileUpkeep(this IServiceCollection services)
@@ -540,6 +561,19 @@ public static class ModuleServices
     public static IServiceCollection AddOutboxProcessing(this IServiceCollection services)
     {
         services.AddApprovedClient(LibreTranslateProvider.HttpClientName);
+        services.AddApprovedClient(WebhookClient.HttpClientName)
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                UseCookies = false,
+
+                // A proxy would connect in place of the check.
+                UseProxy = false,
+                ConnectCallback = PublicAddresses.ConnectAsync,
+
+                // Every message opens its own connection, so the address is checked each time.
+                PooledConnectionLifetime = TimeSpan.Zero,
+            });
         return services
             .AddSingleton<OutboxProcessor>()
             .AddSingleton<SmtpMailSender>()
@@ -585,6 +619,9 @@ public static class ModuleServices
             .AddScoped<TranslationSources>()
             .AddScoped<TranslationProtection>()
             .AddScoped<IOutboxConsumer, TranslationDelivery>()
+            .AddSingleton<WebhookSecrets>()
+            .AddScoped<WebhookClient>()
+            .AddScoped<IOutboxConsumer, WebhookDelivery>()
             .AddScoped<SlaClock>()
             .AddScoped<CostRecorder>()
             .AddScoped<WorkTimer>()

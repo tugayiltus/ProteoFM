@@ -79,5 +79,6 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0073](0073-a-planned-report-sends-a-link-and-keeps-no-file.md) | A planned report sends a link and keeps no file, and a dashboard keeps questions | accepted | 2026-12-30 |
 | [0074](0074-live-positions-only-by-the-person-and-only-in-the-shift.md) | A person shares the own position, only during a shift and only under a decision of the organization | accepted | 2026-12-30 |
 | [0075](0075-a-budget-counts-each-expense-once.md) | A budget counts each expense once, and stock has one source | accepted | 2026-12-31 |
+| [0076](0076-outside-systems-write-into-an-inbox.md) | Outside systems write into an inbox, and nothing uncertain is applied by itself | accepted | 2026-12-31 |
 | [0077](0077-an-operation-view-counts-the-works-that-it-can-list.md) | An operation view is a saved view of the reports, and its counts are the works that it can list | accepted | 2026-12-31 |
 | [0078](0078-a-view-says-which-steps-its-reader-may-take.md) | A view from which a manager steps in says what this reader may do, and the work itself decides | accepted | 2026-12-31 |

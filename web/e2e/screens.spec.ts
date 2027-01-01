@@ -14,6 +14,7 @@ import { FINDING_LIST, PROGRAM } from '../test/findings';
 import { HEATING_PUMP } from '../test/gallery';
 import { GUEST_CODE, TRACKING_KEY } from '../test/guests';
 import { FAILED, OPEN } from '../test/inspections';
+import { CLOSED_LINK, PURCHASING_LINK } from '../test/integrations';
 import { CODE } from '../test/invitations';
 import { LINK_CODE, PROOF_CODE } from '../test/joining';
 import { REVOKED_CODE } from '../test/labels';
@@ -130,7 +131,7 @@ const PRIVATE = [
   `/parts/${SMALL_SEAL.id}?tab=supply&store=${MAIN_STORE.id}&quantity=10`, ...['supply', 'stock', 'movements', 'serials', 'files'].map((tab) => `/parts/${SMALL_SEAL.id}?tab=${tab}`), `/parts/${SMALL_SEAL.id}/edit`,
   '/warehouses', ...['stock', 'movements', 'reservations', 'bins', 'source'].map((tab) => `/warehouses/${MAIN_STORE.id}?tab=${tab}`),
   '/stock/proposals', '/stock/proposals?decision=Open', ...[PROPOSAL, DISMISSED].map(({ id }) => `/stock/proposals/${id}`), '/stock/slow?days=365',
-  '/stock/window-needs', `/stock/window-needs?site=${SITE.id}&from=2027-01-04&to=2027-01-10`,
+  '/quick-parts', '/stock/window-needs', `/stock/window-needs?site=${SITE.id}&from=2027-01-04&to=2027-01-10`,
   '/dashboard', `/dashboard?site=${SITE.id}&from=2027-01-04&to=2027-01-05`,
   '/reports/cleaning', `/reports/cleaning?site=${SITE.id}&from=2027-01-04&to=2027-01-17`, '/reports/cleaning?from=2027-01-17&to=2027-01-04',
   '/reports', '/reports?search=no-such-report', `/reports/${COMPLETED_WORK.id}?dimension=Site`, `/reports/${COMPLETED_WORK.id}?dimension=Day`,
@@ -155,6 +156,8 @@ const PRIVATE = [
   '/admin/personal-data', '/admin/personal-data?status=Open&page=2',
   '/vendors', '/vendors?search=pump&state=active&page=2', '/vendors/new', `/vendors/${PUMP_CARE.id}`, `/vendors/${PUMP_CARE.id}/edit`,
   ...['contracts', 'documents', 'access', 'jobs'].map((tab) => `/vendors/${PUMP_CARE.id}?tab=${tab}`),
+  '/integrations', '/integrations?page=2', '/integrations/events', '/integrations/events?state=Applied', '/integrations/deliveries', '/integrations/sku-reviews?state=Open',
+  `/integrations/${PURCHASING_LINK.id}`, `/integrations/${CLOSED_LINK.id}`,
   '/trial', '/trial/evidence', '/trial/form', '/trial/table', '/no-such-page',
 ];
 

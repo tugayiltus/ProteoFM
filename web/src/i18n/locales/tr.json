@@ -248,7 +248,9 @@
     "reportCatalogue": "Tüm raporlar",
     "dashboards": "Panolar",
     "reportSchedules": "Planlı raporlar",
-    "operationViews": "İşletme raporları"
+    "operationViews": "İşletme raporları",
+    "integrations": "Entegrasyonlar",
+    "quickParts": "Hızlı parça listesi"
   },
   "home": {
     "title": "Genel bakış",
@@ -1317,7 +1319,20 @@
     "work_permit_type_name_taken": "Bu ad zaten kullanılıyor.",
     "work_permit_type_not_published": "Bu türün yayımlanmış sürümü yok ya da tür kullanımda değil.",
     "work_permit_type_required": "Bazı işler hâlâ bu türü gerektiriyor. Önce onu gereklilik listesinden çıkarın.",
-    "work_permit_type_system": "Bu türün adı sabittir, değiştirilemez."
+    "work_permit_type_system": "Bu türün adı sabittir, değiştirilemez.",
+    "integration_key_invalid": "Bu anahtar hiçbir şeyi açmıyor.",
+    "integration_limit": "Bu anahtar çok fazla istek gönderdi. Bir dakika sonra tekrar deneyin.",
+    "integration_revoked": "Bu bağlantı kapatıldı. Yeni bir bağlantı oluşturun.",
+    "integration_scope_missing": "Bu anahtarın buna izni yok.",
+    "integration_source_taken": "Bu sistemin zaten açık bir bağlantısı var. Önce onu kapatın.",
+    "integration_busy": "Bu sistemin çok fazla kaydı hatalı bekliyor. Önce onları ele alın.",
+    "integration_not_failed": "Bu kayıt artık hata kuyruğunda değil.",
+    "integration_no_address": "Bu bağlantının henüz ileti adresi yok.",
+    "integration_expired": "Bu bağlantının süresi doldu. Önce yeni bir anahtar verin.",
+    "integration_no_adapter": "Kayıt istenebilecek bir sistem ayarlanmamış. Bu kurulumun işletmecisine başvurun.",
+    "integration_source_failed": "Diğer sistem yanıt vermeyi kesti. Gelenler saklandı. Daha sonra tekrar deneyin.",
+    "integration_cursor_ended": "Bu okuma sona erdi. Yeni bir okuma başlatın.",
+    "integration_supplier_sites": "Tedarikçi bu bağlantının kapsamadığı tesislere de hizmet veriyor. Tüm tesislerini kapsayan bir bağlantı gerekiyor."
   },
   "assets": {
     "title": "Varlıklar",
@@ -6399,7 +6414,8 @@
         "ApproveWorkPermits": "Çalışma izinlerini onaylama, reddetme ve kapatma",
         "StartWorkPermits": "Çalışma izinlerini başlatma, durdurma ve geri teslim etme",
         "ApproveEnvironmentLimits": "Çevre yükümlülüklerinin sınırlarına karar verme",
-        "ViewLiveLocations": "Vardiya sırasında canlı konumları görme"
+        "ViewLiveLocations": "Vardiya sırasında canlı konumları görme",
+        "ManageIntegrations": "Dış sistemleri bağlama"
       }
     },
     "states": {
@@ -7895,5 +7911,252 @@
     "standOnReport": "Bu sayılara dayanan operasyon görünümleri",
     "backTo": "Geri dön: {{page}}",
     "leftOut": "Bu görünüm şu filtreleri kullanmaz: {{filters}}."
+  },
+  "integrations": {
+    "help": "Buradan satın alma sistemi gibi dış sistemleri bağlarsınız ve onlardan gelenleri görürsünüz.",
+    "connections": "Bağlantılar",
+    "connection": "Bağlantı",
+    "none": "Henüz bağlı bir sistem yok.",
+    "system": "Sistem",
+    "sites": "Tesisler",
+    "scopes": "Neler yapabilir",
+    "moreSites": "ve {{count}} tesis daha",
+    "siteCount_one": "{{count}} tesis",
+    "siteCount_other": "{{count}} tesis",
+    "scope": {
+      "ReadDatasets": "Veri kümelerini okuma",
+      "ReadCosts": "Maliyetleri okuma",
+      "SendOrders": "Sipariş gönderme",
+      "SendParts": "Katalog ve stok gönderme"
+    },
+    "states": {
+      "Active": "Açık",
+      "Expired": "Süresi doldu",
+      "Revoked": "Kapatıldı"
+    },
+    "ends": {
+      "Active": "{{time}} tarihine kadar geçerli",
+      "Expired": "{{time}} tarihinde bitti",
+      "Revoked": "{{time}} tarihinde kapatıldı"
+    },
+    "failed": "Hatalı kayıtlar",
+    "failedNone": "Yok",
+    "failedUnknown": "Okunamadı",
+    "create": "Yeni bağlantı",
+    "createHelp": "Dış sistem, bir kez gösterilen bir anahtarla bağlanır.",
+    "createSave": "Bağlantıyı aç",
+    "fixed": "İzinler ve tesisler sonradan değiştirilemez. Başkası gerekirse bu bağlantıyı kapatıp yenisini açın.",
+    "systemHelp": "Dış sistemin kısa adı: küçük harfler, rakamlar ve kısa çizgi, örneğin purchasing-north.",
+    "scopeHelp": {
+      "ReadDatasets": "Kendi tesislerinin varlıklarını, iş emirlerini ve diğer verilerini okur.",
+      "ReadCosts": "Fiyatları ve maliyetleri de açar. Yalnızca veri kümelerini okumayla birlikte seçilebilir.",
+      "SendOrders": "Satın alma siparişlerini ve durumlarını gönderir.",
+      "SendParts": "Tedarikçilerin fiyat listelerini ve stoklarını gönderir."
+    },
+    "chooseSites": "Tesis seçin",
+    "validity": "Anahtarın geçerliliği",
+    "secret": {
+      "keyTitle": "Bağlantının anahtarı",
+      "key": "Anahtar",
+      "once": "Bir daha gösterilmez",
+      "onceHelp": "Bunu şimdi dış sisteme kaydedin. Pencere kapanınca bu sayfa da sunucu da onu bir daha gösteremez.",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı.",
+      "notCopied": "Tarayıcı kopyalamaya izin vermedi. Metni alandan seçip elle kopyalayın.",
+      "done": "Kaydettim, kapat",
+      "webhookTitle": "Mesajların gizli anahtarı",
+      "webhook": "Gizli anahtar"
+    },
+    "details": "Bağlantının ayrıntıları",
+    "created": "Açılış",
+    "keyHelp": "Dış sistem bu anahtarla bağlanır. Yalnızca oluşturulduğu anda bir kez gösterilir.",
+    "replaceKey": "Anahtarı değiştir",
+    "replaceKeyEffect": "Eski anahtar hemen geçersiz olur. Dış sistem, yeni anahtar kaydedilene kadar bağlanamaz.",
+    "end": "Bağlantıyı kapatma",
+    "endHelp": "Kapatılan bir bağlantı yeniden açılamaz. Aynı sistem için sonra yeni bir bağlantı açabilirsiniz.",
+    "close": "Bağlantıyı kapat",
+    "closeQuestion": "Anahtar hemen geçersiz olur, artık kayıt alınmaz ve mesaj gönderilmez. Mesaj adresi ve gizli anahtarı silinir. Gelen kayıtlar kalır. Bu bağlantı yeniden açılamaz.",
+    "closed": "Bu bağlantı kapalı. Kayıtları burada kalır.",
+    "events": {
+      "Test": "Deneme mesajı",
+      "OrderSent": "Sipariş gönderildi",
+      "OrderCancelled": "Sipariş iptal edildi"
+    },
+    "webhook": {
+      "title": "Dış sisteme mesajlar",
+      "help": "Burada olan bir şey, imzalı bir mesajla dış sistemin adresine bildirilir.",
+      "none": "Bu bağlantının mesaj adresi yok. Hiçbir şey gönderilmez.",
+      "address": "Adres",
+      "addressHelp": "https ile başlar ve bu kurulumun işletmecisi tarafından onaylanmış olmalıdır. Yeni bir adres her zaman yeni bir gizli anahtar alır.",
+      "events": "Bildirilen olaylar",
+      "set": "Adres ekle",
+      "change": "Mesajları değiştir",
+      "newSecret": "Yeni gizli anahtar oluştur",
+      "newSecretHelp": "Eski gizli anahtar hemen geçersiz olur. Dış sistem yenisini alana kadar imzaları doğrulayamaz.",
+      "stop": "Mesajları durdur",
+      "stopQuestion": "Adres ve gizli anahtarı silinir ve artık mesaj gönderilmez. Bekleyen mesajlar da gönderilmez.",
+      "test": "Deneme mesajı gönder",
+      "tested": "Deneme mesajı sırada. Birazdan gönderilir."
+    },
+    "sync": {
+      "title": "Kayıtları getirme",
+      "help": "Dış sistemin bütün kayıtlarını ister. Daha önce gelenler ikinci kez sayılmaz.",
+      "run": "Şimdi getir",
+      "done": "Bütün kayıtlar okundu.",
+      "applied": "İşlendi",
+      "repeated": "Daha önce gelmişti, bir şey değişmedi",
+      "outOfOrder": "Daha yeni bir sürümden sonra geldi, işlenmedi",
+      "failed": "Hatalı, karar bekliyor",
+      "skipped": "Bu bağlantının izinleri ya da tesisleri dışında"
+    },
+    "kinds": {
+      "Order": "Sipariş",
+      "Catalog": "Fiyat listesi",
+      "Stock": "Stok"
+    },
+    "inboxStates": {
+      "Applied": "İşlendi",
+      "OutOfOrder": "Sırası geçmiş",
+      "Failed": "Hatalı",
+      "Dismissed": "Kapatıldı"
+    },
+    "compare": {
+      "title": "Karşılaştırma",
+      "help": "Dış sistemdeki kayıtları burada olanlarla karşılaştırır. Hiçbir şeyi değiştirmez.",
+      "kind": "Kayıt türü",
+      "since": "Şu günden beri gelenler de",
+      "sinceHelp": "Gün seçilirse, burada olup dış sistemin bilmediği kayıtlar da listelenir.",
+      "run": "Karşılaştır",
+      "equal": "Fark yok.",
+      "compared_one": "Dış sistemde {{count}} kayıt karşılaştırıldı.",
+      "compared_other": "Dış sistemde {{count}} kayıt karşılaştırıldı.",
+      "cut": "Liste kesildi: daha fazla fark var. Daha yeni bir gün seçin.",
+      "list": "Farklar",
+      "record": "Kayıt",
+      "difference": "Fark",
+      "theirs": "Oradaki sürüm",
+      "ours": "Buradaki sürüm",
+      "noVersion": "Yok",
+      "kinds": {
+        "Missing": "Buraya hiç gelmedi",
+        "Older": "Burada yalnızca daha eski bir sürüm var",
+        "Newer": "Burada daha yeni bir sürüm var",
+        "NotApplied": "Geldi ama işlenmedi",
+        "Unknown": "Burada var, dış sistem bilmiyor"
+      }
+    },
+    "sections": "Bölümler",
+    "any": "Bütün bağlantılar",
+    "chosen": "Seçilen bağlantı",
+    "show": "Göster",
+    "showOne": "Göster: {{name}}",
+    "failedCount_one": "{{count}} hatalı kayıt",
+    "failedCount_other": "{{count}} hatalı kayıt",
+    "attempts": "Deneme sayısı",
+    "content": "İçerik",
+    "contentHelp": "Dış sistemin gönderdiği metin olduğu gibi durur. İçindeki adresler açılmaz.",
+    "inbox": {
+      "title": "Gelen kayıtlar",
+      "help": "Dış sistemlerin gönderdiği siparişler, fiyat listeleri ve stoklar. Aynı sürüm yeniden gelirse bir kez sayılır ve yeni satır açmaz.",
+      "none": "Bu filtrelerle kayıt yok.",
+      "entry": "Gelen kayıt",
+      "versionOf": "{{kind}}, sürüm {{version}}",
+      "received": "Geliş zamanı",
+      "applied": "İşlenme zamanı",
+      "order": "Oluşan sipariş",
+      "openOrder": "Siparişi aç",
+      "error": "Hata",
+      "unexpected": "Beklenmeyen bir hata oldu. Yeniden deneyin.",
+      "fields": "Bu alanlar uymadı:",
+      "means": {
+        "Applied": "Bu kayıt bir kez sayıldı. Tekrarı hiçbir şeyi değiştirmez.",
+        "OutOfOrder": "Daha yeni bir sürüm önce gelmişti. Bu yüzden bu eski sürüm işlenmedi.",
+        "Failed": "Bu kayıt bir karar bekliyor. Nedeni giderildiyse yeniden deneyin, artık gerekmiyorsa kapatın.",
+        "Dismissed": "Biri bu kaydı kapattı. İşlenmedi."
+      },
+      "replay": "Yeniden dene",
+      "dismiss": "Kapat",
+      "dismissQuestion": "Kayıt işlenmeden kapanır ve bir daha denenemez.",
+      "changed": "Kayıt karara bağlandı.",
+      "stillFailed": "Yeniden denendi, yine olmadı."
+    },
+    "outbox": {
+      "title": "Giden mesajlar",
+      "help": "Dış sistemlerin adreslerine giden mesajlar. Başarısız olan bir mesaj birkaç kez kendiliğinden yeniden denenir.",
+      "none": "Bu filtrelerle mesaj yok.",
+      "message": "Mesaj",
+      "created": "Oluşturma zamanı",
+      "sent": "Gönderme zamanı",
+      "states": {
+        "Waiting": "Bekliyor",
+        "Sent": "Gönderildi",
+        "Failed": "Başarısız"
+      },
+      "next": "Yeni deneme: {{time}}",
+      "ended": "Artık kendiliğinden denenmez. Elle yeniden gönderin.",
+      "noAddress": "Bağlantının mesaj adresi yok.",
+      "noConnection": "Bağlantı kapanmış ya da süresi dolmuş.",
+      "refused": "Karşı sistem mesajı kabul etmedi. Yanıt kodu: {{status}}",
+      "noAnswer": "Karşı sisteme ulaşılamadı.",
+      "answerStatus": "Yanıt kodu",
+      "answer": "Karşı sistemin yanıtı",
+      "again": "Yeniden gönder",
+      "queued": "Mesaj yeniden sırada. Birazdan gönderilir.",
+      "showAll": "Giden mesajları göster"
+    },
+    "reviews": {
+      "title": "Parça numaraları",
+      "help": "Dış sistemlerin buradaki parçalara uymayan numaraları. Bu numaralarla sipariş verilmeden önce bir kişi bunlara bakar.",
+      "none": "Bu duruma uyan numara yok.",
+      "one": "Dış sistemin numarası",
+      "theirs": "Diğer sistemdeki numara",
+      "ours": "Buradaki numara",
+      "noPart": "Henüz parça seçilmedi",
+      "taken": "Diğer sistem buradaki numarayı {{sku}} sanıyor.",
+      "vendor": "Tedarikçi",
+      "noVendor": "Bilinmiyor: numara bir stok bildirimiyle geldi",
+      "reason": "Neden",
+      "reasons": {
+        "UnknownSku": "Burada bu numarayla kullanılan bir parça yok.",
+        "DuplicateSku": "Fiyat listesinde iki numara aynı parçayı gösteriyor.",
+        "OtherSku": "Diğer sistem, burada seçilenden başka bir parça söylüyor.",
+        "WrongPrice": "Fiyat veya paket bu parçaya uymuyor.",
+        "UnknownCode": "Hiçbir fiyat listesinde olmayan bir numara için stok geldi.",
+        "AmbiguousCode": "İki tedarikçi bu numarayı farklı parçalar için kullanıyor."
+      },
+      "states": {
+        "Open": "Karar bekliyor",
+        "Mapped": "Parçaya bağlandı",
+        "Dismissed": "Gerekmiyor",
+        "Resolved": "Kendiliğinden düzeldi"
+      },
+      "seen": "Son geliş",
+      "decided": "Karar zamanı",
+      "choose": "Parçayı seçin",
+      "next": "Bağlantı bir sonraki fiyat listesinden itibaren geçerli olur. Bugüne kadar gelenler değişmez.",
+      "map": "Parçaya bağla",
+      "noRight": "Parça seçmek için stoku görme izni gerekir.",
+      "dismiss": "Gerekmiyor olarak işaretle",
+      "dismissQuestion": "Numara listede kapanır ve hiçbir parça ona bağlı olmaz. Daha sonra yine bir parçaya bağlanabilir.",
+      "stale": "Bu kayıt siz açtıktan sonra değişti. Kararınız uygulanmadı. Yeni duruma bakıp yeniden karar verin."
+    }
+  },
+  "quickParts": {
+    "help": "Dış sistemlerin fiyat listelerinden, her deponun kısa parça listesi. Stok bilgisi dış sistemden gelir: hiçbir şeyi ayırmaz ve kesin değildir.",
+    "search": "Ad veya numara ile ara",
+    "none": "Bu seçime uyan parça yok.",
+    "anyAsset": "Tüm varlıklar",
+    "outsideCode": "Sipariş numarası",
+    "makerCode": "Üretici numarası",
+    "variant": "Çeşit",
+    "assets": "Uyduğu varlıklar",
+    "source": "Kaynak",
+    "listed": "Fiyat listesi: {{time}}",
+    "stock": "Dış sistemdeki stok",
+    "Fresh": "{{amount}}, {{time}} sayımına göre",
+    "Old": "Eski bilgi: {{time}} tarihinde {{amount}}. Sipariş vermeden önce sorun.",
+    "Unknown": "Bilinmiyor: dış sistem hiç bildirmedi.",
+    "order": "{{sku}} için sipariş aç",
+    "actions": "Satın alma"
   }
 }

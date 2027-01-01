@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 using ProteoFM.Modules;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Integrations;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Api;
@@ -19,10 +20,12 @@ internal static class ApiContract
     private const string OrganizationId = "orgId";
 
     /// <summary>
-    /// The values that every work order has. The generator describes an enum as it meets it first, and when that is an
-    /// optional filter, the empty value would count for all answers. The filter says by itself that it can be empty.
+    /// The values that every work order and every entry of an outside system has. The generator describes an enum as it
+    /// meets it first, and when that is an optional filter, the empty value would count for all answers. The filter says by
+    /// itself that it can be empty.
     /// </summary>
-    private static readonly string[] AlwaysPresent = [nameof(WorkOrderStatus), nameof(WorkPriority)];
+    private static readonly string[] AlwaysPresent =
+        [nameof(DeliveryState), nameof(InboxState), nameof(SkuReviewState), nameof(WorkOrderStatus), nameof(WorkPriority)];
 
     public static void Configure(OpenApiOptions options) =>
         options.AddDocumentTransformer((document, _, _) =>

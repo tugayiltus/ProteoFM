@@ -682,6 +682,20 @@ connection shows.
 - **API:** `GET /stock/window-needs`.
 - **Tests:** `windowNeeds.test.tsx`, `materials.spec.ts`, `screens.spec.ts`, `WindowNeedTests`.
 
+## `/quick-parts` Quick parts
+
+- **Who:** `ViewStock`, only the stores of the own sites. The assets that a part fits need `ViewAssetNames`, and the choice of an asset
+  needs `ViewAssets`.
+- **List:** the short list of each store from the price lists of outside systems: part, number for the order, maker code, variant,
+  fitting assets, store, source with the time of its price list, and the stock that the outside system reported with its time. Search,
+  store and asset stand in the address. The page names no prices.
+- **Stock there:** only information. An old figure says that it is old, and a missing one says that it is not known. Neither is shown as
+  reserved or certain.
+- **Way to an order:** with `ManagePurchases` a link opens the new order with site and part, with `RequestPurchases` the purchase request.
+  Nothing is sent by itself.
+- **API:** `GET /quick-parts`.
+- **Tests:** `quickParts.test.tsx`, `screens.spec.ts`.
+
 ## `/admin/finding-rule` Rule for findings
 
 - **Who:** `ManageOrgSettings` for the whole organization.
@@ -862,6 +876,64 @@ connection shows.
   success. A new try sends the same `Idempotency-Key`, so no record is created twice.
 - **Private:** nothing of the file stands in the address or stays in the browser. Loading the page again starts anew.
 - **Tests:** `csvHeaders.test.ts`, `imports.test.tsx`, `imports.spec.ts`, `screens.spec.ts`.
+
+## `/integrations` Integrations
+
+- **Who:** people with `ManageIntegrations`, which counts for the whole organization only.
+- **List:** each connection with the outside system, its sites, what it may do, and its state in words with the day of the end. A
+  person who may not see places reads how many sites there are. Each row also leads to its failed entries.
+- **Sections:** links at the top lead to what came in, what went out and the part numbers.
+- **New connection:** name, system, what it may do, sites and days. The dialog says that sites and rights never change afterwards.
+  "Read costs" can only be chosen together with "Read data sets". The key is shown once, and Escape does not close that dialog.
+- **API:** `GET` and `POST /integrations/connectors`, `GET /integrations/events` for the number of failed entries.
+- **Tests:** `connections.test.tsx`, `screens.spec.ts`.
+
+## `/integrations/events` What came in
+
+- **Who:** as above.
+- **List:** orders, price lists and stock of the outside systems. The filters by state and connection stand in the address. A version that
+  comes again counts once and gets no row of its own; an older one that comes late is marked "Out of order".
+- **One entry:** opens in a dialog with its state in words, the reason of a failure and the fields that did not fit. The content is plain
+  text: never HTML, and no address in it can be opened.
+- **Failed:** "Replay" tries it again, "Dismiss" asks first and closes it without applying it. Somebody else was faster: the dialog says
+  so and shows the new state.
+- **API:** `GET /integrations/events`, `GET …/{id}`, `POST …/{id}/replay`, `POST …/{id}/dismiss`.
+- **Tests:** `events.test.tsx`, `screens.spec.ts`.
+
+## `/integrations/deliveries` What went out
+
+- **Who:** as above.
+- **List:** the messages to the outside systems, with filters by state and connection in the address. A failed message says when it is
+  tried again, or that a person has to send it.
+- **One message:** its content, the reason of a failure and the answer of the other system, all as plain text. "Send again" puts a failed
+  message into the queue.
+- **API:** `GET /integrations/deliveries`, `GET …/{id}`, `POST …/{id}/replay`.
+- **Tests:** `deliveries.test.tsx`, `screens.spec.ts`.
+
+## `/integrations/sku-reviews` Part numbers
+
+- **Who:** as above. Choosing a part needs `ViewStock` as well; without it the page says so.
+- **List:** the numbers of outside systems that do not fit the parts here, each with its reason in words and our number beside it. The
+  filter by state stands in the address; the ways to this page lead to what waits for a decision.
+- **One number:** both numbers beside each other. A person searches the part and links it, or marks the number as not needed. A link works
+  from the next price list on.
+- **Changed in the meantime:** nothing is decided. The dialog shows the new state, forgets the chosen part, and the person decides again.
+- **API:** `GET /integrations/sku-reviews`, `POST …/{id}/map`, `POST …/{id}/dismiss`.
+- **Tests:** `reviews.test.tsx`, `integrations.spec.ts`, `screens.spec.ts`.
+
+## `/integrations/:connectorId` Connection
+
+- **Who:** as above.
+- **Shows:** state, system, sites and rights, which are fixed.
+- **Key:** "Replace the key" names the effect first: the old key stops at once. The new key is shown once.
+- **Messages:** the address as plain text and the events that are told. A new address always gets a new secret, which is shown once.
+  "Send a test message" puts one into the queue. "Stop the messages" deletes the address and its secret after a question.
+- **Records:** "Fetch now" answers with five numbers: applied, repeated, out of order, failed and skipped. The comparison names the kind of
+  each difference in words and says when its list is cut. Both only stand there while the connection may send something.
+- **Closing:** asks first and names what ends. A closed connection stays readable and offers nothing to change.
+- **API:** `GET /integrations/connectors/{id}`, `POST …/{id}/key`, `PUT …/{id}/webhook`, `POST …/{id}/sync`,
+  `GET …/{id}/differences`, `POST …/{id}/revoke`, `POST /integrations/test`.
+- **Tests:** `connection.test.tsx`, `integrations.spec.ts`, `screens.spec.ts`.
 
 ## `/admin/closure-codes`
 

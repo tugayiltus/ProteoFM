@@ -111,9 +111,9 @@ test('a planned page gets its redirect as soon as it exists', () => {
 });
 
 test('an old address without a page shows the page for an unknown address', async () => {
-  const app = await openApp('/entegrasyonlar', new FakeApi({ 'GET /me': account() }));
+  const app = await openApp('/guvenilirlik', new FakeApi({ 'GET /me': account() }));
   await screen.findByRole('heading', { level: 1, name: 'Page not found' });
-  expect(app.address()).toBe('/entegrasyonlar');
+  expect(app.address()).toBe('/guvenilirlik');
 });
 
 test('an old bookmark survives the sign-in with its new address', async () => {

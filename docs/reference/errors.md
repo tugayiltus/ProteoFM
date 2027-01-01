@@ -401,6 +401,19 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `incident.own_review` | 409 | Another person has to review this incident, because you recorded or answered it. | Who recorded or answered an incident does not review it. |
 | `incident.too_many_files` | 409 | An incident has at most 50 files. | An incident has at most 50 files. |
 | `incident.wrong_state` | 409 | This step does not fit the state of the incident. Load it again. | An incident is answered and resolved while it is open, and reviewed after that. A closed one takes no more files. |
+| `integration.busy` | 503 | Too many entries of this system have failed. Work through them first. | Too many entries of this outside system wait in the queue of errors. New ones are not taken until somebody repeats or dismisses some. `Retry-After` says when to try again. |
+| `integration.cursor_ended` | 409 | This reading is over. Start a new one. | The cursor belongs to a reading that is over, or to another connection or dataset. Start a new reading. |
+| `integration.expired` | 409 | The time of this connection is over. Give it a new key first. | The time of the connection is over, so no message goes to its system. A new key gives it a new end. |
+| `integration.key_invalid` | 401 | This key opens nothing. | An outside system sent no key, a wrong one, one that ended or one that was withdrawn. The answer is always the same. |
+| `integration.limit` | 429 | This key has sent too many requests. Try again in a minute. | One key sent more requests in this minute than allowed. `Retry-After` says when the next one can come. |
+| `integration.no_adapter` | 409 | No system is set that can be asked for records. Ask the operator of this installation. | The operator has set no system that can be asked for records. |
+| `integration.no_address` | 409 | This connection has no address for messages yet. | The connection has no address for messages, so there is nothing to test. |
+| `integration.not_failed` | 409 | This entry is no longer in the queue of errors. | Only an entry or a delivery in the queue of errors is repeated or dismissed. |
+| `integration.revoked` | 409 | This connection was closed. Make a new one. | A closed connection does not change and gets no new key. |
+| `integration.scope_missing` | 403 | This key is not allowed to do that. | The key of an outside system does not have the scope for this address. |
+| `integration.source_failed` | 503 | The other system stopped answering. What already came is kept. Try again later. | The outside system stopped in the middle of its records. What came before stays, and a new run repeats nothing. |
+| `integration.source_taken` | 409 | This system already has an open connection. Close it first. | An outside system has one open connection. |
+| `integration.supplier_sites` | 409 | The supplier also serves sites that this connection does not cover. A connection for all its sites is needed. | A catalogue came for a supplier that also serves a site outside the connection. Its prices would count there too. Give the outside system a connection for all sites of the supplier. |
 | `security.handover_changed` | 409 | The open incidents changed meanwhile. Load the list again and look at it once more. | The receiver has to name exactly the incidents that are open now. One was recorded or closed meanwhile. |
 | `security.handover_open` | 409 | A handover of this site already waits to be accepted. | One handover of a site waits at a time. |
 | `security.handover_over` | 409 | This handover was already accepted or withdrawn. | An accepted or withdrawn handover never changes. |

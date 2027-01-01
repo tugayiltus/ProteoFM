@@ -6,11 +6,14 @@ namespace ProteoFM.Modules.Identity;
 public sealed class RoleProfile : ITenantOwned
 {
     /// <summary>
-    /// What stays with the administrator. The first ends the access of people, also of administrators, and the second
-    /// decides who can sign in and what the rules of the organization do.
+    /// What stays with the administrator. The first ends the access of people, also of administrators, the second decides
+    /// who can sign in and what the rules of the organization do, and the third gives keys to outside systems.
     /// </summary>
     internal static readonly IReadOnlySet<Permission> Kept =
-        new HashSet<Permission> { Permission.ManageMembers, Permission.ManageOrgSettings };
+        new HashSet<Permission>
+        {
+            Permission.ManageMembers, Permission.ManageOrgSettings, Permission.ManageIntegrations,
+        };
 
     public required Guid Id { get; init; }
 

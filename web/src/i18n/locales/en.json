@@ -248,7 +248,9 @@
     "reportCatalogue": "All reports",
     "dashboards": "Dashboards",
     "reportSchedules": "Planned reports",
-    "operationViews": "Operation reports"
+    "operationViews": "Operation reports",
+    "integrations": "Integrations",
+    "quickParts": "Quick parts"
   },
   "home": {
     "title": "Overview",
@@ -1317,7 +1319,20 @@
     "work_permit_type_name_taken": "This name is already in use.",
     "work_permit_type_not_published": "This type has no published version or is not in use.",
     "work_permit_type_required": "Work still needs this type. Take it out of the requirements first.",
-    "work_permit_type_system": "The name of this type is given and cannot change."
+    "work_permit_type_system": "The name of this type is given and cannot change.",
+    "integration_key_invalid": "This key opens nothing.",
+    "integration_limit": "This key has sent too many requests. Try again in a minute.",
+    "integration_revoked": "This connection was closed. Make a new one.",
+    "integration_scope_missing": "This key is not allowed to do that.",
+    "integration_source_taken": "This system already has an open connection. Close it first.",
+    "integration_busy": "Too many entries of this system have failed. Work through them first.",
+    "integration_not_failed": "This entry is no longer in the queue of errors.",
+    "integration_no_address": "This connection has no address for messages yet.",
+    "integration_expired": "The time of this connection is over. Give it a new key first.",
+    "integration_no_adapter": "No system is set that can be asked for records. Ask the operator of this installation.",
+    "integration_source_failed": "The other system stopped answering. What already came is kept. Try again later.",
+    "integration_cursor_ended": "This reading is over. Start a new one.",
+    "integration_supplier_sites": "The supplier also serves sites that this connection does not cover. A connection for all its sites is needed."
   },
   "assets": {
     "title": "Assets",
@@ -6399,7 +6414,8 @@
         "ApproveWorkPermits": "Approve, refuse and close work permits",
         "StartWorkPermits": "Start, suspend and hand back work permits",
         "ApproveEnvironmentLimits": "Decide on limits of environmental obligations",
-        "ViewLiveLocations": "See live positions during a shift"
+        "ViewLiveLocations": "See live positions during a shift",
+        "ManageIntegrations": "Connect outside systems"
       }
     },
     "states": {
@@ -7895,5 +7911,252 @@
     "standOnReport": "Operation views on these numbers",
     "backTo": "Back to {{page}}",
     "leftOut": "This view does not take over these filters: {{filters}}."
+  },
+  "integrations": {
+    "help": "Here you connect outside systems, such as a purchasing system, and see what they send.",
+    "connections": "Connections",
+    "connection": "Connection",
+    "none": "No system is connected yet.",
+    "system": "System",
+    "sites": "Sites",
+    "scopes": "What it may do",
+    "moreSites": "and {{count}} more",
+    "siteCount_one": "{{count}} site",
+    "siteCount_other": "{{count}} sites",
+    "scope": {
+      "ReadDatasets": "Read data sets",
+      "ReadCosts": "Read costs",
+      "SendOrders": "Send orders",
+      "SendParts": "Send catalogues and stock"
+    },
+    "states": {
+      "Active": "Open",
+      "Expired": "Time is over",
+      "Revoked": "Closed"
+    },
+    "ends": {
+      "Active": "Valid until {{time}}",
+      "Expired": "Ended {{time}}",
+      "Revoked": "Closed {{time}}"
+    },
+    "failed": "Failed entries",
+    "failedNone": "None",
+    "failedUnknown": "Could not be read",
+    "create": "New connection",
+    "createHelp": "The outside system signs in with a key that is shown once.",
+    "createSave": "Open the connection",
+    "fixed": "What it may do and its sites never change afterwards. If you need others, close this connection and open a new one.",
+    "systemHelp": "A short name of the outside system: small letters, digits and hyphens, for example purchasing-north.",
+    "scopeHelp": {
+      "ReadDatasets": "It reads the assets, work orders and other data of its sites.",
+      "ReadCosts": "This opens prices and costs as well. It can only be chosen together with reading data sets.",
+      "SendOrders": "It sends purchase orders and their states.",
+      "SendParts": "It sends price lists of vendors and their stock."
+    },
+    "chooseSites": "Choose sites",
+    "validity": "The key is valid for",
+    "secret": {
+      "keyTitle": "Key of the connection",
+      "key": "Key",
+      "once": "It does not come back",
+      "onceHelp": "Store it in the outside system now. After you close this window, neither this page nor the server can show it again.",
+      "copy": "Copy",
+      "copied": "Copied.",
+      "notCopied": "The browser did not allow the copy. Select the text in the field and copy it by hand.",
+      "done": "I have stored it",
+      "webhookTitle": "Secret of the messages",
+      "webhook": "Secret"
+    },
+    "details": "Details of the connection",
+    "created": "Opened",
+    "keyHelp": "The outside system signs in with this key. It is shown once, when it is made.",
+    "replaceKey": "Replace the key",
+    "replaceKeyEffect": "The old key stops at once. The outside system cannot connect until the new key is stored there.",
+    "end": "Closing the connection",
+    "endHelp": "A closed connection cannot be opened again. You can make a new one for the same system later.",
+    "close": "Close the connection",
+    "closeQuestion": "The key stops at once, no entry is taken any more and no message is sent. The address for messages and its secret are deleted. What came in stays. This connection cannot be opened again.",
+    "closed": "This connection is closed. Its entries stay here.",
+    "events": {
+      "Test": "Test message",
+      "OrderSent": "An order was sent",
+      "OrderCancelled": "An order was cancelled"
+    },
+    "webhook": {
+      "title": "Messages to the outside system",
+      "help": "When something happens here, a signed message tells the address of the outside system.",
+      "none": "This connection has no address for messages. Nothing is sent.",
+      "address": "Address",
+      "addressHelp": "It starts with https, and the operator of this installation has to approve its host. A new address always gets a new secret.",
+      "events": "Events that are told",
+      "set": "Add an address",
+      "change": "Change the messages",
+      "newSecret": "Make a new secret",
+      "newSecretHelp": "The old secret stops at once. The outside system cannot check the signatures until it has the new one.",
+      "stop": "Stop the messages",
+      "stopQuestion": "The address and its secret are deleted and no message is sent any more. Messages that wait are not sent either.",
+      "test": "Send a test message",
+      "tested": "The test message is in the queue. It goes out in a moment."
+    },
+    "sync": {
+      "title": "Fetching the records",
+      "help": "This asks the outside system for all its records. What came before does not count twice.",
+      "run": "Fetch now",
+      "done": "All records were read.",
+      "applied": "Applied",
+      "repeated": "Came before, nothing changed",
+      "outOfOrder": "Came after a newer version, not applied",
+      "failed": "Failed, a decision is needed",
+      "skipped": "Outside the rights or sites of this connection"
+    },
+    "kinds": {
+      "Order": "Order",
+      "Catalog": "Price list",
+      "Stock": "Stock"
+    },
+    "inboxStates": {
+      "Applied": "Applied",
+      "OutOfOrder": "Out of order",
+      "Failed": "Failed",
+      "Dismissed": "Dismissed"
+    },
+    "compare": {
+      "title": "Comparison",
+      "help": "This compares the records of the outside system with those here. It changes nothing.",
+      "kind": "Kind of record",
+      "since": "Also what came since",
+      "sinceHelp": "With a day, the list also names records that are here and that the outside system does not know.",
+      "run": "Compare",
+      "equal": "There is no difference.",
+      "compared_one": "{{count}} record of the outside system was compared.",
+      "compared_other": "{{count}} records of the outside system were compared.",
+      "cut": "The list is cut: there are more differences. Choose a later day.",
+      "list": "Differences",
+      "record": "Record",
+      "difference": "Difference",
+      "theirs": "Version there",
+      "ours": "Version here",
+      "noVersion": "None",
+      "kinds": {
+        "Missing": "It never came here",
+        "Older": "Only an older version is here",
+        "Newer": "A newer version is here",
+        "NotApplied": "It came but was not applied",
+        "Unknown": "It is here, but the outside system does not name it"
+      }
+    },
+    "sections": "Sections",
+    "any": "All connections",
+    "chosen": "The chosen connection",
+    "show": "Show",
+    "showOne": "Show {{name}}",
+    "failedCount_one": "{{count}} failed entry",
+    "failedCount_other": "{{count}} failed entries",
+    "attempts": "Attempts",
+    "content": "Content",
+    "contentHelp": "The text stands here as it was sent. Addresses in it cannot be opened.",
+    "inbox": {
+      "title": "What came in",
+      "help": "Orders, price lists and stock that outside systems sent. When the same version comes again, it counts once and makes no new row.",
+      "none": "No entry matches these filters.",
+      "entry": "Entry from outside",
+      "versionOf": "{{kind}}, version {{version}}",
+      "received": "Came in",
+      "applied": "Applied at",
+      "order": "Order that came from it",
+      "openOrder": "Open the order",
+      "error": "Error",
+      "unexpected": "Something unexpected went wrong. Try it again.",
+      "fields": "These fields did not fit:",
+      "means": {
+        "Applied": "This entry counted once. A repeat of it changes nothing.",
+        "OutOfOrder": "A newer version had already come. So this older one was not applied.",
+        "Failed": "This entry waits for a decision. Replay it when the cause is gone, or dismiss it when nobody needs it.",
+        "Dismissed": "A person dismissed this entry. It was not applied."
+      },
+      "replay": "Replay",
+      "dismiss": "Dismiss",
+      "dismissQuestion": "The entry is closed without being applied, and it cannot be replayed any more.",
+      "changed": "The decision was carried out.",
+      "stillFailed": "It was tried again and failed again."
+    },
+    "outbox": {
+      "title": "What went out",
+      "help": "Messages to the addresses of the outside systems. A message that fails is tried again by itself a few times.",
+      "none": "No message matches these filters.",
+      "message": "Message",
+      "created": "Written at",
+      "sent": "Sent at",
+      "states": {
+        "Waiting": "Waiting",
+        "Sent": "Sent",
+        "Failed": "Failed"
+      },
+      "next": "Tried again at {{time}}",
+      "ended": "It is not tried by itself any more. Send it again by hand.",
+      "noAddress": "The connection has no address for messages.",
+      "noConnection": "The connection is closed or its time is over.",
+      "refused": "The other system did not accept the message. Answer code: {{status}}",
+      "noAnswer": "The other system could not be reached.",
+      "answerStatus": "Answer code",
+      "answer": "Answer of the other system",
+      "again": "Send again",
+      "queued": "The message is in the queue again. It goes out in a moment.",
+      "showAll": "Show the messages"
+    },
+    "reviews": {
+      "title": "Part numbers",
+      "help": "Numbers of outside systems that do not fit the parts here. A person looks at them before anything is ordered with them.",
+      "none": "No number matches this state.",
+      "one": "Number of an outside system",
+      "theirs": "Number of the other system",
+      "ours": "Our number",
+      "noPart": "No part is chosen yet",
+      "taken": "The other system takes {{sku}} for our number.",
+      "vendor": "Vendor",
+      "noVendor": "Not known: the number came with a report of stock",
+      "reason": "Reason",
+      "reasons": {
+        "UnknownSku": "No part in use has this number here.",
+        "DuplicateSku": "Two numbers of the price list name the same part.",
+        "OtherSku": "The other system names another part than the one chosen here.",
+        "WrongPrice": "The price or the pack does not fit the part.",
+        "UnknownCode": "Stock came for a number that no price list names.",
+        "AmbiguousCode": "Two vendors use this number for different parts."
+      },
+      "states": {
+        "Open": "Waits for a decision",
+        "Mapped": "Linked to a part",
+        "Dismissed": "Not needed",
+        "Resolved": "Solved by itself"
+      },
+      "seen": "Last came",
+      "decided": "Decided at",
+      "choose": "Choose the part",
+      "next": "The link works from the next price list on. What came until now does not change.",
+      "map": "Link to this part",
+      "noRight": "Choosing a part needs the right to see the stock.",
+      "dismiss": "Mark as not needed",
+      "dismissQuestion": "The number is closed and no part is linked to it. It can still be linked to a part later.",
+      "stale": "This number changed after you opened it. Your decision was not carried out. Look at the new state and decide again."
+    }
+  },
+  "quickParts": {
+    "help": "The short list of parts of each store, from the price lists of outside systems. Their stock is only information: it holds nothing back and it is not certain.",
+    "search": "Search by name or number",
+    "none": "No part matches this selection.",
+    "anyAsset": "Any asset",
+    "outsideCode": "Number for the order",
+    "makerCode": "Maker code",
+    "variant": "Variant",
+    "assets": "Fits these assets",
+    "source": "Source",
+    "listed": "Price list of {{time}}",
+    "stock": "Stock there",
+    "Fresh": "{{amount}}, counted {{time}}",
+    "Old": "Old figure: {{amount}} on {{time}}. Ask before you count on it.",
+    "Unknown": "Not known: the outside system never said.",
+    "order": "Order {{sku}}",
+    "actions": "Purchase"
   }
 }

@@ -248,7 +248,9 @@
     "reportCatalogue": "Tous les rapports",
     "dashboards": "Tableaux de bord",
     "reportSchedules": "Rapports planifiés",
-    "operationViews": "Rapports d’exploitation"
+    "operationViews": "Rapports d’exploitation",
+    "integrations": "Intégrations",
+    "quickParts": "Pièces rapides"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -1325,7 +1327,20 @@
     "work_permit_type_name_taken": "Ce nom est déjà utilisé.",
     "work_permit_type_not_published": "Ce type n’a pas de version publiée ou n’est pas utilisé.",
     "work_permit_type_required": "Des travaux nécessitent encore ce type. Retirez-le d’abord des exigences.",
-    "work_permit_type_system": "Le nom de ce type est fixe et ne peut pas changer."
+    "work_permit_type_system": "Le nom de ce type est fixe et ne peut pas changer.",
+    "integration_key_invalid": "Cette clé n’ouvre rien.",
+    "integration_limit": "Cette clé a envoyé trop de requêtes. Réessayez dans une minute.",
+    "integration_revoked": "Cette connexion a été fermée. Créez-en une nouvelle.",
+    "integration_scope_missing": "Cette clé n’a pas ce droit.",
+    "integration_source_taken": "Ce système a déjà une connexion ouverte. Fermez-la d’abord.",
+    "integration_busy": "Trop d’entrées de ce système ont échoué. Traitez-les d’abord.",
+    "integration_not_failed": "Cette entrée n’est plus dans la file des erreurs.",
+    "integration_no_address": "Cette connexion n’a pas encore d’adresse pour les messages.",
+    "integration_expired": "Cette connexion a expiré. Donnez-lui d’abord une nouvelle clé.",
+    "integration_no_adapter": "Aucun système n’est configuré pour fournir des enregistrements. Adressez-vous à l’exploitant de cette installation.",
+    "integration_source_failed": "L’autre système ne répond plus. Ce qui est déjà arrivé est conservé. Réessayez plus tard.",
+    "integration_cursor_ended": "Cette lecture est terminée. Commencez-en une nouvelle.",
+    "integration_supplier_sites": "Le fournisseur dessert aussi des sites que cette connexion ne couvre pas. Il faut une connexion pour tous ses sites."
   },
   "assets": {
     "title": "Équipements",
@@ -6487,7 +6502,8 @@
         "ApproveWorkPermits": "Approuver, refuser et clôturer des permis de travail",
         "StartWorkPermits": "Démarrer, suspendre et restituer des permis de travail",
         "ApproveEnvironmentLimits": "Décider des limites des obligations environnementales",
-        "ViewLiveLocations": "Voir les positions en direct pendant un poste"
+        "ViewLiveLocations": "Voir les positions en direct pendant un poste",
+        "ManageIntegrations": "Connecter des systèmes externes"
       }
     },
     "states": {
@@ -8002,5 +8018,255 @@
     "standOnReport": "Vues opérationnelles sur ces chiffres",
     "backTo": "Retour : {{page}}",
     "leftOut": "Cette vue ne reprend pas ces filtres : {{filters}}."
+  },
+  "integrations": {
+    "help": "Ici, vous reliez des systèmes externes, par exemple celui des achats, et vous voyez ce qu’ils envoient.",
+    "connections": "Connexions",
+    "connection": "Connexion",
+    "none": "Aucun système n’est encore relié.",
+    "system": "Système",
+    "sites": "Sites",
+    "scopes": "Ce qu’elle peut faire",
+    "moreSites": "et {{count}} de plus",
+    "siteCount_one": "{{count}} site",
+    "siteCount_many": "{{count}} de sites",
+    "siteCount_other": "{{count}} sites",
+    "scope": {
+      "ReadDatasets": "Lire les jeux de données",
+      "ReadCosts": "Lire les coûts",
+      "SendOrders": "Envoyer des commandes",
+      "SendParts": "Envoyer des catalogues et des stocks"
+    },
+    "states": {
+      "Active": "Ouverte",
+      "Expired": "Expirée",
+      "Revoked": "Fermée"
+    },
+    "ends": {
+      "Active": "Valable jusqu’au {{time}}",
+      "Expired": "Terminée le {{time}}",
+      "Revoked": "Fermée le {{time}}"
+    },
+    "failed": "Entrées en erreur",
+    "failedNone": "Aucune",
+    "failedUnknown": "Lecture impossible",
+    "create": "Nouvelle connexion",
+    "createHelp": "Le système externe se connecte avec une clé qui est affichée une seule fois.",
+    "createSave": "Ouvrir la connexion",
+    "fixed": "Les droits et les sites ne changent plus ensuite. Pour en choisir d’autres, fermez cette connexion et ouvrez-en une nouvelle.",
+    "systemHelp": "Un nom court pour le système externe : minuscules, chiffres et traits d’union, par exemple purchasing-north.",
+    "scopeHelp": {
+      "ReadDatasets": "Elle lit les équipements, les ordres de travail et les autres données de ses sites.",
+      "ReadCosts": "Cela ouvre aussi les prix et les coûts. Ce choix n’est possible qu’avec la lecture des jeux de données.",
+      "SendOrders": "Elle envoie des bons de commande et leur état.",
+      "SendParts": "Elle envoie les listes de prix et les stocks des fournisseurs."
+    },
+    "chooseSites": "Choisir des sites",
+    "validity": "La clé est valable",
+    "secret": {
+      "keyTitle": "Clé de la connexion",
+      "key": "Clé",
+      "once": "Ce texte ne revient pas",
+      "onceHelp": "Enregistrez ce texte maintenant dans le système externe. Après la fermeture de cette fenêtre, ni cette page ni le serveur ne pourront le montrer à nouveau.",
+      "copy": "Copier",
+      "copied": "Copié.",
+      "notCopied": "Le navigateur n’a pas permis la copie. Sélectionnez le texte dans le champ et copiez-le à la main.",
+      "done": "J’ai enregistré le texte",
+      "webhookTitle": "Secret des messages",
+      "webhook": "Secret"
+    },
+    "details": "Détails de la connexion",
+    "created": "Ouverture",
+    "keyHelp": "Le système externe se connecte avec cette clé. Elle est affichée une seule fois, à sa création.",
+    "replaceKey": "Remplacer la clé",
+    "replaceKeyEffect": "L’ancienne clé cesse aussitôt de fonctionner. Le système externe ne peut plus se connecter avant d’avoir la nouvelle.",
+    "end": "Fermeture de la connexion",
+    "endHelp": "Une connexion fermée ne peut pas être rouverte. Vous pourrez ensuite en créer une autre pour le même système.",
+    "close": "Fermer la connexion",
+    "closeQuestion": "La clé cesse aussitôt de fonctionner, aucune entrée n’est plus acceptée et aucun message n’est envoyé. L’adresse des messages et son secret sont supprimés. Ce qui est arrivé reste. Cette connexion ne peut pas être rouverte.",
+    "closed": "Cette connexion est fermée. Ses entrées restent ici.",
+    "events": {
+      "Test": "Message de test",
+      "OrderSent": "Une commande est partie",
+      "OrderCancelled": "Une commande a été annulée"
+    },
+    "webhook": {
+      "title": "Messages au système externe",
+      "help": "Quand un événement a lieu ici, un message signé en informe l’adresse du système externe.",
+      "none": "Cette connexion n’a pas d’adresse pour les messages. Rien n’est envoyé.",
+      "address": "Adresse du système",
+      "addressHelp": "Elle commence par https, et l’exploitant de cette installation doit approuver son hôte. Une nouvelle adresse reçoit toujours un nouveau secret.",
+      "events": "Événements annoncés",
+      "set": "Ajouter une adresse",
+      "change": "Modifier les messages",
+      "newSecret": "Créer un nouveau secret",
+      "newSecretHelp": "L’ancien secret cesse aussitôt de valoir. Le système externe ne peut pas vérifier les signatures avant d’avoir le nouveau.",
+      "stop": "Arrêter les messages",
+      "stopQuestion": "L’adresse et son secret sont supprimés, et aucun message n’est plus envoyé. Les messages en attente ne partent pas non plus.",
+      "test": "Envoyer un message de test",
+      "tested": "Le message de test est dans la file. Il part dans un instant."
+    },
+    "sync": {
+      "title": "Récupérer les données",
+      "help": "Cela demande au système externe toutes ses données. Ce qui est déjà arrivé ne compte pas deux fois.",
+      "run": "Récupérer maintenant",
+      "done": "Toutes les données ont été lues.",
+      "applied": "Appliquées",
+      "repeated": "Déjà arrivées, rien n’a changé",
+      "outOfOrder": "Arrivées après une version plus récente, pas appliquées",
+      "failed": "En erreur, une décision est nécessaire",
+      "skipped": "En dehors des droits ou des sites de la connexion"
+    },
+    "kinds": {
+      "Order": "Commande",
+      "Catalog": "Liste de prix",
+      "Stock": "Stock"
+    },
+    "inboxStates": {
+      "Applied": "Appliquée",
+      "OutOfOrder": "Hors séquence",
+      "Failed": "En erreur",
+      "Dismissed": "Écartée"
+    },
+    "compare": {
+      "title": "Comparaison",
+      "help": "Cela compare les données du système externe avec celles d’ici. Rien ne change.",
+      "kind": "Type de données",
+      "since": "Aussi ce qui est arrivé depuis le",
+      "sinceHelp": "Avec un jour, la liste nomme aussi les données présentes ici que le système externe ne connaît pas.",
+      "run": "Comparer",
+      "equal": "Il n’y a aucune différence.",
+      "compared_one": "{{count}} donnée du système externe a été comparée.",
+      "compared_many": "{{count}} de données du système externe ont été comparées.",
+      "compared_other": "{{count}} données du système externe ont été comparées.",
+      "cut": "La liste est coupée : il y a d’autres différences. Choisissez un jour plus récent.",
+      "list": "Différences",
+      "record": "Donnée",
+      "difference": "Différence",
+      "theirs": "Version là-bas",
+      "ours": "Version d’ici",
+      "noVersion": "Aucune",
+      "kinds": {
+        "Missing": "Jamais arrivée ici",
+        "Older": "Il n’y a ici qu’une version plus ancienne",
+        "Newer": "Il y a ici une version plus récente",
+        "NotApplied": "Arrivée, mais pas appliquée",
+        "Unknown": "Présente ici, le système externe ne la nomme pas"
+      }
+    },
+    "sections": "Sections",
+    "any": "Toutes les connexions",
+    "chosen": "La connexion choisie",
+    "show": "Afficher",
+    "showOne": "Afficher {{name}}",
+    "failedCount_one": "{{count}} entrée en erreur",
+    "failedCount_many": "{{count}} d’entrées en erreur",
+    "failedCount_other": "{{count}} entrées en erreur",
+    "attempts": "Tentatives",
+    "content": "Contenu",
+    "contentHelp": "Le texte figure ici tel qu’il a été envoyé. Les adresses qu’il contient ne s’ouvrent pas.",
+    "inbox": {
+      "title": "Ce qui est arrivé",
+      "help": "Les commandes, listes de prix et stocks envoyés par les systèmes externes. Si la même version arrive à nouveau, elle compte une fois et ne crée pas de ligne.",
+      "none": "Aucune entrée ne correspond à ces filtres.",
+      "entry": "Entrée externe",
+      "versionOf": "{{kind}}, version {{version}}",
+      "received": "Arrivée le",
+      "applied": "Appliquée le",
+      "order": "Commande créée",
+      "openOrder": "Ouvrir la commande",
+      "error": "Erreur",
+      "unexpected": "Une erreur inattendue s’est produite. Essayez à nouveau.",
+      "fields": "Ces champs ne convenaient pas :",
+      "means": {
+        "Applied": "Cette entrée a compté une fois. Une répétition ne change rien.",
+        "OutOfOrder": "Une version plus récente était déjà arrivée. Celle-ci, plus ancienne, n’a donc pas été appliquée.",
+        "Failed": "Cette entrée attend une décision. Rejouez-la quand la cause a disparu, ou écartez-la si personne n’en a besoin.",
+        "Dismissed": "Une personne a écarté cette entrée. Elle n’a pas été appliquée."
+      },
+      "replay": "Rejouer",
+      "dismiss": "Écarter",
+      "dismissQuestion": "L’entrée est fermée sans être appliquée, et on ne peut plus la rejouer.",
+      "changed": "La décision a été appliquée.",
+      "stillFailed": "Un nouvel essai a eu lieu et a encore échoué."
+    },
+    "outbox": {
+      "title": "Ce qui est parti",
+      "help": "Les messages aux adresses des systèmes externes. Un message en échec est réessayé quelques fois tout seul.",
+      "none": "Aucun message ne correspond à ces filtres.",
+      "message": "Message",
+      "created": "Écrit le",
+      "sent": "Envoyé le",
+      "states": {
+        "Waiting": "En attente",
+        "Sent": "Envoyé",
+        "Failed": "En échec"
+      },
+      "next": "Nouvel essai : {{time}}",
+      "ended": "Il n’y a plus d’essai automatique. Renvoyez le message à la main.",
+      "noAddress": "La connexion n’a pas d’adresse pour les messages.",
+      "noConnection": "La connexion est fermée ou expirée.",
+      "refused": "L’autre système n’a pas accepté le message. Code de réponse : {{status}}",
+      "noAnswer": "L’autre système était injoignable.",
+      "answerStatus": "Code de réponse",
+      "answer": "Réponse de l’autre système",
+      "again": "Renvoyer",
+      "queued": "Le message est de nouveau dans la file. Il part dans un instant.",
+      "showAll": "Afficher les messages"
+    },
+    "reviews": {
+      "title": "Références des pièces",
+      "help": "Références de systèmes externes qui ne correspondent pas aux pièces d’ici. Une personne les vérifie avant toute commande.",
+      "none": "Aucune référence ne correspond à cet état.",
+      "one": "Référence d’un système externe",
+      "theirs": "Référence de l’autre système",
+      "ours": "Notre référence",
+      "noPart": "Aucune pièce choisie",
+      "taken": "L’autre système prend {{sku}} pour notre référence.",
+      "vendor": "Fournisseur",
+      "noVendor": "Inconnu : la référence est arrivée avec un relevé de stock",
+      "reason": "Motif",
+      "reasons": {
+        "UnknownSku": "Aucune pièce utilisée ne porte cette référence ici.",
+        "DuplicateSku": "Deux références du tarif désignent la même pièce.",
+        "OtherSku": "L’autre système désigne une autre pièce que celle choisie ici.",
+        "WrongPrice": "Le prix ou le conditionnement ne convient pas à la pièce.",
+        "UnknownCode": "Un stock est arrivé pour une référence absente de tout tarif.",
+        "AmbiguousCode": "Deux fournisseurs utilisent cette référence pour des pièces différentes."
+      },
+      "states": {
+        "Open": "En attente d’une décision",
+        "Mapped": "Liée à une pièce",
+        "Dismissed": "Pas nécessaire",
+        "Resolved": "Réglée d’elle-même"
+      },
+      "seen": "Dernière arrivée",
+      "decided": "Décidée le",
+      "choose": "Choisir la pièce",
+      "next": "Le lien vaut à partir du prochain tarif. Ce qui est déjà arrivé ne change pas.",
+      "map": "Lier à cette pièce",
+      "noRight": "Pour choisir une pièce, il faut le droit de voir le stock.",
+      "dismiss": "Marquer comme pas nécessaire",
+      "dismissQuestion": "La référence est close et aucune pièce n’y est liée. Elle pourra encore être liée à une pièce plus tard.",
+      "stale": "Cette référence a changé après son ouverture. Votre décision n’a pas été appliquée. Regardez le nouvel état et décidez à nouveau."
+    }
+  },
+  "quickParts": {
+    "help": "La courte liste de pièces de chaque magasin, d’après les tarifs de systèmes externes. Leur stock n’est qu’une information : il ne retient rien et n’est pas certain.",
+    "search": "Chercher par nom ou référence",
+    "none": "Aucune pièce ne correspond à cette sélection.",
+    "anyAsset": "Tous les équipements",
+    "outsideCode": "Référence de commande",
+    "makerCode": "Référence du fabricant",
+    "variant": "Variante",
+    "assets": "Convient à ces équipements",
+    "source": "Source",
+    "listed": "Tarif du {{time}}",
+    "stock": "Stock là-bas",
+    "Fresh": "{{amount}}, compté le {{time}}",
+    "Old": "Donnée ancienne : {{amount}} le {{time}}. Vérifiez avant de compter dessus.",
+    "Unknown": "Inconnu : le système externe n’a jamais rien indiqué.",
+    "order": "Commander {{sku}}",
+    "actions": "Achat"
   }
 }

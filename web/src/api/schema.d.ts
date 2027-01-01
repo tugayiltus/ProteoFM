@@ -548,6 +548,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/integrations/connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetIntegrationConnection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SendIntegrationEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/events/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CompareIntegrationEvents"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/datasets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListDatasets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/datasets/{id}/rows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListDatasetRows"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/registration": {
         parameters: {
             query?: never;
@@ -2174,6 +2254,38 @@ export interface paths {
         get: operations["DownloadReportRun"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/quick-parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListQuickParts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/integrations/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TestConnector"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9029,6 +9141,278 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/integrations/connectors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListConnectors"];
+        put?: never;
+        post: operations["CreateConnector"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/integrations/connectors/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetConnector"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/integrations/connectors/{id}/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReplaceConnectorKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/integrations/connectors/{id}/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SetConnectorWebhook"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/integrations/connectors/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RevokeConnector"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/integrations/connectors/{id}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SyncConnector"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/integrations/connectors/{id}/differences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CompareConnector"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/integrations/sku-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListSkuReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/integrations/sku-reviews/{id}/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MapSkuReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/integrations/sku-reviews/{id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DismissSkuReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/integrations/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListInboxEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/integrations/events/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetInboxEvent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/integrations/events/{id}/replay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReplayInboxEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/integrations/events/{id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DismissInboxEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/integrations/deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListDeliveries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/integrations/deliveries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetDelivery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/integrations/deliveries/{id}/replay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReplayDelivery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/conversations": {
         parameters: {
             query?: never;
@@ -12099,6 +12483,11 @@ export interface components {
             /** Format: double */
             gross: number;
         };
+        ComparedRecord: {
+            key: string;
+            /** Format: int64 */
+            version: number;
+        };
         ComplianceDocumentItem: {
             /** Format: uuid */
             id: string;
@@ -12139,6 +12528,27 @@ export interface components {
             userId: string;
             token: string;
         };
+        ConnectorItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            sourceSystem: string;
+            scopes: components["schemas"]["IntegrationScope"][];
+            facilityIds: string[];
+            status: components["schemas"]["ConnectorStatus"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            validUntil: string;
+            /** Format: date-time */
+            revokedAt: null | string;
+            webhookAddress: null | string;
+            webhookEvents: components["schemas"]["WebhookEvent"][];
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        ConnectorStatus: "Active" | "Expired" | "Revoked";
         /** @enum {unknown} */
         ControlOutcome: "Passed" | "Failed" | null;
         ControlPlanChange: {
@@ -12449,6 +12859,91 @@ export interface components {
             version: number;
         };
         /** @enum {unknown} */
+        DatasetChange: "Added" | "Changed" | "Removed" | null;
+        DatasetItem: {
+            id: string;
+            name: string;
+            definition: string;
+            unit: components["schemas"]["ReportUnit"];
+            fold: components["schemas"]["ReportFold"];
+            source: string;
+            timeField: null | string;
+            /** Format: int32 */
+            usualDays: null | number;
+            /** Format: int32 */
+            longestDays: null | number;
+            looksAhead: boolean;
+            columns: string[];
+        };
+        DatasetOverview: {
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            organizationId: string;
+            organizationName: string;
+            /** Format: date-time */
+            readAt: string;
+            sites: components["schemas"]["DatasetSite"][];
+            datasets: components["schemas"]["DatasetItem"][];
+        };
+        DatasetPage: {
+            datasetId: string;
+            /** Format: int32 */
+            version: number;
+            /** Format: date */
+            from: null | string;
+            /** Format: date */
+            to: null | string;
+            /** Format: date-time */
+            readAt: string;
+            columns: string[];
+            totals: components["schemas"]["ReportFigure"][];
+            rows: components["schemas"]["DatasetRow"][];
+            /** Format: int32 */
+            rowCount: number;
+            isPartial: boolean;
+            nextCursor: null | string;
+            changeCursor: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        DatasetRow: {
+            key: string;
+            change: null | components["schemas"]["DatasetChange"];
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            facilityId: string;
+            facilityName: string;
+            /** Format: date */
+            on: null | string;
+            /** Format: uuid */
+            teamId: null | string;
+            teamName: null | string;
+            /** Format: uuid */
+            assetId: null | string;
+            assetName: null | string;
+            kind: null | string;
+            /** Format: double */
+            value: null | number;
+            /** Format: double */
+            numerator: null | number;
+            /** Format: double */
+            denominator: number;
+            unit: null | string;
+            isPartial: boolean;
+            /** Format: double */
+            price?: null | number;
+            currency?: null | string;
+        };
+        DatasetSite: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            timeZone: string;
+        };
+        /** @enum {unknown} */
         DateFormat: "Language" | "DayMonthYear" | "MonthDayYear" | "YearMonthDay";
         /** @enum {unknown} */
         DayOfWeek: "Sunday" | "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday";
@@ -12458,6 +12953,35 @@ export interface components {
             /** Format: int32 */
             activeAssets: number;
         };
+        DeliveryDetails: {
+            item: components["schemas"]["DeliveryItem"];
+            payload: components["schemas"]["JsonElement"];
+            answer: null | string;
+        };
+        DeliveryItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            connectorId: string;
+            sourceSystem: string;
+            eventType: components["schemas"]["WebhookEvent"];
+            state: components["schemas"]["DeliveryState"];
+            /** Format: int32 */
+            attempts: number;
+            /** Format: date-time */
+            nextTryAt: null | string;
+            error: null | string;
+            /** Format: int32 */
+            answerStatus: null | number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            sentAt: null | string;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        DeliveryState: "Waiting" | "Sent" | "Failed";
         DepartmentChange: {
             /** Format: int32 */
             version: number;
@@ -13498,6 +14022,74 @@ export interface components {
         ImportKind: "People" | "Locations" | "Assets" | "Offers";
         /** @enum {unknown} */
         ImportStatus: "Ready" | "Blocked" | "Applied" | "Expired";
+        InboxAnswer: {
+            /** Format: uuid */
+            id: string;
+            state: components["schemas"]["InboxState"];
+            isRepeated: boolean;
+            error: null | string;
+            errorFields: string[];
+            /** Format: uuid */
+            purchaseOrderId: null | string;
+        };
+        InboxComparison: {
+            kind: components["schemas"]["InboxKind"];
+            items: components["schemas"]["ComparedRecord"][];
+            /** Format: date-time */
+            since?: null | string;
+        };
+        InboxDetails: {
+            item: components["schemas"]["InboxItem"];
+            content: components["schemas"]["NewInboxEvent"];
+        };
+        InboxDifference: {
+            key: string;
+            kind: components["schemas"]["InboxDifferenceKind"];
+            /** Format: int64 */
+            theirs: null | number;
+            /** Format: int64 */
+            ours: null | number;
+            state: null | components["schemas"]["InboxState"];
+        };
+        /** @enum {unknown} */
+        InboxDifferenceKind: "Missing" | "Older" | "Newer" | "NotApplied" | "Unknown";
+        InboxDifferences: {
+            /** Format: int32 */
+            compared: number;
+            differences: components["schemas"]["InboxDifference"][];
+            isCut: boolean;
+        };
+        InboxItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            connectorId: string;
+            sourceSystem: string;
+            kind: components["schemas"]["InboxKind"];
+            key: string;
+            /** Format: int64 */
+            externalVersion: number;
+            /** Format: uuid */
+            facilityId: string;
+            facilityName: string;
+            state: components["schemas"]["InboxState"];
+            /** Format: int32 */
+            attempts: number;
+            error: null | string;
+            errorFields: string[];
+            /** Format: date-time */
+            receivedAt: string;
+            /** Format: date-time */
+            appliedAt: null | string;
+            /** Format: uuid */
+            purchaseOrderId: null | string;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        InboxKind: "Order" | "Catalog" | "Stock";
+        /** @enum {unknown} */
+        InboxState: "Applied" | "OutOfOrder" | "Failed" | "Dismissed";
         IncidentAnswer: {
             text: string;
         };
@@ -13945,6 +14537,12 @@ export interface components {
             unanswered: components["schemas"]["UnansweredQuestion"][];
             notApplicable: components["schemas"]["NotApplicableQuestion"][];
         };
+        /** @enum {unknown} */
+        IntegrationScope: "ReadDatasets" | "ReadCosts" | "SendOrders" | "SendParts";
+        IntegrationTest: {
+            /** Format: uuid */
+            connectorId: string;
+        };
         InvitationAnswer: {
             code: string;
             displayName: null | string;
@@ -13974,6 +14572,10 @@ export interface components {
         };
         /** @enum {unknown} */
         InvitationStatus: "Pending" | "Accepted" | "Revoked" | "Expired";
+        IssuedKey: {
+            connector: components["schemas"]["ConnectorItem"];
+            key: string;
+        };
         JoinAccount: {
             code: string;
             email: string;
@@ -14045,6 +14647,13 @@ export interface components {
         };
         /** @enum {unknown} */
         JoinRequestStatus: "Pending" | "Approved" | "Rejected" | "Withdrawn";
+        JsonElement: unknown;
+        KeyReplacement: {
+            /** Format: int32 */
+            version: number;
+            /** Format: int32 */
+            validDays: number;
+        };
         LabelDestination: {
             kind: components["schemas"]["LabelKind"];
             /** Format: uuid */
@@ -15135,6 +15744,14 @@ export interface components {
             text: string;
             mentions: null | string[];
         };
+        NewConnector: {
+            name: string;
+            sourceSystem: string;
+            scopes: components["schemas"]["IntegrationScope"][];
+            facilityIds: string[];
+            /** Format: int32 */
+            validDays: number;
+        };
         NewControlPlan: {
             /** Format: uuid */
             assetId: string;
@@ -15306,6 +15923,17 @@ export interface components {
             /** Format: uuid */
             toUserId: string;
             note: null | string;
+        };
+        NewInboxEvent: {
+            kind: components["schemas"]["InboxKind"];
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /** Format: uuid */
+            facilityId: string;
+            order?: null | components["schemas"]["OutsideOrder"];
+            catalog?: null | components["schemas"]["OutsideCatalog"];
+            stock?: null | components["schemas"]["OutsideStock"];
         };
         NewIncident: {
             /** Format: uuid */
@@ -16106,6 +16734,61 @@ export interface components {
             /** Format: int32 */
             repeatDays?: null | number;
         };
+        OutsideCatalog: {
+            warehouseCode: string;
+            supplierCode: string;
+            currency: string;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil: string;
+            items: components["schemas"]["OutsideCatalogItem"][];
+        };
+        OutsideCatalogItem: {
+            code: string;
+            sku: string;
+            price: components["schemas"]["PurchasePrice"];
+            name?: null | string;
+            makerCode?: null | string;
+            variant?: null | string;
+        };
+        OutsideOrder: {
+            supplierCode: string;
+            warehouseCode: string;
+            currency: string;
+            deliveryAddress: string;
+            invoiceAddress: string;
+            lines: components["schemas"]["OutsideOrderLine"][];
+            note?: null | string;
+        };
+        OutsideOrderLine: {
+            /** Format: double */
+            quantity: number;
+            sku?: null | string;
+            price?: null | components["schemas"]["PurchasePrice"];
+            code?: null | string;
+        };
+        OutsideStock: {
+            warehouseCode: string;
+            /** Format: date-time */
+            at: string;
+            items: components["schemas"]["OutsideStockItem"][];
+        };
+        OutsideStockItem: {
+            code: string;
+            /** Format: double */
+            quantity: number;
+        };
+        /** @enum {unknown} */
+        OutsideStockState: "Unknown" | "Fresh" | "Old";
+        OwnConnection: {
+            name: string;
+            sourceSystem: string;
+            scopes: components["schemas"]["IntegrationScope"][];
+            facilityIds: string[];
+            /** Format: date-time */
+            validUntil: string;
+        };
         OwnInvitation: {
             /** Format: uuid */
             id: string;
@@ -16255,6 +16938,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfConnectorItem: {
+            items: components["schemas"]["ConnectorItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfControlPlanItem: {
             items: components["schemas"]["ControlPlanItem"][];
             /** Format: int32 */
@@ -16282,6 +16970,11 @@ export interface components {
         };
         PageOfDashboardSummary: {
             items: components["schemas"]["DashboardSummary"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfDeliveryItem: {
+            items: components["schemas"]["DeliveryItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -16352,6 +17045,11 @@ export interface components {
         };
         PageOfImportIssue: {
             items: components["schemas"]["ImportIssue"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfInboxItem: {
+            items: components["schemas"]["InboxItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -16585,6 +17283,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfQuickPartItem: {
+            items: components["schemas"]["QuickPartItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfRateItem: {
             items: components["schemas"]["RateItem"][];
             /** Format: int32 */
@@ -16682,6 +17385,11 @@ export interface components {
         };
         PageOfSkillItem: {
             items: components["schemas"]["SkillItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfSkuReviewItem: {
+            items: components["schemas"]["SkuReviewItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -17049,7 +17757,7 @@ export interface components {
             recipientIds: string[];
         };
         /** @enum {unknown} */
-        Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports" | "ManagePersonalData" | "DecideQualityHolds" | "ViewStock" | "ViewStockCosts" | "ReceiveStock" | "IssueStock" | "TransferStock" | "CountStock" | "ManageParts" | "ViewVendors" | "ManageVendors" | "RequestPurchases" | "ManagePurchases" | "ApprovePurchases" | "ManageCosts" | "HandleIncidents" | "ManageVisitors" | "RequestWorkPermits" | "ApproveWorkPermits" | "StartWorkPermits" | "ApproveEnvironmentLimits" | "ViewLiveLocations";
+        Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports" | "ManagePersonalData" | "DecideQualityHolds" | "ViewStock" | "ViewStockCosts" | "ReceiveStock" | "IssueStock" | "TransferStock" | "CountStock" | "ManageParts" | "ViewVendors" | "ManageVendors" | "RequestPurchases" | "ManagePurchases" | "ApprovePurchases" | "ManageCosts" | "HandleIncidents" | "ManageVisitors" | "RequestWorkPermits" | "ApproveWorkPermits" | "StartWorkPermits" | "ApproveEnvironmentLimits" | "ViewLiveLocations" | "ManageIntegrations";
         PermissionScope: {
             permission: components["schemas"]["Permission"];
             facilityIds: null | string[];
@@ -18630,6 +19338,32 @@ export interface components {
         };
         /** @enum {unknown} */
         QualityHoldState: "Open" | "Released" | "Rejected";
+        QuickPartItem: {
+            /** Format: uuid */
+            id: string;
+            sourceSystem: string;
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: uuid */
+            warehouseId: string;
+            warehouseName: string;
+            /** Format: uuid */
+            partId: string;
+            sku: string;
+            partName: string;
+            unit: components["schemas"]["PartUnit"];
+            outsideCode: string;
+            makerCode: null | string;
+            variant: null | string;
+            /** Format: double */
+            stockQuantity: null | number;
+            /** Format: date-time */
+            stockAt: null | string;
+            stockState: components["schemas"]["OutsideStockState"];
+            /** Format: date-time */
+            catalogAt: string;
+            assets: components["schemas"]["PartAssetItem"][];
+        };
         QuoteLineItem: {
             /** Format: uuid */
             id: string;
@@ -19808,6 +20542,39 @@ export interface components {
             version: number;
             needsQualification: boolean;
         };
+        SkuMapping: {
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            partId: string;
+        };
+        SkuReviewItem: {
+            /** Format: uuid */
+            id: string;
+            sourceSystem: string;
+            /** Format: uuid */
+            vendorId: null | string;
+            vendorName: null | string;
+            outsideCode: string;
+            sku: null | string;
+            name: null | string;
+            reason: components["schemas"]["SkuReviewReason"];
+            state: components["schemas"]["SkuReviewState"];
+            /** Format: uuid */
+            partId: null | string;
+            partSku: null | string;
+            partName: null | string;
+            /** Format: date-time */
+            seenAt: string;
+            /** Format: date-time */
+            decidedAt: null | string;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        SkuReviewReason: "UnknownSku" | "DuplicateSku" | "OtherSku" | "WrongPrice" | "UnknownCode" | "AmbiguousCode";
+        /** @enum {unknown} */
+        SkuReviewState: "Open" | "Mapped" | "Dismissed" | "Resolved";
         SlaAttainment: {
             /** Format: int32 */
             responseMet: number;
@@ -20122,6 +20889,18 @@ export interface components {
         SwitchOrganizationRequest: {
             /** Format: uuid */
             organizationId: string;
+        };
+        SyncResult: {
+            /** Format: int32 */
+            applied: number;
+            /** Format: int32 */
+            repeated: number;
+            /** Format: int32 */
+            outOfOrder: number;
+            /** Format: int32 */
+            failed: number;
+            /** Format: int32 */
+            skipped: number;
         };
         TeamChange: {
             /** Format: int32 */
@@ -20830,6 +21609,19 @@ export interface components {
             isActive: boolean;
             /** Format: int32 */
             version: number;
+        };
+        WebhookChange: {
+            /** Format: int32 */
+            version: number;
+            address: null | string;
+            events: components["schemas"]["WebhookEvent"][];
+            newSecret: boolean;
+        };
+        /** @enum {unknown} */
+        WebhookEvent: "Test" | "OrderSent" | "OrderCancelled";
+        WebhookSettings: {
+            connector: components["schemas"]["ConnectorItem"];
+            secret: null | string;
         };
         /** @enum {unknown} */
         WeekStart: "Language" | "Monday" | "Saturday" | "Sunday";
@@ -22314,6 +23106,136 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": string;
+                };
+            };
+        };
+    };
+    GetIntegrationConnection: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Integration-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnConnection"];
+                };
+            };
+        };
+    };
+    SendIntegrationEvent: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Integration-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewInboxEvent"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxAnswer"];
+                };
+            };
+        };
+    };
+    CompareIntegrationEvents: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Integration-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InboxComparison"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxDifferences"];
+                };
+            };
+        };
+    };
+    ListDatasets: {
+        parameters: {
+            query?: {
+                language?: string;
+            };
+            header?: {
+                "X-Integration-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetOverview"];
+                };
+            };
+        };
+    };
+    ListDatasetRows: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                facilityId?: string;
+                language?: string;
+                cursor?: string;
+                since?: string;
+                pageSize?: number;
+            };
+            header?: {
+                "X-Integration-Key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetPage"];
                 };
             };
         };
@@ -25463,6 +26385,60 @@ export interface operations {
                     "text/csv": components["schemas"]["Stream"];
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["Stream"];
                     "application/pdf": components["schemas"]["Stream"];
+                };
+            };
+        };
+    };
+    ListQuickParts: {
+        parameters: {
+            query?: {
+                warehouseId?: string;
+                assetId?: string;
+                search?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfQuickPartItem"];
+                };
+            };
+        };
+    };
+    TestConnector: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntegrationTest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryItem"];
                 };
             };
         };
@@ -39187,6 +40163,471 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    ListConnectors: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfConnectorItem"];
+                };
+            };
+        };
+    };
+    CreateConnector: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewConnector"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedKey"];
+                };
+            };
+        };
+    };
+    GetConnector: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectorItem"];
+                };
+            };
+        };
+    };
+    ReplaceConnectorKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KeyReplacement"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedKey"];
+                };
+            };
+        };
+    };
+    SetConnectorWebhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebhookChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookSettings"];
+                };
+            };
+        };
+    };
+    RevokeConnector: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordVersion"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectorItem"];
+                };
+            };
+        };
+    };
+    SyncConnector: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncResult"];
+                };
+            };
+        };
+    };
+    CompareConnector: {
+        parameters: {
+            query: {
+                kind: components["schemas"]["InboxKind"];
+                since?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxDifferences"];
+                };
+            };
+        };
+    };
+    ListSkuReviews: {
+        parameters: {
+            query?: {
+                state?: components["schemas"]["SkuReviewState"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfSkuReviewItem"];
+                };
+            };
+        };
+    };
+    MapSkuReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkuMapping"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkuReviewItem"];
+                };
+            };
+        };
+    };
+    DismissSkuReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordVersion"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkuReviewItem"];
+                };
+            };
+        };
+    };
+    ListInboxEvents: {
+        parameters: {
+            query?: {
+                state?: components["schemas"]["InboxState"];
+                connectorId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfInboxItem"];
+                };
+            };
+        };
+    };
+    GetInboxEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxDetails"];
+                };
+            };
+        };
+    };
+    ReplayInboxEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordVersion"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxItem"];
+                };
+            };
+        };
+    };
+    DismissInboxEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordVersion"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxItem"];
+                };
+            };
+        };
+    };
+    ListDeliveries: {
+        parameters: {
+            query?: {
+                state?: components["schemas"]["DeliveryState"];
+                connectorId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfDeliveryItem"];
+                };
+            };
+        };
+    };
+    GetDelivery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryDetails"];
+                };
+            };
+        };
+    };
+    ReplayDelivery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordVersion"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryItem"];
+                };
             };
         };
     };

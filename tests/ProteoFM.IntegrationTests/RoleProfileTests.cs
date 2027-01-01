@@ -130,11 +130,11 @@ public sealed class RoleProfileTests(DatabaseFixture database) : WorkOrderTestBa
         Assert.Equal(NotFound, (await Admin.PutAsync($"{Profiles}/{Guid.NewGuid()}", Change(["ViewAssets"]))).Refusal);
     }
 
-    /// <summary>Every permission of the app stands in an own role, but for the two that decide who can do what.</summary>
+    /// <summary>Every permission of the app stands in an own role, but for those that decide who can do what.</summary>
     [Fact]
     public async Task OnlyMembersAndSettingsStayWithTheAdministrators()
     {
-        Permission[] kept = [Permission.ManageMembers, Permission.ManageOrgSettings];
+        Permission[] kept = [Permission.ManageMembers, Permission.ManageOrgSettings, Permission.ManageIntegrations];
         string[] offered = [.. Enum.GetValues<Permission>().Except(kept).Select(permission => permission.ToString()).Order()];
 
         var list = await Admin.ReadAsync(Profiles);

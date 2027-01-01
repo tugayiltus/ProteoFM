@@ -150,6 +150,8 @@ public sealed partial class ReferenceTests(DatabaseFixture database)
             ["Mismatch"] = "422",
             ["TooLarge"] = "413",
             ["Unavailable"] = "503",
+            ["UnknownCaller"] = "401",
+            ["TooFast"] = "429",
         };
         var sources = SourceFolders
             .SelectMany(folder => Directory.EnumerateFiles(

@@ -12,7 +12,8 @@ internal sealed class RoleProfileConfiguration : IEntityTypeConfiguration<RolePr
     {
         builder.ToTable("role_profiles", Schemas.Identity, table => table.HasCheckConstraint(
             "ck_role_profiles_permissions",
-            "cardinality(permissions) > 0 AND NOT permissions && ARRAY['ManageMembers', 'ManageOrgSettings']"));
+            "cardinality(permissions) > 0 "
+            + "AND NOT permissions && ARRAY['ManageMembers', 'ManageOrgSettings', 'ManageIntegrations']"));
         builder.HasAlternateKey(row => new { row.TenantId, row.Id });
         builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
         builder.Property(row => row.Permissions).HasColumnType("text[]");

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Diagnostics;
 using ProteoFM.Modules.Platform;
 
@@ -19,6 +20,12 @@ internal sealed class RejectionHandler : IExceptionHandler
             httpContext.Response.Headers.Location = location;
         }
 
+        if (rejection.RetryAfter is { } delay)
+        {
+            httpContext.Response.Headers.RetryAfter =
+                Math.Ceiling(delay.TotalSeconds).ToString(CultureInfo.InvariantCulture);
+        }
+
         var extensions = new Dictionary<string, object?> { [ApiProblem.CodeKey] = rejection.Code };
         if (rejection.Errors is { } errors)
         {
@@ -33,6 +40,8 @@ internal sealed class RejectionHandler : IExceptionHandler
                 RejectionKind.Forbidden => StatusCodes.Status403Forbidden,
                 RejectionKind.NotFound => StatusCodes.Status404NotFound,
                 RejectionKind.TooLarge => StatusCodes.Status413PayloadTooLarge,
+                RejectionKind.UnknownCaller => StatusCodes.Status401Unauthorized,
+                RejectionKind.TooFast => StatusCodes.Status429TooManyRequests,
                 RejectionKind.Unavailable => StatusCodes.Status503ServiceUnavailable,
                 _ => StatusCodes.Status400BadRequest,
             },

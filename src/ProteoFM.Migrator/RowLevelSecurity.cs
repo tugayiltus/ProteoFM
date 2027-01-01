@@ -3877,4 +3877,84 @@ internal static class RowLevelSecurity
         DROP FUNCTION org.check_annual_budget_line();
         DROP FUNCTION org.check_annual_budget_version();
         """;
+
+    /// <summary>
+    /// An outside system shows its key before the organization is known, so its connection is found by the hash of the key. The
+    /// worker only sends messages and deletes readings of datasets that are over. It cannot read what stands in them.
+    /// </summary>
+    public const string Integrations =
+        """
+        ALTER TABLE org.connectors ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.connectors FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.connectors USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY connector_by_key ON org.connectors FOR SELECT TO proteofm_api
+            USING (key_hash = decode(nullif(current_setting('app.integration_key_hash', true), ''), 'hex'));
+        CREATE POLICY not_for_vendors ON org.connectors AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (key_hash, valid_until, revoked_at, webhook_address, webhook_secret, webhook_events, version)
+            ON org.connectors TO proteofm_api;
+        GRANT SELECT ON org.connectors TO proteofm_worker;
+
+        ALTER TABLE org.inbox_events ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.inbox_events FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.inbox_events USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.inbox_events AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (state, attempts, last_error, error_fields, applied_at, purchase_order_id,
+            purchase_order_version, version) ON org.inbox_events TO proteofm_api;
+
+        ALTER TABLE org.deliveries ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.deliveries FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.deliveries USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.deliveries FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_try_at IS NOT NULL);
+        CREATE POLICY not_for_vendors ON org.deliveries AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (state, next_try_at, version) ON org.deliveries TO proteofm_api;
+        GRANT SELECT, UPDATE (state, attempts, next_try_at, last_error, answer_status, answer, sent_at, version)
+            ON org.deliveries TO proteofm_worker;
+
+        ALTER TABLE org.quick_parts ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.quick_parts FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.quick_parts USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.quick_parts AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (stock_quantity, stock_at), DELETE ON org.quick_parts TO proteofm_api;
+
+        ALTER TABLE org.sku_reviews ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.sku_reviews FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.sku_reviews USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY not_for_vendors ON org.sku_reviews AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, UPDATE (sku, name, reason, state, part_id, confirmed_sku, seen_at, decided_by, decided_at,
+            version) ON org.sku_reviews TO proteofm_api;
+
+        ALTER TABLE org.dataset_snapshots ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.dataset_snapshots FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.dataset_snapshots USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.dataset_snapshots FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL);
+        CREATE POLICY not_for_vendors ON org.dataset_snapshots AS RESTRICTIVE TO proteofm_api
+            USING ((SELECT platform.current_vendor_id()) IS NULL) WITH CHECK ((SELECT platform.current_vendor_id()) IS NULL);
+        GRANT SELECT, INSERT, DELETE ON org.dataset_snapshots TO proteofm_api;
+        GRANT SELECT (tenant_id, id, expires_at), DELETE ON org.dataset_snapshots TO proteofm_worker;
+        """;
+
+    /// <summary>Outside systems would lose their access and their history, so the way back stops while there is a connection.</summary>
+    public const string IntegrationsDown =
+        """
+        ALTER TABLE org.connectors NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.connectors) THEN
+                RAISE EXCEPTION 'There are connections of outside systems. The version before cannot keep them.';
+            END IF;
+        END $$;
+        """;
 }
