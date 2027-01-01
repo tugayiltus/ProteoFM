@@ -21,7 +21,7 @@ public abstract class ChannelTestBase(DatabaseFixture database) : MeasurementTes
     protected Task<Guid> AddEnergyMeterAsync(Guid? asset = null) => AddMeterAsync(unit: KilowattHour, asset: asset);
 
     /// <summary>A counter at another site, where the technician is no member.</summary>
-    protected async Task<Guid> AddFarMeterAsync(Guid site, string unit = KilowattHour)
+    protected async Task<Guid> AddFarMeterAsync(Guid site, string unit = KilowattHour, string kind = "Counter")
     {
         var asset = await AddAssetAsync($"P-{site:N}", site);
         var team = (await Admin.PostAsync("teams", new { facilityId = site, name = "Far" })).Id;
@@ -29,7 +29,7 @@ public abstract class ChannelTestBase(DatabaseFixture database) : MeasurementTes
         {
             assetId = asset,
             unit,
-            kind = "Counter",
+            kind,
             terms = ReadingTerms() with { ReadingTeamId = team },
         });
         Assert.True(created.Status == HttpStatusCode.Created, $"{created.Status} {created.Body}");
