@@ -110,7 +110,7 @@ test('a lost connection keeps what was typed, and the second try is the same req
   await book(app);
   expect(await screen.findByText(/It is not certain that this was saved/)).toBeVisible();
   expect(quantity()).toHaveValue('4');
-  await waitFor(() => expect(dialog().getByRole('button', { name: 'Book' })).toBeEnabled());
+  await waitFor(() => expect(dialog().getByRole('button', { name: 'Book' })).not.toHaveAttribute('aria-disabled', 'true'));
   await book(app);
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(await screen.findByText('Partly received')).toBeVisible();

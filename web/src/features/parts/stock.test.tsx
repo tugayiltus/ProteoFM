@@ -203,7 +203,7 @@ test('a transfer that is sent again after a lost connection keeps its key, so it
   await send(app, 'Transfer');
   expect(await screen.findByText(/It is not certain that this was saved/)).toBeVisible();
   isOnline = true;
-  await waitFor(() => expect(inDialog().getByRole('button', { name: 'Transfer' })).toBeEnabled());
+  await waitFor(() => expect(inDialog().getByRole('button', { name: 'Transfer' })).not.toHaveAttribute('aria-disabled', 'true'));
   await send(app, 'Transfer');
   await closed();
 

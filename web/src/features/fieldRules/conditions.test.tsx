@@ -148,7 +148,7 @@ test('a camera that is opened again takes no picture before it shows something',
   const picture = await condition('Picture with the camera');
   await user.click(picture.getByRole('button', { name: 'Open the camera' }));
   fireEvent.loadedMetadata(await picture.findByLabelText('What the camera shows'));
-  expect(picture.getByRole('button', { name: 'Take the picture' })).toBeEnabled();
+  expect(picture.getByRole('button', { name: 'Take the picture' })).not.toHaveAttribute('aria-disabled', 'true');
   await user.click(picture.getByRole('button', { name: 'Close the camera' }));
   await user.click(picture.getByRole('button', { name: 'Open the camera' }));
   expect(await picture.findByRole('button', { name: 'Take the picture' })).toHaveAttribute('aria-disabled', 'true');

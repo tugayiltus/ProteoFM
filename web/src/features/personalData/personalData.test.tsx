@@ -91,7 +91,7 @@ test('a correction needs words, and a second try after a lost answer is the same
   await user.type(await screen.findByLabelText(/^Password/), 'old words');
   await user.click(screen.getByRole('button', { name: 'Send request' }));
   await waitFor(() => expect(server.sent('POST /profile/data-requests')).toHaveLength(1));
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Send request' })).toBeEnabled());
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Send request' })).not.toHaveAttribute('aria-disabled', 'true'));
   await user.click(screen.getByRole('button', { name: 'Send request' }));
 
   expect(await screen.findByText('Your request is sent. Nothing has changed yet.')).toBeInTheDocument();

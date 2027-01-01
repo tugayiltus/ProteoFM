@@ -472,7 +472,7 @@ test('after a lost answer the second try makes no second copy and opens the firs
   await chooseEntry(user, dialog.getByRole('button', { name: /^Located in/ }), 'West site');
   await user.click(dialog.getByRole('button', { name: 'Copy' }));
   await waitFor(() => expect(keys).toHaveLength(1));
-  await waitFor(() => expect(dialog.getByRole('button', { name: 'Copy' })).toBeEnabled());
+  await waitFor(() => expect(dialog.getByRole('button', { name: 'Copy' })).not.toHaveAttribute('aria-disabled', 'true'));
   await user.click(dialog.getByRole('button', { name: 'Copy' }));
   await waitFor(() => expect(address()).toBe(at(COPIED)));
   expect(keys[0]).toBeTruthy();

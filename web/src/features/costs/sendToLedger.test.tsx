@@ -86,7 +86,7 @@ test.each([
   const { dialog, send } = await openDialog(work({ [SEND]: () => problem(409, code) }));
   await send();
   await expectAlert(words);
-  expect(dialog.getByRole('button', { name: 'Send costs' })).toBeEnabled();
+  await waitFor(() => expect(dialog.getByRole('button', { name: 'Send costs' })).not.toHaveAttribute('aria-disabled', 'true'));
 });
 
 test('a try whose answer was lost is not told as a second sending', async () => {

@@ -160,7 +160,7 @@ test('a reading that is sent again after a lost connection keeps its key, so it 
   await save(app);
   await waitFor(() => expect(server.sent(route)).toHaveLength(1));
   isOnline = true;
-  await waitFor(() => expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save' })).toBeEnabled());
+  await waitFor(() => expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save' })).not.toHaveAttribute('aria-disabled', 'true'));
   await save(app);
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
