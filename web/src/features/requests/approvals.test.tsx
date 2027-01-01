@@ -125,6 +125,13 @@ test('a decision that came too late is told and loads the list again', async () 
   server.on({ [LIST]: () => ({ items: [], total: 0 }) });
   await app.user.click(dialog.getByRole('button', { name: 'Load the current version' }));
   expect(await screen.findByText('No request waits for a decision here.')).toBeInTheDocument();
+  expect(screen.getByText(new RegExp(`^“${WAITING.title}” does not wait here any more`))).toBeInTheDocument();
+});
+
+test('filters whose choices cannot be read are told', async () => {
+  await openApp('/operations/approvals', queue({ [`GET ${ORG}/departments`]: () => problem(500, 'server.error') }));
+  await rowOf(WAITING.title);
+  expect(await screen.findByRole('alert')).toBeInTheDocument();
 });
 
 test('the answers of the form stand beside the decision', async () => {

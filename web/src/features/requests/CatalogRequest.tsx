@@ -416,7 +416,9 @@ export function CatalogRequest({ draft, words, isReturn, onWithoutService }: Pro
             <MetadataListItem label={t('requests.service')}>{chosen.service.title}</MetadataListItem>
             <MetadataListItem label={t('requests.place')}>{place?.label}</MetadataListItem>
             <MetadataListItem label={t('requests.subject')}>{title}</MetadataListItem>
-            <MetadataListItem label={t('requests.description')}>{description}</MetadataListItem>
+            <MetadataListItem label={t('requests.description')}>
+              <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{description}</Text>
+            </MetadataListItem>
           </MetadataList>
           <FormAnswers fields={toAnsweredFields(chosen.definition, given)} />
           {isAsking && (

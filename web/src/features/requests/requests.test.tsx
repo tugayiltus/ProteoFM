@@ -57,6 +57,7 @@ test('the list shows number, place and state of the own requests', async () => {
   expect(row.getByText('Main site › Laboratory')).toBeInTheDocument();
   expect(row.getByText('Waiting for a decision')).toBeInTheDocument();
   expect((await rowOf('New chairs')).getByText('Rejected')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'New request' })).toHaveAttribute('href', NEW);
 });
 
 test('the address of a scanned asset fills the form, and the server keeps its place', async () => {

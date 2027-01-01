@@ -38,7 +38,7 @@ function Details({ request }: { request: PortalRequest }) {
     <VStack gap={6}>
       <SettingsGroup title={t('requests.status')}>
         <HStack><Badge variant={STATUS_COLORS[status]} label={t(`requests.${status}`)} /></HStack>
-        {message && <Text>{message}</Text>}
+        {message && <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{message}</Text>}
         <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('requests.number')}>{request.number}</MetadataListItem>
           <MetadataListItem label={t('requests.sentAt')}>{dateTime(request.createdAt)}</MetadataListItem>

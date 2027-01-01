@@ -1,4 +1,5 @@
 import { Badge } from '@astryxdesign/core/Badge';
+import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Link } from '@astryxdesign/core/Link';
 import { Pagination } from '@astryxdesign/core/Pagination';
@@ -24,11 +25,12 @@ export default function MyRequestsPage() {
   const { dateTime } = useDates();
   const { page, change } = useAddressFilter();
   const { data, error } = useMyRequests(page);
+  const add = <Button label={t('requests.new')} variant="primary" href={newRequestAddress()} />;
   return (
-    <Page title={t('requests.title')} actions={<Link href={newRequestAddress()}>{t('requests.new')}</Link>}>
+    <Page title={t('requests.title')} actions={add}>
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
-      {data?.items.length === 0 && <EmptyState title={t('requests.none')} />}
+      {data?.items.length === 0 && <EmptyState title={t('requests.none')} actions={add} />}
       {data && data.items.length > 0 && (
         <Table<PortalRequestItem & Record<string, unknown>>
           aria-label={t('requests.title')}
