@@ -6,6 +6,7 @@ using ProteoFM.Modules.Identity;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>Who sees a suggestion and who decides it: two organizations, other sites, other roles.</summary>
+[Collection(nameof(RunsAlone))]
 public sealed class SuggestionIsolationTests(DatabaseFixture database, StorageFixture storage, MailFixture mail)
     : SuggestionTestBase(database, storage, mail), IClassFixture<StorageFixture>, IClassFixture<MailFixture>
 {
