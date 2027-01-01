@@ -7,6 +7,7 @@ using ProteoFM.IntegrationTests.Support;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>The server alone says when an inspection is complete, and keeps it as it was handed in.</summary>
+[Collection(nameof(RunsAlone))]
 public sealed class InspectionHandInTests(DatabaseFixture database, StorageFixture storage)
     : InspectionFileTestBase(database, storage), IClassFixture<StorageFixture>
 {

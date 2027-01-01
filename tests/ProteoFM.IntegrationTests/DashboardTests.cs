@@ -4,6 +4,7 @@ using ProteoFM.Modules.Identity;
 
 namespace ProteoFM.IntegrationTests;
 
+[Collection(nameof(RunsAlone))]
 public sealed class DashboardTests(DatabaseFixture database) : ReportTestBase(database)
 {
     [Fact]

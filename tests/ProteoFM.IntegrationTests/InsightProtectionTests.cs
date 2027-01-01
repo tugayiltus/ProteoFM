@@ -6,6 +6,7 @@ using ProteoFM.Modules.Identity;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>What never reaches the model, and what goes on without it (ADR-0085).</summary>
+[Collection(nameof(RunsAlone))]
 public sealed class InsightProtectionTests(DatabaseFixture database, StorageFixture storage, MailFixture mail)
     : InsightTestBase(database, storage, mail), IClassFixture<StorageFixture>, IClassFixture<MailFixture>
 {
