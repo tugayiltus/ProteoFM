@@ -23,7 +23,9 @@
     "copy": "Kopieren",
     "copied": "Kopiert.",
     "notCopied": "Der Browser hat das Kopieren nicht erlaubt. Markieren Sie den Text und kopieren Sie ihn von Hand.",
-    "actionFor": "{{action}}: {{name}}"
+    "actionFor": "{{action}}: {{name}}",
+    "noChanges": "Noch keine Änderungen.",
+    "toStart": "Zur Startseite"
   },
   "language": {
     "label": "Sprache",
@@ -783,7 +785,8 @@
     "revokeByPhoneQuestion": "Alle Links, die für {{phone}} gesendet wurden, funktionieren sofort nicht mehr.",
     "phoneIntro": "Geben Sie die E-Mail-Adresse für Ihr Konto ein. Wir senden Ihnen einen Link, mit dem es weitergeht.",
     "phoneSent": "Wenn diese Adresse verwendet werden kann, ist eine E-Mail mit einem Link unterwegs. Wenn nichts ankommt, öffnen Sie nach einer Minute erneut den Link in der SMS.",
-    "phoneLinkMissing": "Dieser Link ist nicht vollständig. Öffnen Sie den Link in der SMS erneut."
+    "phoneLinkMissing": "Dieser Link ist nicht vollständig. Öffnen Sie den Link in der SMS erneut.",
+    "revoked": "Die Einladung ist zurückgezogen."
   },
   "join": {
     "title": "Beitrittsanfragen",
@@ -838,7 +841,8 @@
     "knownIntro": "Ihre E-Mail-Adresse ist bestätigt. Sie können Ihre Anfrage jetzt senden.",
     "Withdrawn": "Zurückgezogen",
     "mailLimit": "Die Links senden zurzeit keine E-Mails, weil eine neue Organisation in den ersten Tagen nur wenigen Adressen schreiben darf. Ziehen Sie einen Link zurück, den Fremde benutzen.",
-    "phoneHelp": "Sie können das Feld leer lassen. Wer entscheidet, sieht die Nummer mit Ihrer Anfrage."
+    "phoneHelp": "Sie können das Feld leer lassen. Wer entscheidet, sieht die Nummer mit Ihrer Anfrage.",
+    "linkRevoked": "Der Link ist nicht mehr gültig."
   },
   "guests": {
     "title": "Meldung senden",

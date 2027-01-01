@@ -35,7 +35,6 @@ export function InviteDialog({ locations, onSent, onClose }: Props) {
     required: [way],
     submit: async (values) => {
       const grants = grantsOf(choice);
-      setIsRoleMissing(grants.length === 0);
       if (grants.length === 0) {
         return;
       }
@@ -60,7 +59,15 @@ export function InviteDialog({ locations, onSent, onClose }: Props) {
       onReload={() => void refresh()}
       onClose={onClose}
     >
-      <form id={formId} {...form.formProps}>
+      <form
+        id={formId}
+        {...form.formProps}
+        onSubmit={(event) => {
+          // A missing role is told together with an empty address, not after it.
+          setIsRoleMissing(grantsOf(choice).length === 0);
+          form.formProps.onSubmit(event);
+        }}
+      >
         <VStack gap={4}>
           {offersPhone && (
             <RadioList

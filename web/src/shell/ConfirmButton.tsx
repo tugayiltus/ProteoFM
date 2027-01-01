@@ -38,7 +38,7 @@ export function ConfirmButton({ label, question, onConfirm, isRepeatable = false
     <>
       <ProblemBanner error={opening.error ?? action.error} />
       {isRepeatable && <Unconfirmed error={action.error} />}
-      <Button ref={button} label={label} variant="ghost" isLoading={opening.isPending} onClick={beforeOpen ? open : () => setAsked(subject)}>{children}</Button>
+      <Button ref={button} label={label} variant="ghost" isLoading={opening.isPending || action.isPending} onClick={beforeOpen ? open : () => setAsked(subject)}>{children}</Button>
       <AlertDialog
         ref={dialog}
         isOpen={asked === subject}

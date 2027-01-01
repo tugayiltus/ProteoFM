@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import type { components } from '../../api/schema';
 import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useForm } from '../../shell/useForm';
 
 interface Props {
@@ -21,6 +22,7 @@ export function AccountMailForm({ submitLabel, onSend }: Props) {
     required: ['organization', 'email'],
     submit: ({ organization, email }) => onSend({ organization: organization.trim(), email: email.trim() }),
   });
+  useFocusAfter(form.isPending);
   return (
     <VStack gap={4} hAlign="stretch">
       {form.isDone

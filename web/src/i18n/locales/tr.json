@@ -23,7 +23,9 @@
     "copy": "Kopyala",
     "copied": "Kopyalandı.",
     "notCopied": "Tarayıcı kopyalamaya izin vermedi. Metni seçip elle kopyalayın.",
-    "actionFor": "{{action}}: {{name}}"
+    "actionFor": "{{action}}: {{name}}",
+    "noChanges": "Henüz değişiklik yok.",
+    "toStart": "Başlangıç sayfasına git"
   },
   "language": {
     "label": "Dil",
@@ -783,7 +785,8 @@
     "revokeByPhoneQuestion": "{{phone}} için gönderilen bütün bağlantılar hemen geçersiz olur.",
     "phoneIntro": "Hesabınız için e-posta adresinizi yazın. Devam etmeniz için size bir bağlantı göndeririz.",
     "phoneSent": "Bu adres kullanılabiliyorsa bağlantıyı içeren bir e-posta yola çıktı. Hiçbir şey gelmezse bir dakika sonra SMS içindeki bağlantıyı yeniden açın.",
-    "phoneLinkMissing": "Bu bağlantı eksik. SMS içindeki bağlantıyı yeniden açın."
+    "phoneLinkMissing": "Bu bağlantı eksik. SMS içindeki bağlantıyı yeniden açın.",
+    "revoked": "Davet geri çekildi."
   },
   "join": {
     "title": "Katılma istekleri",
@@ -838,7 +841,8 @@
     "knownIntro": "E-posta adresiniz doğrulandı. Şimdi isteğinizi gönderebilirsiniz.",
     "Withdrawn": "Geri çekildi",
     "mailLimit": "Yeni bir kuruluş ilk günlerinde yalnızca az sayıda adrese yazabildiği için bağlantılar şu anda e-posta göndermiyor. Yabancıların kullandığı bağlantıyı geri çekin.",
-    "phoneHelp": "Burayı boş bırakabilirsiniz. Karar veren kişi numarayı isteğinizle birlikte görür."
+    "phoneHelp": "Burayı boş bırakabilirsiniz. Karar veren kişi numarayı isteğinizle birlikte görür.",
+    "linkRevoked": "Bağlantı artık geçerli değil."
   },
   "guests": {
     "title": "Talep gönder",

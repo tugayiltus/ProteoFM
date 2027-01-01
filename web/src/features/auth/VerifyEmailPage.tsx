@@ -7,6 +7,7 @@ import { api, unwrap } from '../../api/client';
 import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { PublicPage } from '../../shell/PublicPage';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { AccountMailForm } from './AccountMailForm';
 import { readAccountLink, signInTo, type AccountLink } from './accountLink';
 
@@ -14,6 +15,7 @@ import { readAccountLink, signInTo, type AccountLink } from './accountLink';
 function ConfirmStep({ link }: { link: AccountLink }) {
   const { t } = useTranslation();
   const confirmation = useMutation({ mutationFn: () => unwrap(api.POST('/api/v1/auth/email/confirm', { body: link })) });
+  useFocusAfter(confirmation.isPending);
   if (confirmation.isSuccess) {
     return (
       <>

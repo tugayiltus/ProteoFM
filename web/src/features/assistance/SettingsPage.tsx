@@ -1,5 +1,4 @@
 import { Badge } from '@astryxdesign/core/Badge';
-import { Button } from '@astryxdesign/core/Button';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { Link } from '@astryxdesign/core/Link';
 import { Spinner } from '@astryxdesign/core/Spinner';
@@ -12,7 +11,6 @@ import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { isConflict } from '../../api/queries';
 import { sendOnce } from '../../api/sendOnce';
-import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { ReloadButton } from '../../shell/ReloadButton';
@@ -82,7 +80,7 @@ function Status({ isOn, text }: { isOn: boolean; text: string }) {
   );
 }
 
-function SettingsForm({ settings, onSaved }: { settings: AssistanceSettings; onSaved: () => void }) {
+function SettingsForm({ settings, isSaved, onSaved }: { settings: AssistanceSettings; isSaved: boolean; onSaved: () => void }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const client = useQueryClient();

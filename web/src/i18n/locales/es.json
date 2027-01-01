@@ -23,7 +23,9 @@
     "copy": "Copiar",
     "copied": "Copiado.",
     "notCopied": "El navegador no permitió la copia. Seleccione el texto y cópielo a mano.",
-    "actionFor": "{{action}}: {{name}}"
+    "actionFor": "{{action}}: {{name}}",
+    "noChanges": "Todavía no hay cambios.",
+    "toStart": "Ir a la página de inicio"
   },
   "language": {
     "label": "Idioma",
@@ -789,7 +791,8 @@
     "revokeByPhoneQuestion": "Todos los enlaces enviados para {{phone}} dejan de funcionar de inmediato.",
     "phoneIntro": "Escriba el correo electrónico para su cuenta. Le enviamos un enlace para continuar.",
     "phoneSent": "Si esta dirección se puede usar, un correo con un enlace está en camino. Si no llega nada, abra de nuevo el enlace del SMS después de un minuto.",
-    "phoneLinkMissing": "Este enlace está incompleto. Abra de nuevo el enlace del SMS."
+    "phoneLinkMissing": "Este enlace está incompleto. Abra de nuevo el enlace del SMS.",
+    "revoked": "La invitación se ha retirado."
   },
   "join": {
     "title": "Solicitudes de ingreso",
@@ -844,7 +847,8 @@
     "knownIntro": "Su correo electrónico está confirmado. Ya puede enviar su solicitud.",
     "Withdrawn": "Retirada",
     "mailLimit": "Los enlaces no envían correos por ahora, porque una organización nueva solo puede escribir a pocas direcciones en sus primeros días. Retire un enlace que usen desconocidos.",
-    "phoneHelp": "Puede dejarlo vacío. Quien decide ve el número con su solicitud."
+    "phoneHelp": "Puede dejarlo vacío. Quien decide ve el número con su solicitud.",
+    "linkRevoked": "El enlace ya no es válido."
   },
   "guests": {
     "title": "Enviar una solicitud",

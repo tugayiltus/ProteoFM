@@ -1,3 +1,4 @@
+import { Spinner } from '@astryxdesign/core/Spinner';
 import { Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
@@ -23,6 +24,7 @@ export function HistoryGroup({ id }: { id: string }) {
   return (
     <SettingsGroup title={t('providers.history')}>
       <ProblemBanner error={error} />
+      {!events && !error && <Spinner label={t('common.loading')} />}
       {events?.length === 0 && <Text type="body">{t('providers.noHistory')}</Text>}
       {events && events.length > 0 && (
         <Table

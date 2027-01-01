@@ -235,6 +235,7 @@ test('a link is withdrawn after a question, and a used up one has no action', as
   await app.user.click(question.getByRole('button', { name: 'Withdraw' }));
   await waitFor(() => expect(server.sent(route)).toEqual([{ version: OPEN_LINK.version }]));
   await waitFor(() => expect(server.asked(LINK_LIST)).toHaveLength(2));
+  expect(await screen.findByText('The link is not valid any more.')).toBeInTheDocument();
 });
 
 test('only the administration sees that the links send no emails', async () => {

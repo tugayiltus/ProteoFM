@@ -1,4 +1,5 @@
 import { Selector } from '@astryxdesign/core/Selector';
+import { Spinner } from '@astryxdesign/core/Spinner';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
@@ -33,6 +34,7 @@ export function ViewGroup() {
     <SettingsGroup title={t('profile.view')} help={t('profile.viewHelp')}>
       <ProblemBanner error={error ?? save.error} />
       {save.isSuccess && <Done text={t('profile.viewSaved')} />}
+      {!shown && !error && <Spinner label={t('common.loading')} />}
       {shown && (
         <>
           <Selector

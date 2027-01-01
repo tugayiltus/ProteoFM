@@ -1,5 +1,4 @@
 import { Badge } from '@astryxdesign/core/Badge';
-import { Button } from '@astryxdesign/core/Button';
 import { Heading } from '@astryxdesign/core/Heading';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
@@ -17,7 +16,6 @@ import { accountKey, isConflict } from '../../api/queries';
 import type { components } from '../../api/schema';
 import { LOCALES } from '../../i18n';
 import { ConfirmButton } from '../../shell/ConfirmButton';
-import { Done } from '../../shell/Done';
 import { OrganizationLogo } from '../../shell/OrganizationLogo';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -178,6 +176,7 @@ function SetupSteps() {
       <Heading level={3} accessibilityLevel={2}>{t('organization.steps')}</Heading>
       <Text type="supporting" color="secondary">{t('organization.stepsHelp')}</Text>
       <ProblemBanner error={error} />
+      {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
         <List aria-label={t('organization.steps')} hasDividers>
           {data.map(({ step, isDone }) => (

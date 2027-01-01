@@ -23,7 +23,9 @@
     "copy": "Copier",
     "copied": "Copié.",
     "notCopied": "Le navigateur n’a pas permis la copie. Sélectionnez le texte et copiez-le à la main.",
-    "actionFor": "{{action}} : {{name}}"
+    "actionFor": "{{action}} : {{name}}",
+    "noChanges": "Aucune modification pour l’instant.",
+    "toStart": "Vers la page d’accueil"
   },
   "language": {
     "label": "Langue",
@@ -789,7 +791,8 @@
     "revokeByPhoneQuestion": "Tous les liens envoyés pour {{phone}} cessent aussitôt de fonctionner.",
     "phoneIntro": "Saisissez l’adresse e-mail pour votre compte. Nous vous envoyons un lien pour continuer.",
     "phoneSent": "Si cette adresse peut être utilisée, un e-mail avec un lien est en route. Si rien n’arrive, ouvrez à nouveau le lien du SMS après une minute.",
-    "phoneLinkMissing": "Ce lien est incomplet. Ouvrez à nouveau le lien du SMS."
+    "phoneLinkMissing": "Ce lien est incomplet. Ouvrez à nouveau le lien du SMS.",
+    "revoked": "L’invitation est retirée."
   },
   "join": {
     "title": "Demandes d’adhésion",
@@ -844,7 +847,8 @@
     "knownIntro": "Votre adresse e-mail est confirmée. Vous pouvez maintenant envoyer votre demande.",
     "Withdrawn": "Retirée",
     "mailLimit": "Les liens n’envoient pas d’e-mails en ce moment, car une nouvelle organisation ne peut écrire qu’à peu d’adresses pendant ses premiers jours. Retirez un lien utilisé par des inconnus.",
-    "phoneHelp": "Vous pouvez laisser ce champ vide. La personne qui décide voit le numéro avec votre demande."
+    "phoneHelp": "Vous pouvez laisser ce champ vide. La personne qui décide voit le numéro avec votre demande.",
+    "linkRevoked": "Le lien n’est plus valable."
   },
   "guests": {
     "title": "Envoyer une demande",

@@ -30,7 +30,8 @@ export function ChangeHistory({ label, data, error, textOf }: Props) {
     <VStack gap={4}>
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
-      {data && (
+      {data?.total === 0 && <Text>{t('common.noChanges')}</Text>}
+      {data && data.total > 0 && (
         <Table<HistoryItem & Record<string, unknown>>
           aria-label={label}
           data={data.items}

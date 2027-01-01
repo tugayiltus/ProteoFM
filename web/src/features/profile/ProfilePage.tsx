@@ -1,4 +1,3 @@
-import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
@@ -10,7 +9,6 @@ import { api, unwrap } from '../../api/client';
 import { accountKey, isConflict, profileKey } from '../../api/queries';
 import type { components } from '../../api/schema';
 import { LOCALES, openChoice } from '../../i18n';
-import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { ReloadButton } from '../../shell/ReloadButton';

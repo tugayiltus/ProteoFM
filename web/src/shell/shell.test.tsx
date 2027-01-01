@@ -40,7 +40,7 @@ test('the navigation marks the current page and moves the focus to the new headi
   await waitFor(() => expect(heading).toHaveFocus());
 });
 
-test('a page below an entry of the menu leaves that entry marked', async () => {
+test('a page below an entry of the menu leaves that entry marked', () => {
   const reader = account({ permissions: [{ permission: 'ViewWorkOrders', facilityIds: null }, { permission: 'ViewReports', facilityIds: null }] });
   const groups = navigationFor(reader);
   expect(entryOf(groups, '/work-orders/0199b3a0-0000-7000-8000-0000000000f1')).toBe('/work-orders');

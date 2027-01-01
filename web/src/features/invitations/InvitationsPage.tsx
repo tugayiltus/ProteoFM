@@ -82,6 +82,7 @@ export default function InvitationsPage() {
       )}
     >
       <ProblemBanner error={resend.error ?? revoke.error} />
+      {revoke.isSuccess && sentTo === null && <Done text={t('invitations.revoked')} />}
       {sentTo !== null && (
         <Done text={sentTo.phone ? t('invitations.sentByPhone', { phone: sentTo.phone }) : t('invitations.sent', { email: sentTo.email })} />
       )}

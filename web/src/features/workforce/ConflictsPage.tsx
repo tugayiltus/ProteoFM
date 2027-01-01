@@ -70,7 +70,6 @@ function Conflicts({ site, sites, address }: {
   const button = (entry: OutsideConflict, isAccepted: boolean) => (
     <Button
       size="sm"
-      variant={isAccepted ? 'primary' : 'secondary'}
       label={t(isAccepted ? 'workforce.outside.acceptOne' : 'workforce.outside.refuseOne', { name: entry.name, entry: textOf(entry) })}
       isLoading={decide.isPending && decide.variables.entry.id === entry.id && decide.variables.isAccepted === isAccepted}
       isDisabled={decide.isPending && decide.variables.entry.id !== entry.id}

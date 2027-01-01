@@ -1,4 +1,5 @@
 import { Badge } from '@astryxdesign/core/Badge';
+import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack } from '@astryxdesign/core/Stack';
@@ -23,7 +24,7 @@ export default function SuggestionsPage() {
   const address = useAddressFilter();
   const state = oneOf(STATES, address.text('state'));
   const { data, error } = useSuggestions(state, address.page);
-  const start = <Link href={`${SUGGESTIONS_ADDRESS}/new`}>{t('suggestions.new')}</Link>;
+  const start = <Button label={t('suggestions.new')} href={`${SUGGESTIONS_ADDRESS}/new`} variant="primary" />;
   return (
     <Page title={t('suggestions.title')} actions={start}>
       <Text>{t('suggestions.help')}</Text>
