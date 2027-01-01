@@ -209,7 +209,7 @@ public sealed class OperationViewTests(DatabaseFixture database) : OperationTest
             "INSERT INTO platform.audit_events SELECT copy.* FROM platform.audit_events source "
             + "CROSS JOIN generate_series(1, $2) number "
             + "CROSS JOIN LATERAL jsonb_populate_record(source, jsonb_build_object("
-            + "'id', gen_random_uuid(), 'occurred_at', source.occurred_at - interval '60 days')) copy "
+            + "'id', md5(source.id::text || number)::uuid, 'occurred_at', source.occurred_at - interval '60 days')) copy "
             + "WHERE source.subject_id = $1 AND source.action = 'work_order.postponed'",
             work, MostRows);
 

@@ -157,7 +157,10 @@ public static class BudgetMath
             {
                 var there = Math.Min(quantity, came[index].Quantity);
                 quantity -= there;
-                yield return came[index] with { Quantity = there };
+                if (there > 0)
+                {
+                    yield return came[index] with { Quantity = there };
+                }
             }
         }
     }
