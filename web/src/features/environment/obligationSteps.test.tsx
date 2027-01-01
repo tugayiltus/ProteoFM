@@ -251,6 +251,7 @@ test('a change keeps the site and the form, and a change by somebody else offers
   await user.type(name, 'Waste water');
   await user.click(screen.getByRole('button', { name: 'Save the obligation' }));
   await user.click(await screen.findByRole('button', { name: RELOAD }));
+  await user.click(within(await screen.findByRole('alertdialog', { name: RELOAD })).getByRole('button', { name: RELOAD }));
 
   await waitFor(() => expect(screen.getByRole('textbox', { name: /^Name of the obligation/ })).toHaveValue(WASTE_WATER.item.name));
   await user.click(screen.getByRole('button', { name: 'Save the obligation' }));

@@ -19,6 +19,7 @@ import { filledNeeds, type Needs } from './followUps';
 import { useInspectionChanges, type InspectionDetails, type QuestionForm } from './inspections';
 import { goToQuestion } from './questionId';
 import { isUnseen } from './reviews';
+import { FOLLOW_UP, useMarkPending, type MarkPending } from './usePending';
 
 interface Props {
   inspection: InspectionDetails;
@@ -26,11 +27,12 @@ interface Props {
   isSaved: boolean;
   isChecked: boolean;
   onCheck: () => void;
+  onPending: MarkPending;
   read: ReadPart;
 }
 
 /** What is still missing, each entry with the way to its question, and the button that hands the inspection in. */
-export function HandIn({ inspection, form, isSaved, isChecked, onCheck, read }: Props) {
+export function HandIn({ inspection, form, isSaved, isChecked, onCheck, onPending, read }: Props) {
   const { t } = useTranslation();
   const [isAsking, setIsAsking] = useState(false);
   const [needs, setNeeds] = useState<Needs>({});
@@ -39,6 +41,7 @@ export function HandIn({ inspection, form, isSaved, isChecked, onCheck, read }: 
   const states = new Map(inspection.fields.filter(({ isVisible }) => isVisible).map((state) => [state.fieldId, state]));
   const fields = allFields(form.definition).filter((field) => states.has(field.id));
   const outside = fields.filter((field) => states.get(field.id)?.isOutsideExpected);
+  useMarkPending(onPending, FOLLOW_UP, filledNeeds(outside, needs).length > 0);
   const handIn = useMutation({
     mutationFn: async () => {
       const followUps = filledNeeds(outside, needs);

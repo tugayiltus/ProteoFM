@@ -16,7 +16,7 @@ import { InspectionQuestion } from './InspectionQuestion';
 import type { InspectionDetails, QuestionForm } from './inspections';
 import type { useAnswerQueue } from './useAnswerQueue';
 import { useEvidenceChanges } from './useEvidenceChanges';
-import { usePending } from './usePending';
+import { FOLLOW_UP, usePending } from './usePending';
 
 /** The width of one column that a phone shows and a thumb reaches, in pixels. */
 const COLUMN_WIDTH = 640;
@@ -40,7 +40,8 @@ export function InspectionForm({ inspection, form, answers: { queue, drafts, for
   const waiting = Object.values(drafts);
   const stopped = waiting.filter(({ state }) => state === 'failed' || state === 'conflict').length;
   const canRetry = waiting.some(({ state, error }) => state === 'failed' && isPassing(error));
-  const isSaved = waiting.length === 0 && [...pending].every((name) => name.startsWith(SIGNATURE));
+  const unsaved = [...pending].filter((name) => name !== FOLLOW_UP);
+  const isSaved = waiting.length === 0 && unsaved.every((name) => name.startsWith(SIGNATURE));
   return (
     <VStack gap={5} width="100%" maxWidth={COLUMN_WIDTH}>
       <UnsavedChanges isUnsaved={waiting.length > 0 || pending.size > 0} onLeave={forget} />
@@ -84,7 +85,15 @@ export function InspectionForm({ inspection, form, answers: { queue, drafts, for
         </VStack>
       ))}
       {!isSaved && stopped === 0 && <Text type="supporting" color="secondary">{t('inspections.save.waiting')}</Text>}
-      <HandIn inspection={inspection} form={form} isSaved={waiting.length === 0 && pending.size === 0} onCheck={() => setIsChecked(true)} isChecked={isChecked} read={read} />
+      <HandIn
+        inspection={inspection}
+        form={form}
+        isSaved={waiting.length === 0 && unsaved.length === 0}
+        isChecked={isChecked}
+        onCheck={() => setIsChecked(true)}
+        onPending={onPending}
+        read={read}
+      />
     </VStack>
   );
 }

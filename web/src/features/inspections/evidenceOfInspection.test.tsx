@@ -125,6 +125,13 @@ test('a copy that arrived without its marks goes again when the person cancels',
   expect(await screen.findByText(/^It is not certain that this was saved/)).toBeInTheDocument();
 
   await user.click(screen.getByRole('button', { name: 'Cancel' }));
+  const asked = within(await screen.findByRole('alertdialog', { name: 'Discard the marks' }));
+  await user.click(asked.getByRole('button', { name: 'Cancel' }));
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+  expect(state.pieces.map(({ removedAt }) => removedAt)).toEqual([null, null]);
+
+  await user.click(screen.getByRole('button', { name: 'Cancel' }));
+  await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Discard the marks' }));
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Save the photo with the marks' })).not.toBeInTheDocument());
   expect(state.pieces.map(({ id, removedAt }) => [id, removedAt !== null])).toEqual([[PIECE, false], [copy, true]]);
 });
@@ -241,6 +248,9 @@ test('nobody signs while an answer is not saved, or without having seen the answ
   expect(await field.findByText('You can sign when all answers are saved.')).toBeInTheDocument();
   expect(field.getByRole('button', { name: 'Sign' })).toHaveAttribute('aria-disabled', 'true');
   await user.click(await leaks.findByRole('button', { name: 'Discard my answer' }));
+  const discarding = within(await screen.findByRole('alertdialog', { name: 'Discard my answer' }));
+  expect(discarding.getByText('“Yes” is not saved and will be lost.')).toBeInTheDocument();
+  await user.click(discarding.getByRole('button', { name: 'Discard my answer' }));
 
   answerElsewhere(LEAKING);
   await user.click(field.getByRole('button', { name: 'Sign' }));

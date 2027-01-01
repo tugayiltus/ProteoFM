@@ -110,6 +110,18 @@ test('a value outside the range takes a serial number and the need for a service
   ]);
 });
 
+test('leaving asks when a serial number was entered and not handed in', async () => {
+  const api = apiOf(inspectionServer({ ...COMPLETE, answers: [answered(DRY), answered(TOO_HIGH)] }).routes);
+  const { user, address } = await openApp(PAGE, api);
+  const need = await question('What follows for “Pressure”');
+  await user.type(need.getByRole('textbox', { name: /^Serial number of the piece/ }), 'SN-7');
+  // The entry goes with the hand-in, so it does not hold it up.
+  expect(screen.getByRole('button', { name: 'Hand in the inspection' })).not.toHaveAttribute('aria-disabled', 'true');
+  await user.click(screen.getByRole('link', { name: 'All inspections' }));
+  expect(await screen.findByRole('alertdialog', { name: 'Leave without saving?' })).toBeInTheDocument();
+  expect(address()).toBe(PAGE);
+});
+
 test('a value outside the range needs no further entry', async () => {
   const api = apiOf(inspectionServer({ ...COMPLETE, answers: [answered(DRY), answered(TOO_HIGH)] }).routes);
   const { user } = await openApp(PAGE, api);
@@ -131,6 +143,25 @@ test.each([
   await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Hand in the inspection' }));
   expect(await screen.findByText(words)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Hand in the inspection' })).toBeInTheDocument();
+});
+
+test('an answer that came too late is thrown away only after a question', async () => {
+  const { routes, state } = inspectionServer();
+  const api = apiOf({ ...routes, [`PUT ${ONE}/answers/${LEAKS}`]: () => {
+    state.more = { ...state.more, canAnswer: false };
+    return problem(409, 'inspection.wrong_status');
+  } });
+  const { user } = await openApp(PAGE, api);
+  await user.click((await question('1.1 Does the pump leak?')).getByRole('radio', { name: 'Yes' }));
+  const notice = /^The inspection takes no answers now/;
+  expect(await screen.findByText(notice)).toBeInTheDocument();
+  const discard = { name: 'Discard my answer' };
+  await user.click(screen.getByRole('button', discard));
+  const asked = within(await screen.findByRole('alertdialog', discard));
+  expect(asked.getByText('1 answer that is not saved will be lost.')).toBeInTheDocument();
+  expect(screen.getByText(notice)).toBeInTheDocument();
+  await user.click(asked.getByRole('button', discard));
+  await waitFor(() => expect(screen.queryByText(notice)).not.toBeInTheDocument());
 });
 
 test('a finished inspection shows its result, its times and what failed', async () => {

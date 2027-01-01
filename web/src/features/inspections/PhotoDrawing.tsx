@@ -1,3 +1,4 @@
+import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { Button } from '@astryxdesign/core/Button';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
@@ -34,6 +35,7 @@ export function PhotoDrawing({ photo: { id, name }, add, keep, remove, onPending
   const { t } = useTranslation();
   const orgId = useOrgId();
   const [marks, setMarks] = useState(NO_MARKS);
+  const [isAsking, setIsAsking] = useState(false);
   // The same marks give the same file again, so that the server knows a second try.
   const made = useRef<{ marks: readonly Mark[]; file: File; copy?: string | undefined } | null>(null);
   const photo = useQuery({
@@ -61,7 +63,7 @@ export function PhotoDrawing({ photo: { id, name }, add, keep, remove, onPending
     },
     onSuccess: onClose,
   });
-  const cancel = useMutation({ mutationFn: takeBack, onSuccess: onClose });
+  const cancel = useMutation({ mutationFn: takeBack, onSuccess: onClose, onSettled: () => setIsAsking(false) });
   useMarkPending(onPending, `marks:${id}`, marks.length > 0);
   return (
     <VStack gap={3}>
@@ -80,8 +82,24 @@ export function PhotoDrawing({ photo: { id, name }, add, keep, remove, onPending
             onClick={() => save.mutate(photo.data)}
           />
         )}
-        <Button label={t('common.cancel')} isDisabled={save.isPending} isLoading={cancel.isPending} onClick={() => cancel.mutate()} />
+        <Button
+          label={t('common.cancel')}
+          isDisabled={save.isPending}
+          isLoading={cancel.isPending}
+          onClick={() => (marks.length > 0 ? setIsAsking(true) : cancel.mutate())}
+        />
       </HStack>
+      <AlertDialog
+        isOpen={isAsking}
+        onOpenChange={setIsAsking}
+        title={t('inspections.evidence.discardMarks')}
+        description={t('inspections.evidence.discardMarksQuestion')}
+        actionLabel={t('inspections.evidence.discardMarks')}
+        actionVariant="destructive"
+        cancelLabel={t('common.cancel')}
+        isActionLoading={cancel.isPending}
+        onAction={() => cancel.mutate()}
+      />
     </VStack>
   );
 }
