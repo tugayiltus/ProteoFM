@@ -87,9 +87,9 @@ test('work is assigned from its row, leaves the list, and filter and page stay',
   const api = lateServer(route);
   const { user } = await openApp(FILTERED, api);
   await choose(user, 'Assign the work');
-  const dialog = await dialogWith('Assign the work', 'Save');
+  const dialog = await dialogWith('Assign the work', 'Assign the work');
   await chooseEntry(user, dialog.getByRole('combobox', { name: /^Person/ }), ECE.name);
-  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await user.click(dialog.getByRole('button', { name: 'Assign the work' }));
   await expectSameList(api);
   expect(api.sent(route)).toEqual([{ version: PLANNER_STEPS.version, assigneeId: ECE.id, teamId: NIGHT.id, departmentId: null }]);
 });

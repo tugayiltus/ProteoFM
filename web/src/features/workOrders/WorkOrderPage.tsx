@@ -132,7 +132,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
           <Badge variant={STATUS_COLORS[status]} label={statusName(status)} />
           {workOrder.isSample && <SampleMark />}
         </HStack>
-        {workOrder.cancelReason && <Text>{workOrder.cancelReason}</Text>}
+        {workOrder.cancelReason && <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{workOrder.cancelReason}</Text>}
         <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('requests.number')}>{workOrder.number}</MetadataListItem>
           <MetadataListItem label={t('requestCategories.priority')}>{t(`priority.${workOrder.priority}`)}</MetadataListItem>
@@ -140,7 +140,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
           {estimateMinutes !== null && (
             <MetadataListItem label={t('workOrders.estimate')}>{`${estimateMinutes} ${t('workOrders.minutes')}`}</MetadataListItem>
           )}
-          <MetadataListItem label={t('approvals.person')}>
+          <MetadataListItem label={t('workOrders.responsible')}>
             {assignee ? (assignee.isActive ? assignee.name : t('workOrders.formerTechnician', { name: assignee.name })) : t('people.nobody')}
           </MetadataListItem>
           {team && <MetadataListItem label={t('approvals.team')}>{team.name}</MetadataListItem>}
@@ -167,8 +167,16 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
             {workOrder.isGuest ? t('approvals.guest') : workOrder.createdByName ?? '–'}
           </MetadataListItem>
           <MetadataListItem label={t('workOrders.enteredAt')}>{dateTime(workOrder.createdAt)}</MetadataListItem>
-          {workOrder.requesterMessage && <MetadataListItem label={t('workOrders.toRequester')}>{workOrder.requesterMessage}</MetadataListItem>}
-          {workOrder.internalNote && <MetadataListItem label={t('approvals.note')}>{workOrder.internalNote}</MetadataListItem>}
+          {workOrder.requesterMessage && (
+            <MetadataListItem label={t('workOrders.toRequester')}>
+              <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{workOrder.requesterMessage}</Text>
+            </MetadataListItem>
+          )}
+          {workOrder.internalNote && (
+            <MetadataListItem label={t('approvals.note')}>
+              <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{workOrder.internalNote}</Text>
+            </MetadataListItem>
+          )}
         </MetadataList>
       </SettingsGroup>
       {workOrder.form && (
@@ -213,7 +221,7 @@ export default function WorkOrderPage() {
         <>
           {data?.canAssign && <Button label={t('workOrders.assign')} onClick={() => setOpen('assign')} />}
           {data?.canEdit && <Button label={t('departments.edit')} href={editWorkOrderAddress(id)} />}
-          {data?.canCancel && <Button label={t('workOrders.cancel')} onClick={() => setOpen('cancel')} />}
+          {data?.canCancel && <Button label={t('workOrders.cancel')} variant="destructive" onClick={() => setOpen('cancel')} />}
           {data?.canWork && <Button label={t('fieldWork.open')} href={myJobAddress(id)} />}
           <Link href={WORK_ORDERS_ADDRESS}>{t('workOrders.all')}</Link>
         </>

@@ -51,6 +51,7 @@ export function AssignDialog({ workOrder, person, onDone, onClose }: {
       error={form.error}
       isUnsaved={form.isUnsaved}
       isSaving={form.isPending}
+      saveLabel={t('workOrders.assign')}
       form={formId}
       onReload={() => void refresh()}
       onClose={onClose}

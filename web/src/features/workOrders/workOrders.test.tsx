@@ -197,6 +197,7 @@ test('another site forgets the asset and the team of the site before', async () 
   expect(await screen.findByRole('button', { name: /P-1/ })).toBeInTheDocument();
   await chooseEntry(app.user, screen.getByRole('combobox', { name: /^Team/ }), NIGHT.name);
   await chooseSite(app, OTHER_SITE.name);
+  expect(screen.getByText(/^Not taken over: /)).toBeInTheDocument();
   await fillIn(app);
   await app.user.click(screen.getByRole('button', { name: 'Create the work order' }));
   await waitFor(() => expect(server.sent(CREATE)).toHaveLength(1));
@@ -373,7 +374,30 @@ test('a conflict offers the newest state', async () => {
   await app.user.type(await screen.findByRole('textbox', { name: /^Subject/ }), ' now');
   await app.user.click(screen.getByRole('button', { name: 'Save' }));
   await app.user.click(await screen.findByRole('button', { name: 'Load the current version' }));
-  await waitFor(() => expect(screen.getByRole('textbox', { name: /^Subject/ })).toHaveValue('Changed by somebody else'));
+  const question = within(await screen.findByRole('alertdialog'));
+  expect(screen.getByDisplayValue(`${PUMP_CHECK.title} now`)).toBeInTheDocument();
+  await app.user.click(question.getByRole('button', { name: 'Load the current version' }));
+  await waitFor(() => expect(screen.getByDisplayValue('Changed by somebody else')).toBeInTheDocument());
+});
+
+test('what was typed stays when the work ends meanwhile, and nothing can be saved any more', async () => {
+  let canEdit = true;
+  const server = work({
+    [`GET ${ONE}`]: () => ({ ...PUMP_CHECK, canEdit }),
+    [`PUT ${ONE}`]: () => {
+      canEdit = false;
+      return problem(409, 'version.conflict');
+    },
+  });
+  const app = await openApp(`/work-orders/${PUMP_CHECK.id}/edit`, server);
+  await app.user.type(await screen.findByRole('textbox', { name: /^Subject/ }), ' now');
+  await app.user.click(screen.getByRole('button', { name: 'Save' }));
+  await expectAlert('Someone else has changed this in the meantime.');
+  // The window comes back into view, so the page reads the work again.
+  window.dispatchEvent(new Event('visibilitychange'));
+  expect(await screen.findByText(/it cannot be changed here/)).toBeInTheDocument();
+  expect(screen.getByDisplayValue(`${PUMP_CHECK.title} now`)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('aria-disabled', 'true');
 });
 
 test('work that has ended cannot be changed by its address', async () => {
@@ -443,7 +467,7 @@ test('a planner gives the work to a technician of the site', async () => {
   await user.click(await screen.findByRole('button', { name: 'Assign the work' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Assign the work' }));
   await chooseEntry(user, dialog.getByRole('combobox', { name: /^Person/ }), ECE.name);
-  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await user.click(dialog.getByRole('button', { name: 'Assign the work' }));
   await waitFor(() => expect(server.sent(`PUT ${ONE}/assignment`)).toEqual([
     { version: 4, assigneeId: ECE.id, teamId: NIGHT.id, departmentId: null },
   ]));
@@ -520,7 +544,7 @@ test('several records go to one technician, and the refused one stays chosen wit
   const dialog = within(await screen.findByRole('dialog', { name: 'Assign the work' }));
   expect(dialog.getByText('2 records chosen')).toBeInTheDocument();
   await chooseEntry(app.user, dialog.getByRole('combobox', { name: /^Person/ }), ECE.name);
-  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Assign the work' }));
 
   const refused = await screen.findByRole('list', { name: '1 record was not changed.' });
   expect(within(refused).getByText(DOOR.title)).toBeInTheDocument();
@@ -533,6 +557,26 @@ test('several records go to one technician, and the refused one stays chosen wit
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Assign the work' })).toBeNull());
   expect(screen.getByRole('checkbox', { name: `Select ${DOOR.title}` })).toBeChecked();
   expect(screen.getByRole('checkbox', { name: `Select ${PUMP_CHECK.title}` })).not.toBeChecked();
+});
+
+test('an empty choice takes the work away from nobody', async () => {
+  const server = work({ [LIST]: both, [BULK_ASSIGN]: () => [{ id: DOOR.id, isDone: true, code: null }] });
+  const app = await openApp('/work-orders', server);
+  await choose(app, DOOR.title);
+  await app.user.click(screen.getByRole('button', { name: 'Assign the work' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Assign the work' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Assign the work' }));
+  expect(await dialog.findByText('Fill in this field.')).toBeInTheDocument();
+  expect(server.sent(BULK_ASSIGN)).toEqual([]);
+
+  await app.user.click(dialog.getByRole('button', { name: 'Remove the assignment' }));
+  const question = within(await screen.findByRole('alertdialog'));
+  expect(question.getByText(/^Person, team and department are removed from 1 record\./)).toBeInTheDocument();
+  await app.user.click(question.getByRole('button', { name: 'Remove the assignment' }));
+  await waitFor(() => expect(server.sent(BULK_ASSIGN)).toEqual([
+    { items: [{ id: DOOR.id, version: 2 }], assigneeId: null, teamId: null, departmentId: null },
+  ]));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 });
 
 test('several records are cancelled for one reason', async () => {

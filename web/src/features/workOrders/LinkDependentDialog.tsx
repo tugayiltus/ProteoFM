@@ -46,6 +46,7 @@ export function LinkDependentDialog({ workOrder, version: shownVersion, onClose 
       error={form.error}
       isUnsaved={form.isUnsaved}
       isSaving={form.isPending}
+      saveLabel={t('dependents.link')}
       form={formId}
       onReload={() => void refresh()}
       onClose={onClose}
