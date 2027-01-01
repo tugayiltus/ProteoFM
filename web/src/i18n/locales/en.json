@@ -19,7 +19,13 @@
     "choose": "Choose",
     "open": "Open",
     "join": "Join",
-    "disconnect": "Disconnect"
+    "disconnect": "Disconnect",
+    "copy": "Copy",
+    "copied": "Copied.",
+    "notCopied": "The browser did not allow the copy. Select the text and copy it by hand.",
+    "actionFor": "{{action}}: {{name}}",
+    "noChanges": "No changes yet.",
+    "toStart": "To the start page"
   },
   "language": {
     "label": "Language",
@@ -267,7 +273,12 @@
     "manuals": "Manuals",
     "risks": "Risks",
     "intervals": "Interval proposals",
-    "analyses": "Failure analyses"
+    "analyses": "Failure analyses",
+    "work": "Requests and work",
+    "upkeep": "Assets and upkeep",
+    "safety": "Safety and site security",
+    "supply": "Stock, purchases and costs",
+    "evaluation": "Figures and reports"
   },
   "home": {
     "title": "Overview",
@@ -378,7 +389,11 @@
     "disconnect": "Disconnect {{name}}",
     "disconnectConfirm": "You can no longer sign in with {{name}}. Sessions that began with it end.",
     "connect": "Connect {{name}}",
-    "connected": "The sign-in is connected."
+    "connected": "The sign-in is connected.",
+    "mfaStopped": "Two-step sign-in is turned off now.",
+    "copyKey": "Copy the key",
+    "copyCodes": "Copy the codes",
+    "saveCodes": "Save the codes as a file"
   },
   "forgot": {
     "title": "Reset your password",
@@ -496,7 +511,10 @@
     "addressesHelp": "Enter these addresses in the settings of the provider.",
     "returnAddress": "Return address after sign-in",
     "leaveAddress": "Return address after sign-out",
-    "endAddress": "Address for ending sessions (back-channel logout)"
+    "endAddress": "Address for ending sessions (back-channel logout)",
+    "approved": "{{name}} is connected now.",
+    "rejected": "The request of {{name}} is rejected.",
+    "rejectQuestion": "{{name}} is not connected to a member, and the request leaves this list."
   },
   "providerTest": {
     "authority_missing": "The directory does not say which directory it is.",
@@ -639,7 +657,9 @@
     "ownRolesFor": "Own roles of {{name}}",
     "ownRolesHelp": "An own role stays beside the other roles. You give only what you have yourself in the same place.",
     "ownRolesNone": "This organization has no own roles yet.",
-    "wholeOrganization": "Whole organization"
+    "wholeOrganization": "Whole organization",
+    "closed": "{{name}} can no longer open this organization.",
+    "opened": "{{name}} can open this organization again."
   },
   "departments": {
     "title": "Departments",
@@ -765,7 +785,8 @@
     "revokeByPhoneQuestion": "All links that were sent for {{phone}} stop working at once.",
     "phoneIntro": "Type the email address for your account. We send you a link to go on.",
     "phoneSent": "If this address can be used, an email with a link is on its way to it. If nothing comes, open the link in the text message again after a minute.",
-    "phoneLinkMissing": "This link is not complete. Open the link in the text message again."
+    "phoneLinkMissing": "This link is not complete. Open the link in the text message again.",
+    "revoked": "The invitation is withdrawn."
   },
   "join": {
     "title": "Requests to join",
@@ -820,7 +841,8 @@
     "knownIntro": "Your email address is confirmed. You can send your request now.",
     "Withdrawn": "Withdrawn",
     "mailLimit": "The links send no emails at the moment, because a new organization may write to only a few addresses in its first days. Withdraw a link that strangers use.",
-    "phoneHelp": "You can leave this empty. Whoever decides sees the number with your request."
+    "phoneHelp": "You can leave this empty. Whoever decides sees the number with your request.",
+    "linkRevoked": "The link is not valid any more."
   },
   "guests": {
     "title": "Send a request",
@@ -908,7 +930,16 @@
   "unsaved": {
     "title": "Leave without saving?",
     "text": "Your changes on this page will be lost.",
-    "leave": "Leave"
+    "leave": "Leave",
+    "closeTitle": "Close without saving?",
+    "closeText": "What you have entered here is not saved.",
+    "close": "Close without saving",
+    "reloadTitle": "Load the current version?",
+    "reloadText": "The dialog closes, and what you have entered here is not saved. Copy what you still need first.",
+    "reload": "Close and load",
+    "keepEditing": "Keep editing",
+    "reloadPageText": "What you have entered here is replaced. Copy what you still need first.",
+    "reloadPage": "Replace and load"
   },
   "error": {
     "pageTitle": "Something went wrong",
@@ -8814,9 +8845,6 @@
       "key": "Key",
       "once": "It does not come back",
       "onceHelp": "Store it in the outside system now. After you close this window, neither this page nor the server can show it again.",
-      "copy": "Copy",
-      "copied": "Copied.",
-      "notCopied": "The browser did not allow the copy. Select the text in the field and copy it by hand.",
       "done": "I have stored it",
       "webhookTitle": "Secret of the messages",
       "webhook": "Secret"

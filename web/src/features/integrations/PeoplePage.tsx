@@ -32,6 +32,7 @@ export default function PeoplePage() {
   const account = useSignedIn();
   const address = useAddressFilter();
   const system = address.text('system') || null;
+  const { error: connectionsError } = useAllConnections();
   const { data, error } = useMatches(system, address.page);
   const canManage = isAllowed(account, 'ManageIntegrations');
   const remove = useRemoveMatch();
@@ -49,7 +50,7 @@ export default function PeoplePage() {
         address={address}
         filters={canManage && <SystemFilter value={system} onChange={(value) => address.change('system', value)} />}
         none={t('integrations.people.none')}
-        error={error}
+        error={error ?? connectionsError}
         data={data}
       >
         <Table<MatchRow>

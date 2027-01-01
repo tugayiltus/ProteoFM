@@ -17,6 +17,7 @@ import { useAccount } from '../../api/session';
 import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { PublicPage } from '../../shell/PublicPage';
+import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 import { signInTo } from '../auth/accountLink';
 import { NEW_ORGANIZATION, onboardingKey, useOnboarding, type OnboardingState, type OpenedOrganization } from './onboarding';
@@ -93,6 +94,7 @@ function OrganizationForm({ attempt, onOpened }: { attempt: string; onOpened: (o
   });
   return (
     <form {...form.formProps}>
+      <UnsavedChanges isUnsaved={form.isUnsaved && !form.isDone} />
       <VStack gap={4} hAlign="stretch">
         <ProblemBanner error={form.error} />
         <TextInput {...form.field('name')} label={t('onboarding.name')} autoComplete="organization" size="lg" />

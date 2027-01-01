@@ -14,7 +14,7 @@ import { ConnectionFilter } from './ConnectionFilter';
 import { DeliveryDialog } from './DeliveryDialog';
 import { DeliveryState } from './DeliveryState';
 import { IntegrationTabs } from './IntegrationTabs';
-import { CONNECTION_FILTER, DELIVERY_STATES, useDeliveries, type DeliveryItem } from './integrations';
+import { CONNECTION_FILTER, DELIVERY_STATES, useAllConnections, useDeliveries, type DeliveryItem } from './integrations';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TEXT_WIDTH = 180;
@@ -29,6 +29,7 @@ export default function DeliveriesPage() {
   const dates = useDates();
   const address = useAddressFilter();
   const state = oneOf(DELIVERY_STATES, address.text('state'));
+  const { error: connectionsError } = useAllConnections();
   const { data, error } = useDeliveries({ state, connectorId: address.id(CONNECTION_FILTER), page: address.page });
   const [openId, setOpenId] = useState<string | null>(null);
   useFocusAfter(openId !== null);
@@ -52,7 +53,7 @@ export default function DeliveriesPage() {
           </>
         )}
         none={t('integrations.outbox.none')}
-        error={error}
+        error={error ?? connectionsError}
         data={data}
       >
         <Table<MessageRow>

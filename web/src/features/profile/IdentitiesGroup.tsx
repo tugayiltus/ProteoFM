@@ -1,5 +1,6 @@
 import { Button } from '@astryxdesign/core/Button';
 import { List, ListItem } from '@astryxdesign/core/List';
+import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -62,6 +63,7 @@ export function IdentitiesGroup({ security }: { security: AccountSecurity }) {
     <SettingsGroup title={t('security.identitiesTitle')} help={t('security.identitiesHelp')}>
       <ProblemBanner error={identities.error ?? offers.error} />
       {isConnected && <Done text={t('security.connected')} />}
+      {identities.isPending && <Spinner label={t('common.loading')} />}
       {identities.data?.length === 0 && <Text type="body">{t('security.identitiesNone')}</Text>}
       {identities.data && identities.data.length > 0 && (
         <List hasDividers>
@@ -92,6 +94,7 @@ export function IdentitiesGroup({ security }: { security: AccountSecurity }) {
           <ConfirmForm
             key={chosen.id}
             hasSecondFactor={security.mfaEnabled}
+            action={t('security.connect', { name: chosen.name })}
             directory={chosen.kind === 'Ldap' ? chosen.name : undefined}
             onConfirm={(confirmation) => connect(chosen, confirmation)}
             onCancel={() => setChosen(undefined)}

@@ -414,7 +414,7 @@ test('after a read-only end the access of a person can still be closed', async (
   });
   const { user } = await openApp('/admin/members', server);
   expect(await screen.findByText(ENDED_TEXT)).toBeInTheDocument();
-  await user.click((await rowOf('Bora Kaya')).getByRole('button', { name: 'Close access' }));
+  await user.click((await rowOf('Bora Kaya')).getByRole('button', { name: 'Close access: Bora Kaya' }));
   await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Close access' }));
   await waitFor(() => expect(server.sent(route)).toEqual([{ version: BORA.version }]));
 });

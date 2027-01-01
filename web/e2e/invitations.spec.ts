@@ -22,6 +22,7 @@ test('a person is invited on a phone, and Escape does not lose the choice', asyn
   await page.getByRole('option', { name: SITE.name }).click();
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Keep editing' }).click();
   await expect(dialog).toBeVisible();
   await expectNoSidewaysScroll(page);
   await dialog.getByRole('button', { name: 'Save' }).click();

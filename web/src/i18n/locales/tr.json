@@ -19,7 +19,13 @@
     "choose": "Seç",
     "open": "Aç",
     "join": "Katıl",
-    "disconnect": "Bağlantısını kes"
+    "disconnect": "Bağlantısını kes",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı.",
+    "notCopied": "Tarayıcı kopyalamaya izin vermedi. Metni seçip elle kopyalayın.",
+    "actionFor": "{{action}}: {{name}}",
+    "noChanges": "Henüz değişiklik yok.",
+    "toStart": "Başlangıç sayfasına git"
   },
   "language": {
     "label": "Dil",
@@ -267,7 +273,12 @@
     "manuals": "Kılavuzlar",
     "risks": "Riskler",
     "intervals": "Aralık önerileri",
-    "analyses": "Arıza analizleri"
+    "analyses": "Arıza analizleri",
+    "work": "Talepler ve işler",
+    "upkeep": "Varlıklar ve bakım",
+    "safety": "Güvenlik ve emniyet",
+    "supply": "Stok, satın alma ve maliyet",
+    "evaluation": "Rakamlar ve raporlar"
   },
   "home": {
     "title": "Genel bakış",
@@ -378,7 +389,11 @@
     "disconnect": "{{name}} bağlantısını kes",
     "disconnectConfirm": "Artık {{name}} ile giriş yapamazsınız. Onunla başlayan oturumlar kapanır.",
     "connect": "{{name}} bağla",
-    "connected": "Giriş bağlandı."
+    "connected": "Giriş bağlandı.",
+    "mfaStopped": "İki adımlı giriş şimdi kapatıldı.",
+    "copyKey": "Anahtarı kopyala",
+    "copyCodes": "Kodları kopyala",
+    "saveCodes": "Kodları dosya olarak kaydet"
   },
   "forgot": {
     "title": "Parolanızı sıfırlayın",
@@ -496,7 +511,10 @@
     "addressesHelp": "Bu adresleri sağlayıcının ayarlarına girin.",
     "returnAddress": "Oturum açtıktan sonra dönüş adresi",
     "leaveAddress": "Oturumu kapattıktan sonra dönüş adresi",
-    "endAddress": "Oturumları sonlandırma adresi (back-channel logout)"
+    "endAddress": "Oturumları sonlandırma adresi (back-channel logout)",
+    "approved": "{{name}} artık bağlı.",
+    "rejected": "{{name}} adlı kişinin isteği reddedildi.",
+    "rejectQuestion": "{{name}} bir üyeye bağlanmaz ve istek bu listeden çıkar."
   },
   "providerTest": {
     "authority_missing": "Dizin, hangi dizin olduğunu bildirmiyor.",
@@ -639,7 +657,9 @@
     "ownRolesFor": "{{name}} için özel roller",
     "ownRolesHelp": "Özel rol, diğer rollerin yanında kalır. Yalnız aynı yerde kendinizde olanı verirsiniz.",
     "ownRolesNone": "Bu kuruluşun henüz özel rolü yok.",
-    "wholeOrganization": "Tüm kuruluş"
+    "wholeOrganization": "Tüm kuruluş",
+    "closed": "{{name}} bu organizasyonu artık açamaz.",
+    "opened": "{{name}} bu organizasyonu yeniden açabilir."
   },
   "departments": {
     "title": "Departmanlar",
@@ -765,7 +785,8 @@
     "revokeByPhoneQuestion": "{{phone}} için gönderilen bütün bağlantılar hemen geçersiz olur.",
     "phoneIntro": "Hesabınız için e-posta adresinizi yazın. Devam etmeniz için size bir bağlantı göndeririz.",
     "phoneSent": "Bu adres kullanılabiliyorsa bağlantıyı içeren bir e-posta yola çıktı. Hiçbir şey gelmezse bir dakika sonra SMS içindeki bağlantıyı yeniden açın.",
-    "phoneLinkMissing": "Bu bağlantı eksik. SMS içindeki bağlantıyı yeniden açın."
+    "phoneLinkMissing": "Bu bağlantı eksik. SMS içindeki bağlantıyı yeniden açın.",
+    "revoked": "Davet geri çekildi."
   },
   "join": {
     "title": "Katılma istekleri",
@@ -820,7 +841,8 @@
     "knownIntro": "E-posta adresiniz doğrulandı. Şimdi isteğinizi gönderebilirsiniz.",
     "Withdrawn": "Geri çekildi",
     "mailLimit": "Yeni bir kuruluş ilk günlerinde yalnızca az sayıda adrese yazabildiği için bağlantılar şu anda e-posta göndermiyor. Yabancıların kullandığı bağlantıyı geri çekin.",
-    "phoneHelp": "Burayı boş bırakabilirsiniz. Karar veren kişi numarayı isteğinizle birlikte görür."
+    "phoneHelp": "Burayı boş bırakabilirsiniz. Karar veren kişi numarayı isteğinizle birlikte görür.",
+    "linkRevoked": "Bağlantı artık geçerli değil."
   },
   "guests": {
     "title": "Talep gönder",
@@ -908,7 +930,16 @@
   "unsaved": {
     "title": "Kaydetmeden çıkılsın mı?",
     "text": "Bu sayfadaki değişiklikler kaybolur.",
-    "leave": "Çık"
+    "leave": "Çık",
+    "closeTitle": "Kaydetmeden kapatılsın mı?",
+    "closeText": "Buraya girdikleriniz kaydedilmedi.",
+    "close": "Kaydetmeden kapat",
+    "reloadTitle": "Güncel sürüm yüklensin mi?",
+    "reloadText": "Pencere kapanır ve buraya girdikleriniz kaydedilmez. İhtiyacınız olanı önce kopyalayın.",
+    "reload": "Kapat ve yükle",
+    "keepEditing": "Düzenlemeye devam et",
+    "reloadPageText": "Buraya girdiklerinizin yerini güncel sürüm alır. İhtiyacınız olanı önce kopyalayın.",
+    "reloadPage": "Değiştir ve yükle"
   },
   "error": {
     "pageTitle": "Bir sorun oluştu",
@@ -8814,9 +8845,6 @@
       "key": "Anahtar",
       "once": "Bir daha gösterilmez",
       "onceHelp": "Bunu şimdi dış sisteme kaydedin. Pencere kapanınca bu sayfa da sunucu da onu bir daha gösteremez.",
-      "copy": "Kopyala",
-      "copied": "Kopyalandı.",
-      "notCopied": "Tarayıcı kopyalamaya izin vermedi. Metni alandan seçip elle kopyalayın.",
       "done": "Kaydettim, kapat",
       "webhookTitle": "Mesajların gizli anahtarı",
       "webhook": "Gizli anahtar"

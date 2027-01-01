@@ -17,6 +17,7 @@ import { useFocusAfter } from '../../shell/useFocusAfter';
 import { CompareGroup } from './CompareGroup';
 import { ConnectionState } from './ConnectionState';
 import { FailedCount } from './FailedCount';
+import { IntegrationTabs } from './IntegrationTabs';
 import { ReplaceKeyDialog } from './ReplaceKeyDialog';
 import { SecretDialog } from './SecretDialog';
 import { SyncGroup } from './SyncGroup';
@@ -105,6 +106,7 @@ export default function ConnectionPage() {
   useFocusAfter(connection !== undefined && !isClosed);
   return (
     <Page title={connection?.name ?? t('integrations.connection')}>
+      <IntegrationTabs current="connections" />
       <ProblemBanner error={error} />
       {!connection && !error && <Spinner label={t('common.loading')} />}
       {connection && (

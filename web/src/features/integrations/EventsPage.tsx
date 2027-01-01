@@ -15,7 +15,7 @@ import { oneOf } from '../assets/assets';
 import { ConnectionFilter } from './ConnectionFilter';
 import { EntryDialog } from './EntryDialog';
 import { IntegrationTabs } from './IntegrationTabs';
-import { CONNECTION_FILTER, INBOX_STATES, INBOX_TONES, useEntries, type InboxItem } from './integrations';
+import { CONNECTION_FILTER, INBOX_STATES, INBOX_TONES, useAllConnections, useEntries, type InboxItem } from './integrations';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TEXT_WIDTH = 180;
@@ -31,6 +31,7 @@ export default function EventsPage() {
   const dates = useDates();
   const address = useAddressFilter();
   const state = oneOf(INBOX_STATES, address.text('state'));
+  const { error: connectionsError } = useAllConnections();
   const { data, error } = useEntries({ state, connectorId: address.id(CONNECTION_FILTER), page: address.page });
   const [openId, setOpenId] = useState<string | null>(null);
   useFocusAfter(openId !== null);
@@ -54,7 +55,7 @@ export default function EventsPage() {
           </>
         )}
         none={t('integrations.inbox.none')}
-        error={error}
+        error={error ?? connectionsError}
         data={data}
       >
         <Table<EntryRow>

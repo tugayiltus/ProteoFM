@@ -19,7 +19,13 @@
     "choose": "Elegir",
     "open": "Abrir",
     "join": "Unirse",
-    "disconnect": "Desconectar"
+    "disconnect": "Desconectar",
+    "copy": "Copiar",
+    "copied": "Copiado.",
+    "notCopied": "El navegador no permitió la copia. Seleccione el texto y cópielo a mano.",
+    "actionFor": "{{action}}: {{name}}",
+    "noChanges": "Todavía no hay cambios.",
+    "toStart": "Ir a la página de inicio"
   },
   "language": {
     "label": "Idioma",
@@ -267,7 +273,12 @@
     "manuals": "Manuales",
     "risks": "Riesgos",
     "intervals": "Propuestas de intervalo",
-    "analyses": "Análisis de fallos"
+    "analyses": "Análisis de fallos",
+    "work": "Solicitudes y trabajo",
+    "upkeep": "Activos y mantenimiento",
+    "safety": "Seguridad y vigilancia",
+    "supply": "Existencias, compras y costes",
+    "evaluation": "Cifras e informes"
   },
   "home": {
     "title": "Resumen",
@@ -379,7 +390,11 @@
     "disconnect": "Desconectar {{name}}",
     "disconnectConfirm": "Ya no podrá iniciar sesión con {{name}}. Las sesiones iniciadas así terminan.",
     "connect": "Conectar {{name}}",
-    "connected": "El acceso está conectado."
+    "connected": "El acceso está conectado.",
+    "mfaStopped": "El acceso en dos pasos se ha desactivado.",
+    "copyKey": "Copiar la clave",
+    "copyCodes": "Copiar los códigos",
+    "saveCodes": "Guardar los códigos en un archivo"
   },
   "forgot": {
     "title": "Restablecer la contraseña",
@@ -498,7 +513,10 @@
     "addressesHelp": "Introduzca estas direcciones en la configuración del proveedor.",
     "returnAddress": "Dirección de retorno tras iniciar sesión",
     "leaveAddress": "Dirección de retorno tras cerrar sesión",
-    "endAddress": "Dirección para finalizar sesiones (back-channel logout)"
+    "endAddress": "Dirección para finalizar sesiones (back-channel logout)",
+    "approved": "{{name}} ya tiene la conexión.",
+    "rejected": "La solicitud de {{name}} se ha rechazado.",
+    "rejectQuestion": "{{name}} no se conecta con ningún miembro y la solicitud sale de esta lista."
   },
   "providerTest": {
     "authority_missing": "El directorio no indica qué directorio es.",
@@ -644,7 +662,9 @@
     "ownRolesFor": "Roles propios de {{name}}",
     "ownRolesHelp": "Un rol propio se suma a los demás roles. Solo da lo que usted mismo tiene en el mismo lugar.",
     "ownRolesNone": "Esta organización aún no tiene roles propios.",
-    "wholeOrganization": "Toda la organización"
+    "wholeOrganization": "Toda la organización",
+    "closed": "{{name}} ya no puede abrir esta organización.",
+    "opened": "{{name}} puede volver a abrir esta organización."
   },
   "departments": {
     "title": "Departamentos",
@@ -771,7 +791,8 @@
     "revokeByPhoneQuestion": "Todos los enlaces enviados para {{phone}} dejan de funcionar de inmediato.",
     "phoneIntro": "Escriba el correo electrónico para su cuenta. Le enviamos un enlace para continuar.",
     "phoneSent": "Si esta dirección se puede usar, un correo con un enlace está en camino. Si no llega nada, abra de nuevo el enlace del SMS después de un minuto.",
-    "phoneLinkMissing": "Este enlace está incompleto. Abra de nuevo el enlace del SMS."
+    "phoneLinkMissing": "Este enlace está incompleto. Abra de nuevo el enlace del SMS.",
+    "revoked": "La invitación se ha retirado."
   },
   "join": {
     "title": "Solicitudes de ingreso",
@@ -826,7 +847,8 @@
     "knownIntro": "Su correo electrónico está confirmado. Ya puede enviar su solicitud.",
     "Withdrawn": "Retirada",
     "mailLimit": "Los enlaces no envían correos por ahora, porque una organización nueva solo puede escribir a pocas direcciones en sus primeros días. Retire un enlace que usen desconocidos.",
-    "phoneHelp": "Puede dejarlo vacío. Quien decide ve el número con su solicitud."
+    "phoneHelp": "Puede dejarlo vacío. Quien decide ve el número con su solicitud.",
+    "linkRevoked": "El enlace ya no es válido."
   },
   "guests": {
     "title": "Enviar una solicitud",
@@ -915,7 +937,16 @@
   "unsaved": {
     "title": "¿Salir sin guardar?",
     "text": "Se perderán los cambios de esta página.",
-    "leave": "Salir"
+    "leave": "Salir",
+    "closeTitle": "¿Cerrar sin guardar?",
+    "closeText": "Lo que ha introducido aquí no está guardado.",
+    "close": "Cerrar sin guardar",
+    "reloadTitle": "¿Cargar la versión actual?",
+    "reloadText": "La ventana se cierra y lo que ha introducido aquí no se guarda. Copie antes lo que todavía necesite.",
+    "reload": "Cerrar y cargar",
+    "keepEditing": "Seguir editando",
+    "reloadPageText": "Lo que ha introducido aquí se reemplaza. Copie antes lo que todavía necesite.",
+    "reloadPage": "Reemplazar y cargar"
   },
   "error": {
     "pageTitle": "Algo ha salido mal",
@@ -8926,9 +8957,6 @@
       "key": "Clave",
       "once": "Este texto no vuelve a mostrarse",
       "onceHelp": "Guarde este texto ahora en el sistema externo. Cuando cierre esta ventana, ni esta página ni el servidor podrán mostrarlo de nuevo.",
-      "copy": "Copiar",
-      "copied": "Copiado.",
-      "notCopied": "El navegador no permitió la copia. Seleccione el texto en el campo y cópielo a mano.",
       "done": "He guardado el texto",
       "webhookTitle": "Secreto de los mensajes",
       "webhook": "Secreto"

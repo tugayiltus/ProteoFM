@@ -1,14 +1,16 @@
-import { Button } from '@astryxdesign/core/Button';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList';
-import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { VStack } from '@astryxdesign/core/Stack';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../api/client';
 import { isConflict } from '../../api/queries';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { ReloadButton } from '../../shell/ReloadButton';
+import { SaveButton } from '../../shell/SaveButton';
+import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm, type Form } from '../../shell/useForm';
 import { useRefresh, type Connection, type Kind, type Settings } from './connections';
 import { keepsSecret, requiredFields, SERVER_NAMES, toSettings, toValues, type SettingsField } from './settingsValues';
@@ -20,6 +22,7 @@ export interface NewSettings { name: string; settings: Settings; secret: string 
 interface Props {
   kind: Kind;
   connection?: Connection;
+  isSaved?: boolean;
   onSave: (values: NewSettings) => Promise<unknown>;
 }
 
@@ -56,7 +59,7 @@ function LdapFields({ field }: FieldsProps) {
 }
 
 /** The settings of a new or an existing connection. A stored secret is never shown, only that there is one. */
-export function SettingsForm({ kind, connection, onSave }: Props) {
+export function SettingsForm({ kind, connection, isSaved = false, onSave }: Props) {
   const { t } = useTranslation();
   const refresh = useRefresh();
   // The field keeps a text that is no number to itself, so the form would send the value before it.
@@ -73,13 +76,20 @@ export function SettingsForm({ kind, connection, onSave }: Props) {
       await onSave({ name: values.name.trim(), settings: toSettings(kind, values), secret: values.secret || null });
     },
   });
+  const [followed, setFollowed] = useState(kind);
+  if (followed !== kind) {
+    // The name and the other entries stay. The secret belongs to the kind before.
+    setFollowed(kind);
+    form.set('secret', '');
+  }
   const { value: minutes, ...minutesField } = form.field('sessionMinutes');
   return (
     <form {...form.formProps}>
+      <UnsavedChanges isUnsaved={form.isUnsaved} />
       <VStack gap={4}>
         <ProblemBanner
           error={form.error}
-          endContent={isConflict(form.error) && <Button label={t('common.reload')} onClick={() => void refresh()} />}
+          endContent={isConflict(form.error) && <ReloadButton isUnsaved={form.isUnsaved} onReload={() => void refresh()} />}
         />
         <TextInput {...form.field('name')} label={t('providers.name')} autoComplete="off" />
         {kind === 'Oidc' ? <OidcFields field={form.field} /> : <LdapFields field={form.field} />}
@@ -103,7 +113,7 @@ export function SettingsForm({ kind, connection, onSave }: Props) {
           isIntegerOnly
           hasClear
         />
-        <HStack><Button label={t('common.save')} type="submit" variant="primary" isLoading={form.isPending} /></HStack>
+        <SaveButton isPending={form.isPending} isSaved={isSaved && !form.isPending && !form.isUnsaved} />
       </VStack>
     </form>
   );

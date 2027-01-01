@@ -13,6 +13,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
+import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
@@ -50,6 +51,7 @@ export function JoinLinks({ siteName }: { siteName: (id: string) => string }) {
     <VStack gap={4}>
       <Heading level={2}>{t('join.links')}</Heading>
       <ProblemBanner error={error ?? limit.error ?? revoke.error} />
+      {revoke.isSuccess && <Done text={t('join.linkRevoked')} />}
       {limit.data?.isReached && <Banner status="warning" container="card" title={t('join.mailLimit')} />}
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.items.length === 0 && <EmptyState title={t('join.noLinks')} />}

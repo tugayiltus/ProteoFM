@@ -29,7 +29,7 @@ export default function TrialPage() {
   if (!data) {
     return error
       ? <Page title={t('trial.title')}><ProblemBanner error={error} /></Page>
-      : <Spinner label={t('common.loading')} />;
+      : <Page title={t('trial.title')}><Spinner label={t('common.loading')} /></Page>;
   }
 
   // Samples can still be there after the operator has turned trials off. Then their removal is all that is left,

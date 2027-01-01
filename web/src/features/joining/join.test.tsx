@@ -176,6 +176,9 @@ test('a new link is shown once with its QR code', async () => {
   await app.user.type(uses, '40');
   await app.user.click(dialog.getByRole('button', { name: 'Save', hidden: true }));
   expect(await screen.findByRole('textbox', { name: 'Link' })).toHaveValue(CREATED.address);
+  await app.user.click(screen.getByRole('button', { name: 'Copy' }));
+  expect(await screen.findByText('Copied.')).toBeInTheDocument();
+  await expect(navigator.clipboard.readText()).resolves.toBe(CREATED.address);
   expect(screen.getByRole('img', { name: 'QR code of the link' })).toHaveAttribute('src', expect.stringMatching(/^data:image\/svg\+xml/));
   expect(server.sent(ADD_LINK)).toEqual([{ facilityId: SITE.id, role: 'Technician', validDays: 7, maxUses: 40 }]);
   await app.user.click(screen.getByRole('button', { name: 'Close' }));
@@ -232,6 +235,7 @@ test('a link is withdrawn after a question, and a used up one has no action', as
   await app.user.click(question.getByRole('button', { name: 'Withdraw' }));
   await waitFor(() => expect(server.sent(route)).toEqual([{ version: OPEN_LINK.version }]));
   await waitFor(() => expect(server.asked(LINK_LIST)).toHaveLength(2));
+  expect(await screen.findByText('The link is not valid any more.')).toBeInTheDocument();
 });
 
 test('only the administration sees that the links send no emails', async () => {

@@ -20,7 +20,7 @@ import { LanguageMenu } from './LanguageMenu';
 import { OrganizationLogo } from './OrganizationLogo';
 import { ProblemBanner } from './ProblemBanner';
 import { TrialNotice } from './TrialNotice';
-import { navigationFor } from './navigation';
+import { entryOf, navigationFor } from './navigation';
 
 const LOGO_SIZE = 32;
 
@@ -36,6 +36,8 @@ export function AppFrame({ account, languageError, children }: { account: Accoun
   useSharingSender(account.organization.id);
   const unread = useUnread(account);
   const leaving = useMutation({ mutationFn: () => signOut(account) });
+  const groups = navigationFor(account, entitlement);
+  const entry = entryOf(groups, pathname);
   return (
     <AppShell
       contentPadding={0}
@@ -71,7 +73,7 @@ export function AppFrame({ account, languageError, children }: { account: Accoun
             </VStack>
           }
         >
-          {navigationFor(account, entitlement).map((group) => (
+          {groups.map((group) => (
             <SideNavSection key={group.title} title={t(`nav.${group.title}`)} isHeaderHidden={group.title === 'main'}>
               {group.items.map((item) => (
                 <SideNavItem
@@ -79,7 +81,7 @@ export function AppFrame({ account, languageError, children }: { account: Accoun
                   label={t(`nav.${item.text}`)}
                   icon={item.icon}
                   href={item.href}
-                  isSelected={pathname === item.href}
+                  isSelected={item.href === entry}
                   endContent={item.href === MESSAGES_ADDRESS && unread > 0 && <Badge variant="info" label={t('messages.unread', { count: unread })} />}
                 />
               ))}

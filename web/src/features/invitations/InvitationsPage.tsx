@@ -42,7 +42,7 @@ export default function InvitationsPage() {
   const address = useAddressFilter();
   const status = STATUSES.find((name) => name === address.text('status')) ?? null;
   const { data, error } = useInvitations({ status, page: address.page, search: useDebounced(address.search) });
-  const { data: locations } = useLocationTree();
+  const { data: locations, error: locationsError } = useLocationTree();
   const refresh = useRefreshInvitations();
   const [isInviting, setIsInviting] = useState(false);
   const [revoked, setRevoked] = useState<InvitationItem | null>(null);
@@ -82,6 +82,7 @@ export default function InvitationsPage() {
       )}
     >
       <ProblemBanner error={resend.error ?? revoke.error} />
+      {revoke.isSuccess && sentTo === null && <Done text={t('invitations.revoked')} />}
       {sentTo !== null && (
         <Done text={sentTo.phone ? t('invitations.sentByPhone', { phone: sentTo.phone }) : t('invitations.sent', { email: sentTo.email })} />
       )}
@@ -99,7 +100,7 @@ export default function InvitationsPage() {
           />
         )}
         none={t('invitations.none')}
-        error={error}
+        error={error ?? locationsError}
         data={data}
       >
         <Table<InvitationRow>

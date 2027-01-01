@@ -1,5 +1,4 @@
 import { Badge } from '@astryxdesign/core/Badge';
-import { Button } from '@astryxdesign/core/Button';
 import { Heading } from '@astryxdesign/core/Heading';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
@@ -17,10 +16,11 @@ import { accountKey, isConflict } from '../../api/queries';
 import type { components } from '../../api/schema';
 import { LOCALES } from '../../i18n';
 import { ConfirmButton } from '../../shell/ConfirmButton';
-import { Done } from '../../shell/Done';
 import { OrganizationLogo } from '../../shell/OrganizationLogo';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { ReloadButton } from '../../shell/ReloadButton';
+import { SaveButton } from '../../shell/SaveButton';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
@@ -63,7 +63,7 @@ function useRefresh() {
   ]);
 }
 
-function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: () => void }) {
+function SettingsForm({ settings, isSaved, onSaved }: { settings: Settings; isSaved: boolean; onSaved: () => void }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const refresh = useRefresh();
@@ -86,7 +86,7 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: () =
     },
   });
   const { status: repeatStatus } = form.field('repeatDays');
-  const reload = <Button label={t('common.reload')} onClick={() => void refresh()} />;
+  const reload = <ReloadButton isUnsaved={form.isUnsaved} onReload={() => void refresh()} />;
   return (
     <form {...form.formProps}>
       <UnsavedChanges isUnsaved={form.isUnsaved} />
@@ -128,7 +128,7 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: () =
         <SettingsGroup title={t('organization.dataNote')} help={t('organization.dataNoteHelp')}>
           <TextArea {...form.field('personalDataNote')} label={t('organization.dataNoteLabel')} maxLength={MAX_NOTE} />
         </SettingsGroup>
-        <HStack><Button label={t('common.save')} type="submit" variant="primary" isLoading={form.isPending} /></HStack>
+        <SaveButton isPending={form.isPending} isSaved={isSaved && !form.isPending && !form.isUnsaved} />
       </VStack>
     </form>
   );
@@ -176,6 +176,7 @@ function SetupSteps() {
       <Heading level={3} accessibilityLevel={2}>{t('organization.steps')}</Heading>
       <Text type="supporting" color="secondary">{t('organization.stepsHelp')}</Text>
       <ProblemBanner error={error} />
+      {!data && !error && <Spinner label={t('common.loading')} />}
       {data && (
         <List aria-label={t('organization.steps')} hasDividers>
           {data.map(({ step, isDone }) => (
@@ -210,8 +211,12 @@ export default function OrganizationPage() {
       {settings && (
         <>
           <SetupSteps />
-          {savedVersion !== undefined && savedVersion !== settings.version && <Done text={t('common.saved')} />}
-          <SettingsForm key={settings.version} settings={settings} onSaved={() => setSavedVersion(settings.version)} />
+          <SettingsForm
+            key={settings.version}
+            settings={settings}
+            isSaved={savedVersion !== undefined && savedVersion !== settings.version}
+            onSaved={() => setSavedVersion(settings.version)}
+          />
           <Logo settings={settings} />
         </>
       )}

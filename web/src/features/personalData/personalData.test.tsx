@@ -60,7 +60,7 @@ test('a request is confirmed with the password and starts nothing else', async (
   await user.click(await screen.findByRole('radio', { name: /^Delete my personal data/ }));
   await user.click(screen.getByRole('button', { name: 'Send request' }));
   await user.type(await screen.findByLabelText(/^Password/), 'old words');
-  await user.click(screen.getByRole('button', { name: 'Continue' }));
+  await user.click(screen.getByRole('button', { name: 'Send request' }));
 
   expect(await screen.findByText('Your request is sent. Nothing has changed yet.')).toBeInTheDocument();
   expect(server.sent('POST /profile/data-requests')).toEqual([
@@ -89,10 +89,10 @@ test('a correction needs words, and a second try after a lost answer is the same
   await user.type(details, 'My name is Mira Su.');
   await user.click(screen.getByRole('button', { name: 'Send request' }));
   await user.type(await screen.findByLabelText(/^Password/), 'old words');
-  await user.click(screen.getByRole('button', { name: 'Continue' }));
+  await user.click(screen.getByRole('button', { name: 'Send request' }));
   await waitFor(() => expect(server.sent('POST /profile/data-requests')).toHaveLength(1));
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled());
-  await user.click(screen.getByRole('button', { name: 'Continue' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Send request' })).toBeEnabled());
+  await user.click(screen.getByRole('button', { name: 'Send request' }));
 
   expect(await screen.findByText('Your request is sent. Nothing has changed yet.')).toBeInTheDocument();
   const keys = server.calls.filter(({ route }) => route === 'POST /profile/data-requests').map(({ headers }) => headers.get('Idempotency-Key'));
@@ -106,11 +106,11 @@ test('leaving names what stays, asks for the password and ends the session', asy
   expect(await screen.findByText(/^Your account and your memberships in other organizations stay\./)).toBeInTheDocument();
 
   await user.click(screen.getByRole('button', { name: 'Leave North Campus' }));
-  expect(screen.getByText(/You lose the access to North Campus at once\./)).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByText(/You lose the access to North Campus at once\./)).toHaveFocus());
   expect(server.sent('POST /profile/leave')).toEqual([]);
   keepSomething();
   await user.type(await screen.findByLabelText(/^Password/), 'old words');
-  await user.click(screen.getByRole('button', { name: 'Continue' }));
+  await user.click(screen.getByRole('button', { name: 'Leave North Campus' }));
 
   await waitFor(() => expect(address()).toBe('/sign-in'));
   expect(server.sent('POST /profile/leave')).toEqual([{ ...NOTHING, password: 'old words' }]);
@@ -122,7 +122,7 @@ test('the last administrator is told why leaving is refused', async () => {
 
   await user.click(await screen.findByRole('button', { name: 'Leave North Campus' }));
   await user.type(await screen.findByLabelText(/^Password/), 'old words');
-  await user.click(screen.getByRole('button', { name: 'Continue' }));
+  await user.click(screen.getByRole('button', { name: 'Leave North Campus' }));
 
   await expectAlert('The organization needs at least one administrator.');
   expect(address()).toBe(OWN);
@@ -138,7 +138,7 @@ test('a person of a provider confirms there, and a refusal is shown after the re
   await expectAlert('The sign-in was not accepted. Your administrator may have to approve it first.');
 
   await user.click(screen.getByRole('button', { name: 'Leave North Campus' }));
-  await user.click(await screen.findByRole('button', { name: 'Continue' }));
+  await user.click(await screen.findByRole('button', { name: 'Leave North Campus' }));
   await expectAlert('Sign in again with the way that this organization asks for.');
   expect(server.sent('POST /profile/leave')).toEqual([NOTHING]);
 
@@ -155,7 +155,7 @@ test('closing asks for the password of the account even after a sign-in at a dir
 
   await user.click(screen.getByRole('button', { name: 'Close account' }));
   await user.type(await screen.findByLabelText(/^Password/), 'old words');
-  await user.click(screen.getByRole('button', { name: 'Continue' }));
+  await user.click(screen.getByRole('button', { name: 'Close account' }));
 
   await waitFor(() => expect(address()).toBe('/sign-in'));
   expect(server.sent('POST /profile/close')).toEqual([{ ...NOTHING, password: 'old words' }]);
@@ -198,6 +198,7 @@ test('a request that somebody else has decided can be read again', async () => {
   await user.click(dialog.getByRole('button', { name: 'Reject' }));
   const before = server.asked(`GET ${LIST}`).length;
   await user.click(await dialog.findByRole('button', { name: 'Load the current version' }));
+  await user.click(within(await screen.findByRole('alertdialog', { name: 'Load the current version?' })).getByRole('button', { name: 'Close and load' }));
 
   await waitFor(() => expect(server.asked(`GET ${LIST}`).length).toBeGreaterThan(before));
   expect(screen.queryByRole('dialog')).toBeNull();

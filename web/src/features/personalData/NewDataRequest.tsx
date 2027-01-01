@@ -37,6 +37,7 @@ export function NewDataRequest() {
       {step === 'confirm'
         ? (
           <ConfirmIdentity
+            action={t('personalData.send')}
             onConfirm={async (confirmation) => {
               // The password is not part of what makes two requests the same.
               await sendOnce([organization.id, kind, details], (headers) => unwrap(api.POST('/api/v1/profile/data-requests', {

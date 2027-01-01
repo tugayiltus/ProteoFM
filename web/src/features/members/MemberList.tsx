@@ -25,7 +25,7 @@ export function MemberList({ label, renderActions }: { label: string; renderActi
   const { address, filter } = useMemberFilter();
   const settled = useDebounced(filter.search);
   const { data, error } = useMembers({ ...filter, search: settled });
-  const { data: locations } = useLocationTree();
+  const { data: locations, error: locationsError } = useLocationTree();
   const sites = (locations ?? []).filter(({ kind }) => kind === 'Facility');
   const siteName = (id: string) => sites.find((site) => site.id === id)?.name ?? '…';
   return (
@@ -55,7 +55,7 @@ export function MemberList({ label, renderActions }: { label: string; renderActi
         </>
       )}
       none={t('members.none')}
-      error={error}
+      error={error ?? locationsError}
       data={data}
     >
       <Table<MemberRow>

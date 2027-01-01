@@ -30,7 +30,7 @@ for (const { name, ...size } of SCREENS) {
     await page.getByRole('button', { name: 'Send request' }).click();
     await page.getByLabel('Password').fill('old words');
     await expectAccessible(page);
-    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('button', { name: 'Send request' }).click();
     await expect(page.getByText('Your request is sent. Nothing has changed yet.')).toBeVisible();
     await expect(page.getByText('Audit trail: kept. It shows later who changed what.')).toBeVisible();
     await expectNoSidewaysScroll(page);

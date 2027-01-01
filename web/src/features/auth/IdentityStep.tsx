@@ -11,15 +11,16 @@ import type { Identity, Provider } from './SignInPage';
 
 interface Props {
   organization: string;
+  email: string;
   onFound: (identity: Identity, providers: Provider[]) => void;
 }
 
 /** Asks for the organization and the email address. The answer never tells whether the account exists. */
-export function IdentityStep({ organization, onFound }: Props) {
+export function IdentityStep({ organization, email, onFound }: Props) {
   const { t } = useTranslation();
   const { data: registration } = useRegistrationStatus();
   const form = useForm({
-    initial: { organization, email: '' },
+    initial: { organization, email },
     required: ['organization', 'email'],
     submit: async (values) => {
       const identity = { organization: values.organization.trim(), email: values.email.trim() };

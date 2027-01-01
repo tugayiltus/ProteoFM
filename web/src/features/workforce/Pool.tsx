@@ -31,8 +31,10 @@ const ACTIONS_WIDTH = 130;
 type Row = PoolItem & Record<string, unknown>;
 
 /** Open work that waits for a person or for a time. A person drags it to the board, plans it in a dialog, or asks for proposals. */
-export function Pool({ filter, workType, kind, onKind, hold, onPlan, onPropose }: {
+export function Pool({ filter, timeZone, workType, kind, onKind, hold, onPlan, onPropose }: {
   filter: ScheduleFilter;
+  /** The one of the site, which is what its work counts in. */
+  timeZone: string;
   workType: string | null;
   kind: PoolKind;
   onKind: (kind: PoolKind) => void;
@@ -41,7 +43,7 @@ export function Pool({ filter, workType, kind, onKind, hold, onPlan, onPropose }
   onPropose: (workOrderIds: string[]) => void;
 }) {
   const { t } = useTranslation();
-  const { dateTime } = useDates();
+  const { dateTimeIn } = useDates();
   const [{ search, page }, setAsked] = useState({ search: '', page: 1 });
   const [chosen, setChosen] = useState<readonly string[]>([]);
   const { data, error } = usePool(filter, kind, workType, useDebounced(search), page);
@@ -111,7 +113,7 @@ export function Pool({ filter, workType, kind, onKind, hold, onPlan, onPropose }
                     )}
                     <Link href={workOrderAddress(item.work.id)}>{`${item.work.number} ${item.work.title}`}</Link>
                     <Text>{t(`priority.${item.work.priority}`)}</Text>
-                    {item.work.dueAt && <Text color="secondary">{t('schedule.due', { time: dateTime(item.work.dueAt) })}</Text>}
+                    {item.work.dueAt && <Text color="secondary">{t('schedule.due', { time: dateTimeIn(timeZone, item.work.dueAt) })}</Text>}
                   </VStack>
                 </Card>
               ),

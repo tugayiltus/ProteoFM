@@ -51,6 +51,7 @@ test('the fields fit a phone, and the focus stays in the dialog after a removal'
   await page.getByRole('menuitem', { name: 'Remove' }).click();
   await expect(dialog.getByRole('button', { name: 'Add a field' })).toBeFocused();
   await page.keyboard.press('Escape');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Keep editing' }).click();
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Save' })).toBeInViewport();
   await dialog.getByRole('button', { name: 'Save' }).click();

@@ -10,14 +10,16 @@ import { problemText } from '../../shell/problemText';
 import { useDates } from '../../shell/useDates';
 import { useSuggestionPreview, type SuggestionItem } from './suggestions';
 import { useFieldNames } from './useFieldNames';
+import { useSiteZone } from './useSiteZone';
 
 /** What would probably happen after the approval. It books nobody and nothing. */
 export function SuggestionPreview({ item }: { item: SuggestionItem }) {
   const { t } = useTranslation();
-  const { dateTime } = useDates();
+  const { dateTimeIn } = useDates();
+  const zone = useSiteZone(item.facilityId);
   const names = useFieldNames();
   const { data, error } = useSuggestionPreview(item);
-  const time = (instant: string | null) => (instant ? dateTime(instant) : t('suggestions.notKnown'));
+  const time = (instant: string | null) => (instant ? dateTimeIn(zone, instant) : t('suggestions.notKnown'));
   return (
     <SettingsGroup title={t('suggestions.preview')} help={t('suggestions.previewHelp')}>
       <VStack gap={3}>

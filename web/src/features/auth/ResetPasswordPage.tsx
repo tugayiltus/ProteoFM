@@ -10,6 +10,7 @@ import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { PublicPage } from '../../shell/PublicPage';
 import { MIN_PASSWORD_LENGTH } from '../../shell/passwordPolicy';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useForm } from '../../shell/useForm';
 import { readAccountLink, signInTo, type AccountLink } from './accountLink';
 
@@ -20,6 +21,7 @@ function NewPasswordForm({ link }: { link: AccountLink }) {
     required: ['newPassword'],
     submit: ({ newPassword }) => unwrap(api.POST('/api/v1/auth/password/reset', { body: { ...link, newPassword } })),
   });
+  useFocusAfter(form.isPending);
   if (form.isDone) {
     return (
       <>

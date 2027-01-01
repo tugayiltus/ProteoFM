@@ -19,6 +19,8 @@ export default function SignInPage() {
   const { t } = useTranslation();
   const [search] = useSearchParams();
   const [found, setFound] = useState<{ identity: Identity; providers: Provider[] }>();
+  /** What was entered last, so that a correction does not start from nothing. */
+  const [last, setLast] = useState<Identity>();
   const [directory, setDirectory] = useState<Provider>();
   // A page that has a secret behind the # hands it over there, because no server ever sees that part.
   const { hash } = useLocation();
@@ -42,13 +44,15 @@ export default function SignInPage() {
             onDirectory={setDirectory}
             onBack={() => {
               setDirectory(undefined);
+              setLast(found.identity);
               setFound(undefined);
             }}
           />
         )
         : (
           <IdentityStep
-            organization={search.get('organization') ?? ''}
+            organization={last?.organization ?? search.get('organization') ?? ''}
+            email={last?.email ?? ''}
             onFound={(identity, providers) => setFound({ identity, providers })}
           />
         )}

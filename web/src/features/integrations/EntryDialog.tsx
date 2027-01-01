@@ -68,7 +68,8 @@ export function EntryDialog({ id, onClose }: { id: string; onClose: () => void }
             <HStack gap={2} wrap="wrap">
               <Button
                 label={t('integrations.inbox.replay')}
-                isLoading={decide.isPending}
+                isLoading={decide.isPending && decide.variables.decision === 'replay'}
+                isDisabled={decide.isPending && decide.variables.decision !== 'replay'}
                 onClick={() => decide.mutate({ decision: 'replay', version: item.version })}
               />
               <ConfirmButton

@@ -9,8 +9,12 @@ import { api, unwrap } from '../../api/client';
 import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useOrgId } from '../assets/assets';
 import { ASSIGNMENT_MODES, useAssignmentPolicy, useSendWorkforce, type AssignmentPolicyItem } from './workforce';
+
+/** Another site is another rule. */
+const SUBJECTS = ['site'];
 
 function PolicyForm({ policy }: { policy: AssignmentPolicyItem }) {
   const { t } = useTranslation();
@@ -28,6 +32,7 @@ function PolicyForm({ policy }: { policy: AssignmentPolicyItem }) {
   });
   return (
     <VStack gap={4}>
+      <UnsavedChanges isUnsaved={mode !== policy.mode && !save.isPending} subjects={SUBJECTS} />
       <ProblemBanner error={save.error} />
       <Unconfirmed error={save.error} />
       {save.isSuccess && mode === policy.mode && <Done text={t('common.saved')} />}

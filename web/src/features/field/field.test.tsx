@@ -276,6 +276,7 @@ test('what was written for a delivery is there again after the photo was added',
   await user.click(dialog.getByRole('button', { name: 'Submit for review' }));
   await expectAlert('Add a photo of the finished work first.');
   await user.click(dialog.getByRole('button', { name: 'Cancel' }));
+  await user.click(within(await screen.findByRole('alertdialog', { name: 'Close without saving?' })).getByRole('button', { name: 'Close without saving' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
   const again = await openDialog(user, 'Submit for review');
@@ -324,6 +325,7 @@ test('time without an answer is still there after its dialog was closed', async 
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   await dialog.findByText(TIME_UNCONFIRMED);
   await user.click(dialog.getByRole('button', { name: 'Cancel' }));
+  await user.click(within(await screen.findByRole('alertdialog', { name: 'Close without saving?' })).getByRole('button', { name: 'Close without saving' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
   expect(screen.getByText(TIME_UNCONFIRMED)).toBeInTheDocument();

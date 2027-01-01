@@ -161,3 +161,11 @@ test('the language can be changed before the sign-in and is remembered', async (
   await screen.findByRole('heading', { level: 1, name: 'Se connecter' });
   expect(window.localStorage.getItem('proteofm.locale')).toBe('fr');
 });
+
+test('a correction of who signs in starts from what was entered', async () => {
+  const app = await openApp('/sign-in', serverWith('POST /auth/local/sign-in'));
+  await identify(app);
+  await app.user.click(await screen.findByRole('button', { name: 'Change' }));
+  expect(await screen.findByRole('textbox', { name: /Organization/ })).toHaveValue('north');
+  expect(screen.getByRole('textbox', { name: /Email address/ })).toHaveValue('ada@north.test');
+});

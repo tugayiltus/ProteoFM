@@ -19,7 +19,13 @@
     "choose": "Wählen",
     "open": "Öffnen",
     "join": "Beitreten",
-    "disconnect": "Trennen"
+    "disconnect": "Trennen",
+    "copy": "Kopieren",
+    "copied": "Kopiert.",
+    "notCopied": "Der Browser hat das Kopieren nicht erlaubt. Markieren Sie den Text und kopieren Sie ihn von Hand.",
+    "actionFor": "{{action}}: {{name}}",
+    "noChanges": "Noch keine Änderungen.",
+    "toStart": "Zur Startseite"
   },
   "language": {
     "label": "Sprache",
@@ -267,7 +273,12 @@
     "manuals": "Handbücher",
     "risks": "Risiken",
     "intervals": "Vorschläge für Intervalle",
-    "analyses": "Fehleranalysen"
+    "analyses": "Fehleranalysen",
+    "work": "Meldungen und Arbeit",
+    "upkeep": "Anlagen und Instandhaltung",
+    "safety": "Arbeitsschutz und Objektschutz",
+    "supply": "Lager, Einkauf und Kosten",
+    "evaluation": "Zahlen und Berichte"
   },
   "home": {
     "title": "Übersicht",
@@ -378,7 +389,11 @@
     "disconnect": "{{name}} trennen",
     "disconnectConfirm": "Sie können sich nicht mehr mit {{name}} anmelden. Damit begonnene Sitzungen enden.",
     "connect": "{{name}} verbinden",
-    "connected": "Die Anmeldung ist verbunden."
+    "connected": "Die Anmeldung ist verbunden.",
+    "mfaStopped": "Die Anmeldung in zwei Schritten ist jetzt ausgeschaltet.",
+    "copyKey": "Schlüssel kopieren",
+    "copyCodes": "Codes kopieren",
+    "saveCodes": "Codes als Datei speichern"
   },
   "forgot": {
     "title": "Passwort zurücksetzen",
@@ -496,7 +511,10 @@
     "addressesHelp": "Tragen Sie diese Adressen in den Einstellungen des Anbieters ein.",
     "returnAddress": "Rücksprungadresse nach der Anmeldung",
     "leaveAddress": "Rücksprungadresse nach der Abmeldung",
-    "endAddress": "Adresse zum Beenden von Sitzungen (Back-Channel-Logout)"
+    "endAddress": "Adresse zum Beenden von Sitzungen (Back-Channel-Logout)",
+    "approved": "{{name}} ist jetzt verbunden.",
+    "rejected": "Die Anfrage von {{name}} ist abgelehnt.",
+    "rejectQuestion": "{{name}} wird mit keinem Mitglied verbunden, und die Anfrage verschwindet aus dieser Liste."
   },
   "providerTest": {
     "authority_missing": "Das Verzeichnis nennt nicht, welches Verzeichnis es ist.",
@@ -639,7 +657,9 @@
     "ownRolesFor": "Eigene Rollen von {{name}}",
     "ownRolesHelp": "Eine eigene Rolle steht neben den anderen Rollen. Sie vergeben nur, was Sie am selben Ort selbst haben.",
     "ownRolesNone": "Diese Organisation hat noch keine eigenen Rollen.",
-    "wholeOrganization": "Ganze Organisation"
+    "wholeOrganization": "Ganze Organisation",
+    "closed": "{{name}} kann diese Organisation nicht mehr öffnen.",
+    "opened": "{{name}} kann diese Organisation wieder öffnen."
   },
   "departments": {
     "title": "Abteilungen",
@@ -765,7 +785,8 @@
     "revokeByPhoneQuestion": "Alle Links, die für {{phone}} gesendet wurden, funktionieren sofort nicht mehr.",
     "phoneIntro": "Geben Sie die E-Mail-Adresse für Ihr Konto ein. Wir senden Ihnen einen Link, mit dem es weitergeht.",
     "phoneSent": "Wenn diese Adresse verwendet werden kann, ist eine E-Mail mit einem Link unterwegs. Wenn nichts ankommt, öffnen Sie nach einer Minute erneut den Link in der SMS.",
-    "phoneLinkMissing": "Dieser Link ist nicht vollständig. Öffnen Sie den Link in der SMS erneut."
+    "phoneLinkMissing": "Dieser Link ist nicht vollständig. Öffnen Sie den Link in der SMS erneut.",
+    "revoked": "Die Einladung ist zurückgezogen."
   },
   "join": {
     "title": "Beitrittsanfragen",
@@ -820,7 +841,8 @@
     "knownIntro": "Ihre E-Mail-Adresse ist bestätigt. Sie können Ihre Anfrage jetzt senden.",
     "Withdrawn": "Zurückgezogen",
     "mailLimit": "Die Links senden zurzeit keine E-Mails, weil eine neue Organisation in den ersten Tagen nur wenigen Adressen schreiben darf. Ziehen Sie einen Link zurück, den Fremde benutzen.",
-    "phoneHelp": "Sie können das Feld leer lassen. Wer entscheidet, sieht die Nummer mit Ihrer Anfrage."
+    "phoneHelp": "Sie können das Feld leer lassen. Wer entscheidet, sieht die Nummer mit Ihrer Anfrage.",
+    "linkRevoked": "Der Link ist nicht mehr gültig."
   },
   "guests": {
     "title": "Meldung senden",
@@ -908,7 +930,16 @@
   "unsaved": {
     "title": "Ohne Speichern verlassen?",
     "text": "Ihre Änderungen auf dieser Seite gehen verloren.",
-    "leave": "Verlassen"
+    "leave": "Verlassen",
+    "closeTitle": "Ohne Speichern schließen?",
+    "closeText": "Ihre Eingaben hier sind nicht gespeichert.",
+    "close": "Ohne Speichern schließen",
+    "reloadTitle": "Aktuelle Fassung laden?",
+    "reloadText": "Das Fenster wird geschlossen, und Ihre Eingaben werden nicht gespeichert. Kopieren Sie vorher, was Sie noch brauchen.",
+    "reload": "Schließen und laden",
+    "keepEditing": "Weiter bearbeiten",
+    "reloadPageText": "Ihre Eingaben hier werden ersetzt. Kopieren Sie vorher, was Sie noch brauchen.",
+    "reloadPage": "Ersetzen und laden"
   },
   "error": {
     "pageTitle": "Etwas ist schiefgegangen",
@@ -8814,9 +8845,6 @@
       "key": "Schlüssel",
       "once": "Dieser Text kommt nicht wieder",
       "onceHelp": "Speichern Sie den Text jetzt im fremden System. Ist das Fenster geschlossen, können ihn weder diese Seite noch der Server wieder zeigen.",
-      "copy": "Kopieren",
-      "copied": "Kopiert.",
-      "notCopied": "Der Browser hat das Kopieren nicht erlaubt. Markieren Sie den Text im Feld und kopieren Sie ihn von Hand.",
       "done": "Ich habe den Text gespeichert",
       "webhookTitle": "Geheimnis der Nachrichten",
       "webhook": "Geheimnis"

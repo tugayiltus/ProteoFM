@@ -45,7 +45,7 @@ export default function JoinRequestsPage() {
   const address = useAddressFilter();
   const status = REQUEST_STATUSES.find((name) => name === address.text('status')) ?? null;
   const { data, error } = useJoinRequests({ status, page: address.page, search: useDebounced(address.search) });
-  const { data: locations } = useLocationTree();
+  const { data: locations, error: locationsError } = useLocationTree();
   const refresh = useRefreshJoining();
   const [isCreating, setIsCreating] = useState(false);
   const [created, setCreated] = useState<CreatedJoinLink | null>(null);
@@ -108,7 +108,7 @@ export default function JoinRequestsPage() {
           />
         )}
         none={t('join.none')}
-        error={error}
+        error={error ?? locationsError}
         data={data}
       >
         <Table<RequestRow>

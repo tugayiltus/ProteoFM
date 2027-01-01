@@ -122,6 +122,7 @@ test('a comment without an answer outlives its dialog and is sent again as it wa
   expect(dialog.getByRole('textbox', { name: /^Comment/ })).toHaveAttribute('readonly');
   expect(dialog.getByText('Mentioned: Can Demir')).toBeInTheDocument();
   await user.click(dialog.getByRole('button', { name: 'Cancel' }));
+  await user.click(within(await screen.findByRole('alertdialog', { name: 'Close without saving?' })).getByRole('button', { name: 'Close without saving' }));
   await expectClosed();
   expect(screen.getByText(UNCONFIRMED)).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Write a comment' })).not.toBeInTheDocument();

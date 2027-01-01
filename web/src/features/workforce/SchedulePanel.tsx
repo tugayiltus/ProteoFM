@@ -114,6 +114,7 @@ export function SchedulePanel({ sites, site: { id: site, timeZone: siteZone }, a
         <Pool
           key={[filter.team, filter.department, workType, kind].join(' ')}
           filter={filter}
+          timeZone={timeZone}
           workType={workType}
           kind={kind}
           onKind={(next) => change({ kind: next })}

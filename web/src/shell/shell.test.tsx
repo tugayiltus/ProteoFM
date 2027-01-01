@@ -6,6 +6,7 @@ import { FakeApi, problem } from '../../test/fakeApi';
 import { openApp } from '../../test/openApp';
 import { account, administrator, memberOfTwo } from '../../test/people';
 import { leaveTo } from '../leave';
+import { entryOf, navigationFor } from './navigation';
 
 vi.mock('../leave', () => ({ leaveTo: vi.fn() }));
 
@@ -37,6 +38,23 @@ test('the navigation marks the current page and moves the focus to the new headi
 
   const heading = await page('Menu');
   await waitFor(() => expect(heading).toHaveFocus());
+});
+
+test('a page below an entry of the menu leaves that entry marked', () => {
+  const reader = account({ permissions: [{ permission: 'ViewWorkOrders', facilityIds: null }, { permission: 'ViewReports', facilityIds: null }] });
+  const groups = navigationFor(reader);
+  expect(entryOf(groups, '/work-orders/0199b3a0-0000-7000-8000-0000000000f1')).toBe('/work-orders');
+  expect(entryOf(groups, '/reports/work-orders')).toBe('/reports/work-orders');
+  expect(entryOf(groups, '/profile/security')).toBe('/profile/security');
+  expect(entryOf(groups, '/nowhere')).toBeUndefined();
+});
+
+test('the menu is divided by subject, and a subject without pages is left out', async () => {
+  await openApp('/menu', new FakeApi({ 'GET /me': account({ permissions: [{ permission: 'ViewAssets', facilityIds: null }] }) }));
+  await page('Menu');
+  const pages = within(screen.getByRole('main'));
+  expect(pages.getByRole('heading', { level: 2, name: 'Assets and upkeep' })).toBeInTheDocument();
+  expect(pages.queryByRole('heading', { level: 2, name: 'Stock, purchases and costs' })).toBeNull();
 });
 
 test('only somebody who manages the organization finds the administration', async () => {

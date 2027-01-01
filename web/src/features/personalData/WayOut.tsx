@@ -15,6 +15,9 @@ const SEND = {
   close: (body: Proof) => unwrap(api.POST('/api/v1/profile/close', { body })),
 };
 
+/** The warning is read before the password is asked for. */
+const takeFocus = (warning: HTMLElement | null) => warning?.focus();
+
 interface Props { way: keyof typeof SEND; title: string; help: string; warning: string; action: string }
 
 /** One of the two ways out: leaving the current organization, or closing the account. Both end the session. */
@@ -26,9 +29,12 @@ export function WayOut({ way, title, help, warning, action }: Props) {
       {isAsking
         ? (
           <>
-            <Text>{warning}</Text>
+            <Text ref={takeFocus} tabIndex={-1}>{warning}</Text>
             <ConfirmIdentity
               needsPassword={way === 'close'}
+              action={action}
+              isDestructive
+              hasAutoFocus={false}
               onConfirm={async (proof) => {
                 await SEND[way](proof);
                 await leave();
@@ -37,7 +43,7 @@ export function WayOut({ way, title, help, warning, action }: Props) {
             />
           </>
         )
-        : <HStack><Button label={action} variant="destructive" onClick={() => setIsAsking(true)} /></HStack>}
+        : <HStack><Button label={action} onClick={() => setIsAsking(true)} /></HStack>}
     </SettingsGroup>
   );
 }

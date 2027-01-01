@@ -73,6 +73,7 @@ function CodeForm({ phone, onAsk, onChange }: CodeProps) {
           label={t('phone.code')}
           description={t('phone.codeHelp')}
           autoComplete="one-time-code"
+          inputMode="numeric"
         />
         <HStack gap={2} wrap="wrap">
           <Button label={t('profile.phoneConfirm')} type="submit" variant="primary" isLoading={form.isPending} />

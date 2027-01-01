@@ -1,4 +1,5 @@
 import { List, ListItem } from '@astryxdesign/core/List';
+import { Spinner } from '@astryxdesign/core/Spinner';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
@@ -18,6 +19,7 @@ export function PeopleGroup({ id }: { id: string }) {
   return (
     <SettingsGroup title={t('providers.people')}>
       <ProblemBanner error={error} />
+      {!people && !error && <Spinner label={t('common.loading')} />}
       {people?.length === 0 && <Text type="body">{t('providers.noPeople')}</Text>}
       {people && people.length > 0 && (
         <List hasDividers>

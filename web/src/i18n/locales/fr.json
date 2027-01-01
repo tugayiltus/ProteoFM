@@ -19,7 +19,13 @@
     "choose": "Choisir",
     "open": "Ouvrir",
     "join": "Rejoindre",
-    "disconnect": "Dissocier"
+    "disconnect": "Dissocier",
+    "copy": "Copier",
+    "copied": "Copié.",
+    "notCopied": "Le navigateur n’a pas permis la copie. Sélectionnez le texte et copiez-le à la main.",
+    "actionFor": "{{action}} : {{name}}",
+    "noChanges": "Aucune modification pour l’instant.",
+    "toStart": "Vers la page d’accueil"
   },
   "language": {
     "label": "Langue",
@@ -267,7 +273,12 @@
     "manuals": "Manuels",
     "risks": "Risques",
     "intervals": "Propositions d’intervalle",
-    "analyses": "Analyses des défaillances"
+    "analyses": "Analyses des défaillances",
+    "work": "Demandes et travaux",
+    "upkeep": "Équipements et entretien",
+    "safety": "Sécurité et surveillance",
+    "supply": "Stock, achats et coûts",
+    "evaluation": "Chiffres et rapports"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -379,7 +390,11 @@
     "disconnect": "Dissocier {{name}}",
     "disconnectConfirm": "Vous ne pourrez plus vous connecter avec {{name}}. Les sessions ouvertes par ce moyen prennent fin.",
     "connect": "Relier {{name}}",
-    "connected": "La connexion est reliée."
+    "connected": "La connexion est reliée.",
+    "mfaStopped": "La connexion en deux étapes vient d’être désactivée.",
+    "copyKey": "Copier la clé",
+    "copyCodes": "Copier les codes",
+    "saveCodes": "Enregistrer les codes dans un fichier"
   },
   "forgot": {
     "title": "Réinitialiser le mot de passe",
@@ -498,7 +513,10 @@
     "addressesHelp": "Saisissez ces adresses dans les paramètres du fournisseur.",
     "returnAddress": "Adresse de retour après la connexion",
     "leaveAddress": "Adresse de retour après la déconnexion",
-    "endAddress": "Adresse pour mettre fin aux sessions (back-channel logout)"
+    "endAddress": "Adresse pour mettre fin aux sessions (back-channel logout)",
+    "approved": "{{name}} est maintenant connecté.",
+    "rejected": "La demande de {{name}} est refusée.",
+    "rejectQuestion": "{{name}} n’est relié à aucun membre, et la demande quitte cette liste."
   },
   "providerTest": {
     "authority_missing": "L’annuaire n’indique pas de quel annuaire il s’agit.",
@@ -644,7 +662,9 @@
     "ownRolesFor": "Rôles propres de {{name}}",
     "ownRolesHelp": "Un rôle propre s’ajoute aux autres rôles. Vous ne donnez que ce que vous avez vous-même au même endroit.",
     "ownRolesNone": "Cette organisation n’a pas encore de rôles propres.",
-    "wholeOrganization": "Toute l’organisation"
+    "wholeOrganization": "Toute l’organisation",
+    "closed": "{{name}} ne peut plus ouvrir cette organisation.",
+    "opened": "{{name}} peut de nouveau ouvrir cette organisation."
   },
   "departments": {
     "title": "Départements",
@@ -771,7 +791,8 @@
     "revokeByPhoneQuestion": "Tous les liens envoyés pour {{phone}} cessent aussitôt de fonctionner.",
     "phoneIntro": "Saisissez l’adresse e-mail pour votre compte. Nous vous envoyons un lien pour continuer.",
     "phoneSent": "Si cette adresse peut être utilisée, un e-mail avec un lien est en route. Si rien n’arrive, ouvrez à nouveau le lien du SMS après une minute.",
-    "phoneLinkMissing": "Ce lien est incomplet. Ouvrez à nouveau le lien du SMS."
+    "phoneLinkMissing": "Ce lien est incomplet. Ouvrez à nouveau le lien du SMS.",
+    "revoked": "L’invitation est retirée."
   },
   "join": {
     "title": "Demandes d’adhésion",
@@ -826,7 +847,8 @@
     "knownIntro": "Votre adresse e-mail est confirmée. Vous pouvez maintenant envoyer votre demande.",
     "Withdrawn": "Retirée",
     "mailLimit": "Les liens n’envoient pas d’e-mails en ce moment, car une nouvelle organisation ne peut écrire qu’à peu d’adresses pendant ses premiers jours. Retirez un lien utilisé par des inconnus.",
-    "phoneHelp": "Vous pouvez laisser ce champ vide. La personne qui décide voit le numéro avec votre demande."
+    "phoneHelp": "Vous pouvez laisser ce champ vide. La personne qui décide voit le numéro avec votre demande.",
+    "linkRevoked": "Le lien n’est plus valable."
   },
   "guests": {
     "title": "Envoyer une demande",
@@ -915,7 +937,16 @@
   "unsaved": {
     "title": "Quitter sans enregistrer ?",
     "text": "Vos modifications sur cette page seront perdues.",
-    "leave": "Quitter"
+    "leave": "Quitter",
+    "closeTitle": "Fermer sans enregistrer ?",
+    "closeText": "Ce que vous avez saisi ici n’est pas enregistré.",
+    "close": "Fermer sans enregistrer",
+    "reloadTitle": "Charger la version actuelle ?",
+    "reloadText": "La fenêtre se ferme et ce que vous avez saisi ici n’est pas enregistré. Copiez d’abord ce dont vous avez encore besoin.",
+    "reload": "Fermer et charger",
+    "keepEditing": "Continuer la saisie",
+    "reloadPageText": "Ce que vous avez saisi ici est remplacé. Copiez d’abord ce dont vous avez encore besoin.",
+    "reloadPage": "Remplacer et charger"
   },
   "error": {
     "pageTitle": "Un problème est survenu",
@@ -8926,9 +8957,6 @@
       "key": "Clé",
       "once": "Ce texte ne revient pas",
       "onceHelp": "Enregistrez ce texte maintenant dans le système externe. Après la fermeture de cette fenêtre, ni cette page ni le serveur ne pourront le montrer à nouveau.",
-      "copy": "Copier",
-      "copied": "Copié.",
-      "notCopied": "Le navigateur n’a pas permis la copie. Sélectionnez le texte dans le champ et copiez-le à la main.",
       "done": "J’ai enregistré le texte",
       "webhookTitle": "Secret des messages",
       "webhook": "Secret"
