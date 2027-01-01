@@ -4,6 +4,7 @@ using ProteoFM.IntegrationTests.Support;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>The time of the repairs beside the time that was promised for them.</summary>
+[Collection(nameof(RunsAlone))]
 public sealed class RepairTargetTests(DatabaseFixture database) : SlaTestBase(database)
 {
     [Fact]
