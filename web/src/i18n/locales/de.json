@@ -1498,7 +1498,8 @@
     "statusReason": "Grund",
     "compliance": "Konformität",
     "measurements": "Messungen",
-    "life": "Lebenslauf"
+    "life": "Lebenslauf",
+    "resetWithSite": "Zurückgesetzt, weil sich der Standort geändert hat: {{fields}}"
   },
   "files": {
     "choose": "Foto oder Dokument",

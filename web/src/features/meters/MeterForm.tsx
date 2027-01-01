@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isConflict } from '../../api/queries';
 import { isAllowedIn } from '../../api/session';
+import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
@@ -35,7 +36,8 @@ interface Props {
   /** The asset that a new meter starts with. */
   asset?: { id: string; code: string; name: string; facilityId: string; isSample: boolean } | null;
   onSave: (entry: MeterEntry) => Promise<unknown>;
-  onReload?: () => void;
+  /** Starts again from the current state after another person has changed it. */
+  onReload?: () => Promise<unknown>;
 }
 
 /** What a meter counts, how often it is read, and which work asks for a reading that is late. */
@@ -49,6 +51,7 @@ export function MeterForm({ tree, edited, asset: firstAsset = null, onSave, onRe
   const [type, setType] = useState<Entry | null>(edited ? { id: edited.readingWorkType.id, label: typeName(t, edited.readingWorkType) } : null);
   const [team, setTeam] = useState<Entry | null>(edited ? { id: edited.readingTeam.id, label: edited.readingTeam.name } : null);
   const [isActive, setIsActive] = useState(meter?.isActive ?? true);
+  const [reset, setReset] = useState<string[]>([]);
   const nextReading = meter ? clockTime(meter.nextReadingAt, fields.timeZone) : fields.now;
   const form = useForm({
     initial: {
@@ -91,6 +94,7 @@ export function MeterForm({ tree, edited, asset: firstAsset = null, onSave, onRe
   const sites = tree.filter((item) => item.kind === 'Facility' && item.isActive && isAllowedIn(account, 'ManageWorkOrders', item.id));
   // Asset and team belong to the site.
   const changeSite = (value: string) => {
+    setReset([...(asset ? [t('requests.asset')] : []), ...(team ? [t('approvals.team')] : [])]);
     form.set('facilityId', value);
     form.set('assetId', '');
     form.set('readingTeamId', '');
@@ -99,12 +103,7 @@ export function MeterForm({ tree, edited, asset: firstAsset = null, onSave, onRe
   };
   return (
     <>
-      <UnsavedChanges isUnsaved={form.isUnsaved || isActive !== (meter?.isActive ?? true)} />
-      <ProblemBanner
-        error={form.error}
-        endContent={onReload && isConflict(form.error) ? <Button label={t('common.reload')} onClick={onReload} /> : undefined}
-      />
-      <Unconfirmed error={form.error} />
+      <UnsavedChanges isUnsaved={(form.isUnsaved || isActive !== (meter?.isActive ?? true)) && !form.isPending} />
       <form {...form.formProps}>
         <VStack gap={6}>
           <SettingsGroup title={t('requests.where')} help={t(edited ? 'meters.assetStays' : 'meters.whereHelp')}>
@@ -116,6 +115,7 @@ export function MeterForm({ tree, edited, asset: firstAsset = null, onSave, onRe
                 placeholder={t('common.choose')}
                 options={sites.map((item) => namedOption(t, item))}
                 onChange={changeSite}
+                description={reset.length > 0 ? t('assets.resetWithSite', { fields: reset.join(', ') }) : undefined}
                 hasSearch
               />
             )}
@@ -157,6 +157,13 @@ export function MeterForm({ tree, edited, asset: firstAsset = null, onSave, onRe
             team={team}
             onTeam={setTeam}
           />
+          <ProblemBanner
+            error={form.error}
+            endContent={onReload && isConflict(form.error)
+              ? <ConfirmButton label={t('common.reload')} question={t('unsaved.text')} onConfirm={onReload} />
+              : undefined}
+          />
+          <Unconfirmed error={form.error} />
           <HStack gap={2}>
             <Button type="submit" variant="primary" label={t('common.save')} isLoading={form.isPending} />
           </HStack>

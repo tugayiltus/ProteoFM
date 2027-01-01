@@ -171,6 +171,7 @@ test('a change of somebody else is not overwritten', async () => {
   await app.user.click(screen.getByRole('button', { name: 'Save' }));
   await expectAlert('Someone else has changed this in the meantime.');
   await app.user.click(screen.getByRole('button', { name: 'Load the current version' }));
+  await app.user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Load the current version' }));
   await waitFor(() => expect(screen.getByRole('textbox', { name: /^Name(?! in)/ })).toHaveValue('Pump controller'));
 });
 

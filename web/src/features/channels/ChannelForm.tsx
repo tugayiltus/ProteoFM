@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { api, ApiError, unwrap } from '../../api/client';
 import { isConflict } from '../../api/queries';
 import { isAllowedIn } from '../../api/session';
+import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
@@ -40,7 +41,8 @@ interface Props {
   /** The channel that a sensor had at its last machine, and when it left. The new channel takes over what belongs to the sensor. */
   moved?: { channel: ChannelItem; removedAt: string };
   onSave: (entry: ChannelEntry) => Promise<unknown>;
-  onReload?: () => void;
+  /** Starts again from the current state after another person has changed it. */
+  onReload?: () => Promise<unknown>;
 }
 
 /** Finds a meter or a measurement in use, where the person may set up its channels. */
@@ -151,11 +153,6 @@ export function ChannelForm({ units, edited, isRemoved = false, moved, onSave, o
   return (
     <>
       <UnsavedChanges isUnsaved={isUnsaved && !form.isPending} />
-      <ProblemBanner
-        error={form.error}
-        endContent={onReload && isConflict(form.error) ? <Button label={t('common.reload')} onClick={onReload} /> : undefined}
-      />
-      <Unconfirmed error={form.error} />
       <form {...form.formProps}>
         <VStack gap={6}>
           <SettingsGroup title={t('channels.channel')} help={t(edited ? 'channels.stays' : 'channels.channelHelp')}>
@@ -244,6 +241,13 @@ export function ChannelForm({ units, edited, isRemoved = false, moved, onSave, o
             {edited && !isRemoved && <CheckboxInput label={t('channels.inUse')} value={isActive} onChange={setIsActive} />}
             {isRemoved && <Text>{t('channels.staysOut')}</Text>}
           </SettingsGroup>
+          <ProblemBanner
+            error={form.error}
+            endContent={onReload && isConflict(form.error)
+              ? <ConfirmButton label={t('common.reload')} question={t('unsaved.text')} onConfirm={onReload} />
+              : undefined}
+          />
+          <Unconfirmed error={form.error} />
           <HStack gap={2}>
             <Button type="submit" variant="primary" label={t('common.save')} isLoading={form.isPending} />
           </HStack>

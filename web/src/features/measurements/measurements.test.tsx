@@ -317,6 +317,7 @@ test('an edited measurement keeps its device and the time that nobody changed, a
   }]));
 
   await press(app, 'Load the current version');
+  await app.user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Load the current version' }));
   await waitFor(() => expect(screen.getByRole('spinbutton', { name: /^Time between readings/ })).toHaveValue('7'));
 });
 

@@ -1498,7 +1498,8 @@
     "statusReason": "Reason",
     "compliance": "Compliance",
     "measurements": "Measurements",
-    "life": "Life"
+    "life": "Life",
+    "resetWithSite": "Reset because the site has changed: {{fields}}"
   },
   "files": {
     "choose": "Photo or document",

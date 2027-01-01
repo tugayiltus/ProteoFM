@@ -1498,7 +1498,8 @@
     "statusReason": "Neden",
     "compliance": "Uygunluk",
     "measurements": "Ölçümler",
-    "life": "Yaşam döngüsü"
+    "life": "Yaşam döngüsü",
+    "resetWithSite": "Tesis değiştiği için sıfırlandı: {{fields}}"
   },
   "files": {
     "choose": "Fotoğraf veya belge",

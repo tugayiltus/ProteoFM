@@ -5,7 +5,7 @@ import { expectAlert } from '../../../test/alerts';
 import { ASSETS, BOOSTER, HISTORY, itemOf, MOTOR, SCRAPPED, type AssetDetails } from '../../../test/assets';
 import { CATEGORIES, DRIVE, FAN, POWER, PUMP } from '../../../test/categories';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
-import { BUILDING, SITE, TREE } from '../../../test/locations';
+import { BUILDING, OTHER_SITE, SITE, TREE } from '../../../test/locations';
 import { BORA, MEMBERS } from '../../../test/members';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
@@ -144,6 +144,15 @@ test('every refused field tells why', async () => {
   expect(screen.getByText('Choose a value from the list.')).toBeInTheDocument();
 });
 
+test('a new site says which entries it has taken away', async () => {
+  const app = await openApp(`/assets/new?parent=${BOOSTER.id}`, assets());
+  const site = await screen.findByRole('button', { name: /^Site/ });
+  expect(site).not.toHaveAccessibleDescription(/Reset because/);
+  await app.user.click(site);
+  await app.user.click(await screen.findByRole('option', { name: OTHER_SITE.name, hidden: true }));
+  await waitFor(() => expect(site).toHaveAccessibleDescription('Reset because the site has changed: Location in the site, Part of'));
+});
+
 test.each([
   ['Installed on', { installedOn: '2026-02-03' }],
   ['Warranty from', { warrantyStartsOn: '2026-02-03' }],
@@ -279,6 +288,11 @@ test('a changed form asks before it is left, and a conflict loads the current ve
   await save(app);
   current = { ...BOOSTER, name: 'Fire pump', version: 4 };
   await app.user.click(await screen.findByRole('button', { name: 'Load the current version' }));
+  // The entries would be gone, so nothing is read before the answer.
+  const reload = within(await screen.findByRole('alertdialog', { name: 'Load the current version' }));
+  expect(reload.getByText('Your changes on this page will be lost.')).toBeInTheDocument();
+  expect(await field(/^Name/)).toHaveValue('Booster pump 2');
+  await app.user.click(reload.getByRole('button', { name: 'Load the current version' }));
   await waitFor(async () => expect(await field(/^Name/)).toHaveValue('Fire pump'));
 });
 

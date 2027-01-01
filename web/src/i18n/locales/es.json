@@ -1507,7 +1507,8 @@
     "statusReason": "Motivo",
     "compliance": "Conformidad",
     "measurements": "Mediciones",
-    "life": "Ciclo de vida"
+    "life": "Ciclo de vida",
+    "resetWithSite": "Restablecido porque ha cambiado el sitio: {{fields}}"
   },
   "files": {
     "choose": "Foto o documento",

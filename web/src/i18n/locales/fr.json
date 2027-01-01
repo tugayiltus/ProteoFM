@@ -1507,7 +1507,8 @@
     "statusReason": "Raison",
     "compliance": "Conformité",
     "measurements": "Mesures",
-    "life": "Cycle de vie"
+    "life": "Cycle de vie",
+    "resetWithSite": "Réinitialisé parce que le site a changé : {{fields}}"
   },
   "files": {
     "choose": "Photo ou document",
