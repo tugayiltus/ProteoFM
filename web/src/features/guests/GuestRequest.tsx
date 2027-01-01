@@ -217,7 +217,8 @@ export function GuestRequest({ code, place }: { code: string; place: GuestPlace 
 
   const isBusy = send.isPending || renew.isPending;
   const failed = renew.isError ? renew.variables : null;
-  const hasEntries = description.trim() !== '' || photos.length > 0 || Object.keys(answers).length > 0;
+  const hasEntries = description.trim() !== '' || photos.length > 0 || Object.keys(answers).length > 0
+    || (service !== null && title.trim() !== service.title);
   return (
     <VStack gap={5} hAlign="stretch" ref={root}>
       <UnsavedChanges isUnsaved={hasEntries} />
@@ -318,7 +319,9 @@ export function GuestRequest({ code, place }: { code: string; place: GuestPlace 
           <MetadataList label={HALF_FOR_LABELS}>
             <MetadataListItem label={t('requests.service')}>{service.title}</MetadataListItem>
             <MetadataListItem label={t('requests.subject')}>{title}</MetadataListItem>
-            <MetadataListItem label={t('requests.description')}>{description}</MetadataListItem>
+            <MetadataListItem label={t('requests.description')}>
+              <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{description}</Text>
+            </MetadataListItem>
             {photos.length > 0 && (
               <MetadataListItem label={t('requests.photos')}>{photos.map(({ name }) => name).join(', ')}</MetadataListItem>
             )}
