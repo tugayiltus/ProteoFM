@@ -48,9 +48,11 @@ internal static class AssistanceEndpoints
         Guid id, HttpContext http, TranscriptService transcripts, CancellationToken cancellationToken) =>
         TypedResults.Ok(await transcripts.ReadAsync(http.GetSession(), id, cancellationToken));
 
-    private static async Task<Ok<TranscriptItem>> ReadWorkTranscriptAsync(
+    private static async Task<Results<Ok<TranscriptItem>, NoContent>> ReadWorkTranscriptAsync(
         Guid id, HttpContext http, TranscriptService transcripts, CancellationToken cancellationToken) =>
-        TypedResults.Ok(await transcripts.ReadOfWorkAsync(http.GetSession(), id, cancellationToken));
+        await transcripts.ReadOfWorkAsync(http.GetSession(), id, cancellationToken) is { } transcript
+            ? TypedResults.Ok(transcript)
+            : TypedResults.NoContent();
 
     private static async Task<Ok<TranscriptItem>> UpdateTranscriptAsync(
         Guid id, TranscriptChange request, HttpContext http, TranscriptService transcripts,

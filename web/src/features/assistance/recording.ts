@@ -22,17 +22,9 @@ export function useWorkTranscript(id: string) {
   const orgId = useOrgId();
   return useQuery({
     queryKey: ['orgs', orgId, 'work-orders', id, 'transcript'],
-    queryFn: async ({ signal }): Promise<Transcript | null> => {
-      try {
-        return await unwrap(api.GET('/api/v1/orgs/{orgId}/work-orders/{id}/transcript', { params: { path: { orgId, id } }, signal }));
-      } catch (error) {
-        if (isMissing(error)) {
-          return null;
-        }
-
-        throw error;
-      }
-    },
+    queryFn: async ({ signal }): Promise<Transcript | null> => (
+      await unwrap(api.GET('/api/v1/orgs/{orgId}/work-orders/{id}/transcript', { params: { path: { orgId, id } }, signal })) ?? null
+    ),
   });
 }
 
