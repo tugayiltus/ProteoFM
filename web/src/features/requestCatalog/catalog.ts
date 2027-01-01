@@ -113,7 +113,8 @@ export function usePlacement(id: string) {
 export function useAllDepartments() {
   const orgId = useOrgId();
   return useQuery({
-    queryKey: ['orgs', orgId, 'departments', 'all'],
+    // Not the key of the lists that also hold the inactive ones.
+    queryKey: ['orgs', orgId, 'departments', 'active'],
     queryFn: ({ signal }) => readAll((query) => (
       unwrap(api.GET('/api/v1/orgs/{orgId}/departments', { params: { path: { orgId }, query: { ...query, active: true } }, signal }))
     )),
