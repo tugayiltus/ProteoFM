@@ -13,6 +13,7 @@ internal static class InsightEndpoints
         var insights = organization.MapGroup("/insights");
         insights.MapPost("/preview", PreviewAsync).WithName("PreviewInsight");
         insights.MapPost("", StartAsync).WithName("StartInsight");
+        insights.MapGet("/offer", ReadOfferAsync).WithName("GetInsightOffer");
         insights.MapGet("/notes", ListNotesAsync).WithName("ListInsightNotes");
         insights.MapGet("/{id:guid}", ReadAsync).WithName("GetInsight");
         insights.MapPut("/{id:guid}", UpdateAsync).WithName("UpdateInsight");
@@ -32,6 +33,10 @@ internal static class InsightEndpoints
             http.GetSession(), request, WriteKeys.Read(http.Request, "StartInsight", request), collection, cancellationToken);
         return TypedResults.Created($"{collection}/{created.Id}", created);
     }
+
+    private static async Task<Ok<InsightOffer>> ReadOfferAsync(
+        HttpContext http, InsightService insights, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await insights.ReadOfferAsync(http.GetSession(), cancellationToken));
 
     private static async Task<Ok<IReadOnlyList<InsightNote>>> ListNotesAsync(
         HttpContext http, InsightService insights, CancellationToken cancellationToken, Guid? meterId = null,
