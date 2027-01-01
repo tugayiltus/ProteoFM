@@ -4915,6 +4915,8 @@
     "name": "Name",
     "siteHelp": "Orte, Team und Personen gehören zum Standort.",
     "siteStays": "Das Programm behält seinen Standort.",
+    "changeSite": "Standort wechseln",
+    "changeSiteQuestion": "Was Sie für den bisherigen Standort gewählt haben, etwa das Team und die Orte, wird aus dem Formular entfernt.",
     "isActive": "Das Programm legt Runden an",
     "isActiveHelp": "Ohne dies kommt keine neue Runde. Vorhandene Runden bleiben.",
     "dates": "Termine",

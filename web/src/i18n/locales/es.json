@@ -4985,6 +4985,8 @@
     "name": "Nombre",
     "siteHelp": "Los lugares, el equipo y las personas dependen del sitio.",
     "siteStays": "El programa conserva su sitio.",
+    "changeSite": "Cambiar el sitio",
+    "changeSiteQuestion": "Lo que ha elegido para el sitio actual, como el equipo y los lugares, se quita del formulario.",
     "isActive": "El programa crea rondas",
     "isActiveHelp": "Sin esto no llega ninguna ronda nueva. Las que existen se quedan.",
     "dates": "Fechas",

@@ -4985,6 +4985,8 @@
     "name": "Nom",
     "siteHelp": "Les lieux, l’équipe et les personnes dépendent du site.",
     "siteStays": "Le programme garde son site.",
+    "changeSite": "Changer de site",
+    "changeSiteQuestion": "Ce que vous avez choisi pour le site actuel, comme l’équipe et les lieux, est retiré du formulaire.",
     "isActive": "Le programme crée des tournées",
     "isActiveHelp": "Sinon, aucune nouvelle tournée ne vient. Celles qui existent restent.",
     "dates": "Dates",

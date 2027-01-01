@@ -4915,6 +4915,8 @@
     "name": "Name",
     "siteHelp": "The places, the team and the people belong to the site.",
     "siteStays": "The program keeps its site.",
+    "changeSite": "Change the site",
+    "changeSiteQuestion": "What you have chosen for the current site, such as the team and the places, is removed from the form.",
     "isActive": "The program makes rounds",
     "isActiveHelp": "Without this no new round comes. The rounds that are there stay.",
     "dates": "Dates",

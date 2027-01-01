@@ -4915,6 +4915,8 @@
     "name": "Ad",
     "siteHelp": "Yerler, ekip ve kişiler tesise bağlıdır.",
     "siteStays": "Program tesisinde kalır.",
+    "changeSite": "Tesisi değiştir",
+    "changeSiteQuestion": "Şu anki tesis için seçtikleriniz, örneğin ekip ve yerler, formdan kaldırılır.",
     "isActive": "Program tur oluşturur",
     "isActiveHelp": "Bu kapalıyken yeni tur gelmez. Var olan turlar kalır.",
     "dates": "Tarihler",
