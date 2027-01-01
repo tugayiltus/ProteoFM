@@ -1858,7 +1858,8 @@
     "mode": "Ausfallart",
     "search": "Nach Namen suchen",
     "none": "Keine Ausfallart passt zu diesen Filtern.",
-    "question": "Niemand kann diese Ausfallart mehr wählen. Erfasste Stillstände behalten sie."
+    "question": "Niemand kann diese Ausfallart mehr wählen. Erfasste Stillstände behalten sie.",
+    "noneYet": "Es gibt noch keine Ausfallart. Legen Sie zuerst eine in der Liste der Ausfallarten an."
   },
   "priority": {
     "None": "Keine",
@@ -2835,7 +2836,10 @@
       "week": "Woche",
       "month": "Monat",
       "list": "Liste"
-    }
+    },
+    "publishQuestion": "Ab jetzt erzeugt dieser Plan zu seinen Terminen Arbeitsaufträge.",
+    "publishChangeQuestion": "Die Änderung ersetzt die jetzige Version. Die nächsten Arbeitsaufträge richten sich danach.",
+    "resumeQuestion": "Dieser Plan erzeugt zu seinen Terminen wieder Arbeitsaufträge."
   },
   "meters": {
     "new": "Neuer Zähler",
@@ -3745,7 +3749,8 @@
     "lostSince": "Als verloren bemerkt",
     "backSince": "Wieder da seit",
     "stillLost": "Noch verloren",
-    "endedUnused": "Der Kanal ging am {{time}} außer Betrieb"
+    "endedUnused": "Der Kanal ging am {{time}} außer Betrieb",
+    "target": "Zähler oder Messung"
   },
   "series": {
     "title": "Verlauf der Werte",
@@ -4117,7 +4122,8 @@
       "title": "Sie haben Änderungen, die nicht gespeichert wurden",
       "text": "Sie wurden in diesem Browser-Tab aufbewahrt, als Sie zuletzt im Editor waren.",
       "restore": "Änderungen wiederherstellen",
-      "discard": "Änderungen verwerfen"
+      "discard": "Änderungen verwerfen",
+      "question": "Die Änderungen Ihres früheren Besuchs gehen verloren. Der gespeicherte Entwurf bleibt."
     },
     "removal": {
       "title": "„{{name}}“ entfernen?",

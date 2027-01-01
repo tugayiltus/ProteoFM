@@ -33,7 +33,7 @@ export default function PlansPage() {
   const site = address.id('site');
   const asset = address.id('asset');
   const { data, error } = usePlans({ search: useDebounced(address.search), state, site, asset, page: address.page });
-  const { data: tree } = useLocationTree();
+  const { data: tree, error: treeError } = useLocationTree();
   const sites = (tree ?? []).filter(({ id, kind }) => kind === 'Facility' && isAllowedIn(account, 'ManageWorkOrders', id));
   return (
     <Page
@@ -73,7 +73,7 @@ export default function PlansPage() {
           </>
         )}
         none={t('maintenance.none')}
-        error={error}
+        error={error ?? treeError}
         data={data}
       >
         <Table<PlanItem & Record<string, unknown>>

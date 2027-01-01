@@ -70,7 +70,7 @@ function MeterPicker({ value, onChange, status }: { value: Entry | null; onChang
   }, [orgId, account]);
   return (
     <RecordPicker
-      label={t('meters.meter')}
+      label={t('channels.target')}
       placeholder={t('common.choose')}
       none={t('meters.none')}
       find={find}

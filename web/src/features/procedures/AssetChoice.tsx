@@ -15,7 +15,7 @@ export function AssetChoice({ value, onChange, placeholder, site }: {
   const orgId = useOrgId();
   /** The asset as it was chosen here. The draft holds only the id. */
   const [chosen, setChosen] = useState<Entry | null>(null);
-  const { data } = useAsset(chosen?.id === value ? null : value);
+  const { data, isPending } = useAsset(chosen?.id === value ? null : value);
   const find = useMemo(() => async (search: string) => {
     const query = { ...(search.trim() && { search: search.trim() }), ...(site && { facilityId: site }), active: true, pageSize: LARGEST_ANSWER };
     return (await unwrap(api.GET('/api/v1/orgs/{orgId}/assets', { params: { path: { orgId }, query } }))).items
@@ -26,7 +26,7 @@ export function AssetChoice({ value, onChange, placeholder, site }: {
       return chosen;
     }
 
-    return data ? assetEntry(t, data) : { id, label: t('procedures.contents.unknownAsset') };
+    return data ? assetEntry(t, data) : { id, label: t(isPending ? 'common.loading' : 'procedures.contents.unknownAsset') };
   };
   return (
     <RecordPicker

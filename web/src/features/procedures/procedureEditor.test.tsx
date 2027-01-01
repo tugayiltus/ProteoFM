@@ -500,7 +500,10 @@ test('restored changes do not overwrite what somebody else has saved since then'
 test('kept changes can be discarded', async () => {
   const { user } = await afterLostSession();
   await user.click(await screen.findByRole('button', { name: 'Discard the changes' }));
-  expect(screen.getByRole('textbox', { name: /^Title of the section/ })).toHaveValue('Checks');
+  const question = within(await screen.findByRole('alertdialog', { name: 'Discard the changes' }));
+  expect(keptParts()).not.toEqual([]);
+  await user.click(question.getByRole('button', { name: 'Discard the changes' }));
+  expect(await screen.findByRole('textbox', { name: /^Title of the section/ })).toHaveValue('Checks');
   expect(keptParts()).toEqual([]);
 });
 

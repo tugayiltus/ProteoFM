@@ -1858,7 +1858,8 @@
     "mode": "Failure mode",
     "search": "Search by name",
     "none": "No failure mode matches these filters.",
-    "question": "Nobody can choose this failure mode any more. Recorded downtimes keep it."
+    "question": "Nobody can choose this failure mode any more. Recorded downtimes keep it.",
+    "noneYet": "There is no failure mode yet. Add one to the list of failure modes first."
   },
   "priority": {
     "None": "None",
@@ -2835,7 +2836,10 @@
       "week": "Week",
       "month": "Month",
       "list": "List"
-    }
+    },
+    "publishQuestion": "From now on this plan makes work orders at its dates.",
+    "publishChangeQuestion": "The change takes the place of the present version. The next work orders follow it.",
+    "resumeQuestion": "This plan makes work orders at its dates again."
   },
   "meters": {
     "new": "New meter",
@@ -3745,7 +3749,8 @@
     "lostSince": "Noticed as lost",
     "backSince": "Back since",
     "stillLost": "Still lost",
-    "endedUnused": "The channel went out of use on {{time}}"
+    "endedUnused": "The channel went out of use on {{time}}",
+    "target": "Meter or measurement"
   },
   "series": {
     "title": "Course of the values",
@@ -4117,7 +4122,8 @@
       "title": "You have changes that were not saved",
       "text": "They were kept in this browser tab when you were last in the editor.",
       "restore": "Restore the changes",
-      "discard": "Discard the changes"
+      "discard": "Discard the changes",
+      "question": "The changes of your earlier visit are lost. The saved draft stays."
     },
     "removal": {
       "title": "Remove “{{name}}”?",

@@ -1,4 +1,5 @@
 import { Selector } from '@astryxdesign/core/Selector';
+import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import type { Form } from '../../shell/useForm';
@@ -21,6 +22,7 @@ export function FailureModeField({ input: { value, onChange, ...input }, present
   return (
     <>
       <ProblemBanner error={error} />
+      {isRequired && data?.length === 0 && <Text>{t('failureModes.noneYet')}</Text>}
       <Selector
         {...input}
         label={t('failureModes.mode')}

@@ -41,8 +41,9 @@ function Responsible({ field: { responsibleId, responsibleRole } }: { field: Fie
 
 function StepAsset({ id }: { id: string }) {
   const { t } = useTranslation();
-  const { data } = useAsset(id);
-  return <Text type="supporting">{`${t('procedures.part.asset')}: ${data ? `${data.name} (${data.code})` : t('procedures.contents.unknownAsset')}`}</Text>;
+  const { data, isPending } = useAsset(id);
+  const name = data ? `${data.name} (${data.code})` : t(isPending ? 'common.loading' : 'procedures.contents.unknownAsset');
+  return <Text type="supporting">{`${t('procedures.part.asset')}: ${name}`}</Text>;
 }
 
 /** What a step shows beside its question. Without contents there is nothing. */

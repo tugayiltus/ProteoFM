@@ -1871,7 +1871,8 @@
     "mode": "Tipo de fallo",
     "search": "Buscar por nombre",
     "none": "Ningún tipo de fallo coincide con estos filtros.",
-    "question": "Nadie podrá elegir más este tipo de fallo. Las paradas registradas lo conservan."
+    "question": "Nadie podrá elegir más este tipo de fallo. Las paradas registradas lo conservan.",
+    "noneYet": "Todavía no hay ningún tipo de fallo. Añada primero uno a la lista de tipos de fallo."
   },
   "priority": {
     "None": "Ninguna",
@@ -2861,7 +2862,10 @@
       "week": "Semana",
       "month": "Mes",
       "list": "Lista"
-    }
+    },
+    "publishQuestion": "A partir de ahora, este plan crea órdenes de trabajo en sus fechas.",
+    "publishChangeQuestion": "El cambio sustituye a la versión actual. Las próximas órdenes de trabajo lo siguen.",
+    "resumeQuestion": "Este plan vuelve a crear órdenes de trabajo en sus fechas."
   },
   "meters": {
     "new": "Nuevo medidor",
@@ -3784,7 +3788,8 @@
     "lostSince": "Pérdida detectada",
     "backSince": "Recuperada desde",
     "stillLost": "Sigue perdida",
-    "endedUnused": "El canal quedó fuera de uso el {{time}}"
+    "endedUnused": "El canal quedó fuera de uso el {{time}}",
+    "target": "Medidor o medición"
   },
   "series": {
     "title": "Evolución de los valores",
@@ -4165,7 +4170,8 @@
       "title": "Tiene cambios que no se guardaron",
       "text": "Se guardaron en esta pestaña del navegador la última vez que estuvo en el editor.",
       "restore": "Recuperar los cambios",
-      "discard": "Descartar los cambios"
+      "discard": "Descartar los cambios",
+      "question": "Se pierden los cambios de su visita anterior. El borrador guardado se conserva."
     },
     "removal": {
       "title": "¿Quitar «{{name}}»?",
@@ -6818,8 +6824,8 @@
     "putBack": "Volver a poner en uso",
     "putBackHelp": "Vuelve al lugar donde estaba. Su historial se conserva.",
     "use": "Uso",
-    "useHelp": "Los valores actuales de los contadores de este activo.",
-    "noMeters": "Este activo no tiene contador.",
+    "useHelp": "Los valores actuales de los medidores de este activo.",
+    "noMeters": "Este activo no tiene medidor.",
     "spending": "Gastos",
     "spendingHelp": "Lo que han costado el trabajo, las piezas y los servicios registrados de este activo.",
     "allCosts": "Mostrar todos los costes de este activo"

@@ -1871,7 +1871,8 @@
     "mode": "Type de défaillance",
     "search": "Rechercher par nom",
     "none": "Aucun type de défaillance ne correspond à ces filtres.",
-    "question": "Personne ne pourra plus choisir ce type de défaillance. Les arrêts enregistrés le conservent."
+    "question": "Personne ne pourra plus choisir ce type de défaillance. Les arrêts enregistrés le conservent.",
+    "noneYet": "Il n’y a pas encore de type de défaillance. Ajoutez-en d’abord un à la liste des types de défaillance."
   },
   "priority": {
     "None": "Aucune",
@@ -2861,7 +2862,10 @@
       "week": "Semaine",
       "month": "Mois",
       "list": "Liste"
-    }
+    },
+    "publishQuestion": "À partir de maintenant, ce plan crée des ordres de travail à ses dates.",
+    "publishChangeQuestion": "La modification remplace la version actuelle. Les prochains ordres de travail la suivent.",
+    "resumeQuestion": "Ce plan crée de nouveau des ordres de travail à ses dates."
   },
   "meters": {
     "new": "Nouveau compteur",
@@ -3784,7 +3788,8 @@
     "lostSince": "Perte constatée",
     "backSince": "Rétablie depuis",
     "stillLost": "Toujours perdue",
-    "endedUnused": "Le canal a été mis hors service le {{time}}"
+    "endedUnused": "Le canal a été mis hors service le {{time}}",
+    "target": "Compteur ou mesure"
   },
   "series": {
     "title": "Évolution des valeurs",
@@ -4165,7 +4170,8 @@
       "title": "Vous avez des modifications non enregistrées",
       "text": "Elles ont été gardées dans cet onglet du navigateur lors de votre dernier passage dans l’éditeur.",
       "restore": "Rétablir les modifications",
-      "discard": "Abandonner les modifications"
+      "discard": "Abandonner les modifications",
+      "question": "Les modifications de votre visite précédente sont perdues. Le brouillon enregistré reste."
     },
     "removal": {
       "title": "Supprimer « {{name}} » ?",

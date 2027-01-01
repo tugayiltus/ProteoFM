@@ -15,6 +15,7 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useDates } from '../../shell/useDates';
 import { DatesDialog } from './DatesDialog';
+import { StepButton } from './StepButton';
 import { SuspendDialog } from './SuspendDialog';
 import { PlanProblems } from './labels';
 import { newestRevision, planAddress, useConflicts, type PlanConflict, type PlanDetails } from './maintenance';
@@ -93,12 +94,27 @@ export function PlanSteps({ plan }: { plan: PlanDetails }) {
         <Banner
           status="info"
           title={t(state === 'Draft' ? 'maintenance.waits' : 'maintenance.changeWaits')}
-          endContent={<Button label={t('maintenance.publish')} variant="primary" isLoading={step.isPending} onClick={() => step.mutate(publish)} />}
+          endContent={(
+            <StepButton
+              label={t('maintenance.publish')}
+              question={t(state === 'Draft' ? 'maintenance.publishQuestion' : 'maintenance.publishChangeQuestion')}
+              variant="primary"
+              isPending={step.isPending}
+              onConfirm={(options) => step.mutate(publish, options)}
+            />
+          )}
         />
       )}
       {state === 'Active' && <HStack><Button label={t('maintenance.suspend')} onClick={() => setOpen('suspend')} /></HStack>}
       {state === 'Suspended' && (
-        <HStack><Button label={t('maintenance.resume')} isLoading={step.isPending} onClick={() => step.mutate(resume)} /></HStack>
+        <HStack>
+          <StepButton
+            label={t('maintenance.resume')}
+            question={t('maintenance.resumeQuestion')}
+            isPending={step.isPending}
+            onConfirm={(options) => step.mutate(resume, options)}
+          />
+        </HStack>
       )}
       {open === 'suspend' && <SuspendDialog id={id} title={revision?.terms.title ?? plan.asset.name} version={version} onClose={close} />}
       {open === 'dates' && revision && (
