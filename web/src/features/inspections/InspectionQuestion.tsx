@@ -48,6 +48,8 @@ const NO_ENTRY = {};
 export function InspectionQuestion({ field, state, files, inspection, draft, queue, isChecked, isSaved, changes, onPending, read }: Props) {
   const { t } = useTranslation();
   const [isWithout, setIsWithout] = useState(false);
+  /** The answer that the reason took the place of. It comes back when the question applies after all. */
+  const [before, setBefore] = useState<Answer | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [isUnread, setIsUnread] = useState(false);
   const { text: label, lang } = readLabel(field, read);
@@ -69,8 +71,10 @@ export function InspectionQuestion({ field, state, files, inspection, draft, que
   const give = (next: Answer | null, pause = 0) => queue.change(field.id, next, saved?.version ?? 0, pause);
   const chooseWithout = (isChosen: boolean) => {
     setIsWithout(isChosen);
-    if (!isChosen && without) {
-      give(null);
+    if (isChosen) {
+      setBefore(answer ?? null);
+    } else if (without || (before && !answer)) {
+      give(before);
     }
   };
   const isTyped = isOfType(field, 'text', 'barcode', 'number', 'score');

@@ -4,6 +4,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { DeviceProblemBanner } from './DeviceProblemBanner';
@@ -22,10 +23,11 @@ export function SoundRecorder({ send }: { send: (sound: File) => Promise<unknown
     return null;
   }
 
-  const start = () => {
+  const isUnsent = sound !== null && sending.isError;
+  const start = async () => {
     setSound(null);
     sending.reset();
-    void recording.start();
+    await recording.start();
   };
   return (
     <VStack gap={3}>
@@ -36,8 +38,13 @@ export function SoundRecorder({ send }: { send: (sound: File) => Promise<unknown
       <HStack gap={3} wrap="wrap">
         {recording.isRecording
           ? <Button size="lg" variant="primary" label={t('fieldRules.stopRecording')} onClick={recording.stop} />
-          : <Button size="lg" label={t('fieldRules.startRecording')} isLoading={recording.isOpening || sending.isPending} onClick={start} />}
-        {sound && sending.isError && <Button size="lg" label={t('fieldRules.sendSoundAgain')} onClick={() => sending.mutate(sound)} />}
+          : !isUnsent && <Button size="lg" label={t('fieldRules.startRecording')} isLoading={recording.isOpening || sending.isPending} onClick={() => void start()} />}
+        {isUnsent && (
+          <>
+            <Button size="lg" label={t('fieldRules.sendSoundAgain')} onClick={() => sending.mutate(sound)} />
+            <ConfirmButton label={t('fieldRules.newRecording')} question={t('fieldRules.newRecordingQuestion')} onConfirm={start} />
+          </>
+        )}
       </HStack>
     </VStack>
   );

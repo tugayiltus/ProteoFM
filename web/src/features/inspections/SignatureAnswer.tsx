@@ -114,6 +114,7 @@ export function SignatureAnswer({ fieldId, inspection, isSaved, changes, onPendi
           <ProblemBanner error={sign.error} texts={{ 'version.conflict': t('inspections.signature.answersChanged') }} />
           <Unconfirmed error={sign.error} />
           {!isSaved && <Text color="secondary">{t('inspections.signature.saveFirst')}</Text>}
+          {isSaved && !isComplete && <Text color="secondary">{t('inspections.signature.completeFirst')}</Text>}
           <HStack>
             <Button
               label={t('inspections.signature.sign')}

@@ -180,6 +180,23 @@ test('whoever does not give the position goes on with a reason', async () => {
   expect(api.sent(PLACE)).toEqual([{ version: 0, answer: { type: 'notApplicable', fieldId: POSITION, reason: 'No signal' } }]);
 });
 
+test('the answer from before comes back when the question applies after all', async () => {
+  giveDevice((done: (position: { coords: object }) => void) => done({ coords: { latitude: 41.0082, longitude: 28.9784, accuracy: 12 } }));
+  const api = apiOf(inspectionServer().routes);
+  const { user } = await openApp(PAGE, api);
+  const place = await question('Where were you?');
+  await user.click(place.getByRole('button', { name: 'Take the position' }));
+  await waitFor(() => expect(api.sent(PLACE)).toHaveLength(1));
+  const box = place.getByRole('checkbox', { name: /does not apply here/ });
+  await user.click(box);
+  await user.type(await place.findByRole('textbox', { name: /^Reason/ }), 'No signal');
+  await waitFor(() => expect(api.sent(PLACE)).toHaveLength(2));
+  await user.click(box);
+  await waitFor(() => expect(api.sent(PLACE)).toHaveLength(3));
+  const answers = (api.sent(PLACE) as { answer: unknown }[]).map(({ answer }) => answer);
+  expect(answers[2]).toEqual(answers[0]);
+});
+
 test('an answer that was saved does not count on while the reason why it does not apply is missing', async () => {
   const given: Answer = { type: 'notApplicable', fieldId: POSITION, reason: 'No signal' };
   const { user } = await openApp(PAGE, apiOf(inspectionServer({ answers: [answered(given)] }).routes));

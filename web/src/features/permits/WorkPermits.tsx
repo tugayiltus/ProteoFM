@@ -6,6 +6,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { useDates } from '../../shell/useDates';
@@ -23,8 +24,17 @@ export function WorkPermits({ workOrder }: { workOrder: WorkOrderDetails }) {
   const navigate = useNavigate();
   const { data, error } = useWorkOrderPermits(workOrder.id);
   const [open, setOpen] = useState<'request' | 'needs' | null>(null);
+  const [hasSaved, setHasSaved] = useState(false);
   useFocusAfter(open !== null);
   const close = () => setOpen(null);
+  const saved = () => {
+    setHasSaved(true);
+    close();
+  };
+  const changeNeeds = () => {
+    setHasSaved(false);
+    setOpen('needs');
+  };
   if (!data) {
     return error ? <SettingsGroup title={t('permits.title')}><ProblemBanner error={error} /></SettingsGroup> : null;
   }
@@ -39,6 +49,7 @@ export function WorkPermits({ workOrder }: { workOrder: WorkOrderDetails }) {
   return (
     <SettingsGroup title={t('permits.title')} help={t('permits.workHelp')}>
       <ProblemBanner error={error} />
+      {hasSaved && !open && <Done text={t('common.saved')} />}
       {needs.length === 0 && <Text color="secondary">{t('permits.noNeeds')}</Text>}
       {needs.length > 0 && (
         <List aria-label={t('permits.needs')} hasDividers>
@@ -75,7 +86,7 @@ export function WorkPermits({ workOrder }: { workOrder: WorkOrderDetails }) {
       {permits.length > 0 && <PermitTable label={t('permits.title')} permits={permits} isOfOneWork />}
       <HStack gap={2} wrap="wrap">
         {canRequest && <Button label={t('permits.request')} onClick={() => setOpen('request')} />}
-        {canRequire && <Button label={t('permits.changeNeeds')} onClick={() => setOpen('needs')} />}
+        {canRequire && <Button label={t('permits.changeNeeds')} onClick={changeNeeds} />}
       </HStack>
       {open === 'request' && (
         <PermitDialog
@@ -90,7 +101,7 @@ export function WorkPermits({ workOrder }: { workOrder: WorkOrderDetails }) {
           onClose={close}
         />
       )}
-      {open === 'needs' && <WorkNeedsDialog workOrder={workOrder} permits={data} onClose={close} />}
+      {open === 'needs' && <WorkNeedsDialog workOrder={workOrder} permits={data} onSaved={saved} onClose={close} />}
     </SettingsGroup>
   );
 }

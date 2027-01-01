@@ -13,7 +13,7 @@ import { useForm } from '../../shell/useForm';
 import type { WorkOrderDetails } from '../workOrders/workOrders';
 import { permitTypeName, useAllPermitTypes, useSendPermit } from './permits';
 
-interface Props { workOrder: WorkOrderDetails; permits: components['schemas']['WorkOrderPermits']; onClose: () => void }
+interface Props { workOrder: WorkOrderDetails; permits: components['schemas']['WorkOrderPermits']; onSaved: () => void; onClose: () => void }
 
 const listOf = (text: string) => text.split(' ').filter(Boolean);
 
@@ -21,7 +21,7 @@ const listOf = (text: string) => text.split(' ').filter(Boolean);
  * Chooses the permits that this one work needs, besides those of its kind and its category.
  * Taking a need away asks for a reason and for somebody who has no part in the work.
  */
-export function WorkNeedsDialog({ workOrder: { id: workOrderId, title }, permits, onClose }: Props) {
+export function WorkNeedsDialog({ workOrder: { id: workOrderId, title }, permits, onSaved, onClose }: Props) {
   const { t } = useTranslation();
   const formId = useId();
   const types = useAllPermitTypes();
@@ -39,7 +39,7 @@ export function WorkNeedsDialog({ workOrder: { id: workOrderId, title }, permits
       await send(['needs', workOrderId, body], (headers) => (
         unwrap(api.PUT('/api/v1/orgs/{orgId}/work-orders/{workOrderId}/permit-requirements', { params: { path: { orgId, workOrderId } }, headers, body }))
       ));
-      onClose();
+      onSaved();
     },
   });
   const chosen = form.field('permitTypeIds');

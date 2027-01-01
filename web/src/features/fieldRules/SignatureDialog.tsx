@@ -1,3 +1,4 @@
+import { Banner } from '@astryxdesign/core/Banner';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +18,7 @@ export function SignatureDialog({ workOrder: { id, number, title }, conditionId,
   const upload = useUploadForProof(id);
   const { prove } = useRecordCondition(id, conditionId);
   const [signature, setSignature] = useState<Signature | null>(null);
+  const [isAsked, setIsAsked] = useState(false);
   // A second try sends the same picture, so the work never gets two.
   const [pictures] = useState(() => new WeakMap<Signature, File>());
   const save = useMutation({
@@ -35,11 +37,12 @@ export function SignatureDialog({ workOrder: { id, number, title }, conditionId,
       error={save.error}
       isUnsaved={signature !== null && !save.isPending}
       isSaving={save.isPending}
-      {...(signature && { onSave: () => save.mutate(signature) })}
+      onSave={() => (signature ? save.mutate(signature) : setIsAsked(true))}
       onReload={() => void refresh()}
       onClose={onClose}
     >
       <Unconfirmed error={save.error} />
+      {isAsked && !signature && <Banner status="error" container="card" title={t('fieldRules.signFirst')} />}
       <SignatureField declaration={t('fieldRules.signedText', { number, title })} onChange={setSignature} />
     </EditDialog>
   );

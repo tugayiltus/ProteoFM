@@ -21,6 +21,7 @@ export function PermitSignDialog({ permit, step, onSaved, onClose }: Props) {
   const { approve, handBack, refresh } = usePermitSteps(item.id);
   const upload = useUploadForProof(item.workOrderId);
   const [signature, setSignature] = useState<Signature | null>(null);
+  const [isAsked, setIsAsked] = useState(false);
   const [note, setNote] = useState('');
   // A second try sends the same picture, so the work never gets two.
   const [pictures] = useState(() => new WeakMap<Signature, File>());
@@ -43,12 +44,13 @@ export function PermitSignDialog({ permit, step, onSaved, onClose }: Props) {
       isUnsaved={(signature !== null || note !== '') && !save.isPending}
       isSaving={save.isPending}
       saveLabel={t(`permits.actions.${step}`)}
-      {...(signature && isOnline && { onSave: () => save.mutate(signature) })}
+      {...(isOnline && { onSave: () => (signature ? save.mutate(signature) : setIsAsked(true)) })}
       onReload={() => void refresh()}
       onClose={onClose}
     >
       <Unconfirmed error={save.error} />
       {!isOnline && <Banner status="warning" container="card" title={t('permits.offline')} />}
+      {isAsked && !signature && <Banner status="error" container="card" title={t('permits.signFirst')} />}
       <SignatureField declaration={t(step === 'Approve' ? 'permits.approvalText' : 'permits.handBackText', names)} onChange={setSignature} />
       <TextArea label={t('permits.note')} value={note} onChange={setNote} isOptional />
     </EditDialog>

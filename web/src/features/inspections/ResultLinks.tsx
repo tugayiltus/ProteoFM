@@ -49,6 +49,7 @@ export function ResultLinks({ inspectionId }: { inspectionId: string }) {
     },
   });
   useFocusAfter(revoke.isPending);
+  useFocusAfter(opened !== null);
   return (
     <>
       <SettingsGroup title={t('resultLinks.title')} help={t('resultLinks.help')}>
