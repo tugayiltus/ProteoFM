@@ -5195,7 +5195,6 @@
     "find": "Chercher par nom",
     "nothingFound": "Rien ne porte ce nom.",
     "groupsHelp": "Toute personne de l’une de ces équipes ou de l’un de ces services peut le faire.",
-    "unknownPerson": "Une personne qui n’est plus active",
     "unknownGroup": "Inconnu",
     "targetHelp": "Le centre se définit sur la page du site ou de l’équipement. Sans centre, personne ne peut confirmer sa position.",
     "radiusHelp": "Un appareil connaît souvent sa position à 20 m près ou moins bien. Près de la limite, le résultat est incertain.",

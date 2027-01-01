@@ -5120,7 +5120,6 @@
     "find": "Nach Namen suchen",
     "nothingFound": "Nichts hat diesen Namen.",
     "groupsHelp": "Wer zu einem dieser Teams oder zu einer dieser Abteilungen gehört, darf es tun.",
-    "unknownPerson": "Eine Person, die nicht mehr aktiv ist",
     "unknownGroup": "Unbekannt",
     "targetHelp": "Der Mittelpunkt wird auf der Seite des Standorts oder des Objekts festgelegt. Ohne Mittelpunkt kann niemand den Ort bestätigen.",
     "radiusHelp": "Ein Gerät kennt seinen Ort oft nur auf 20 m genau oder schlechter. Nahe an der Grenze ist das Ergebnis unsicher.",

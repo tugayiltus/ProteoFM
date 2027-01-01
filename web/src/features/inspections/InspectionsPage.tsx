@@ -8,12 +8,11 @@ import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
-import { ProblemBanner } from '../../shell/ProblemBanner';
 import { inSite, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf, placeName } from '../assets/assets';
-import { useLocationTree } from '../locations/locations';
+import { SiteFilter } from '../reports/SiteFilter';
 import { ResultBadge } from './ResultBadge';
 import {
   canBeginInspections, INSPECTION_STATES, inspectionAddress, NEW_INSPECTION_ADDRESS, STATUS_COLORS, useInspections, type InspectionItem,
@@ -23,6 +22,7 @@ import {
 const TITLE_WIDTH = 220;
 const CELL_WIDTH = 140;
 const MINE = 'mine';
+const SITE_RIGHTS = ['ViewWorkOrders'] as const;
 
 /** The inspections that the person may see, the newest first. */
 export default function InspectionsPage() {
@@ -33,8 +33,6 @@ export default function InspectionsPage() {
   const shown = oneOf([MINE], address.text('show'));
   const status = oneOf(INSPECTION_STATES, address.text('status'));
   const site = address.id('site');
-  const { data: tree, error: treeError } = useLocationTree();
-  const sites = tree?.filter(({ kind }) => kind === 'Facility') ?? [];
   const { data, error } = useInspections({ mine: shown === MINE, state: status, site, page: address.page });
   return (
     <Page
@@ -43,7 +41,6 @@ export default function InspectionsPage() {
         <Button label={t('inspections.new')} variant="primary" href={inSite(NEW_INSPECTION_ADDRESS, site)} />
       )}
     >
-      <ProblemBanner error={treeError} />
       <ListFrame
         address={address}
         filters={(
@@ -64,15 +61,7 @@ export default function InspectionsPage() {
               onChange={(value) => address.change('status', value)}
               hasClear
             />
-            <Selector
-              label={t('members.site')}
-              value={site}
-              placeholder={t('members.anySite')}
-              options={sites.map(({ id, name }) => ({ value: id, label: name }))}
-              onChange={(value) => address.change('site', value)}
-              hasClear
-              hasSearch
-            />
+            <SiteFilter address={address} rights={SITE_RIGHTS} />
           </>
         )}
         none={t('inspections.none')}

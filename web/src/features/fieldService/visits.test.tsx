@@ -235,6 +235,8 @@ test('open work gets a person and a time with the keyboard only', async () => {
   const dialog = within(await screen.findByRole('dialog', { name: 'Plan a visit' }));
   await press(await dialog.findByRole('button', { name: `Choose ${ECE.name}` }));
   await waitFor(() => expect(dialog.getByRole('button', { name: /^Person/ })).toHaveTextContent(ECE.name));
+  // The field stands below the list of people, so the choice leads there.
+  expect(dialog.getByRole('button', { name: /^Person/ })).toHaveFocus();
   await press(dialog.getByRole('button', { name: 'Plan a visit' }));
   expect(await screen.findByText(`The visit for "${LAMP.work.title}" is planned.`)).toBeInTheDocument();
   expect(server.sent(route)).toMatchObject([{ workOrderId: LAMP.work.id, workOrderVersion: LAMP.work.version, membershipId: ECE.id, minutes: 60 }]);

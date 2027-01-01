@@ -47,7 +47,7 @@ function GroupNames({ condition: { teamIds, departmentIds } }: { condition: Fiel
 
 function PersonName({ id }: { id: string }) {
   const { t } = useTranslation();
-  return <Text type="supporting" color="secondary">{useMemberName(id) ?? t('fieldRules.unknownPerson')}</Text>;
+  return <Text type="supporting" color="secondary">{useMemberName(id) ?? t('procedures.contents.unknownPerson')}</Text>;
 }
 
 function Description({ condition, faults }: { condition: FieldCondition; faults: readonly FieldRuleFault[] }) {

@@ -131,6 +131,12 @@ test('each queue is asked for by itself, for a site and a program', async () => 
   expect(await screen.findByText('No form waits here.')).toBeInTheDocument();
 });
 
+test('a program belongs to one site, so taking the site away takes the program away too', async () => {
+  const { user, address } = await openApp(`/findings?queue=Overdue&site=${SITE.id}&program=${PROGRAM.id}`, server());
+  await user.click(await screen.findByRole('button', { name: 'Clear Site' }));
+  await waitFor(() => expect(address()).toBe('/findings?queue=Overdue'));
+});
+
 test('a finding gets a responsible person, and a due time that nobody touched keeps its seconds', async () => {
   const assign = change(LEAKING, 'assign');
   const api = serverOf(LEAKING, { [`GET ${ORG}/work-orders/assignees`]: () => items([CAN]), [assign]: () => LEAKING });

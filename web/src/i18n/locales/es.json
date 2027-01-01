@@ -5195,7 +5195,6 @@
     "find": "Buscar por nombre",
     "nothingFound": "Nada tiene este nombre.",
     "groupsHelp": "Puede hacerlo quien pertenezca a uno de estos equipos o departamentos.",
-    "unknownPerson": "Una persona que ya no está activa",
     "unknownGroup": "Desconocido",
     "targetHelp": "El centro se define en la página de la instalación o del activo. Sin centro nadie puede confirmar su ubicación.",
     "radiusHelp": "Un dispositivo suele conocer su ubicación solo con 20 m de margen o más. Cerca del límite el resultado es incierto.",

@@ -5120,7 +5120,6 @@
     "find": "Ada göre ara",
     "nothingFound": "Bu adda bir şey yok.",
     "groupsHelp": "Bu ekiplerden veya bölümlerden birinde olan herkes yapabilir.",
-    "unknownPerson": "Artık etkin olmayan bir kişi",
     "unknownGroup": "Bilinmiyor",
     "targetHelp": "Merkez, tesisin veya varlığın sayfasında belirlenir. Merkez yoksa kimse yerini doğrulayamaz.",
     "radiusHelp": "Bir cihaz yerini çoğu zaman ancak 20 m veya daha kötü bir doğrulukla bilir. Sınıra yakınken sonuç kesin değildir.",

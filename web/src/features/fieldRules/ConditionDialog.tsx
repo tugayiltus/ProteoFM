@@ -69,7 +69,7 @@ function PersonFields({ condition, onChange }: PartProps) {
   /** The person as it was chosen here. The condition holds only the id. */
   const [chosen, setChosen] = useState<PersonItem | null>(null);
   const name = useMemberName(chosen?.id === id ? null : id);
-  const person = chosen?.id === id ? chosen : id && { id, name: name ?? t('fieldRules.unknownPerson'), isActive: true };
+  const person = chosen?.id === id ? chosen : id && { id, name: name ?? t('procedures.contents.unknownPerson'), isActive: true };
   return (
     <PeoplePicker
       label={t('fieldRules.field.memberId')}

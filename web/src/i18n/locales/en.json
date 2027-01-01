@@ -5120,7 +5120,6 @@
     "find": "Search by name",
     "nothingFound": "Nothing has this name.",
     "groupsHelp": "Whoever belongs to one of these teams or departments may do it.",
-    "unknownPerson": "A person who is not active any more",
     "unknownGroup": "Unknown",
     "targetHelp": "The center is set on the page of the site or of the asset. Without a center nobody can confirm the place.",
     "radiusHelp": "A device often knows its place only to 20 m or worse. Close to the border the result is uncertain.",

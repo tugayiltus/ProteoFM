@@ -3,19 +3,18 @@ import { Switch } from '@astryxdesign/core/Switch';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api, readAll, unwrap } from '../../api/client';
-import { isAllowedIn } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useAddressFilter } from '../../shell/useAddressFilter';
-import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf, useOrgId } from '../assets/assets';
-import { useLocationTree } from '../locations/locations';
+import { SiteFilter } from '../reports/SiteFilter';
 import { FindingTable } from './FindingTable';
 import { FormTable } from './FormTable';
 import { FINDING_QUEUES, FORM_QUEUES, SEVERITIES, useFindings, useFormQueue } from './findings';
 
 const FIRST_QUEUE = 'Open';
+const SITE_RIGHTS = ['ViewWorkOrders'] as const;
 
 /** Every program, for the filter. */
 function usePrograms(site: string | null) {
@@ -31,7 +30,6 @@ function usePrograms(site: string | null) {
 /** What inspections found and what is still missing, one queue at a time. */
 export default function FindingsPage() {
   const { t } = useTranslation();
-  const account = useSignedIn();
   const address = useAddressFilter();
   const formQueue = oneOf(FORM_QUEUES, address.text('queue'));
   const queue = formQueue ? null : oneOf(FINDING_QUEUES, address.text('queue')) ?? FIRST_QUEUE;
@@ -42,14 +40,12 @@ export default function FindingsPage() {
   const { page } = address;
   const findings = useFindings({ queue, severity, site, program, mine: isMine, page });
   const forms = useFormQueue(formQueue, { site, program, page });
-  const { data: tree, error: treeError } = useLocationTree();
   const { data: programs, error: programsError } = usePrograms(site);
-  const sites = (tree ?? []).filter(({ id, kind }) => kind === 'Facility' && isAllowedIn(account, 'ViewWorkOrders', id));
   const shown = formQueue ?? queue ?? FIRST_QUEUE;
   const label = t(`findings.queues.${shown}`);
   return (
     <Page title={t('findings.title')}>
-      <ProblemBanner error={treeError ?? programsError} />
+      <ProblemBanner error={programsError} />
       <ListFrame
         address={address}
         filters={(
@@ -60,16 +56,7 @@ export default function FindingsPage() {
               options={[...FINDING_QUEUES, ...FORM_QUEUES].map((value) => ({ value, label: t(`findings.queues.${value}`) }))}
               onChange={(value) => address.change('queue', value)}
             />
-            <Selector
-              label={t('members.site')}
-              value={site}
-              placeholder={t('members.anySite')}
-              options={sites.map(({ id, name }) => ({ value: id, label: name }))}
-              // A program belongs to one site.
-              onChange={(value) => address.changeAll({ site: value, program: null })}
-              hasClear
-              hasSearch
-            />
+            <SiteFilter address={address} rights={SITE_RIGHTS} dependents={['program']} />
             <Selector
               label={t('findings.program')}
               value={program}
