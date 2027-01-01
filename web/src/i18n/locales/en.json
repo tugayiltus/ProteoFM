@@ -23,7 +23,7 @@
     "copy": "Copy",
     "copied": "Copied.",
     "notCopied": "The browser did not allow the copy. Select the text and copy it by hand.",
-    "copyOf": "Copy: {{name}}"
+    "actionFor": "{{action}}: {{name}}"
   },
   "language": {
     "label": "Language",
@@ -509,7 +509,10 @@
     "addressesHelp": "Enter these addresses in the settings of the provider.",
     "returnAddress": "Return address after sign-in",
     "leaveAddress": "Return address after sign-out",
-    "endAddress": "Address for ending sessions (back-channel logout)"
+    "endAddress": "Address for ending sessions (back-channel logout)",
+    "approved": "{{name}} is connected now.",
+    "rejected": "The request of {{name}} is rejected.",
+    "rejectQuestion": "{{name}} is not connected to a member, and the request leaves this list."
   },
   "providerTest": {
     "authority_missing": "The directory does not say which directory it is.",
@@ -652,7 +655,9 @@
     "ownRolesFor": "Own roles of {{name}}",
     "ownRolesHelp": "An own role stays beside the other roles. You give only what you have yourself in the same place.",
     "ownRolesNone": "This organization has no own roles yet.",
-    "wholeOrganization": "Whole organization"
+    "wholeOrganization": "Whole organization",
+    "closed": "{{name}} can no longer open this organization.",
+    "opened": "{{name}} can open this organization again."
   },
   "departments": {
     "title": "Departments",

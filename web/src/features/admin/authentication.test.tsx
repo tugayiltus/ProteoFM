@@ -204,6 +204,25 @@ test('a waiting person is connected to a member by email address', async () => {
 
   await waitFor(() => expect(screen.queryByRole('form', { name: 'Can Demir with North Entra' })).toBeNull());
   expect(server.sent(`POST ${ORG}/link-requests/${request.id}/approve`)).toEqual([{ email: 'can@north.test' }]);
+  expect(await screen.findByText('Can Demir is connected now.')).toBeInTheDocument();
+});
+
+test('a waiting person is turned away after a question', async () => {
+  const request = {
+    id: '0199b3a0-0000-7000-8000-0000000000e2', providerId: OIDC.id, providerName: 'North Entra', subjectId: 's-2',
+    email: null, displayName: 'Can Demir', expiresAt: '2026-12-31T08:00:00Z',
+  };
+  const route = `POST ${ORG}/link-requests/${request.id}/reject`;
+  let requests = [request];
+  const server = administration([OIDC], { [`GET ${ORG}/link-requests`]: () => requests, [route]: () => { requests = []; return undefined; } });
+  const { user } = await openApp('/admin/authentication', server);
+  await user.click(await screen.findByRole('button', { name: 'Reject: Can Demir' }));
+  const question = within(await screen.findByRole('alertdialog'));
+  expect(server.sent(route)).toEqual([]);
+  await user.click(question.getByRole('button', { name: 'Reject: Can Demir' }));
+
+  expect(await screen.findByText('The request of Can Demir is rejected.')).toBeInTheDocument();
+  expect(server.sent(route)).toHaveLength(1);
 });
 
 test('a change by somebody else is reported, and the current version can be loaded', async () => {

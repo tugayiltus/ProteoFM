@@ -23,7 +23,7 @@
     "copy": "Kopieren",
     "copied": "Kopiert.",
     "notCopied": "Der Browser hat das Kopieren nicht erlaubt. Markieren Sie den Text und kopieren Sie ihn von Hand.",
-    "copyOf": "Kopieren: {{name}}"
+    "actionFor": "{{action}}: {{name}}"
   },
   "language": {
     "label": "Sprache",
@@ -509,7 +509,10 @@
     "addressesHelp": "Tragen Sie diese Adressen in den Einstellungen des Anbieters ein.",
     "returnAddress": "Rücksprungadresse nach der Anmeldung",
     "leaveAddress": "Rücksprungadresse nach der Abmeldung",
-    "endAddress": "Adresse zum Beenden von Sitzungen (Back-Channel-Logout)"
+    "endAddress": "Adresse zum Beenden von Sitzungen (Back-Channel-Logout)",
+    "approved": "{{name}} ist jetzt verbunden.",
+    "rejected": "Die Anfrage von {{name}} ist abgelehnt.",
+    "rejectQuestion": "{{name}} wird mit keinem Mitglied verbunden, und die Anfrage verschwindet aus dieser Liste."
   },
   "providerTest": {
     "authority_missing": "Das Verzeichnis nennt nicht, welches Verzeichnis es ist.",
@@ -652,7 +655,9 @@
     "ownRolesFor": "Eigene Rollen von {{name}}",
     "ownRolesHelp": "Eine eigene Rolle steht neben den anderen Rollen. Sie vergeben nur, was Sie am selben Ort selbst haben.",
     "ownRolesNone": "Diese Organisation hat noch keine eigenen Rollen.",
-    "wholeOrganization": "Ganze Organisation"
+    "wholeOrganization": "Ganze Organisation",
+    "closed": "{{name}} kann diese Organisation nicht mehr öffnen.",
+    "opened": "{{name}} kann diese Organisation wieder öffnen."
   },
   "departments": {
     "title": "Abteilungen",

@@ -23,7 +23,7 @@
     "copy": "Kopyala",
     "copied": "Kopyalandı.",
     "notCopied": "Tarayıcı kopyalamaya izin vermedi. Metni seçip elle kopyalayın.",
-    "copyOf": "Kopyala: {{name}}"
+    "actionFor": "{{action}}: {{name}}"
   },
   "language": {
     "label": "Dil",
@@ -509,7 +509,10 @@
     "addressesHelp": "Bu adresleri sağlayıcının ayarlarına girin.",
     "returnAddress": "Oturum açtıktan sonra dönüş adresi",
     "leaveAddress": "Oturumu kapattıktan sonra dönüş adresi",
-    "endAddress": "Oturumları sonlandırma adresi (back-channel logout)"
+    "endAddress": "Oturumları sonlandırma adresi (back-channel logout)",
+    "approved": "{{name}} artık bağlı.",
+    "rejected": "{{name}} adlı kişinin isteği reddedildi.",
+    "rejectQuestion": "{{name}} bir üyeye bağlanmaz ve istek bu listeden çıkar."
   },
   "providerTest": {
     "authority_missing": "Dizin, hangi dizin olduğunu bildirmiyor.",
@@ -652,7 +655,9 @@
     "ownRolesFor": "{{name}} için özel roller",
     "ownRolesHelp": "Özel rol, diğer rollerin yanında kalır. Yalnız aynı yerde kendinizde olanı verirsiniz.",
     "ownRolesNone": "Bu kuruluşun henüz özel rolü yok.",
-    "wholeOrganization": "Tüm kuruluş"
+    "wholeOrganization": "Tüm kuruluş",
+    "closed": "{{name}} bu organizasyonu artık açamaz.",
+    "opened": "{{name}} bu organizasyonu yeniden açabilir."
   },
   "departments": {
     "title": "Departmanlar",

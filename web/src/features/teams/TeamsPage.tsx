@@ -41,7 +41,7 @@ export default function TeamsPage() {
   const address = useAddressFilter();
   const site = address.text('site');
   const { data, error } = useTeams({ ...address, site, search: useDebounced(address.search) });
-  const { data: locations } = useLocationTree();
+  const { data: locations, error: locationsError } = useLocationTree();
   const refresh = useRefreshTeams();
   const [open, setOpen] = useState<Open>(null);
   const close = () => setOpen(null);
@@ -84,7 +84,7 @@ export default function TeamsPage() {
           />
         )}
         none={t('teams.none')}
-        error={error}
+        error={error ?? locationsError}
         data={data}
       >
         <Table<TeamRow>

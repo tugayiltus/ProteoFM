@@ -112,7 +112,7 @@ function AddressesGroup({ id }: { id: string }) {
           <MetadataListItem key={address} label={label}>
             <VStack gap={2}>
               <Code>{address}</Code>
-              <CopyButton text={address} label={t('common.copyOf', { name: label })}>{t('common.copy')}</CopyButton>
+              <CopyButton text={address} label={t('common.actionFor', { action: t('common.copy'), name: label })}>{t('common.copy')}</CopyButton>
             </VStack>
           </MetadataListItem>
         ))}

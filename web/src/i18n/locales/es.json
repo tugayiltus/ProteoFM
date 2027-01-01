@@ -23,7 +23,7 @@
     "copy": "Copiar",
     "copied": "Copiado.",
     "notCopied": "El navegador no permitió la copia. Seleccione el texto y cópielo a mano.",
-    "copyOf": "Copiar: {{name}}"
+    "actionFor": "{{action}}: {{name}}"
   },
   "language": {
     "label": "Idioma",
@@ -511,7 +511,10 @@
     "addressesHelp": "Introduzca estas direcciones en la configuración del proveedor.",
     "returnAddress": "Dirección de retorno tras iniciar sesión",
     "leaveAddress": "Dirección de retorno tras cerrar sesión",
-    "endAddress": "Dirección para finalizar sesiones (back-channel logout)"
+    "endAddress": "Dirección para finalizar sesiones (back-channel logout)",
+    "approved": "{{name}} ya tiene la conexión.",
+    "rejected": "La solicitud de {{name}} se ha rechazado.",
+    "rejectQuestion": "{{name}} no se conecta con ningún miembro y la solicitud sale de esta lista."
   },
   "providerTest": {
     "authority_missing": "El directorio no indica qué directorio es.",
@@ -657,7 +660,9 @@
     "ownRolesFor": "Roles propios de {{name}}",
     "ownRolesHelp": "Un rol propio se suma a los demás roles. Solo da lo que usted mismo tiene en el mismo lugar.",
     "ownRolesNone": "Esta organización aún no tiene roles propios.",
-    "wholeOrganization": "Toda la organización"
+    "wholeOrganization": "Toda la organización",
+    "closed": "{{name}} ya no puede abrir esta organización.",
+    "opened": "{{name}} puede volver a abrir esta organización."
   },
   "departments": {
     "title": "Departamentos",

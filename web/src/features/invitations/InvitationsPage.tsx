@@ -42,7 +42,7 @@ export default function InvitationsPage() {
   const address = useAddressFilter();
   const status = STATUSES.find((name) => name === address.text('status')) ?? null;
   const { data, error } = useInvitations({ status, page: address.page, search: useDebounced(address.search) });
-  const { data: locations } = useLocationTree();
+  const { data: locations, error: locationsError } = useLocationTree();
   const refresh = useRefreshInvitations();
   const [isInviting, setIsInviting] = useState(false);
   const [revoked, setRevoked] = useState<InvitationItem | null>(null);
@@ -99,7 +99,7 @@ export default function InvitationsPage() {
           />
         )}
         none={t('invitations.none')}
-        error={error}
+        error={error ?? locationsError}
         data={data}
       >
         <Table<InvitationRow>

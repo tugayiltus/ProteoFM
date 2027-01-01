@@ -46,27 +46,39 @@ export default function MembersPage() {
   });
   const canManage = isAllowed(account, 'ManageMembers');
   const canHandOver = isAllowed(account, 'AssignRoles');
+  const named = (action: string, { displayName }: MemberItem) => t('common.actionFor', { action, name: displayName });
   return (
     <Page
       title={t('members.title')}
-      actions={isAllowedSomewhere(account, 'AssignRoles') && <Button label={t('members.manageRoles')} href="/admin/roles" />}
+      actions={isAllowedSomewhere(account, 'AssignRoles') && (
+        <HStack gap={2} wrap="wrap">
+          <Button label={t('invitations.title')} href="/admin/invitations" />
+          <Button label={t('members.manageRoles')} href="/admin/roles" />
+        </HStack>
+      )}
     >
       <ProblemBanner error={access.error ?? handover.error} />
       <Unconfirmed error={handover.error} />
+      {access.isSuccess && <Done text={t(access.variables.isActive ? 'members.closed' : 'members.opened', { name: access.variables.displayName })} />}
       {handover.isSuccess && <Done text={t('members.handedOver', { name: handover.variables.displayName })} />}
       <MemberList
         label={t('members.title')}
         renderActions={(member) => (
           <HStack gap={1} wrap="wrap">
-            {canManage && (
+            {canManage && member.userId !== account.user.id && (
               <Button
-                label={t(member.isActive ? 'members.close' : 'members.open')}
+                label={named(t(member.isActive ? 'members.close' : 'members.open'), member)}
                 variant="ghost"
                 onClick={() => (member.isActive ? setClosing(member) : access.mutate(member))}
-              />
+              >
+                {t(member.isActive ? 'members.close' : 'members.open')}
+              </Button>
+            )}
+            {member.userId === account.user.id && (
+              <Button label={t('personalData.leave', { name: account.organization.name })} variant="ghost" href="/profile/data" />
             )}
             {canHandOver && member.isActive && member.userId !== account.user.id && (
-              <Button label={t('members.handOver')} variant="ghost" onClick={() => setSuccessor(member)} />
+              <Button label={named(t('members.handOver'), member)} variant="ghost" onClick={() => setSuccessor(member)}>{t('members.handOver')}</Button>
             )}
           </HStack>
         )}

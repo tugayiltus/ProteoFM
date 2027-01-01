@@ -23,7 +23,7 @@
     "copy": "Copier",
     "copied": "Copié.",
     "notCopied": "Le navigateur n’a pas permis la copie. Sélectionnez le texte et copiez-le à la main.",
-    "copyOf": "Copier : {{name}}"
+    "actionFor": "{{action}} : {{name}}"
   },
   "language": {
     "label": "Langue",
@@ -511,7 +511,10 @@
     "addressesHelp": "Saisissez ces adresses dans les paramètres du fournisseur.",
     "returnAddress": "Adresse de retour après la connexion",
     "leaveAddress": "Adresse de retour après la déconnexion",
-    "endAddress": "Adresse pour mettre fin aux sessions (back-channel logout)"
+    "endAddress": "Adresse pour mettre fin aux sessions (back-channel logout)",
+    "approved": "{{name}} est maintenant connecté.",
+    "rejected": "La demande de {{name}} est refusée.",
+    "rejectQuestion": "{{name}} n’est relié à aucun membre, et la demande quitte cette liste."
   },
   "providerTest": {
     "authority_missing": "L’annuaire n’indique pas de quel annuaire il s’agit.",
@@ -657,7 +660,9 @@
     "ownRolesFor": "Rôles propres de {{name}}",
     "ownRolesHelp": "Un rôle propre s’ajoute aux autres rôles. Vous ne donnez que ce que vous avez vous-même au même endroit.",
     "ownRolesNone": "Cette organisation n’a pas encore de rôles propres.",
-    "wholeOrganization": "Toute l’organisation"
+    "wholeOrganization": "Toute l’organisation",
+    "closed": "{{name}} ne peut plus ouvrir cette organisation.",
+    "opened": "{{name}} peut de nouveau ouvrir cette organisation."
   },
   "departments": {
     "title": "Départements",
