@@ -1,4 +1,5 @@
 import { Badge } from '@astryxdesign/core/Badge';
+import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
@@ -14,7 +15,7 @@ import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf } from '../assets/assets';
-import { PurchasingLinks } from './PurchasingLinks';
+import { PurchasingTabs } from './PurchasingTabs';
 import { VendorPicker } from './VendorPicker';
 import {
   NEW_ORDER_ADDRESS, ORDER_COLORS, ORDER_STATES, orderAddress, useOrders, usePurchaseQueues, type Order,
@@ -39,9 +40,12 @@ export default function OrdersPage() {
   const queueId = address.id('queue');
   const { data, error } = useOrders({ state, queueId, vendorId: address.id('vendor'), facilityId: null }, address.page);
   return (
-    <Page title={t('purchases.orders')} actions={<PurchasingLinks />}>
+    <Page
+      title={t('purchases.orders')}
+      actions={isAllowedSomewhere(account, 'ManagePurchases') && <Button label={t('purchases.addOrder')} variant="primary" href={NEW_ORDER_ADDRESS} />}
+    >
+      <PurchasingTabs />
       <Text color="secondary">{t('purchases.ordersHelp')}</Text>
-      {isAllowedSomewhere(account, 'ManagePurchases') && <Link href={NEW_ORDER_ADDRESS}>{t('purchases.addOrder')}</Link>}
       {!error && <ProblemBanner error={queues.error} />}
       <ListFrame
         address={address}

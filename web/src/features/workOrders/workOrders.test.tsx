@@ -201,9 +201,9 @@ test('whoever only does the work gets no button for new work and no filter for t
   const { user } = await openApp('/work-orders', server);
   await rowOf(PUMP_CHECK.title);
   await user.click(screen.getByRole('button', { name: 'More filters' }));
-  expect(await screen.findByRole('combobox', { name: /^Work type/ })).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: /^Work type/ })).toBeInTheDocument();
   expect(screen.queryByRole('link', { name: 'New work order' })).not.toBeInTheDocument();
-  expect(screen.queryByRole('combobox', { name: /^Team/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /^Team/ })).not.toBeInTheDocument();
   expect(server.asked(`GET ${ORG}/teams`)).toEqual([]);
 });
 

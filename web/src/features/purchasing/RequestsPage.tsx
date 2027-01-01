@@ -20,7 +20,7 @@ import { oneOf } from '../assets/assets';
 import { PartName, WorkName } from '../parts/PartName';
 import { useAmounts } from '../parts/useAmounts';
 import { PreparedRequest } from './PreparedRequest';
-import { PurchasingLinks } from './PurchasingLinks';
+import { PurchasingTabs } from './PurchasingTabs';
 import { ReasonDialog } from './ReasonDialog';
 import { RequestDialog } from './RequestDialog';
 import {
@@ -73,13 +73,9 @@ export default function RequestsPage() {
   return (
     <Page
       title={t('purchases.requests')}
-      actions={(
-        <>
-          <PurchasingLinks />
-          {isAllowedSomewhere(account, 'RequestPurchases') && <Button label={t('purchases.ask')} variant="primary" onClick={() => setOpen('ask')} />}
-        </>
-      )}
+      actions={isAllowedSomewhere(account, 'RequestPurchases') && <Button label={t('purchases.ask')} variant="primary" onClick={() => setOpen('ask')} />}
     >
+      <PurchasingTabs />
       <Text color="secondary">{t('purchases.requestsHelp')}</Text>
       {!error && <ProblemBanner error={queues.error} />}
       {isPrepared && (

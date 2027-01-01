@@ -6800,7 +6800,8 @@
     "returnHelp": "La marchandise quitte le magasin. Une commande ouverte l’attend de nouveau.",
     "reverse": "Annuler la livraison",
     "reverseHelp": "À utiliser quand la livraison a été enregistrée par erreur. Toute la livraison quitte le stock.",
-    "nothingToAsk": "Il n’y a rien à demander : cette pièce ne manque plus au travail, ou quelqu’un l’a déjà demandée."
+    "nothingToAsk": "Il n’y a rien à demander : cette pièce ne manque plus au travail, ou quelqu’un l’a déjà demandée.",
+    "sections": "Pages des achats"
   },
   "costs": {
     "title": "Coûts",
@@ -6861,7 +6862,8 @@
     "serviceAmount": "Montant : {{amount}}",
     "anyCurrency": "Toutes les devises",
     "order": "Commande concernée",
-    "orderHelp": "Ce qui arrive avec une commande devient un coût tout seul. Si vous indiquez une commande ici, la saisie est refusée pour que rien ne compte deux fois."
+    "orderHelp": "Ce qui arrive avec une commande devient un coût tout seul. Si vous indiquez une commande ici, la saisie est refusée pour que rien ne compte deux fois.",
+    "sections": "Pages des coûts"
   },
   "rates": {
     "title": "Taux horaires",

@@ -1,4 +1,5 @@
 import { Badge } from '@astryxdesign/core/Badge';
+import { Button } from '@astryxdesign/core/Button';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
@@ -17,7 +18,7 @@ import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { PartPicker } from '../parts/StockFields';
 import { useAmounts } from '../parts/useAmounts';
-import { PurchasingLinks } from './PurchasingLinks';
+import { PurchasingTabs } from './PurchasingTabs';
 import { VendorPicker } from './VendorPicker';
 import { NEW_OFFER_ADDRESS, usePurchaseChanges, useSupplierOffers, type SupplierOffer } from './purchasing';
 import { useMoney } from './useMoney';
@@ -77,12 +78,10 @@ export default function OffersPage() {
   const [isLeaving, setLeaving] = useState(false);
   useFocusAfter(isLeaving);
   return (
-    <Page title={t('purchases.offers')} actions={<PurchasingLinks />}>
+    <Page title={t('purchases.offers')} actions={<Button label={t('purchases.addOffer')} variant="primary" href={NEW_OFFER_ADDRESS} />}>
+      <PurchasingTabs />
       <Text color="secondary">{t('purchases.offersHelp')}</Text>
-      <HStack gap={4} wrap="wrap">
-        <Link href={NEW_OFFER_ADDRESS}>{t('purchases.addOffer')}</Link>
-        {isAllowedSomewhere(account, 'ImportData') && <Link href="/admin/imports">{t('purchases.importOffers')}</Link>}
-      </HStack>
+      {isAllowedSomewhere(account, 'ImportData') && <Link href="/admin/imports">{t('purchases.importOffers')}</Link>}
       <ListFrame
         address={address}
         filters={(

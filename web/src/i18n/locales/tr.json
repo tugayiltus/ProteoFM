@@ -6708,7 +6708,8 @@
     "returnHelp": "Mallar depodan çıkar. Açık sipariş onları yeniden bekler.",
     "reverse": "Teslimatı geri al",
     "reverseHelp": "Teslimat yanlışlıkla kaydedildiyse kullanın. Teslimatın tamamı stoktan çıkar.",
-    "nothingToAsk": "İstenecek bir şey yok: bu parça artık iş için eksik değil ya da biri zaten istedi."
+    "nothingToAsk": "İstenecek bir şey yok: bu parça artık iş için eksik değil ya da biri zaten istedi.",
+    "sections": "Satın alma sayfaları"
   },
   "costs": {
     "title": "Maliyetler",
@@ -6767,7 +6768,8 @@
     "serviceAmount": "Tutar: {{amount}}",
     "anyCurrency": "Tüm para birimleri",
     "order": "Ait olduğu sipariş",
-    "orderHelp": "Siparişle gelen her şey kendiliğinden maliyet olur. Burada bir sipariş seçerseniz kayıt reddedilir; böylece hiçbir şey iki kez sayılmaz."
+    "orderHelp": "Siparişle gelen her şey kendiliğinden maliyet olur. Burada bir sipariş seçerseniz kayıt reddedilir; böylece hiçbir şey iki kez sayılmaz.",
+    "sections": "Maliyet sayfaları"
   },
   "rates": {
     "title": "Saat ücretleri",

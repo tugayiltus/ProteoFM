@@ -16,7 +16,7 @@ import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { DayInput } from '../assets/DayInput';
 import { oneOf } from '../assets/assets';
-import { CostLinks } from '../costs/CostLinks';
+import { CostTabs } from '../costs/CostTabs';
 import { useLocationTree } from '../locations/locations';
 import { addDays, addMonths } from '../maintenance/days';
 import { Interval } from '../maintenance/labels';
@@ -207,7 +207,8 @@ export default function ScenarioPage() {
     status: name === 'to' && isTooLong ? { type: 'error' as const, message: t('fieldError.maintenance_range') } : undefined,
   });
   return (
-    <Page title={t('budgetScenario.title')} actions={<CostLinks />}>
+    <Page title={t('budgetScenario.title')}>
+      <CostTabs />
       <Banner status="info" title={t('budgetScenario.changesNothing')} description={t('budgetScenario.help')} />
       <SettingsGroup title={t('budgetScenario.period')} help={t('budgetScenario.periodHelp')}>
         <SiteFilter address={address} rights={['ManageWorkOrders']} />

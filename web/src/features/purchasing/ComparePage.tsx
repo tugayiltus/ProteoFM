@@ -20,7 +20,7 @@ import { NumberField, PartPicker } from '../parts/StockFields';
 import { partEntry, usePart, type PartEntry, type PartUnit } from '../parts/parts';
 import { useAmounts } from '../parts/useAmounts';
 import { useNumbers } from '../parts/useNumbers';
-import { PurchasingLinks } from './PurchasingLinks';
+import { PurchasingTabs } from './PurchasingTabs';
 import { SiteSelector } from './SiteSelector';
 import { NEW_ORDER_ADDRESS, useComparison, type ComparedOffer } from './purchasing';
 import { useMoney } from './useMoney';
@@ -203,7 +203,8 @@ export default function ComparePage() {
   const partId = address.id('part');
   const first = { facilityId: address.id('site'), partId, quantity: quantity > 0 && Number.isFinite(quantity) ? quantity : null };
   return (
-    <Page title={t('purchases.comparison')} actions={<PurchasingLinks />}>
+    <Page title={t('purchases.comparison')}>
+      <PurchasingTabs />
       <Text color="secondary">{t('purchases.comparisonHelp')}</Text>
       {partId ? <WithPart first={first} partId={partId} /> : <Comparison first={first} part={null} />}
     </Page>

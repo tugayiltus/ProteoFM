@@ -15,7 +15,7 @@ import { oneOf } from '../assets/assets';
 import { PlanList } from '../budgets/PlanList';
 import { SiteFilter } from '../reports/SiteFilter';
 import { BudgetTable } from './BudgetTable';
-import { CostLinks } from './CostLinks';
+import { CostTabs } from './CostTabs';
 import { NewBudgetDialog } from './NewBudgetDialog';
 import { useBudgets } from './rates';
 import { useDepartmentFilter } from './useDepartmentFilter';
@@ -69,7 +69,7 @@ export default function BudgetsPage() {
   const tab = oneOf(TABS, address.text('tab')) ?? 'departments';
   return (
     <Page title={t('budgets.title')}>
-      <CostLinks />
+      <CostTabs />
       <TabList
         role="tablist"
         aria-label={t('annualBudgets.sections')}

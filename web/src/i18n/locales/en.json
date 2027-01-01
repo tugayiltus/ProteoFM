@@ -6708,7 +6708,8 @@
     "returnHelp": "The goods leave the store. An open order expects them again.",
     "reverse": "Reverse delivery",
     "reverseHelp": "Use this when the delivery was booked by mistake. The whole delivery leaves the stock again.",
-    "nothingToAsk": "There is nothing to ask for: this part is no longer missing for the work, or somebody already asked for it."
+    "nothingToAsk": "There is nothing to ask for: this part is no longer missing for the work, or somebody already asked for it.",
+    "sections": "Purchasing pages"
   },
   "costs": {
     "title": "Costs",
@@ -6767,7 +6768,8 @@
     "serviceAmount": "Amount: {{amount}}",
     "anyCurrency": "All currencies",
     "order": "Order that it belongs to",
-    "orderHelp": "What arrives on an order becomes a cost by itself. If you name an order here, the entry is refused, so that nothing counts twice."
+    "orderHelp": "What arrives on an order becomes a cost by itself. If you name an order here, the entry is refused, so that nothing counts twice.",
+    "sections": "Cost pages"
   },
   "rates": {
     "title": "Hourly rates",

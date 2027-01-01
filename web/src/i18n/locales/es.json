@@ -6800,7 +6800,8 @@
     "returnHelp": "La mercancía sale del almacén. Un pedido abierto vuelve a esperarla.",
     "reverse": "Anular la entrega",
     "reverseHelp": "Úselo cuando la entrega se registró por error. Toda la entrega sale de nuevo del almacén.",
-    "nothingToAsk": "No hay nada que solicitar: esta pieza ya no falta en el trabajo o alguien ya la ha solicitado."
+    "nothingToAsk": "No hay nada que solicitar: esta pieza ya no falta en el trabajo o alguien ya la ha solicitado.",
+    "sections": "Páginas de compras"
   },
   "costs": {
     "title": "Costes",
@@ -6861,7 +6862,8 @@
     "serviceAmount": "Importe: {{amount}}",
     "anyCurrency": "Todas las monedas",
     "order": "Pedido al que pertenece",
-    "orderHelp": "Lo que llega con un pedido se convierte solo en coste. Si indica aquí un pedido, la entrada se rechaza para que nada cuente dos veces."
+    "orderHelp": "Lo que llega con un pedido se convierte solo en coste. Si indica aquí un pedido, la entrada se rechaza para que nada cuente dos veces.",
+    "sections": "Páginas de costes"
   },
   "rates": {
     "title": "Tarifas por hora",

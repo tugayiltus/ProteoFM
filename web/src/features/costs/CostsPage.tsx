@@ -16,8 +16,8 @@ import { oneOf } from '../assets/assets';
 import { SiteFilter } from '../reports/SiteFilter';
 import { periodAddress, periodOf, withDay } from '../reports/period';
 import { CostExport } from './CostExport';
-import { CostLinks } from './CostLinks';
 import { CostTable } from './CostTable';
+import { CostTabs } from './CostTabs';
 import { CostTotals } from './CostTotals';
 import { NewCostDialog } from './NewCostDialog';
 import { COST_KINDS, COSTS_ADDRESS, useCosts, useCostSummary, type CostFilter } from './costs';
@@ -52,10 +52,12 @@ export default function CostsPage() {
     isRequired: false,
   });
   return (
-    <Page title={t('costs.title')}>
+    <Page
+      title={t('costs.title')}
+      actions={isAllowedSomewhere(account, 'ManageCosts') && <Button label={t('costs.add')} variant="primary" onClick={() => setIsAdding(true)} />}
+    >
+      <CostTabs />
       <Text color="secondary">{t('costs.help')}</Text>
-      <CostLinks />
-      {isAllowedSomewhere(account, 'ManageCosts') && <HStack><Button label={t('costs.add')} onClick={() => setIsAdding(true)} /></HStack>}
       {(assetId ?? workOrderId) && (
         <HStack gap={2} wrap="wrap">
           <Text>{t(assetId ? 'costs.oneAsset' : 'costs.oneWork')}</Text>

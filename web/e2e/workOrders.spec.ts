@@ -136,7 +136,7 @@ test('on a screen of 320 px all filters of the work open with the keyboard only 
   await expect(page.getByRole('button', { name: 'Filters (1)' })).toBeVisible();
   await page.getByRole('button', { name: 'More filters' }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('combobox', { name: /^Work type/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Work type/ })).toBeVisible();
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
 });

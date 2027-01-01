@@ -11,7 +11,7 @@ import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useMoney } from '../purchasing/useMoney';
-import { CostLinks } from './CostLinks';
+import { CostTabs } from './CostTabs';
 import { NewRateDialog } from './NewRateDialog';
 import { useRates, type RateItem } from './rates';
 
@@ -30,10 +30,9 @@ export default function RatesPage() {
   const [isAdding, setIsAdding] = useState(false);
   const { data, error } = useRates(address.page);
   return (
-    <Page title={t('rates.title')}>
+    <Page title={t('rates.title')} actions={<Button label={t('rates.add')} variant="primary" onClick={() => setIsAdding(true)} />}>
+      <CostTabs />
       <Text color="secondary">{t('rates.help')}</Text>
-      <CostLinks />
-      <HStack><Button label={t('rates.add')} onClick={() => setIsAdding(true)} /></HStack>
       <ListFrame address={address} none={t('rates.none')} error={error} data={data}>
         <RecordTable<RateItem & Record<string, unknown>>
           aria-label={t('rates.title')}

@@ -24,7 +24,7 @@ import { ChoicesField } from '../vendors/LinkFields';
 import { joined, listOf } from '../vendors/choices';
 import { useAllRequestCategories } from '../workCatalog/workCatalog';
 import { PurchaseDialog } from './PurchaseDialog';
-import { PurchasingLinks } from './PurchasingLinks';
+import { PurchasingTabs } from './PurchasingTabs';
 import { QUEUE_KINDS, usePurchaseChanges, usePurchaseQueues, type PurchaseQueue } from './purchasing';
 
 /** One queue. It stays in its site. */
@@ -115,7 +115,11 @@ export default function QueuesPage() {
   useFocusAfter(open !== null);
   const siteOf = (id: string) => tree.data?.find((item) => item.id === id)?.name;
   return (
-    <Page title={t('purchases.queues')} actions={<PurchasingLinks />}>
+    <Page
+      title={t('purchases.queues')}
+      actions={isAllowedSomewhere(account, 'ApprovePurchases') && <Button label={t('purchases.addQueue')} variant="primary" onClick={() => setOpen('add')} />}
+    >
+      <PurchasingTabs />
       <Text color="secondary">{t('purchases.queuesHelp')}</Text>
       <ProblemBanner error={error ?? tree.error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
@@ -143,7 +147,6 @@ export default function QueuesPage() {
           ))}
         </List>
       )}
-      {isAllowedSomewhere(account, 'ApprovePurchases') && <HStack><Button label={t('purchases.addQueue')} onClick={() => setOpen('add')} /></HStack>}
       {open !== null && <QueueDialog edited={open === 'add' ? null : open} onClose={() => setOpen(null)} />}
     </Page>
   );

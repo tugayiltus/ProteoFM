@@ -127,4 +127,7 @@ test('without the right to costs the server refuses the page', async () => {
 test('the costs lead to the ledger lines', async () => {
   await openApp('/costs', costs());
   expect(await screen.findByRole('link', { name: 'Ledger lines' })).toHaveAttribute('href', PAGE);
+  expect(screen.getByRole('link', { name: 'Ledger lines' })).not.toHaveAttribute('aria-current');
+  // The bar also names the page on which the person stands.
+  expect(within(screen.getByRole('navigation', { name: 'Cost pages' })).getByRole('link', { name: 'Costs' })).toHaveAttribute('aria-current');
 });
