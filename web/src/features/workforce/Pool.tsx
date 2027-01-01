@@ -78,8 +78,9 @@ export function Pool({ filter, timeZone, workType, kind, onKind, hold, onPlan, o
         </VStack>
       )}
       {canPropose && (
-        <HStack>
+        <HStack gap={3} vAlign="center" wrap="wrap">
           <Button label={t('schedule.propose', { count: asked.length })} isDisabled={asked.length === 0} onClick={() => onPropose(asked)} />
+          {lastPage > 1 && <Text color="secondary">{t('schedule.choiceOfPage')}</Text>}
         </HStack>
       )}
       {!data && !error && <Spinner label={t('common.loading')} />}

@@ -1,5 +1,7 @@
 {
   "common": {
+    "activated": "Activación realizada: {{name}}",
+    "deactivated": "Desactivación realizada: {{name}}",
     "save": "Guardar",
     "cancel": "Cancelar",
     "close": "Cerrar",
@@ -3488,6 +3490,7 @@
     }
   },
   "schedule": {
+    "choiceOfPage": "La selección vale para esta página de la lista.",
     "title": "Plan de trabajo",
     "noSite": "No planifica el trabajo de ningún sitio.",
     "pool": "Trabajo abierto",

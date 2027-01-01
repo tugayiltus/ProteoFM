@@ -14,6 +14,7 @@ import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { RowMenu } from '../../shell/RowMenu';
+import { Turned } from '../../shell/Turned';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDebounced } from '../../shell/useDebounced';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -62,6 +63,7 @@ export default function ClosureCodesPage() {
       actions={canManage && <Button label={t('closureCodes.add')} variant="primary" onClick={() => show({ what: 'add' })} />}
     >
       <ProblemBanner error={state.error} />
+      <Turned by={state} />
       {state.isSuccess && <Done text={t('common.saved')} />}
       <ListFrame
         address={address}

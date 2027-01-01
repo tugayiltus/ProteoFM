@@ -15,6 +15,7 @@ import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { RowMenu } from '../../shell/RowMenu';
+import { Turned } from '../../shell/Turned';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDebounced } from '../../shell/useDebounced';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -67,6 +68,7 @@ export default function WorkTypesPage() {
     >
       {canManage && <ConflictsBanner />}
       <ProblemBanner error={state.error} />
+      <Turned by={state} nameOf={(item) => typeName(t, item)} />
       {state.isSuccess && <Done text={t('common.saved')} />}
       <ListFrame
         address={address}

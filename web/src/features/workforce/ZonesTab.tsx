@@ -10,6 +10,7 @@ import { api, unwrap } from '../../api/client';
 import { ListFrame } from '../../shell/ListFrame';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { RowMenu } from '../../shell/RowMenu';
+import { Turned } from '../../shell/Turned';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
@@ -48,6 +49,7 @@ export function ZonesTab({ site, address }: { site: string; address: ReturnType<
       <Text color="secondary">{t('workforce.zonesHelp')}</Text>
       <HStack><Button label={t('workforce.addZone')} variant="primary" onClick={() => setOpen({ what: 'add' })} /></HStack>
       <ProblemBanner error={turn.error ?? placesError} />
+      <Turned by={turn} />
       <Unconfirmed error={turn.error} />
       <ListFrame
         address={address}

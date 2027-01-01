@@ -1,5 +1,7 @@
 {
   "common": {
+    "activated": "Etkinleştirildi: {{name}}",
+    "deactivated": "Pasifleştirildi: {{name}}",
     "save": "Kaydet",
     "cancel": "Vazgeç",
     "close": "Kapat",
@@ -3451,6 +3453,7 @@
     }
   },
   "schedule": {
+    "choiceOfPage": "Seçim, listenin bu sayfası için geçerlidir.",
     "title": "İş planı",
     "noSite": "Hiçbir tesisin işini planlamıyorsunuz.",
     "pool": "Açık işler",

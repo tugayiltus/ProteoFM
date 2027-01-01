@@ -14,6 +14,7 @@ import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { RowMenu } from '../../shell/RowMenu';
+import { Turned } from '../../shell/Turned';
 import { namedOption } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDebounced } from '../../shell/useDebounced';
@@ -68,6 +69,7 @@ export default function TeamsPage() {
       actions={own.length > 0 && <Button label={t('teams.add')} variant="primary" onClick={() => setOpen({ what: 'add' })} />}
     >
       <ProblemBanner error={state.error} />
+      <Turned by={state} />
       <ListFrame
         address={address}
         searchLabel={t('teams.search')}

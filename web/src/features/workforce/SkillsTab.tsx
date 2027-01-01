@@ -11,6 +11,7 @@ import { isAllowed } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { RowMenu } from '../../shell/RowMenu';
+import { Turned } from '../../shell/Turned';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -48,6 +49,7 @@ export function SkillsTab({ address }: { address: ReturnType<typeof useAddressFi
         ? <HStack><Button label={t('workforce.addSkill')} variant="primary" onClick={() => setOpen({ skill: null })} /></HStack>
         : <Text color="secondary">{t('workforce.skillsReadOnly')}</Text>}
       <ProblemBanner error={turn.error ?? typesError} />
+      <Turned by={turn} />
       <Unconfirmed error={turn.error} />
       <ListFrame
         address={address}

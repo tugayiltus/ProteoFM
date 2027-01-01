@@ -1,5 +1,7 @@
 {
   "common": {
+    "activated": "Aktiviert: {{name}}",
+    "deactivated": "Deaktiviert: {{name}}",
     "save": "Speichern",
     "cancel": "Abbrechen",
     "close": "Schließen",
@@ -3451,6 +3453,7 @@
     }
   },
   "schedule": {
+    "choiceOfPage": "Die Auswahl gilt für diese Seite der Liste.",
     "title": "Einsatzplan",
     "noSite": "Sie planen für keinen Standort Arbeit.",
     "pool": "Offene Arbeit",
