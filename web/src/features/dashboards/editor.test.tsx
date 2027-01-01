@@ -8,7 +8,7 @@ import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeAp
 import { TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
-import { chooseEntry, drag, typeOverAndLeave } from '../../../test/queries';
+import { chooseEntry, drag, listOf, typeOverAndLeave } from '../../../test/queries';
 import { COMPLETED_WORK, LATE_WORK, ON_TIME, onReportCatalogue } from '../../../test/reportCatalogue';
 import type { DashboardContent } from './draft';
 
@@ -23,6 +23,12 @@ const editor = (more: Record<string, Handler | Reply> = {}) => onDashboards(onRe
 })), [PAIR, NIGHT_VIEW]).on(more);
 const cardNames = () => screen.getAllByRole('group').map((card) => card.getAttribute('aria-label')).filter((name) => [FIRST, SECOND, LATE_WORK.name].includes(name ?? ''));
 const card = async (name: string) => within(await screen.findByRole('group', { name }));
+const menuOf = async (name: string) => (await card(name)).getByRole('button', { name: `Actions for ${name}` });
+const actionOf = async (name: string, action: string) => listOf(await menuOf(name)).findByRole('menuitem', { name: action, hidden: true });
+async function choose(user: UserEvent, name: string, action: string) {
+  await user.click(await menuOf(name));
+  await user.click(await actionOf(name, action));
+}
 const save = (user: UserEvent) => user.click(screen.getByRole('button', { name: 'Save dashboard' }));
 const sent = (server: FakeApi, route: string) => server.sent(route).at(-1) as DashboardContent & { version?: number };
 
@@ -47,16 +53,15 @@ test('a new dashboard is put together, shared and saved', async () => {
   expect(body.cards[0]).toMatchObject({ reportId: ON_TIME.id, title: FIRST, shape: 'Number', dimension: null, target: 90, isTargetLimit: false, filter: {}, days: null });
 });
 
-test('the buttons move a card, tell its place and keep the focus', async () => {
+test('the menu moves a card, tells its place and keeps the focus', async () => {
   const change = `PUT ${ITEM}`;
   const server = editor({ [change]: () => PAIR });
   const { user } = await openApp(EDIT, server);
-  const first = await card(FIRST);
-  expect(first.getByRole('button', { name: 'Move earlier' })).toHaveAttribute('aria-disabled', 'true');
-  first.getByRole('button', { name: 'Move later' }).focus();
-  await user.keyboard('{Enter}');
+  await user.click(await menuOf(FIRST));
+  expect(await actionOf(FIRST, 'Move earlier')).toHaveAttribute('aria-disabled', 'true');
+  await user.click(await actionOf(FIRST, 'Move later'));
   expect(cardNames()).toEqual([SECOND, FIRST]);
-  expect((await card(FIRST)).getByRole('button', { name: 'Move later' })).toHaveFocus();
+  expect(await menuOf(FIRST)).toHaveFocus();
   expect(await screen.findByText(`${FIRST} is now card 2 of 2.`)).toBeInTheDocument();
   await save(user);
   await waitFor(() => expect(server.sent(change)).toHaveLength(1));
@@ -74,10 +79,10 @@ test('a card can be dragged to the place of another one', async () => {
 test('a card gets wider and is removed', async () => {
   const { user } = await openApp(EDIT, editor());
   const first = await card(FIRST);
-  await user.click(first.getByRole('button', { name: 'Wider' }));
+  await choose(user, FIRST, 'Wider');
   expect(first.getByText('Card 1 of 2, width: Medium')).toBeInTheDocument();
   expect(await screen.findByText(`${FIRST} now has the width: Medium.`)).toBeInTheDocument();
-  await user.click(first.getByRole('button', { name: 'Remove card' }));
+  await choose(user, FIRST, 'Remove card');
   expect(cardNames()).toEqual([SECOND]);
   expect(screen.getByRole('button', { name: 'Add a card' })).toHaveFocus();
 });
@@ -135,7 +140,7 @@ test('a conflict loses nothing that was typed', async () => {
     [change]: (body) => ((body as { version: number }).version === version ? PAIR : problem(409, 'version.conflict')),
   });
   const { user } = await openApp(EDIT, server);
-  await user.click((await card(FIRST)).getByRole('button', { name: 'Remove card' }));
+  await choose(user, FIRST, 'Remove card');
   const name = screen.getByRole<HTMLInputElement>('textbox', { name: /^Name/ });
   // Another tab is faster.
   version += 1;
@@ -152,7 +157,7 @@ test('a conflict loses nothing that was typed', async () => {
 
 test('leaving with changes asks first', async () => {
   const { address, user } = await openApp(EDIT, editor());
-  await user.click((await card(FIRST)).getByRole('button', { name: 'Remove card' }));
+  await choose(user, FIRST, 'Remove card');
   await user.click(screen.getByRole('link', { name: PAIR.name }));
   expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
   expect(address()).toBe(EDIT);

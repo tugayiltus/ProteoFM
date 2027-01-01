@@ -8256,7 +8256,7 @@
     "caughtUp": "Your entries are still here. If you save now, they replace the newer version.",
     "shareWith": "Share with everyone who has this right",
     "shareHelp": "Readers see the figures of their own rights. Only you can change the dashboard.",
-    "editHelp": "Drag a card to another place, or use the buttons on it. The cards already show their figures, and nothing is saved before you save it.",
+    "editHelp": "Drag a card to another place, or use its menu. The cards already show their figures, and nothing is saved before you save it.",
     "full": "A dashboard holds 24 cards. Remove one before you add another.",
     "addCard": "Add a card",
     "changeCard": "Change card",

@@ -1,9 +1,10 @@
 import { Badge } from '@astryxdesign/core/Badge';
-import { Button } from '@astryxdesign/core/Button';
+import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Spinner } from '@astryxdesign/core/Spinner';
-import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { HStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { ArrowsRightLeftIcon } from '@heroicons/react/24/outline';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -48,7 +49,7 @@ interface Props {
   isRefused: boolean;
   /** Whether the size changes the width here. On a narrow screen every card is as wide as the screen. */
   isWide: boolean;
-  onMove: (to: number, button: HTMLElement) => void;
+  onMove: (to: number) => void;
   onHold: (isHeld: boolean) => void;
   onDrop: () => void;
   onResize: (steps: number) => void;
@@ -56,15 +57,35 @@ interface Props {
   onRemove: () => void;
 }
 
-/** A card of the editor. Everything that the mouse can do by pulling has a button as well. */
+/** A card of the editor. Everything that the mouse can do by pulling stands in its menu as well. */
 export function EditorCard({ card, report, position, count, isRefused, isWide, onMove, onHold, onDrop, onResize, onChange, onRemove }: Props) {
   const { t } = useTranslation();
+  const menu = useRef<HTMLButtonElement>(null);
   const name = card.title ?? report?.name ?? t('reportResult.unknown');
+  const move = (to: number) => {
+    onMove(to);
+    // A card that moves in the page loses the focus.
+    menu.current?.focus();
+  };
   return (
     <DropZone onDrop={onDrop}>
       <CardFrame
         name={name}
         color={card.color}
+        menu={(
+          <MoreMenu
+            ref={menu}
+            label={t('people.actionsFor', { name })}
+            items={[
+              ...(report && !report.obstacle ? [{ label: t('dashboards.changeCard'), onClick: onChange }] : []),
+              { label: t('dashboards.earlier'), isDisabled: position === 0, onClick: () => move(position - 1) },
+              { label: t('dashboards.later'), isDisabled: position === count - 1, onClick: () => move(position + 1) },
+              { label: t('dashboards.narrower'), isDisabled: card.size === SIZES[0], onClick: () => onResize(-1) },
+              { label: t('dashboards.wider'), isDisabled: card.size === SIZES[SIZES.length - 1], onClick: () => onResize(1) },
+              { label: t('dashboards.removeCard'), onClick: onRemove },
+            ]}
+          />
+        )}
         drag={{
           onDragStart: (event) => {
             // Firefox starts no drag without data.
@@ -78,45 +99,31 @@ export function EditorCard({ card, report, position, count, isRefused, isWide, o
         {report && !report.obstacle
           ? <Preview card={card} report={report} name={name} />
           : <Text>{t(`reportCatalogue.obstacle.${report?.obstacle ?? 'NotKept'}`)}</Text>}
-        <VStack gap={1}>
+        <HStack gap={2} vAlign="center" justify="between">
           <Text type="supporting" color="secondary">
             {t('dashboards.placeAndSize', { position: position + 1, count, size: t(`dashboards.sizes.${card.size}`) })}
           </Text>
-          <HStack gap={1} wrap="wrap" vAlign="center">
-            <Button
-              size="sm" label={t('dashboards.earlier')} isDisabled={position === 0}
-              onClick={(event) => onMove(position - 1, event.currentTarget)}
-            />
-            <Button
-              size="sm" label={t('dashboards.later')} isDisabled={position === count - 1}
-              onClick={(event) => onMove(position + 1, event.currentTarget)}
-            />
-            <Button size="sm" label={t('dashboards.narrower')} isDisabled={card.size === SIZES[0]} onClick={() => onResize(-1)} />
-            <Button size="sm" label={t('dashboards.wider')} isDisabled={card.size === SIZES[SIZES.length - 1]} onClick={() => onResize(1)} />
-            {report && !report.obstacle && <Button size="sm" label={t('dashboards.changeCard')} onClick={onChange} />}
-            <Button size="sm" label={t('dashboards.removeCard')} onClick={onRemove} />
-            {isWide && (
-              // Only for the mouse. The two buttons for the width are the way for everybody else.
-              <HStack
-                aria-hidden
-                style={{ cursor: 'ew-resize' }}
-                onMouseDown={(event) => {
-                  const width = event.currentTarget.closest('[draggable]')?.getBoundingClientRect().width ?? 0;
-                  if (event.button !== LEFT_BUTTON) {
-                    return;
-                  }
+          {isWide && (
+            // Only for the mouse. The menu is the way for everybody else.
+            <HStack
+              aria-hidden
+              style={{ cursor: 'ew-resize' }}
+              onMouseDown={(event) => {
+                const width = event.currentTarget.closest('[draggable]')?.getBoundingClientRect().width ?? 0;
+                if (event.button !== LEFT_BUTTON) {
+                  return;
+                }
 
-                  // The card itself must stay where it is.
-                  event.preventDefault();
-                  const start = event.clientX;
-                  window.addEventListener('mouseup', (end) => onResize(stepsOf(card.size, width, end.clientX - start)), { once: true });
-                }}
-              >
-                <ArrowsRightLeftIcon width={HANDLE} height={HANDLE} />
-              </HStack>
-            )}
-          </HStack>
-        </VStack>
+                // The card itself must stay where it is.
+                event.preventDefault();
+                const start = event.clientX;
+                window.addEventListener('mouseup', (end) => onResize(stepsOf(card.size, width, end.clientX - start)), { once: true });
+              }}
+            >
+              <ArrowsRightLeftIcon width={HANDLE} height={HANDLE} />
+            </HStack>
+          )}
+        </HStack>
       </CardFrame>
     </DropZone>
   );

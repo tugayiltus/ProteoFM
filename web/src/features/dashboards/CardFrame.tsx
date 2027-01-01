@@ -25,10 +25,12 @@ export function CardGrid({ cards }: { cards: readonly { key: string; size: Dashb
 }
 
 /** A card with its name, which leads to the report, and with its tone in words. */
-export function CardFrame({ name, href, color, drag, children }: {
+export function CardFrame({ name, href, color, menu, drag, children }: {
   name: string;
   href?: string | null;
   color: DashboardCard['color'];
+  /** What can be done with the card. */
+  menu?: ReactNode;
   /** What happens when somebody pulls the card. */
   drag?: { onDragStart: (event: DragEvent) => void; onDragEnd: () => void };
   children: ReactNode;
@@ -37,9 +39,12 @@ export function CardFrame({ name, href, color, drag, children }: {
   return (
     <Card role="group" aria-label={name} {...(drag && { draggable: true, ...drag })}>
       <VStack gap={3}>
-        <HStack gap={2} wrap="wrap" vAlign="center" justify="between">
-          <Heading level={3} accessibilityLevel={2}>{href ? <Link href={href}>{name}</Link> : name}</Heading>
-          {color !== 'Neutral' && <Badge variant={TONES[color]} label={t(`dashboards.color.${color}`)} />}
+        <HStack gap={2} vAlign="start" justify="between">
+          <HStack gap={2} wrap="wrap" vAlign="center">
+            <Heading level={3} accessibilityLevel={2}>{href ? <Link href={href}>{name}</Link> : name}</Heading>
+            {color !== 'Neutral' && <Badge variant={TONES[color]} label={t(`dashboards.color.${color}`)} />}
+          </HStack>
+          {menu}
         </HStack>
         {children}
       </VStack>

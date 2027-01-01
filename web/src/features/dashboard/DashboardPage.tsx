@@ -60,6 +60,15 @@ export default function DashboardPage() {
       <ProblemBanner error={error} />
       <ProblemBanner error={overviewError} />
       {!data && !error && <Spinner label={t('common.loading')} />}
+      {data?.summary && <WorkSections dashboard={data} summary={data.summary} site={site} period={period} />}
+      {data && canSeeWork && !overview && !overviewError && <Spinner label={t('common.loading')} />}
+      {data && overview && <DailySections overview={overview} site={site} period={period} />}
+      {data && canSeeWork && <DepartmentSection address={address} site={site} period={period} />}
+      {data?.criticalAssets && <AssetSection critical={data.criticalAssets} site={site} />}
+      {data && overview && <WarningSection assets={overview.criticalAssets} />}
+      {data && hasFigures && <ActivitySection items={data.activities} site={site} />}
+      {data && !data.summary && !data.criticalAssets && <EmptyState title={t('dashboard.nothing')} headingLevel={2} />}
+      {data && <ViewLinks address={address} />}
       {data && data.shortcuts.length > 0 && (
         <VStack gap={2}>
           <Heading level={3} accessibilityLevel={2}>{t('dashboard.shortcuts')}</Heading>
@@ -68,15 +77,6 @@ export default function DashboardPage() {
           </HStack>
         </VStack>
       )}
-      {data && <ViewLinks address={address} />}
-      {data && canSeeWork && !overview && !overviewError && <Spinner label={t('common.loading')} />}
-      {data && overview && <DailySections overview={overview} site={site} period={period} />}
-      {data && canSeeWork && <DepartmentSection address={address} site={site} period={period} />}
-      {data?.summary && <WorkSections dashboard={data} summary={data.summary} site={site} period={period} />}
-      {data?.criticalAssets && <AssetSection critical={data.criticalAssets} site={site} />}
-      {data && overview && <WarningSection assets={overview.criticalAssets} />}
-      {data && hasFigures && <ActivitySection items={data.activities} site={site} />}
-      {data && !data.summary && !data.criticalAssets && <EmptyState title={t('dashboard.nothing')} headingLevel={2} />}
     </Page>
   );
 }

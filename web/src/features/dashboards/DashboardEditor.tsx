@@ -141,11 +141,7 @@ export function DashboardEditor({ initial, reports, onSave, onCatchUp }: Props) 
                 count={cards.length}
                 isRefused={refused.includes(card.id)}
                 isWide={isWide}
-                onMove={(to, button) => {
-                  move(position, to);
-                  // A card that moves in the page loses the focus.
-                  button.focus();
-                }}
+                onMove={(to) => move(position, to)}
                 onHold={(isHeld) => {
                   held.current = isHeld ? card.id : null;
                 }}

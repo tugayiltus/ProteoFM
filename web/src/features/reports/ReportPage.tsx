@@ -60,7 +60,6 @@ export default function ReportPage() {
     <Page title={t('reports.title')} actions={<>{exportAs('Csv', t('reports.csv'))}{exportAs('Xlsx', t('reports.xlsx'))}</>}>
       <ProblemBanner error={file.error} />
       {file.data && <Done text={t('reports.saved', { name: file.data })} />}
-      <ViewLinks address={address} />
       <ListFrame
         address={address}
         filters={(
@@ -126,6 +125,7 @@ export default function ReportPage() {
         {data && <ReportFigures report={data} linkWith={address.linkWith} />}
         {data && <ReportTable rows={data.rows.items} />}
       </ListFrame>
+      <ViewLinks address={address} />
     </Page>
   );
 }
