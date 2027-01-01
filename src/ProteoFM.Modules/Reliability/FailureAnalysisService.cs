@@ -144,8 +144,10 @@ public sealed class FailureAnalysisService(
         return WriteAsync(active, key, collection, async (scope, token) =>
         {
             var seen = assets.Within(scope);
-            var analysis = await context.FailureAnalyses.SingleOrDefaultAsync(
-                row => row.Id == id && (row.AssetId == null || seen.Any(asset => asset.Id == row.AssetId)), token)
+            // What is seen is only read. Without AsTracking this row would be too, and its change would not be saved.
+            var analysis = await context.FailureAnalyses
+                .Where(row => row.Id == id && (row.AssetId == null || seen.Any(asset => asset.Id == row.AssetId)))
+                .AsTracking().SingleOrDefaultAsync(token)
                 ?? throw NotFound();
             RequireWhole(scope, analysis.CategoryId);
             if (analysis.Version != change.Version)
