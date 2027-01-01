@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isConflict } from '../../api/queries';
 import { isAllowedIn } from '../../api/session';
+import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
@@ -33,7 +34,7 @@ interface Props {
   /** The obligation that is being changed. It keeps its site, its form and its periods. */
   edited?: ObligationItem;
   onSave: (values: NewObligation) => Promise<unknown>;
-  onReload?: () => void;
+  onReload?: () => Promise<unknown>;
 }
 
 /** What has to be recorded, who is responsible, and how often. */
@@ -94,7 +95,7 @@ export function ObligationForm({ tree, edited, onSave, onReload }: Props) {
       <UnsavedChanges isUnsaved={form.isUnsaved} />
       <ProblemBanner
         error={form.error}
-        endContent={onReload && isConflict(form.error) ? <Button label={t('common.reload')} onClick={onReload} /> : undefined}
+        endContent={onReload && isConflict(form.error) ? <ConfirmButton label={t('common.reload')} question={t('unsaved.text')} onConfirm={onReload} /> : undefined}
       />
       <Unconfirmed error={form.error} />
       <form {...form.formProps}>

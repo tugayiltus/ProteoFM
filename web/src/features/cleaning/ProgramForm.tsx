@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../api/client';
 import { isConflict } from '../../api/queries';
 import { isAllowedIn } from '../../api/session';
+import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
@@ -19,6 +20,7 @@ import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { RecordPicker } from '../assets/RecordPicker';
 import type { Entry } from '../assets/assets';
+import { SiteSelector } from '../inspections/SiteSelector';
 import type { LocationItem } from '../locations/locations';
 import { ScheduleFields } from '../maintenance/ScheduleFields';
 import { numberInput, readSchedule, refused, REQUIRED_SCHEDULE, scheduleValues, useWrongEntries } from '../maintenance/schedule';
@@ -38,7 +40,7 @@ interface Props {
   edited?: ProgramDetails;
   site?: string | null;
   onSave: (facilityId: string, terms: ProgramTerms, cleaning: CleaningTerms) => Promise<unknown>;
-  onReload?: () => void;
+  onReload?: () => Promise<unknown>;
 }
 
 /** When the rounds of a program come, and what they visit. */
@@ -124,7 +126,7 @@ export function ProgramForm({ tree, edited, site: firstSite = null, onSave, onRe
       {!opened && <UnsavedChanges isUnsaved={form.isUnsaved} />}
       <ProblemBanner
         error={form.error}
-        endContent={onReload && isConflict(form.error) ? <Button label={t('common.reload')} onClick={onReload} /> : undefined}
+        endContent={onReload && isConflict(form.error) ? <ConfirmButton label={t('common.reload')} question={t('unsaved.text')} onConfirm={onReload} /> : undefined}
       />
       <Unconfirmed error={form.error} />
       <form {...form.formProps}>
@@ -132,14 +134,7 @@ export function ProgramForm({ tree, edited, site: firstSite = null, onSave, onRe
           <SettingsGroup title={t('cleaningPrograms.one')} help={t(edited ? 'cleaningPrograms.siteStays' : 'cleaningPrograms.siteHelp')}>
             {edited && <Text>{edited.program.item.facilityName}</Text>}
             {!edited && (
-              <Selector
-                {...form.field('facilityId')}
-                label={t('members.site')}
-                placeholder={t('common.choose')}
-                options={sites.map(({ id, name }) => ({ value: id, label: name }))}
-                onChange={changeSite}
-                hasSearch
-              />
+              <SiteSelector input={form.field('facilityId')} sites={sites} hasEntries={drafts.length > 0 || team !== null || zone !== ''} onChange={changeSite} />
             )}
             <TextInput {...form.field('name')} label={t('cleaningPrograms.name')} />
             {site && (

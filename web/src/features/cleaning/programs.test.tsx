@@ -120,6 +120,30 @@ test('a new program needs its zone first and then a place, and keeps the order o
   }]);
 });
 
+test('another site asks first, because it takes the zone and the places away', async () => {
+  const { user } = await openApp(`/cleaning/programs/new?site=${SITE.id}`, server());
+  const site = await screen.findByRole('button', { name: /^Site/ });
+  await choose(user, screen.getByRole('button', { name: /^Zone/ }), 'Laboratory');
+  await addPlace(user, 'Laboratory', CAN.name);
+
+  await choose(user, site, OTHER_SITE.name);
+  const question = within(await screen.findByRole('alertdialog', { name: 'Change the site' }));
+  await user.click(question.getByRole('button', { name: 'Cancel' }));
+  expect(site).toHaveTextContent(SITE.name);
+  expect(places().getAllByRole('listitem')).toHaveLength(1);
+
+  await choose(user, site, OTHER_SITE.name);
+  await user.click(within(await screen.findByRole('alertdialog', { name: 'Change the site' })).getByRole('button', { name: 'Change the site' }));
+  await waitFor(() => expect(site).toHaveTextContent(OTHER_SITE.name));
+  expect(screen.queryByRole('list', { name: 'Places' })).not.toBeInTheDocument();
+  expect(screen.getByText('Choose the zone first.')).toBeInTheDocument();
+
+  // Nothing is left that could be lost, so the way back asks nothing.
+  await choose(user, site, SITE.name);
+  await waitFor(() => expect(site).toHaveTextContent(SITE.name));
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+});
+
 test('a site of samples is not offered, because real cleaning does not belong there', async () => {
   const { user } = await openApp('/cleaning/programs/new', server({
     [`GET ${ORG}/locations/tree`]: () => CLEANING_TREE.map((item) => (item.id === OTHER_SITE.id ? { ...item, isSample: true } : item)),

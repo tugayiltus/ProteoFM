@@ -27,7 +27,7 @@ import { AUDIENCES, sharingPolicyKey, type SharingPolicy } from './sharing';
 
 type Decision = 'published' | 'withdrawn';
 
-function PolicyForm({ policy, onPublished, onReload }: { policy: SharingPolicy; onPublished: () => Promise<unknown>; onReload: () => void }) {
+function PolicyForm({ policy, onPublished, onReload }: { policy: SharingPolicy; onPublished: () => Promise<unknown>; onReload: () => Promise<unknown> }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const wrong = useWrongEntries();
@@ -61,7 +61,7 @@ function PolicyForm({ policy, onPublished, onReload }: { policy: SharingPolicy; 
       <VStack gap={6}>
         <ProblemBanner
           error={form.error}
-          endContent={isConflict(form.error) ? <Button label={t('common.reload')} onClick={onReload} /> : undefined}
+          endContent={isConflict(form.error) ? <ConfirmButton label={t('common.reload')} question={t('unsaved.text')} onConfirm={onReload} /> : undefined}
         />
         <SettingsGroup title={t('sharing.purpose')} help={t('sharing.purposeHelp')}>
           <TextArea {...field('purpose')} label={t('sharing.purpose')} />
@@ -138,7 +138,7 @@ export default function SharingPolicyPage() {
       )}
       <Text>{t('sharing.policyHelp')}</Text>
       {/* The form starts again with the decision that counts, also after somebody else has made a new one. */}
-      {data && <PolicyForm key={data.number} policy={data} onPublished={published} onReload={() => void refresh()} />}
+      {data && <PolicyForm key={data.number} policy={data} onPublished={published} onReload={refresh} />}
       {isOn && (
         <SettingsGroup title={t('sharing.withdraw')} help={t('sharing.withdrawHelp')}>
           <HStack>
