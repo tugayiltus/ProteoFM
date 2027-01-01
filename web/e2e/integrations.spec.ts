@@ -69,9 +69,11 @@ for (const [size, screen] of SCREENS) {
   test(`on ${size} a number of the other system is linked to a part after somebody else changed it`, async ({ page }) => {
     await page.setViewportSize(screen);
     const map = `POST ${REVIEWS}/${OPEN_REVIEW.id}/map`;
+    const one = `GET ${REVIEWS}/${OPEN_REVIEW.id}`;
     let version = OPEN_REVIEW.version;
     const api = server().on({
-      [`GET ${REVIEWS}`]: () => ({ items: [{ ...OPEN_REVIEW, version, reason: version === 1 ? 'UnknownSku' : 'WrongPrice' }], total: 1 }),
+      [`GET ${REVIEWS}`]: () => ({ items: [OPEN_REVIEW], total: 1 }),
+      [one]: () => ({ ...OPEN_REVIEW, version, reason: 'WrongPrice' }),
       [map]: (body) => {
         if ((body as { version: number }).version !== 2) {
           version = 2;
@@ -104,6 +106,7 @@ for (const [size, screen] of SCREENS) {
     await expect(dialog.getByText('The price or the pack does not fit the part.', { exact: true })).toBeVisible();
     await expect(dialog.getByRole('button', { name: /^SEAL-25/ })).toBeHidden();
     expect(api.sent(map)).toHaveLength(1);
+    expect(api.asked(one)).toHaveLength(1);
     await expectUsable(page);
 
     await choosePart();

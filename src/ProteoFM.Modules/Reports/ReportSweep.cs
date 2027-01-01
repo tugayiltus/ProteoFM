@@ -107,6 +107,7 @@ public sealed partial class ReportSweep(IServiceScopeFactory scopes, TimeProvide
                 ReportId = schedule.ReportId,
                 Filter = report.Time is ReportTime.Now ? schedule.Filter : schedule.Filter with { From = from, To = to },
                 Format = schedule.Format,
+                Language = schedule.Language,
                 PeriodFrom = from,
                 PeriodTo = to,
                 CreatedAt = now,

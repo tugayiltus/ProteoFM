@@ -9,6 +9,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
+import { isLocale } from '../../i18n';
 import { ListFrame } from '../../shell/ListFrame';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
@@ -66,10 +67,13 @@ export function PlansTab({ address }: { address: ReturnType<typeof useAddressFil
           columns={[
             {
               key: 'name', header: t('locations.name'), width: proportional(2, { minWidth: TEXT_WIDTH }),
-              renderCell: ({ name, reportName, format }) => (
+              renderCell: ({ name, reportName, format, language }) => (
                 <VStack gap={0}>
                   <Text weight="semibold">{name}</Text>
                   <Text color="secondary">{`${reportName}, ${FORMAT_NAMES[format]}`}</Text>
+                  {isLocale(language) && (
+                    <Text color="secondary">{t('reportSchedules.inLanguage', { language: t(`language.${language}`) })}</Text>
+                  )}
                 </VStack>
               ),
             },

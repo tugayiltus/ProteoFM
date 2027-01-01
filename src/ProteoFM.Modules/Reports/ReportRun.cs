@@ -41,6 +41,9 @@ public sealed class ReportRun : ITenantOwned
 
     public required ReportFormat Format { get; init; }
 
+    /// <summary>The language of the schedule at that time, or null for the one of the recipient.</summary>
+    public string? Language { get; init; }
+
     public required DateOnly PeriodFrom { get; init; }
 
     public required DateOnly PeriodTo { get; init; }

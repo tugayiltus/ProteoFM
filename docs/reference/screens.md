@@ -917,8 +917,9 @@ connection shows.
   filter by state stands in the address; the ways to this page lead to what waits for a decision.
 - **One number:** both numbers beside each other. A person searches the part and links it, or marks the number as not needed. A link works
   from the next price list on.
-- **Changed in the meantime:** nothing is decided. The dialog shows the new state, forgets the chosen part, and the person decides again.
-- **API:** `GET /integrations/sku-reviews`, `POST …/{id}/map`, `POST …/{id}/dismiss`.
+- **Changed in the meantime:** nothing is decided. The dialog reads only this number again, shows its new state,
+  forgets the chosen part, and the person decides again. The list is read again when the number has another state or is gone.
+- **API:** `GET /integrations/sku-reviews`, `GET …/{id}`, `POST …/{id}/map`, `POST …/{id}/dismiss`.
 - **Tests:** `reviews.test.tsx`, `integrations.spec.ts`, `screens.spec.ts`.
 
 ## `/integrations/:connectorId` Connection
@@ -1705,8 +1706,8 @@ connection shows.
 - **Plan:** report, site, team, asset, how often, day, time, format, recipients and the last day. The clock is the one of a
   chosen site, and its time zone stands beside it. The recipients are the people who can open the report at that site. Who
   lost the right stays named as such and can be taken out.
-- **Language:** a plan has none. The mail comes in the language of each recipient, and the file in the language in use at
-  the download.
+- **Language:** the first choice is the language of each recipient: the mail comes in their own language, and the file in the
+  language in use at the download. A chosen language counts for the mail and the file of everybody, and the list names it.
 - **States:** active, stopped, ended, and stopped because the person who planned it lost the right. That one tells what to
   do. Changing a plan that does not run starts it again, and the button says so.
 - **Conflict:** the entries stay. The person decides to save them over the newer version.
@@ -1874,7 +1875,7 @@ connection shows.
   "Left out" or "Only a part of it", and the sum is called "Sum without all labour".
 - **Not counted:** minutes without a rate and movements of parts without a price are named above the sums.
 - **Filter:** site, kind, currency, department and days stand in the address, `asset` and `work` come from other pages. The filter
-  counts for the lines, the sums and the file. Only the file holds all currencies, and the page says so when one is chosen.
+  counts for the lines, the sums and the file, so the file keeps to the chosen currency. Without one it holds all currencies.
 - **Own cost:** only an outside service or another expense. Labour comes from the recorded time and parts from the stock.
 - **Order:** what arrives on an order is already a cost. An own cost that names an order is refused with
   `cost.order_already_counted`. The field shows to whoever sees orders of the site.

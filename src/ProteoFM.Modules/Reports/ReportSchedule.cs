@@ -47,6 +47,9 @@ public sealed class ReportSchedule : ITenantOwned
 
     public required ReportFormat Format { get; set; }
 
+    /// <summary>The language of the message and the file, or null for the one of each recipient.</summary>
+    public string? Language { get; set; }
+
     public required ReportFrequency Frequency { get; set; }
 
     /// <summary>From 1 for Monday to 7 for a weekly one, the day of the month for a monthly one, or null for a daily one.</summary>
