@@ -11,6 +11,7 @@ import { useParams } from 'react-router';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { FindingTable } from '../findings/FindingTable';
@@ -36,7 +37,7 @@ function Isolation({ hold, onConfirm }: { hold: QualityHoldItem; onConfirm: () =
       )}
       {isolation
         ? (
-          <MetadataList>
+          <MetadataList label={HALF_FOR_LABELS}>
             <MetadataListItem label={t('qualityHolds.where')}>{isolation.place}</MetadataListItem>
             {isolation.note && <MetadataListItem label={t('fieldWork.note')}>{isolation.note}</MetadataListItem>}
             <MetadataListItem label={t('qualityHolds.confirmedBy')}>
@@ -58,7 +59,7 @@ function Decision({ hold, onDecide }: { hold: QualityHoldItem; onDecide: () => v
     <SettingsGroup title={t('qualityHolds.decision')} help={t('qualityHolds.decisionHelp')}>
       {decision
         ? (
-          <MetadataList>
+          <MetadataList label={HALF_FOR_LABELS}>
             <MetadataListItem label={t('qualityHolds.decision')}>
               <Badge variant={HOLD_COLORS[decision.outcome]} label={t(`qualityHolds.state.${decision.outcome}`)} />
             </MetadataListItem>
@@ -97,7 +98,7 @@ function Hold({ id }: { id: string }) {
           <SafetyNotice />
           <SettingsGroup title={t('requests.status')}>
             <HStack><Badge variant={HOLD_COLORS[hold.state]} label={t(`qualityHolds.state.${hold.state}`)} /></HStack>
-            <MetadataList>
+            <MetadataList label={HALF_FOR_LABELS}>
               <MetadataListItem label={t('qualityHolds.batch')}>{batch}</MetadataListItem>
               <MetadataListItem label={t('qualityHolds.product')}>{hold.product ?? '–'}</MetadataListItem>
               <MetadataListItem label={t('members.site')}>{hold.facilityName}</MetadataListItem>

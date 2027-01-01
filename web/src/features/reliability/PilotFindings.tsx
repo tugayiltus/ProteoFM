@@ -5,6 +5,7 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useAmounts as useUnitAmounts } from '../meters/useAmounts';
 import { useAmounts } from '../reports/useAmounts';
 import { ConfidenceBadge } from './ConfidenceBadge';
@@ -88,7 +89,7 @@ function Learned({ result: { learningFailures, normalPeriods }, pattern, unit }:
   return (
     <VStack gap={3}>
       <Heading level={3}>{t('pilots.learned')}</Heading>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('pilots.needs.LearningFailures')}>{count(learningFailures)}</MetadataListItem>
         <MetadataListItem label={t('pilots.needs.NormalPeriods')}>{count(normalPeriods)}</MetadataListItem>
         <MetadataListItem label={t('pilots.normalMean')}>{amount(pattern.normalMean, unit)}</MetadataListItem>
@@ -105,7 +106,7 @@ function Result({ result, unit }: { result: PilotResult; unit: string }) {
   const { confidence, model, modelReason, limit, limitReason, pattern } = result;
   return (
     <>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('risks.confidence')}><ConfidenceBadge confidence={confidence} /></MetadataListItem>
       </MetadataList>
       <Text>{t('pilots.scoresHelp')}</Text>

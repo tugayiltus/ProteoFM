@@ -5,6 +5,7 @@ import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { PartName } from '../parts/PartName';
 import { useAmounts } from '../parts/useAmounts';
@@ -80,7 +81,7 @@ function Terms({ version: { totals, deliveryAddress, invoiceAddress, note } }: {
   const { t } = useTranslation();
   const { money } = useMoney();
   return (
-    <MetadataList>
+    <MetadataList label={HALF_FOR_LABELS}>
       {totals && <MetadataListItem label={t('purchases.netTotal')}>{money(totals.net, totals.currency)}</MetadataListItem>}
       {totals && <MetadataListItem label={t('purchases.taxTotal')}>{money(totals.tax, totals.currency)}</MetadataListItem>}
       {totals && <MetadataListItem label={t('purchases.grossTotal')}>{money(totals.gross, totals.currency)}</MetadataListItem>}

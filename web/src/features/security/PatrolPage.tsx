@@ -15,6 +15,7 @@ import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { placeName } from '../assets/assets';
@@ -101,7 +102,7 @@ function Facts({ patrol: { item: { round, shift, visited, missed }, createdByNam
         <Text>{t('patrols.visited', { visited, all: round.checkpoints })}</Text>
         {missed > 0 && <Badge variant="warning" label={t('patrols.missedPoints', { count: missed })} />}
       </HStack>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('patrolRoutes.one')}><Link href={patrolRouteAddress(round.programId)}>{round.programName}</Link></MetadataListItem>
         <MetadataListItem label={t('members.site')}>{round.facilityName}</MetadataListItem>
         <MetadataListItem label={t('cleaningPrograms.shift')}>{shift}</MetadataListItem>

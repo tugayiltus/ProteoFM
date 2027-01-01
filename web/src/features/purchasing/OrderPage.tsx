@@ -9,6 +9,7 @@ import { isAllowedSomewhere } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { vendorAddress } from '../vendors/vendors';
@@ -28,7 +29,7 @@ function OrderContent({ details }: { details: OrderDetails }) {
     <VStack gap={6}>
       <HStack><Badge variant={ORDER_COLORS[state]} label={t(`purchases.orderStates.${state}`)} /></HStack>
       <OrderSteps details={details} />
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('vendors.vendor')}>
           {isAllowedSomewhere(account, 'ViewVendors') ? <Link href={vendorAddress(vendor.id)}>{vendor.name}</Link> : vendor.name}
         </MetadataListItem>

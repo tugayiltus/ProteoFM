@@ -17,6 +17,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress, oneOf } from '../assets/assets';
@@ -51,7 +52,7 @@ function Details({ vendor }: { vendor: VendorDetails }) {
     <VStack gap={6}>
       <VendorFigures id={vendor.id} />
       <SettingsGroup title={t('vendors.vendor')}>
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('vendors.kind')}>{t(`vendors.kinds.${vendor.kind}`)}</MetadataListItem>
           <MetadataListItem label={t('vendors.externalCode')}>{vendor.externalCode ?? '–'}</MetadataListItem>
           <MetadataListItem label={t('vendors.website')}>
@@ -63,7 +64,7 @@ function Details({ vendor }: { vendor: VendorDetails }) {
         </MetadataList>
       </SettingsGroup>
       <SettingsGroup title={t('vendors.contact')}>
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('vendors.contactName')}>{vendor.contactName ?? '–'}</MetadataListItem>
           <MetadataListItem label={t('vendors.contactEmail')}>{vendor.contactEmail ?? '–'}</MetadataListItem>
           <MetadataListItem label={t('vendors.contactPhone')}>{vendor.contactPhone ?? '–'}</MetadataListItem>
@@ -80,14 +81,14 @@ function Details({ vendor }: { vendor: VendorDetails }) {
         )}
       </SettingsGroup>
       <SettingsGroup title={t('vendors.coverage')}>
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('vendors.sites')}><Names records={vendor.sites} none="–" /></MetadataListItem>
           <MetadataListItem label={t('vendors.services')}><Names records={vendor.categories} none={t('vendors.everyService')} /></MetadataListItem>
           <MetadataListItem label={t('vendors.serviceArea')}>{vendor.serviceArea ?? '–'}</MetadataListItem>
         </MetadataList>
       </SettingsGroup>
       <SettingsGroup title={t('vendors.links')}>
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('vendors.parts')}>
             <Names records={vendor.parts} none="–" addressOf={isAllowedSomewhere(account, 'ViewStock') && partAddress} />
           </MetadataListItem>

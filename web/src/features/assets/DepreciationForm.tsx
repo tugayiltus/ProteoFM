@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useForm } from '../../shell/useForm';
 import { NumberField } from '../parts/StockFields';
@@ -34,7 +35,7 @@ function Scenario({ scenario: { currency, today, netValue, steps, renewal } }: {
     <VStack gap={4}>
       <Text weight="semibold">{t('depreciation.today', { day: day(today), amount: money(netValue, currency) })}</Text>
       {renewal && (
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('depreciation.valueThen', { day: day(renewal.renewsOn) })}>{money(renewal.netValue, currency)}</MetadataListItem>
           <MetadataListItem label={t('depreciation.monthlyNow')}>
             {renewal.monthlyCostUntilThen === null ? t('depreciation.noFullMonth') : money(renewal.monthlyCostUntilThen, currency)}

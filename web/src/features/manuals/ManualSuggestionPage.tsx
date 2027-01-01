@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { problemText } from '../../shell/problemText';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -57,7 +58,7 @@ function Details({ item }: { item: ManualSuggestionItem }) {
   useFocusAfter(isOpen);
   return (
     <>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('requests.asset')}><Link href={assetAddress(assetId)}>{`${assetCode} ${assetName}`}</Link></MetadataListItem>
         <MetadataListItem label={t('manuals.one')}><Link href={manualAddress(manual.id)}>{manualLabel(manual)}</Link></MetadataListItem>
         <MetadataListItem label={t('locations.state')}><ManualBadge manual={manual} /></MetadataListItem>

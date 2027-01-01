@@ -4,6 +4,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import type { components } from '../../api/schema';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { oneOf } from '../assets/assets';
 import { PRIORITIES, typeName } from '../workCatalog/workCatalog';
@@ -81,7 +82,7 @@ const OF_FAULT = ['symptom', 'categoryId'];
 export function SuggestedFields({ fields }: { fields: Value[] }) {
   const names = useFieldNames();
   return (
-    <MetadataList>
+    <MetadataList label={HALF_FOR_LABELS}>
       {fields.filter(({ name }) => !OF_FAULT.includes(name)).map((field) => (
         <MetadataListItem key={field.name} label={names(field.name)}><SuggestedField field={field} /></MetadataListItem>
       ))}

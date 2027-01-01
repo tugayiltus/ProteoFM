@@ -16,6 +16,7 @@ import { ConfirmButton } from '../../shell/ConfirmButton';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SampleMark } from '../../shell/SampleMark';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { useOrgId } from '../assets/assets';
@@ -67,7 +68,7 @@ function CurrentLabel({ record, label, canManage, refresh }: Props & { label: La
       {!source && !error && <Spinner label={t('common.loading')} />}
       {source && <img src={source} alt={t('labels.title', { name: record.name })} width={PREVIEW_WIDTH} />}
       {source && <PrintedLabel source={source} />}
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('labels.code')}>{writeLabelCode(label.code)}</MetadataListItem>
         <MetadataListItem label={t('labels.createdAt')}>{dateTime(label.createdAt)}</MetadataListItem>
       </MetadataList>

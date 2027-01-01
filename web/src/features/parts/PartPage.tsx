@@ -13,6 +13,7 @@ import { isAllowed, isAllowedSomewhere } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf, useOrgId } from '../assets/assets';
@@ -40,7 +41,7 @@ function Details({ details, canManage }: { details: PartDetails; canManage: bool
   return (
     <VStack gap={6}>
       <PartPhoto photoId={part.photoId} size={PHOTO} />
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('parts.sku')}>{part.sku}</MetadataListItem>
         <MetadataListItem label={t('stock.onHand')}>{amount(part.onHand, part.unit)}</MetadataListItem>
         <MetadataListItem label={t('stock.reserved')}>{amount(part.reserved, part.unit)}</MetadataListItem>
@@ -60,7 +61,7 @@ function Details({ details, canManage }: { details: PartDetails; canManage: bool
       <SettingsGroup title={t('parts.properties')}>
         {part.properties.length === 0 && <Text color="secondary">{t('parts.noProperties')}</Text>}
         {part.properties.length > 0 && (
-          <MetadataList>
+          <MetadataList label={HALF_FOR_LABELS}>
             {part.properties.map(({ name, value }) => <MetadataListItem key={name} label={name}>{value}</MetadataListItem>)}
           </MetadataList>
         )}

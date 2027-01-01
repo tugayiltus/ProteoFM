@@ -13,6 +13,7 @@ import { isAllowedIn } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
@@ -88,7 +89,7 @@ function Details({ plan }: { plan: ControlPlanItem }) {
   return (
     <SettingsGroup title={t('requests.status')} help={t('checks.siteDay')}>
       <HStack><PlanState state={state} /></HStack>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('requests.asset')}><AssetLink asset={asset} /></MetadataListItem>
         <MetadataListItem label={t('checks.typeLabel')}>{t(`checks.type.${type}`)}</MetadataListItem>
         <MetadataListItem label={t('checks.standard')}>{standard ?? '–'}</MetadataListItem>

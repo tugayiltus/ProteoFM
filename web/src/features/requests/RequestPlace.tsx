@@ -5,6 +5,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import type { Form } from '../../shell/useForm';
 import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
 import { assetEntry, placeName, useOrgId } from '../assets/assets';
@@ -32,7 +33,7 @@ export function RequestPlace({ asset, onOtherPlace, place, onPlace, status }: Pr
     <SettingsGroup title={t('requests.where')} help={t(asset ? 'requests.assetHelp' : 'requests.whereHelp')}>
       {asset ? (
         <>
-          <MetadataList>
+          <MetadataList label={HALF_FOR_LABELS}>
             <MetadataListItem label={t('requests.asset')}>{assetEntry(t, asset).label}</MetadataListItem>
             <MetadataListItem label={t('requests.place')}>{placeName(asset.path)}</MetadataListItem>
           </MetadataList>

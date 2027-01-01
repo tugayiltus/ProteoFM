@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowedSomewhere } from '../../api/session';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetEntry, useAsset } from '../assets/assets';
@@ -60,7 +61,7 @@ function Facts({ facts }: { facts: readonly Fact[] }) {
   const { t } = useTranslation();
   return (
     <SettingsGroup title={t('insights.scope')} help={t('insights.scopeHelp')}>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         {facts.map(({ label, value }) => <MetadataListItem key={label} label={label}>{value}</MetadataListItem>)}
       </MetadataList>
     </SettingsGroup>

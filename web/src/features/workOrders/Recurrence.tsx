@@ -11,6 +11,7 @@ import { isAllowedIn } from '../../api/session';
 import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -30,7 +31,7 @@ function Rule({ id, timeZone, state }: { id: string; timeZone: string; state: Re
   }
 
   return (
-    <MetadataList>
+    <MetadataList label={HALF_FOR_LABELS}>
       <MetadataListItem label={t('workPage.mode')}>{t(`workPage.by${rule.mode}`)}</MetadataListItem>
       <MetadataListItem label={t('workPage.interval')}>{t(`workPage.distance${rule.unit}`, { count: rule.every })}</MetadataListItem>
       {rule.localMinute !== null && <MetadataListItem label={t('workPage.time')}>{timeOf(rule.localMinute)}</MetadataListItem>}

@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { useTitleAfter } from '../../shell/useTitleAfter';
@@ -49,7 +50,7 @@ function Deciding({ proposal }: { proposal: Proposal }) {
         </HStack>
       )}
       {!isOpen && (
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('intervals.decidedBy')}>{decidedBy ?? t('reliability.formerMember')}</MetadataListItem>
           <MetadataListItem label={t('intervals.decidedAt')}>{decidedAt ? dateTime(decidedAt) : '–'}</MetadataListItem>
           <MetadataListItem label={t('intervals.reason')}>{decisionReason ?? '–'}</MetadataListItem>
@@ -83,7 +84,7 @@ function Details({ proposal }: { proposal: Proposal }) {
       <Deciding proposal={proposal} />
       <VStack gap={3}>
         <Heading level={3} accessibilityLevel={2}>{t('intervals.rests')}</Heading>
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('assets.asset')}><Link href={assetAddress(asset.id)}>{sampleName(t, asset)}</Link></MetadataListItem>
           <MetadataListItem label={t('intervals.plan')}><Link href={planAddress(planId)}>{title ?? t('intervals.plan')}</Link></MetadataListItem>
           <MetadataListItem label={t('risks.confidence')}>

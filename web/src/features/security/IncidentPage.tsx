@@ -14,6 +14,7 @@ import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { placeName } from '../assets/assets';
@@ -61,7 +62,7 @@ function Facts({ incident: { item, description, resolvedAt, closedAt } }: { inci
         <Badge variant={SEVERITY_COLORS[item.severity]} label={t(`assets.${item.severity}`)} />
       </HStack>
       <Text style={WRITTEN}>{description}</Text>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('requests.place')}>{placeName(item.path)}</MetadataListItem>
         <MetadataListItem label={t('incidents.occurredAt')}>{time(item.occurredAt)}</MetadataListItem>
         <MetadataListItem label={t('incidents.reportedAt')}>{time(item.reportedAt)}</MetadataListItem>

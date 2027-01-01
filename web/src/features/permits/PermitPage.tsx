@@ -17,6 +17,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -91,7 +92,7 @@ function Facts({ permit: { item, typeVersion, gap, stopReason, renewedFromId, cr
       <HStack gap={2} wrap="wrap"><Badge variant={PERMIT_COLORS[item.state]} label={t(`permits.states.${item.state}`)} /></HStack>
       {gap && <Banner status="warning" container="card" title={t(`permits.gaps.${gap}`)} />}
       {stopReason && item.state === 'Suspended' && <Text>{t(`permits.stops.${stopReason}`)}</Text>}
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('permits.work')}>
           <Link href={workOrderAddress(item.workOrderId)}>{`${item.workOrderNumber} ${item.workOrderTitle}`}</Link>
         </MetadataListItem>

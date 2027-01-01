@@ -11,6 +11,7 @@ import { ConfirmButton } from '../../shell/ConfirmButton';
 import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useOrgId } from '../assets/assets';
 import { SecretDialog } from './SecretDialog';
@@ -48,7 +49,7 @@ export function WebhookGroup({ connection }: { connection: ConnectorItem }) {
   return (
     <SettingsGroup title={t('integrations.webhook.title')} help={t('integrations.webhook.help')}>
       {webhookAddress === null ? <Text>{t('integrations.webhook.none')}</Text> : (
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('integrations.webhook.address')}><Text style={WRITTEN}>{webhookAddress}</Text></MetadataListItem>
           <MetadataListItem label={t('integrations.webhook.events')}>
             <VStack gap={1}>{webhookEvents.map((event) => <Text key={event}>{t(`integrations.events.${event}`)}</Text>)}</VStack>

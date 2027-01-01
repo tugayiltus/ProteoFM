@@ -1,5 +1,6 @@
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { useTranslation } from 'react-i18next';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useLocationTree } from '../locations/locations';
 import { useRecipientName } from '../sla/useRecipientName';
 import { useTargetName } from '../sla/useTargetName';
@@ -27,7 +28,7 @@ export function RuleSummary({ definition: { trigger, condition, action } }: { de
   const typeWith = (id: string) => nameIn(types, id, (type) => typeName(t, type));
   const isEvery = [facilityId, workTypeId, categoryId, priority, status, isRequest].every((value) => value === null || value === undefined);
   return (
-    <MetadataList>
+    <MetadataList label={HALF_FOR_LABELS}>
       <MetadataListItem label={t('workflows.rules.trigger')}>{t(`workflows.rules.triggers.${trigger}`)}</MetadataListItem>
       {isEvery && <MetadataListItem label={t('workflows.rules.condition')}>{t('workflows.rules.every')}</MetadataListItem>}
       {status && <MetadataListItem label={t('workflows.rules.newStatus')}>{statusName(status)}</MetadataListItem>}

@@ -15,6 +15,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SampleMark } from '../../shell/SampleMark';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -132,7 +133,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
           {workOrder.isSample && <SampleMark />}
         </HStack>
         {workOrder.cancelReason && <Text>{workOrder.cancelReason}</Text>}
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('requests.number')}>{workOrder.number}</MetadataListItem>
           <MetadataListItem label={t('requestCategories.priority')}>{t(`priority.${workOrder.priority}`)}</MetadataListItem>
           <MetadataListItem label={t('workOrders.due')}>{dueAt ? `${dateTimeIn(timeZone, dueAt)} (${timeZone})` : '–'}</MetadataListItem>
@@ -151,7 +152,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
           kind="Work" shown="description"
           source={{ id: workOrder.id, texts: { title: workOrder.title, description: workOrder.description } }}
         />
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('requests.place')}>{placeName(workOrder.place)}</MetadataListItem>
           {asset && (
             <MetadataListItem label={t('requests.asset')}>

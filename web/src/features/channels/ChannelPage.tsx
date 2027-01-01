@@ -9,6 +9,7 @@ import { useParams } from 'react-router';
 import { isAllowedIn } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { PlaceLink } from '../measurements/MeasurementTable';
@@ -47,7 +48,7 @@ function Details({ details, canManage }: { details: ChannelDetails; canManage: b
           endContent={canManage && <Link href={addressOfMeter(meter)}>{t('channels.toMeter')}</Link>}
         />
       )}
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('locations.state')}><ChannelState channel={channel} /></MetadataListItem>
         <MetadataListItem label={t('meters.meter')}><Link href={addressOfMeter(meter)}>{meter.name}</Link></MetadataListItem>
         <MetadataListItem label={t('channels.counting')}>

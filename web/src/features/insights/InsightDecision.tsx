@@ -5,6 +5,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { AcceptDialog, EditTextDialog, RejectInsightDialog } from './InsightDialogs';
@@ -55,7 +56,7 @@ export function InsightDecision({ item }: { item: InsightItem }) {
       <VStack gap={3}>
         <Text>{t(decision === 'Accepted' ? 'insights.wasAccepted' : 'insights.wasRejected')}</Text>
         {decision === 'Accepted' && <NoteText text={text} language={language} />}
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           {decidedAt && <MetadataListItem label={t('suggestions.decidedAt')}>{dateTime(decidedAt)}</MetadataListItem>}
           {reason && <MetadataListItem label={t('approvals.reason')}>{reason}</MetadataListItem>}
         </MetadataList>

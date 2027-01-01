@@ -7,6 +7,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useAmounts } from '../reports/useAmounts';
@@ -44,7 +45,7 @@ export function Effectiveness({ assetId, address }: { assetId: string; address: 
         </VStack>
       )}
       {isKnown && (
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           {FIGURES.map(([name, key]) => {
             const share = figures[key];
             return <MetadataListItem key={name} label={t(`production.${name}`)}>{share === null ? '–' : percent(share, WHOLE)}</MetadataListItem>;

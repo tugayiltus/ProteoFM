@@ -19,6 +19,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SampleMark } from '../../shell/SampleMark';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { sampleName } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
@@ -56,7 +57,7 @@ const TABS = [
 function Values({ values }: { values: Value[] }) {
   const write = useWriteValue();
   return (
-    <MetadataList>
+    <MetadataList label={HALF_FOR_LABELS}>
       {values.map((value) => <MetadataListItem key={value.definitionId} label={value.label}>{write(value)}</MetadataListItem>)}
     </MetadataList>
   );
@@ -86,7 +87,7 @@ function Technical({ asset, canManage }: { asset: AssetDetails; canManage: boole
   return (
     <VStack gap={6}>
       <SettingsGroup title={t('assets.technical')}>
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('assets.brand')}>{brand ?? '–'}</MetadataListItem>
           <MetadataListItem label={t('assets.model')}>{model ?? '–'}</MetadataListItem>
           <MetadataListItem label={t('assets.serialNumber')}>{serialNumber ?? '–'}</MetadataListItem>
@@ -114,14 +115,14 @@ function Service({ asset }: { asset: AssetDetails }) {
   return (
     <VStack gap={6}>
       <SettingsGroup title={t('assets.service')}>
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('assets.installedOn')}>{write(asset.installedOn)}</MetadataListItem>
           <MetadataListItem label={t('assets.warrantyStartsOn')}>{write(asset.warrantyStartsOn)}</MetadataListItem>
           <MetadataListItem label={t('assets.warrantyEndsOn')}>{write(asset.warrantyEndsOn)}</MetadataListItem>
         </MetadataList>
       </SettingsGroup>
       <SettingsGroup title={t('assets.people')} help={t('assets.peopleHelp')}>
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('departments.department')}>{asset.departmentName ?? '–'}</MetadataListItem>
           {(['responsible', 'maintainer', 'inspector'] as const).map((task) => (
             <MetadataListItem key={task} label={t(`assets.${task}`)}>{asset[task]?.name ?? t('people.nobody')}</MetadataListItem>
@@ -183,7 +184,7 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
         </>
       )}
     >
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('locations.code')}>{code}</MetadataListItem>
         <MetadataListItem label={t('assets.place')}>{placeName(path)}</MetadataListItem>
         {parent && <MetadataListItem label={t('assets.parent')}><Link href={assetAddress(parent.id)}>{sampleName(t, parent)}</Link></MetadataListItem>}

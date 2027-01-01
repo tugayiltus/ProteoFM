@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useLocationTree } from '../locations/locations';
@@ -78,7 +79,7 @@ export function SuggestionDecision({ decision }: Pick<SuggestionItem, 'decision'
     <SettingsGroup title={t('suggestions.decision')}>
       <VStack gap={3}>
         <Text>{t(isApproved ? isExistingWork ? 'suggestions.wasThere' : 'suggestions.wasMade' : 'suggestions.wasRejected')}</Text>
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('suggestions.decidedBy')}>{decidedByName ?? '–'}</MetadataListItem>
           <MetadataListItem label={t('suggestions.decidedAt')}>{dateTime(decidedAt)}</MetadataListItem>
           {reason && <MetadataListItem label={t('approvals.reason')}>{reason}</MetadataListItem>}

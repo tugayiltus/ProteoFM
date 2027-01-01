@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { isAllowedSomewhere } from '../../api/session';
 import { ConfirmButton } from '../../shell/ConfirmButton';
 import { Done } from '../../shell/Done';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useForm } from '../../shell/useForm';
@@ -67,7 +68,7 @@ export function ReviewDialog({ opened, onClose }: { opened: SkuReviewItem; onClo
           <OurNumber review={review} />
         </VStack>
       </Grid>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('locations.state')}>
           <HStack ref={stateRef} tabIndex={-1}>
             <Badge variant={REVIEW_TONES[review.state]} label={t(`integrations.reviews.states.${review.state}`)} />

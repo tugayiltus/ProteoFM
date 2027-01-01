@@ -6,6 +6,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { saveFile } from '../../shell/saveFile';
 import { useOrgId } from '../locations/locations';
 import { ImportIssues } from './ImportIssues';
@@ -41,7 +42,7 @@ export function ImportPreview({ details, error, isApplying, onApply, onCheckAgai
     <VStack gap={4}>
       <StepHeading title={t('imports.preview')} />
       {summary()}
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('imports.rows')}>{rowCount}</MetadataListItem>
         <MetadataListItem label={t('imports.new')}>{validCount}</MetadataListItem>
         <MetadataListItem label={t('imports.skipped')}>{skippedCount}</MetadataListItem>

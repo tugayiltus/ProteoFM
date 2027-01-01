@@ -10,6 +10,7 @@ import { useParams } from 'react-router';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useOrgId } from '../assets/assets';
 import { contentAddress, thumbnailAddress } from '../files/files';
@@ -47,7 +48,7 @@ function Source({ item: { source, facilityName, createdAt } }: { item: Suggestio
   return (
     <SettingsGroup title={t('suggestions.source')}>
       <VStack gap={3}>
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('suggestions.kind')}>{t(`suggestions.kinds.${kind}`)}</MetadataListItem>
           <MetadataListItem label={t('suggestions.version')}>{String(version)}</MetadataListItem>
           <MetadataListItem label={t('members.site')}>{facilityName}</MetadataListItem>

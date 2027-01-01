@@ -10,6 +10,7 @@ import { isAllowedIn } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetEntry, placeName } from '../assets/assets';
@@ -34,7 +35,7 @@ function Circumstances({ result: { inspection: { item, handedInByName }, solutio
   return (
     <SettingsGroup title={t('inspectionResult.circumstances')}>
       <HStack><Badge variant={STATUS_COLORS[status]} label={t(`inspections.states.${status}`)} /></HStack>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         {work && (
           <MetadataListItem label={t('inspections.work')}>
             <Link href={workOrderAddress(work.id)}>{`${work.number} ${work.title}`}</Link>

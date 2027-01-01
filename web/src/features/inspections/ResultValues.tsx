@@ -4,6 +4,7 @@ import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList'
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { readLabel, readOriginal, type ReadPart } from '../procedures/readPart';
 import { goToQuestion } from './questionId';
 import type { InspectionSummary } from './results';
@@ -22,7 +23,7 @@ export function ResultValues({ summary: { completion }, conformityScore, hasCrit
   const { answered, applicable, percent } = completion;
   return (
     <SettingsGroup title={t('inspections.result')} help={t('inspectionResult.valuesHelp')}>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('inspectionResult.completion')}>
           {percent === null
             ? t('inspectionResult.nothingApplies')

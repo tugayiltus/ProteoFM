@@ -11,6 +11,7 @@ import { ConfirmButton } from '../../shell/ConfirmButton';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { assetEntry, placeName, useOrgId } from '../assets/assets';
 import { Upload } from '../files/Upload';
@@ -38,7 +39,7 @@ function Details({ request }: { request: PortalRequest }) {
       <SettingsGroup title={t('requests.status')}>
         <HStack><Badge variant={STATUS_COLORS[status]} label={t(`requests.${status}`)} /></HStack>
         {message && <Text>{message}</Text>}
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('requests.number')}>{request.number}</MetadataListItem>
           <MetadataListItem label={t('requests.sentAt')}>{dateTime(request.createdAt)}</MetadataListItem>
           {decidedAt && <MetadataListItem label={t('requests.decidedAt')}>{dateTime(decidedAt)}</MetadataListItem>}
@@ -48,7 +49,7 @@ function Details({ request }: { request: PortalRequest }) {
         <TranslatedText
           kind="Work" shown="description" source={{ id: request.id, texts: { title: request.title, description: request.description } }}
         />
-        <MetadataList>
+        <MetadataList label={HALF_FOR_LABELS}>
           <MetadataListItem label={t('requests.category')}>{request.categoryName}</MetadataListItem>
           <MetadataListItem label={t('requests.place')}>{placeName(request.place)}</MetadataListItem>
           {asset && <MetadataListItem label={t('requests.asset')}>{assetEntry(t, asset).label}</MetadataListItem>}

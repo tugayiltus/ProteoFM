@@ -9,6 +9,7 @@ import { NotFoundPage } from '../../shell/ErrorPages';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { useTrialDates } from '../../shell/useTrialDates';
@@ -74,7 +75,7 @@ function Period({ entitlement }: { entitlement: Entitlement }) {
   const { startedAt, endsAt, state, administration } = entitlement;
   return (
     <>
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('trial.state')}>{t(`trial.${stateOf(entitlement)}`)}</MetadataListItem>
         {startedAt && <MetadataListItem label={t('trial.startedOn')}>{date(startedAt)}</MetadataListItem>}
         {endsAt && state !== 'Continued' && (

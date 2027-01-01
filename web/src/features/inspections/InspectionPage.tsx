@@ -16,6 +16,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -65,7 +66,7 @@ function Facts({ inspection: { item, handedInByName, cancelledAt, cancelReason }
         {isLate && <Badge variant="error" label={t('inspections.states.Late')} />}
       </HStack>
       {cancelReason && <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{cancelReason}</Text>}
-      <MetadataList>
+      <MetadataList label={HALF_FOR_LABELS}>
         {work && (
           <MetadataListItem label={t('inspections.work')}>
             <Link href={workOrderAddress(work.id)}>{`${work.number} ${work.title}`}</Link>

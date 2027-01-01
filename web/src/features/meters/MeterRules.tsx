@@ -8,6 +8,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useStatusName } from '../workOrders/useStatusName';
 import { workOrderAddress } from '../workOrders/workOrders';
@@ -68,7 +69,7 @@ export function MeterRules({ meter, canManage }: { meter: MeterDetails; canManag
               </HStack>
               {canManage && <Button label={t('meters.editRuleNamed', { name: rule.title })} onClick={() => setOpen(rule)} />}
             </HStack>
-            <MetadataList>
+            <MetadataList label={HALF_FOR_LABELS}>
               <MetadataListItem label={t('meters.when')}>
                 {`${t(`meters.condition.${rule.condition}`)}: ${amount(rule.threshold, unit)}`}
               </MetadataListItem>

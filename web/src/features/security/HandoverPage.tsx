@@ -14,6 +14,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { IncidentTable } from './IncidentTable';
@@ -68,7 +69,7 @@ function Handover({ id }: { id: string }) {
         <VStack gap={6}>
           <SettingsGroup title={t('handovers.one')}>
             <HStack><Badge variant={HANDOVER_COLORS[data.item.state]} label={t(`handovers.states.${data.item.state}`)} /></HStack>
-            <MetadataList>
+            <MetadataList label={HALF_FOR_LABELS}>
               <MetadataListItem label={t('members.site')}>{data.item.facilityName}</MetadataListItem>
               <MetadataListItem label={t('handovers.from')}>{data.item.fromName ?? t('workPage.formerMember')}</MetadataListItem>
               <MetadataListItem label={t('handovers.to')}>{data.item.toName ?? t('workPage.formerMember')}</MetadataListItem>
