@@ -49,8 +49,9 @@ test('a directory connection is created and opened', async () => {
     [`GET ${LIST}/${LDAP.id}/events`]: () => [], [`GET ${LIST}/${LDAP.id}/identities`]: () => [],
   });
   const app = await openApp('/admin/authentication?connection=new', server);
-  await app.user.click(await screen.findByRole('radio', { name: 'Directory (LDAP)' }));
-  await app.user.type(screen.getByRole('textbox', { name: /^Name/ }), 'North directory');
+  await app.user.type(await screen.findByRole('textbox', { name: /^Name/ }), 'North directory');
+  await app.user.click(screen.getByRole('radio', { name: 'Directory (LDAP)' }));
+  expect(screen.getByRole('textbox', { name: /^Name/ })).toHaveValue('North directory');
   await app.user.type(screen.getByRole('textbox', { name: /^Servers/ }), 'ldap1.north.test:636\n ldap2.north.test:636 \n');
   await app.user.type(screen.getByRole('textbox', { name: /^Account for searches/ }), 'cn=reader');
   await app.user.type(screen.getByLabelText(/^Password of that account/), 'secret');

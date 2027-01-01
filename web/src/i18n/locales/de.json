@@ -933,7 +933,9 @@
     "reloadTitle": "Aktuelle Fassung laden?",
     "reloadText": "Das Fenster wird geschlossen, und Ihre Eingaben werden nicht gespeichert. Kopieren Sie vorher, was Sie noch brauchen.",
     "reload": "Schließen und laden",
-    "keepEditing": "Weiter bearbeiten"
+    "keepEditing": "Weiter bearbeiten",
+    "reloadPageText": "Ihre Eingaben hier werden ersetzt. Kopieren Sie vorher, was Sie noch brauchen.",
+    "reloadPage": "Ersetzen und laden"
   },
   "error": {
     "pageTitle": "Etwas ist schiefgegangen",

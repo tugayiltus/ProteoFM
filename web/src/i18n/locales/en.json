@@ -933,7 +933,9 @@
     "reloadTitle": "Load the current version?",
     "reloadText": "The dialog closes, and what you have entered here is not saved. Copy what you still need first.",
     "reload": "Close and load",
-    "keepEditing": "Keep editing"
+    "keepEditing": "Keep editing",
+    "reloadPageText": "What you have entered here is replaced. Copy what you still need first.",
+    "reloadPage": "Replace and load"
   },
   "error": {
     "pageTitle": "Something went wrong",

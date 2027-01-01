@@ -940,7 +940,9 @@
     "reloadTitle": "¿Cargar la versión actual?",
     "reloadText": "La ventana se cierra y lo que ha introducido aquí no se guarda. Copie antes lo que todavía necesite.",
     "reload": "Cerrar y cargar",
-    "keepEditing": "Seguir editando"
+    "keepEditing": "Seguir editando",
+    "reloadPageText": "Lo que ha introducido aquí se reemplaza. Copie antes lo que todavía necesite.",
+    "reloadPage": "Reemplazar y cargar"
   },
   "error": {
     "pageTitle": "Algo ha salido mal",

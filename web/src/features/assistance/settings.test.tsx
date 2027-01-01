@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { ASSISTANCE, ASSISTANCE_OFF, ASSISTANCE_ON } from '../../../test/assistance';
@@ -172,6 +172,8 @@ test('the settings of somebody else are read again after a conflict', async () =
   await user.click(await screen.findByRole('checkbox', { name: 'Send sensitive content as well' }));
   await user.click(save());
   await user.click(await screen.findByRole('button', { name: 'Load the current version' }));
+  const question = within(await screen.findByRole('alertdialog', { name: 'Load the current version?' }));
+  await user.click(question.getByRole('button', { name: 'Replace and load' }));
 
   expect(await screen.findByText(/^No recording leaves this installation/)).toBeInTheDocument();
 });

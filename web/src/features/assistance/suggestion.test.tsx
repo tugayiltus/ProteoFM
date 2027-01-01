@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { ASSETS, BOOSTER, itemOf } from '../../../test/assets';
@@ -160,6 +160,8 @@ test('a correction that comes too late keeps the words and offers the new state'
   await app.user.type(title, ' badly');
   await app.user.click(screen.getByRole('button', { name: 'Save' }));
   await app.user.click(await screen.findByRole('button', { name: 'Load the current version' }));
+  const question = within(await screen.findByRole('alertdialog', { name: 'Load the current version?' }));
+  await app.user.click(question.getByRole('button', { name: 'Replace and load' }));
   await waitFor(() => expect(screen.getByRole<HTMLInputElement>('textbox', { name: /^Subject/ }).value).toBe('Seal of the booster pump leaks'));
 });
 

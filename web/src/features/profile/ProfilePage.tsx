@@ -1,7 +1,7 @@
 import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
-import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { VStack } from '@astryxdesign/core/Stack';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -13,6 +13,8 @@ import { LOCALES, openChoice } from '../../i18n';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { ReloadButton } from '../../shell/ReloadButton';
+import { SaveButton } from '../../shell/SaveButton';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
@@ -26,9 +28,9 @@ const DEFAULT = 'default';
 const toChoice = (value: string | null) => value ?? DEFAULT;
 const fromChoice = (value: string) => (value === DEFAULT ? null : value);
 
-interface FormProps { profile: Profile; onSaved: (saved: Profile) => void; onReload: () => void }
+interface FormProps { profile: Profile; isSaved: boolean; onSaved: (saved: Profile) => void; onReload: () => void }
 
-function ProfileForm({ profile, onSaved, onReload }: FormProps) {
+function ProfileForm({ profile, isSaved, onSaved, onReload }: FormProps) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const form = useForm({
@@ -57,7 +59,7 @@ function ProfileForm({ profile, onSaved, onReload }: FormProps) {
     form.set('locale', locale);
   }
 
-  const reload = <Button label={t('common.reload')} onClick={onReload} />;
+  const reload = <ReloadButton isUnsaved={form.isUnsaved} onReload={onReload} />;
   return (
     <form {...form.formProps}>
       <UnsavedChanges isUnsaved={form.isUnsaved} />
@@ -83,7 +85,7 @@ function ProfileForm({ profile, onSaved, onReload }: FormProps) {
             options={[{ value: DEFAULT, label: t('field.timeZoneDefault') }, ...Intl.supportedValuesOf('timeZone')]}
           />
         </SettingsGroup>
-        <HStack><Button label={t('common.save')} type="submit" variant="primary" isLoading={form.isPending} /></HStack>
+        <SaveButton isPending={form.isPending} isSaved={isSaved && !form.isPending && !form.isUnsaved} />
       </VStack>
     </form>
   );
@@ -101,11 +103,11 @@ export default function ProfilePage() {
     <Page title={t('profile.title')}>
       <ProblemBanner error={error} />
       {!profile && !error && <Spinner label={t('common.loading')} />}
-      {saved && <Done text={t('common.saved')} />}
       {profile && (
         <ProfileForm
           key={start}
           profile={profile}
+          isSaved={saved !== undefined}
           onSaved={setSaved}
           onReload={() => void refetch().then(() => setReloads((count) => count + 1))}
         />

@@ -43,7 +43,7 @@ export function NewConnectionPage() {
           <RadioListItem value="Oidc" label={t('providers.Oidc')} />
           <RadioListItem value="Ldap" label={t('providers.Ldap')} />
         </RadioList>
-        <SettingsForm key={kind} kind={kind} onSave={create} />
+        <SettingsForm kind={kind} onSave={create} />
       </SettingsGroup>
     </Page>
   );
@@ -139,8 +139,7 @@ export function ConnectionPage({ connection }: { connection: Connection }) {
     <Page title={connection.name} actions={<ListLink />}>
       <StateGroup connection={connection} />
       <SettingsGroup title={t('providers.settings')} help={t('providers.settingsHelp')}>
-        {isSaved && <Done text={t('common.saved')} />}
-        <SettingsForm key={connection.revision} kind={connection.kind} connection={connection} onSave={save} />
+        <SettingsForm key={connection.revision} kind={connection.kind} connection={connection} isSaved={isSaved} onSave={save} />
       </SettingsGroup>
       {connection.kind === 'Oidc' && <AddressesGroup id={connection.id} />}
       <TestGroup key={connection.revision} connection={connection} />

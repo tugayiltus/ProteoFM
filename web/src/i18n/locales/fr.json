@@ -940,7 +940,9 @@
     "reloadTitle": "Charger la version actuelle ?",
     "reloadText": "La fenêtre se ferme et ce que vous avez saisi ici n’est pas enregistré. Copiez d’abord ce dont vous avez encore besoin.",
     "reload": "Fermer et charger",
-    "keepEditing": "Continuer la saisie"
+    "keepEditing": "Continuer la saisie",
+    "reloadPageText": "Ce que vous avez saisi ici est remplacé. Copiez d’abord ce dont vous avez encore besoin.",
+    "reloadPage": "Remplacer et charger"
   },
   "error": {
     "pageTitle": "Un problème est survenu",

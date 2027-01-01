@@ -933,7 +933,9 @@
     "reloadTitle": "Güncel sürüm yüklensin mi?",
     "reloadText": "Pencere kapanır ve buraya girdikleriniz kaydedilmez. İhtiyacınız olanı önce kopyalayın.",
     "reload": "Kapat ve yükle",
-    "keepEditing": "Düzenlemeye devam et"
+    "keepEditing": "Düzenlemeye devam et",
+    "reloadPageText": "Buraya girdiklerinizin yerini güncel sürüm alır. İhtiyacınız olanı önce kopyalayın.",
+    "reloadPage": "Değiştir ve yükle"
   },
   "error": {
     "pageTitle": "Bir sorun oluştu",

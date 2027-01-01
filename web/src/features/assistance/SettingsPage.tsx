@@ -15,6 +15,8 @@ import { sendOnce } from '../../api/sendOnce';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { ReloadButton } from '../../shell/ReloadButton';
+import { SaveButton } from '../../shell/SaveButton';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
@@ -117,7 +119,7 @@ function SettingsForm({ settings, onSaved }: { settings: AssistanceSettings; onS
       <VStack gap={6}>
         <ProblemBanner
           error={form.error}
-          endContent={isConflict(form.error) ? <Button label={t('common.reload')} onClick={() => void refresh()} /> : undefined}
+          endContent={isConflict(form.error) ? <ReloadButton isUnsaved={form.isUnsaved} onReload={() => void refresh()} /> : undefined}
         />
         <Unconfirmed error={form.error} />
         {SERVERS.map((server) => {
@@ -157,7 +159,7 @@ function SettingsForm({ settings, onSaved }: { settings: AssistanceSettings; onS
           <Text>{t('assistance.leavesManual')}</Text>
           <CheckboxInput {...box('sendsSensitive')} label={t('assistance.sendsSensitive')} description={t('assistance.sendsSensitiveHelp')} />
         </SettingsGroup>
-        <HStack><Button label={t('common.save')} type="submit" variant="primary" isLoading={form.isPending} /></HStack>
+        <SaveButton isPending={form.isPending} isSaved={isSaved && !form.isPending && !form.isUnsaved} />
       </VStack>
     </form>
   );
@@ -173,9 +175,8 @@ export default function SettingsPage() {
       <Text>{t('assistance.help')}</Text>
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
-      {isSaved && <Done text={t('common.saved')} />}
       {/* The form starts again with the saved values, also after somebody else has changed them. */}
-      {data && <SettingsForm key={data.version} settings={data} onSaved={() => setIsSaved(true)} />}
+      {data && <SettingsForm key={data.version} settings={data} isSaved={isSaved} onSaved={() => setIsSaved(true)} />}
     </Page>
   );
 }
