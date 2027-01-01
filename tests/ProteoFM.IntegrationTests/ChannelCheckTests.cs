@@ -57,7 +57,7 @@ public sealed class ChannelCheckTests(DatabaseFixture database) : ChannelTestBas
         var channel = await AddChannelAsync(ChannelOf(await AddEnergyMeterAsync(), Main));
         Assert.Equal("NoConnection", await StateAsync(channel));
 
-        await ConnectAsync(scope: "ReadWorkOrders");
+        await ConnectAsync(scope: "ReadDatasets");
         Assert.Equal("MissingScope", await StateAsync(channel));
 
         await RevokeAsync();
