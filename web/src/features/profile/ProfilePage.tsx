@@ -15,6 +15,7 @@ import { ReloadButton } from '../../shell/ReloadButton';
 import { SaveButton } from '../../shell/SaveButton';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { timeZonesWith } from '../../shell/timeZones';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { PhoneGroup } from './PhoneGroup';
@@ -81,7 +82,7 @@ function ProfileForm({ profile, isSaved, onSaved, onReload }: FormProps) {
             {...form.field('timeZone')}
             label={t('field.timeZone')}
             hasSearch
-            options={[{ value: DEFAULT, label: t('field.timeZoneDefault') }, ...Intl.supportedValuesOf('timeZone')]}
+            options={[{ value: DEFAULT, label: t('field.timeZoneDefault') }, ...timeZonesWith(profile.timeZone)]}
           />
         </SettingsGroup>
         <SaveButton isPending={form.isPending} isSaved={isSaved && !form.isPending && !form.isUnsaved} />

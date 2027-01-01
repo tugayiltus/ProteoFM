@@ -17,8 +17,11 @@ import { STATUS_COLORS, workOrderAddress, type WorkOrderItem } from './workOrder
 type Row = WorkOrderItem & Record<string, unknown>;
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
-const TITLE_WIDTH = 220;
+const TITLE_WIDTH = 200;
 const CELL_WIDTH = 140;
+const SHORT_WIDTH = 110;
+/** A long first or last name stays whole, also where the columns shrink. */
+const PERSON_WIDTH = 165;
 /** As wide as the longest text of a badge. */
 const STATE_WIDTH = 160;
 
@@ -52,7 +55,7 @@ export function WorkOrderTable({ label, items, plugins }: {
           renderCell: ({ status: state }) => <Badge variant={STATUS_COLORS[state]} label={statusName(state)} />,
         },
         {
-          key: 'priority', header: t('requestCategories.priority'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          key: 'priority', header: t('requestCategories.priority'), width: proportional(1, { minWidth: SHORT_WIDTH }),
           renderCell: ({ priority: level }) => <Text>{t(`priority.${level}`)}</Text>,
         },
         {
@@ -65,7 +68,7 @@ export function WorkOrderTable({ label, items, plugins }: {
           ),
         },
         {
-          key: 'assigneeName', header: t('workOrders.responsible'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          key: 'assigneeName', header: t('workOrders.responsible'), width: proportional(1, { minWidth: PERSON_WIDTH }),
           renderCell: ({ assigneeName, queueName }) => <Text>{assigneeName ?? queueName ?? '–'}</Text>,
         },
         {
@@ -78,11 +81,11 @@ export function WorkOrderTable({ label, items, plugins }: {
           ),
         },
         {
-          key: 'estimateMinutes', header: t('workOrders.estimate'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          key: 'estimateMinutes', header: t('workOrders.estimate'), width: proportional(1, { minWidth: SHORT_WIDTH }),
           renderCell: ({ estimateMinutes }) => <Text>{estimateMinutes === null ? '–' : lasting(estimateMinutes)}</Text>,
         },
         {
-          key: 'createdByName', header: t('workOrders.enteredBy'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          key: 'createdByName', header: t('workOrders.enteredBy'), width: proportional(1, { minWidth: PERSON_WIDTH }),
           renderCell: ({ createdByName }) => <Text>{createdByName ?? '–'}</Text>,
         },
       ]}

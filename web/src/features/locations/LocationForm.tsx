@@ -9,6 +9,7 @@ import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { timeZonesWith } from '../../shell/timeZones';
 import { useForm } from '../../shell/useForm';
 import type { LocationKind } from './locations';
 
@@ -67,7 +68,7 @@ export function LocationForm({ initial, kinds = FIXED, parents, isSaved = false,
           <TextInput {...form.field('code')} label={t('locations.code')} hasAutoCorrect={false} />
           {parents && <Selector {...form.field('parentId')} label={t('locations.parent')} options={parents} hasSearch />}
           {isSite && (
-            <Selector {...form.field('timeZone')} label={t('locations.timeZone')} options={Intl.supportedValuesOf('timeZone')} hasSearch />
+            <Selector {...form.field('timeZone')} label={t('locations.timeZone')} options={timeZonesWith(initial.timeZone)} hasSearch />
           )}
           <HStack><Button type="submit" variant="primary" label={t('common.save')} isLoading={form.isPending} /></HStack>
         </SettingsGroup>

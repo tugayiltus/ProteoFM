@@ -335,10 +335,23 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
   return groups.filter(({ items }) => items.length > 0);
 }
 
+/** Pages that are reached from another page, with the entry of that page. Their own address does not lie below it. */
+const REACHED_FROM: Readonly<Record<string, string>> = {
+  '/budgets': COSTS_ADDRESS,
+  '/cleaning/programs': '/cleaning/rounds',
+  '/inspection-programs': '/inspection-rounds',
+  '/outside-people/conflicts': '/workforce',
+  '/ready-forms': PROCEDURES_ADDRESS,
+  '/security/routes': PATROLS_ADDRESS,
+  '/stock': WAREHOUSES_ADDRESS,
+};
+
+const isAtOrBelow = (pathname: string, href: string) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
+
 /** The entry to which a page belongs. A page below it, such as one work order, has no entry of its own and is found under the longest address. */
 export function entryOf(groups: readonly NavigationGroup[], pathname: string): string | undefined {
-  return groups
-    .flatMap(({ items }) => items.map(({ href }) => href))
-    .filter((href) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`)))
-    .sort((one, other) => other.length - one.length)[0];
+  const entries = groups.flatMap(({ items }) => items.map(({ href }) => href));
+  const own = entries.filter((href) => isAtOrBelow(pathname, href)).sort((one, other) => other.length - one.length)[0];
+  const from = Object.entries(REACHED_FROM).find(([address]) => isAtOrBelow(pathname, address))?.[1];
+  return own ?? entries.find((href) => href === from);
 }

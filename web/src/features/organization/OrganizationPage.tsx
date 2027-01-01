@@ -23,6 +23,7 @@ import { ReloadButton } from '../../shell/ReloadButton';
 import { SaveButton } from '../../shell/SaveButton';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { timeZonesWith } from '../../shell/timeZones';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { useNumberEntries } from '../fieldRules/useNumberEntries';
@@ -108,7 +109,7 @@ function SettingsForm({ settings, isSaved, onSaved }: { settings: Settings; isSa
             {...form.field('timeZone')}
             label={t('field.timeZone')}
             hasSearch
-            options={[...new Set([settings.timeZone, ...Intl.supportedValuesOf('timeZone')])]}
+            options={timeZonesWith(settings.timeZone)}
           />
         </SettingsGroup>
         <SettingsGroup title={t('organization.reports')} help={t('organization.reportsHelp')}>

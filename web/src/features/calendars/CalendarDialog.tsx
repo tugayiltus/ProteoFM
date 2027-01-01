@@ -7,6 +7,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError, unwrap } from '../../api/client';
 import { EditDialog } from '../../shell/EditDialog';
+import { timeZonesWith } from '../../shell/timeZones';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { readDays, readHours, useRefreshCalendars, WEEKDAYS, weekdayName, writeHours, type CalendarItem, type Weekday } from './calendars';
@@ -87,7 +88,7 @@ export function CalendarDialog({ source, onClose }: Props) {
             {...form.field('timeZone')}
             label={t('field.timeZone')}
             hasSearch
-            options={[...new Set([start?.timeZone ?? timeZone, ...Intl.supportedValuesOf('timeZone')])]}
+            options={timeZonesWith(start?.timeZone ?? timeZone)}
           />
           {WEEKDAYS.map((day) => (
             <VStack key={day} gap={2}>

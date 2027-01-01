@@ -101,6 +101,15 @@ test('a page below an entry of the menu leaves that entry marked', () => {
   expect(entryOf(groups, '/nowhere')).toBeUndefined();
 });
 
+test('a page that is reached from the page of an entry leaves that entry marked', () => {
+  const planner = navigationFor(account({ permissions: [{ permission: 'ViewWorkOrders', facilityIds: null }, { permission: 'ViewStock', facilityIds: null }] }));
+  expect(entryOf(planner, '/stock/slow')).toBe('/warehouses');
+  expect(entryOf(planner, '/cleaning/programs/new')).toBe('/cleaning/rounds');
+  expect(entryOf(planner, '/security/routes')).toBe('/security/patrols');
+  // The menu of this person has no costs.
+  expect(entryOf(planner, '/budgets')).toBeUndefined();
+});
+
 test('the menu is divided by subject, and a subject without pages is left out', async () => {
   await openApp('/menu', new FakeApi({ 'GET /me': account({ permissions: [{ permission: 'ViewAssets', facilityIds: null }] }) }));
   await page('Menu');

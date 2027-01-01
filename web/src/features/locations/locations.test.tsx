@@ -126,6 +126,17 @@ test('a location can only move to a place where it fits', async () => {
   expect(choices).toEqual(['Main site', 'Main site › Laboratory']);
 });
 
+test('a site in UTC shows its time zone, which the list of a browser may lack', async () => {
+  const server = locations({ [`GET ${ROOT}/${SITE.id}`]: () => ({ ...details(SITE), timeZone: 'UTC' }) });
+  const app = await openApp(at(SITE), server);
+  const zone = await screen.findByRole('button', { name: /^Time zone/ });
+  expect(zone).toHaveTextContent('UTC');
+  await app.user.click(zone);
+  const zones = (await screen.findAllByRole('option', { hidden: true })).map((option) => option.textContent);
+  expect(zones.filter((name) => name === 'UTC')).toHaveLength(1);
+  expect(zones).toContain('Europe/Istanbul');
+});
+
 test('leaving with unsaved changes asks first', async () => {
   const app = await openApp(at(BUILDING), locations());
   await app.user.type(await nameField(), ' 2');
