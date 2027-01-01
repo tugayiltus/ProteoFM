@@ -61,7 +61,7 @@ table, and each one is checked on GitHub when its turn comes.
 | I1 | Merged | #76 | 573c4f85 | 0076 |
 | Focus after a dialog | Merged | #77 | a322abc4 | – |
 | Small gaps of F4 | Merged | #78 | 53ce5c43 | – |
-| I2 | Written, waits for its check | – | `i2/sensors` | 0079 |
+| I2 | Merged | #79 | 47e0fe25 | 0079 |
 | WB7, machine events | Written, waits for its check | – | `wb7/machine-events` | 0083 |
 | I3 | Written, waits for its check | – | `i3/assistance` | 0080 |
 | WB7, ledger and people | Written, waits for its check | – | `wb7/ledger-and-people` | 0081 |
@@ -826,7 +826,7 @@ person. It could be short for 300 text answers of the full length.
 
 ## Where to resume
 
-1. I2: bring `i2/sensors` up to `main`, open its pull request, and merge it when its run is green.
+1. WB7, machine events: bring `wb7/machine-events` up to `main`, open its pull request, and merge it when its run is green.
 2. Then the branches that wait, in the order of the table. A red one is corrected by its cause and never merged red.
 3. After the last merge: a tour of all web screens that corrects interface and use, then the tests by Tugay.
 4. The mobile phase F5 begins only when Tugay asks for it.
