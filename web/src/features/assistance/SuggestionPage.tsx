@@ -82,7 +82,7 @@ function Details({ item }: { item: SuggestionItem }) {
       <DraftNotice draft={item.draft} />
       <Source item={item} />
       {isOpen && item.assets.length > 0 && <AssetChoice item={item} />}
-      <SettingsGroup title={t('suggestions.work')} help={t('suggestions.workHelp')}><SuggestedFields fields={item.fields} /></SettingsGroup>
+      <SettingsGroup title={t('suggestions.work')} help={t('suggestions.workHelp')}><SuggestedFields fields={item.fields} facilityId={item.facilityId} /></SettingsGroup>
       <SuggestedFault item={item} />
       {isOpen && <SuggestionPreview item={item} />}
       {isOpen && <SuggestionQuestion item={item} />}
