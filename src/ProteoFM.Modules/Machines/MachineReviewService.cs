@@ -22,8 +22,10 @@ public sealed class MachineReviewService(
         RequireText("note", request.Note);
         return WriteAsync(active, key, location, async (devices, token) =>
         {
+            // What is seen is only read. Without AsTracking this row would be too, and its change would not be saved.
             var message = await context.MachineEvents
-                .SingleOrDefaultAsync(row => row.Id == id && devices.Any(device => device.Id == row.DeviceId), token)
+                .Where(row => row.Id == id && devices.Any(device => device.Id == row.DeviceId))
+                .AsTracking().SingleOrDefaultAsync(token)
                 ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
             RequireVersion(message.Version, request.Version);
             if (message.Review is null || message.ReviewedAt is not null)
@@ -52,8 +54,10 @@ public sealed class MachineReviewService(
         RequireText("reason", request.Reason);
         return WriteAsync(active, key, location, async (devices, token) =>
         {
+            // What is seen is only read. Without AsTracking this row would be too, and its change would not be saved.
             var alarm = await context.MachineAlarms
-                .SingleOrDefaultAsync(row => row.Id == id && devices.Any(device => device.Id == row.DeviceId), token)
+                .Where(row => row.Id == id && devices.Any(device => device.Id == row.DeviceId))
+                .AsTracking().SingleOrDefaultAsync(token)
                 ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
             RequireVersion(alarm.Version, request.Version);
             if (alarm.EndedAt is not null)
