@@ -62,16 +62,16 @@ table, and each one is checked on GitHub when its turn comes.
 | Focus after a dialog | Merged | #77 | a322abc4 | – |
 | Small gaps of F4 | Merged | #78 | 53ce5c43 | – |
 | I2 | Merged | #79 | 47e0fe25 | 0079 |
-| WB7, machine events | Written, waits for its check | – | `wb7/machine-events` | 0083 |
-| I3 | Written, waits for its check | – | `i3/assistance` | 0080 |
-| WB7, ledger and people | Written, waits for its check | – | `wb7/ledger-and-people` | 0081 |
-| D7 | Written, waits for its check | – | `d7/insights` | 0085 |
-| I4 | Written, waits for its check | – | `i4/reliability` | 0084 |
-| WB7, manuals (A30) | Written, waits for its check | – | `wb7/manuals` | 0086 |
-| D8 | Written, waits for its check | – | `d8/condition-pilot` | 0087 |
-| X1 | Written, waits for its check | – | `x1/limits` | 0082 |
-| Gate F4 | Written, waits for its check | – | `gate/f4-integration` | – |
-| Gate F3 | Written, waits for its check | – | `gate/f3-web` | – |
+| WB7, machine events | Merged | #75 | f6f684a8 | 0083 |
+| I3 | Merged | #75 | f6f684a8 | 0080 |
+| WB7, ledger and people | Merged | #75 | f6f684a8 | 0081 |
+| D7 | Merged | #75 | f6f684a8 | 0085 |
+| I4 | Merged | #75 | f6f684a8 | 0084 |
+| WB7, manuals (A30) | Merged | #75 | f6f684a8 | 0086 |
+| D8 | Merged | #75 | f6f684a8 | 0087 |
+| X1 | Merged | #75 | f6f684a8 | 0082 |
+| Gate F4 | Merged | #75 | f6f684a8 | – |
+| Gate F3 | Merged | #75 | f6f684a8 | – |
 | N1, N2, G11 (F5, mobile) | Second version, not started | – | – | – |
 
 ## F0
@@ -805,12 +805,12 @@ person. It could be short for 300 text answers of the full length.
 - The run of `9164165b` (`53050501616`) was green, and D6 was merged with it.
 - One early run of all cards that wait (`53051220733`, pull request 75) shows their faults before their turn. Each fault is
   corrected in the branch of its card, and pull request 75 itself is merged last.
-- The gate of F3 is written in `web/live` and `tests`, and has not run yet.
+- The gate of F3 is in `web/live` and `tests`. It ran green in the run of pull request 75 (`53118589160`).
 
 ## Phase F4, outside systems, machines and assistance
 
-- I1 is merged. I2 to I4, WB7, D7, D8, X1 and the gate are written, and they build without a warning. Their tests have run only
-  in the early run of pull request 75, so none of them is accepted.
+- I1 and I2 are merged one by one. I3, I4, WB7, D7, D8, X1 and both gates are merged together with pull request 75. Its run
+  `53118589160` on `431d9ff5` was green in all 33 parts. Pull request 80 is part of it.
 - The focus after a dialog is merged. Its run showed a fault of the worker: PostgreSQL can repeat the inner query of an `IN`
   for each row, so one worker could lease more messages to outside systems than one, and a slow receiver held up other
   organizations. The lease reads an array now (`e1603335`). `OutboxTests` forces that plan of the database.
@@ -826,7 +826,6 @@ person. It could be short for 300 text answers of the full length.
 
 ## Where to resume
 
-1. WB7, machine events: bring `wb7/machine-events` up to `main`, open its pull request, and merge it when its run is green.
-2. Then the branches that wait, in the order of the table. A red one is corrected by its cause and never merged red.
-3. After the last merge: a tour of all web screens that corrects interface and use, then the tests by Tugay.
-4. The mobile phase F5 begins only when Tugay asks for it.
+1. Every card of the first version is in `main`. Branch `ui/tour`: a tour of all web screens that corrects interface and use.
+2. Then the pictures of the guides and the tests by Tugay.
+3. The mobile phase F5 begins only when Tugay asks for it.

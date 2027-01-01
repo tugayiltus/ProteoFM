@@ -718,11 +718,11 @@ reserves the parts through the API.
 
 | Requirement | Tests | State |
 | --- | --- | --- |
-| Gate of F3: a part that is short is asked for, ordered, approved, delivered in two parts, used and given back, and stock, costs, budget, views, a saved report and its delivery count each amount once, also after a second run | `SupplyStoryTests.AShortPartIsBoughtUsedAndCountedOnceInEveryPlace`, `supply.spec.ts` in `web/live` | Written, not run yet |
-| Gate of F3: a translated text keeps its original and is marked as a translation | `SupplyStoryTests.AShortPartIsBoughtUsedAndCountedOnceInEveryPlace` | Written, not run yet |
-| Gate of F3: whoever may not see costs finds no amount on any of these ways | `SupplyStoryTests.WhoMayNotSeeCostsFindsNoAmountOnAnyWay`, `supply.spec.ts` in `web/live` | Written, not run yet |
-| Gate of F3: another organization sees nothing of it | `SupplyStoryTests.AnotherOrganizationSeesNothingOfTheStory` | Written, not run yet |
-| Gate of F3: what a trial bought and spent stays readable after its end, and nothing is added until it continues | `TrialSupplyTests.WhatATrialBoughtAndSpentIsReadableAfterItsEndAndNothingIsAdded` | Written, not run yet |
+| Gate of F3: a part that is short is asked for, ordered, approved, delivered in two parts, used and given back, and stock, costs, budget, views, a saved report and its delivery count each amount once, also after a second run | `SupplyStoryTests.AShortPartIsBoughtUsedAndCountedOnceInEveryPlace`, `supply.spec.ts` in `web/live` | Passed |
+| Gate of F3: a translated text keeps its original and is marked as a translation | `SupplyStoryTests.AShortPartIsBoughtUsedAndCountedOnceInEveryPlace` | Passed |
+| Gate of F3: whoever may not see costs finds no amount on any of these ways | `SupplyStoryTests.WhoMayNotSeeCostsFindsNoAmountOnAnyWay`, `supply.spec.ts` in `web/live` | Passed |
+| Gate of F3: another organization sees nothing of it | `SupplyStoryTests.AnotherOrganizationSeesNothingOfTheStory` | Passed |
+| Gate of F3: what a trial bought and spent stays readable after its end, and nothing is added until it continues | `TrialSupplyTests.WhatATrialBoughtAndSpentIsReadableAfterItsEndAndNothingIsAdded` | Passed |
 
 ## Gate of F4, machines and sensors that report by themselves
 
@@ -732,13 +732,13 @@ The screens are shown by the browser tests of the cards, so there is no test of 
 
 | Requirement | Tests | State |
 | --- | --- | --- |
-| Samples and machine codes come with their own keys. The same delivery twice, a wrong unit, an unknown channel, a late code and an end without a start change no figure; a person closes what waits | `MachineDataStoryTests` | Written, not run yet |
-| A confirmed code opens one downtime and one piece of work, and its end closes it | `MachineDataStoryTests` | Written, not run yet |
-| A sensor that moves leaves its earlier values with the first machine. A gap is told apart and is never zero, also after the samples became sums | `MachineDataStoryTests` | Written, not run yet |
-| The proposal for the plan counts exactly the stops of the machine and changes nothing by itself | `MachineDataStoryTests` | Written, not run yet |
-| A draft changes nothing until a person accepts it, a rejected one changes nothing, a broken or late server leaves the work usable and is named, a function that is off asks nobody | `MachineDataStoryTests` with a fake server | Written, not run yet |
-| Another organization reads and changes nothing of it, and its machine with the same name gets no message of the first one | `MachineDataStoryTests` | Written, not run yet |
-| Twelve channels with a value a minute for 90 days: the report of a week has the right figures well inside the time limit of a command. The log names the time and the rows read | `SampleSpeedTests` | Written, not run yet |
+| Samples and machine codes come with their own keys. The same delivery twice, a wrong unit, an unknown channel, a late code and an end without a start change no figure; a person closes what waits | `MachineDataStoryTests` | Passed |
+| A confirmed code opens one downtime and one piece of work, and its end closes it | `MachineDataStoryTests` | Passed |
+| A sensor that moves leaves its earlier values with the first machine. A gap is told apart and is never zero, also after the samples became sums | `MachineDataStoryTests` | Passed |
+| The proposal for the plan counts exactly the stops of the machine and changes nothing by itself | `MachineDataStoryTests` | Passed |
+| A draft changes nothing until a person accepts it, a rejected one changes nothing, a broken or late server leaves the work usable and is named, a function that is off asks nobody | `MachineDataStoryTests` with a fake server | Passed |
+| Another organization reads and changes nothing of it, and its machine with the same name gets no message of the first one | `MachineDataStoryTests` | Passed |
+| Twelve channels with a value a minute for 90 days: the report of a week has the right figures well inside the time limit of a command. The log names the time and the rows read | `SampleSpeedTests` | Passed |
 | A live pilot with a real sensor, a real outside system and a real model | None | Not done, needs a customer's system |
 
 ## M10, operation screens and rights
@@ -1075,31 +1075,31 @@ screens are not built yet.
 
 | Requirement | Tests | State |
 | --- | --- | --- |
-| A02-T: one of four lines is refused, and only this one goes again | `LedgerLineTests.EveryLineOfTheWorkGetsItsOwnNumber`, `LedgerLineTests.OnlyTheRefusedLineGoesAgain` | Written, not run yet |
-| A02-T: a correction in a closed period makes no second expense | `LedgerLineTests.ACorrectionInAClosedPeriodNamesTheFirstLine`, `LedgerLineTests.ACorrectionWaitsUntilTheLedgerHasTheFirstLine`, `LedgerTests.AClosedPeriodTakesOnlyACorrectionOfALineInIt` | Written, not run yet |
-| A02: a line is never booked twice, also with two workers or a lost answer | `LedgerLineTests.ALostAnswerBooksNothingTwice`, `LedgerLineTests.TwoWorkersSendALineOnce`, `LedgerLineTests.TwoPeopleWhoSendAtTheSameTimeMakeOneSetOfLines`, `LedgerTests.TheSameLineIsBookedOnce` | Written, not run yet |
-| A02: a line without an answer is tried again, then a person looks | `LedgerSweepTests.ALineWithoutAnAnswerGoesAgainUntilAPersonHasToLook` | Written, not run yet |
-| A02: costs leave only with the scope, for the sites and by a person who manages costs | `LedgerAccessTests` | Written, not run yet |
-| A02: a person sees the lines, sends one again, and sends the costs of a work order | `ledger.test.tsx`, `sendToLedger.test.tsx`, `ledger.spec.ts` | Written, not run yet |
-| A27-T: a proof that is out of date stops the automatic assignment | `OutsidePeopleTests.AProofThatIsOutOfDateStopsTheAutomaticAssignment`, `OutsidePeopleTests.AProofFromOutsideCountsOnlyAfterAPlannerAcceptedIt`, `OutsidePlanTests` | Written, not run yet |
-| A27-T: a leave that does not fit stops the automatic assignment | `OutsidePeopleTests.ALeaveFromOutsideStopsTheAutomaticAssignment` | Written, not run yet |
-| A27-T: the planner sees only the state that planning needs | `OutsidePeopleAccessTests.ThePlannerSeesOnlyWhatPlanningNeeds`, `OutsidePeopleAccessTests.AFieldThatPlanningDoesNotNeedIsRefusedAndKeptNowhere`, `conflicts.test.tsx` | Written, not run yet |
-| A27: a conflict waits for a planner and overwrites nothing | `OutsidePeopleTests.APeriodThatDoesNotFitWaitsAndOverwritesNothing`, `OutsidePeopleTests.SomebodyWhoIsThereByTheOutsideSystemStaysAwayInOurPlan` | Written, not run yet |
-| A27: a repeated or old message changes nothing | `OutsidePeopleTests.TheSameMessageTwiceAndAnOldOneChangeNothing`, `OutsidePeopleTests.TwoMessagesAtTheSameTimeLeaveOnePeriod` | Written, not run yet |
-| A27: scope, site, organization and the match of a person hold | `OutsidePeopleAccessTests` | Written, not run yet |
-| A27: somebody away by an outside system is not on duty and shares no position | `SharingSessionTests.AnAbsenceFromAnOutsideSystemEndsIt`, `MessageLiveTests.SomebodyAwayByAnOutsideSystemIsNotOnDuty` | Written, not run yet |
-| A27: a number of an outside system is matched with a member | `outsidePeople.test.tsx`, `outside-people.spec.ts` | Written, not run yet |
-| A27: a planner sees both sides on the clock of the site and decides | `conflicts.test.tsx`, `outside-people.spec.ts` | Written, not run yet |
-| A27: an absence from outside says so where work is planned | `workforce.test.tsx`, `workSchedule.test.tsx`, `visits.test.tsx` | Written, not run yet |
-| A30-T: a manual of another model of the same manufacturer never reaches a suggestion | `ManualTests.AManualOfAnotherModelOfTheSameMakerNeverFits`, `ManualSuggestionTests.TheManualOfAnotherModelIsNeverSent`, `ManualCopyTests.AnAssetThatGotAnotherModelMeanwhileGetsNoStep` | Written, not run yet |
-| A30-T: a draft from a document that is not in force any more is reviewed before it is published | `ManualReviewTests`, `manualReview.test.tsx`, `manuals.spec.ts` | Written, not run yet |
-| WB7-T: an instruction names the manual of the manufacturer, its version, the page and the quote | `ManualSuggestionTests.EachStepNamesTheManualItsVersionThePageAndTheQuote`, `ManualCopyTests.ChosenStepsMakeANewDraftWithTheirSources`. The product does not compare the quote with the PDF and says so. | Written, not run yet |
-| WB7-T: without a fitting document no step is made up | `ManualSuggestionTests.WithoutAUsableManualNothingIsSentAndNothingIsKept`, `ManualSuggestionTests.AStepWithoutAPageOrAQuoteOrOutsideTheDocumentIsDropped` | Written, not run yet |
-| WB7-T: a person confirms when a picture shows something else than the report | `SuggestionDraftTests.AnObjectThatDiffersFromTheReportNeedsTheWordOfAPerson`, `suggestion.test.tsx` | Written, not run yet |
-| A30: a published procedure stays as it is | `ManualCopyTests.AnOpenDraftGetsTheStepsAndThePublishedVersionStays`, `ManualReviewTests.PublishedProceduresAreListedAndStay` | Written, not run yet |
-| A30: two editions, two copies, or a publication and a withdrawal at the same time | `ManualTests.OfTwoNewEditionsAtOnceOneWins`, `ManualCopyTests.TwoPersonsWhoCopyAtOnceMakeOneProcedure`, `ManualReviewTests.APublicationAndAWithdrawalAtOnceNeverSkipTheReview` | Written, not run yet |
-| A30: a planner keeps the editions of a manual, reads the fitting ones at the asset and copies chosen steps into a draft | `manuals.test.tsx`, `manualSteps.test.tsx`, `manuals.spec.ts` | Written, not run yet |
-| A30: the help is off until the organization switches it on | `ManualSuggestionTests.ItIsOffUntilTheOrganizationTurnsItOn`, `AssistanceSettingsTests` | Written, not run yet |
+| A02-T: one of four lines is refused, and only this one goes again | `LedgerLineTests.EveryLineOfTheWorkGetsItsOwnNumber`, `LedgerLineTests.OnlyTheRefusedLineGoesAgain` | Passed |
+| A02-T: a correction in a closed period makes no second expense | `LedgerLineTests.ACorrectionInAClosedPeriodNamesTheFirstLine`, `LedgerLineTests.ACorrectionWaitsUntilTheLedgerHasTheFirstLine`, `LedgerTests.AClosedPeriodTakesOnlyACorrectionOfALineInIt` | Passed |
+| A02: a line is never booked twice, also with two workers or a lost answer | `LedgerLineTests.ALostAnswerBooksNothingTwice`, `LedgerLineTests.TwoWorkersSendALineOnce`, `LedgerLineTests.TwoPeopleWhoSendAtTheSameTimeMakeOneSetOfLines`, `LedgerTests.TheSameLineIsBookedOnce` | Passed |
+| A02: a line without an answer is tried again, then a person looks | `LedgerSweepTests.ALineWithoutAnAnswerGoesAgainUntilAPersonHasToLook` | Passed |
+| A02: costs leave only with the scope, for the sites and by a person who manages costs | `LedgerAccessTests` | Passed |
+| A02: a person sees the lines, sends one again, and sends the costs of a work order | `ledger.test.tsx`, `sendToLedger.test.tsx`, `ledger.spec.ts` | Passed |
+| A27-T: a proof that is out of date stops the automatic assignment | `OutsidePeopleTests.AProofThatIsOutOfDateStopsTheAutomaticAssignment`, `OutsidePeopleTests.AProofFromOutsideCountsOnlyAfterAPlannerAcceptedIt`, `OutsidePlanTests` | Passed |
+| A27-T: a leave that does not fit stops the automatic assignment | `OutsidePeopleTests.ALeaveFromOutsideStopsTheAutomaticAssignment` | Passed |
+| A27-T: the planner sees only the state that planning needs | `OutsidePeopleAccessTests.ThePlannerSeesOnlyWhatPlanningNeeds`, `OutsidePeopleAccessTests.AFieldThatPlanningDoesNotNeedIsRefusedAndKeptNowhere`, `conflicts.test.tsx` | Passed |
+| A27: a conflict waits for a planner and overwrites nothing | `OutsidePeopleTests.APeriodThatDoesNotFitWaitsAndOverwritesNothing`, `OutsidePeopleTests.SomebodyWhoIsThereByTheOutsideSystemStaysAwayInOurPlan` | Passed |
+| A27: a repeated or old message changes nothing | `OutsidePeopleTests.TheSameMessageTwiceAndAnOldOneChangeNothing`, `OutsidePeopleTests.TwoMessagesAtTheSameTimeLeaveOnePeriod` | Passed |
+| A27: scope, site, organization and the match of a person hold | `OutsidePeopleAccessTests` | Passed |
+| A27: somebody away by an outside system is not on duty and shares no position | `SharingSessionTests.AnAbsenceFromAnOutsideSystemEndsIt`, `MessageLiveTests.SomebodyAwayByAnOutsideSystemIsNotOnDuty` | Passed |
+| A27: a number of an outside system is matched with a member | `outsidePeople.test.tsx`, `outside-people.spec.ts` | Passed |
+| A27: a planner sees both sides on the clock of the site and decides | `conflicts.test.tsx`, `outside-people.spec.ts` | Passed |
+| A27: an absence from outside says so where work is planned | `workforce.test.tsx`, `workSchedule.test.tsx`, `visits.test.tsx` | Passed |
+| A30-T: a manual of another model of the same manufacturer never reaches a suggestion | `ManualTests.AManualOfAnotherModelOfTheSameMakerNeverFits`, `ManualSuggestionTests.TheManualOfAnotherModelIsNeverSent`, `ManualCopyTests.AnAssetThatGotAnotherModelMeanwhileGetsNoStep` | Passed |
+| A30-T: a draft from a document that is not in force any more is reviewed before it is published | `ManualReviewTests`, `manualReview.test.tsx`, `manuals.spec.ts` | Passed |
+| WB7-T: an instruction names the manual of the manufacturer, its version, the page and the quote | `ManualSuggestionTests.EachStepNamesTheManualItsVersionThePageAndTheQuote`, `ManualCopyTests.ChosenStepsMakeANewDraftWithTheirSources`. The product does not compare the quote with the PDF and says so. | Passed |
+| WB7-T: without a fitting document no step is made up | `ManualSuggestionTests.WithoutAUsableManualNothingIsSentAndNothingIsKept`, `ManualSuggestionTests.AStepWithoutAPageOrAQuoteOrOutsideTheDocumentIsDropped` | Passed |
+| WB7-T: a person confirms when a picture shows something else than the report | `SuggestionDraftTests.AnObjectThatDiffersFromTheReportNeedsTheWordOfAPerson`, `suggestion.test.tsx` | Passed |
+| A30: a published procedure stays as it is | `ManualCopyTests.AnOpenDraftGetsTheStepsAndThePublishedVersionStays`, `ManualReviewTests.PublishedProceduresAreListedAndStay` | Passed |
+| A30: two editions, two copies, or a publication and a withdrawal at the same time | `ManualTests.OfTwoNewEditionsAtOnceOneWins`, `ManualCopyTests.TwoPersonsWhoCopyAtOnceMakeOneProcedure`, `ManualReviewTests.APublicationAndAWithdrawalAtOnceNeverSkipTheReview` | Passed |
+| A30: a planner keeps the editions of a manual, reads the fitting ones at the asset and copies chosen steps into a draft | `manuals.test.tsx`, `manualSteps.test.tsx`, `manuals.spec.ts` | Passed |
+| A30: the help is off until the organization switches it on | `ManualSuggestionTests.ItIsOffUntilTheOrganizationTurnsItOn`, `AssistanceSettingsTests` | Passed |
 
 ## Planned cards
 
@@ -1146,13 +1146,13 @@ screens are not built yet.
 | G10 (F3) | Automatic translation of content | G10-T | Passed |
 | N3 (F3) | Free trial | N3-T | Passed |
 | I1 (F4) | Integration center | I1-T, I1-E, A09-T, A14-T, U20, U36 | Passed |
-| I2 (F4) | Sensors and energy | I2-T, A25-T, U09, U16 | The server part and the screens are written, not run yet |
-| I3 (F4) | Assisted work drafts | I3-T, I3-E, A01-T, A22-T, A29-T, U14 | The server part and the screens are written, not run yet. I3-T: `SuggestionTests`, `SuggestionSourceTests`, `SuggestionIsolationTests`, `settings.test.tsx`, `suggestions.test.tsx`, `suggestionDecision.test.tsx`. I3-E and U14: `SuggestionOriginTests`, `suggestion.test.tsx`, `suggestions.test.tsx`, `assistance.spec.ts`. A01-T: `TranscriptTests`, `recording.test.tsx`, `assistance.spec.ts`. A22-T: `SuggestionDraftTests`, `SuggestionAssetTests`, `suggestion.test.tsx`. A29-T: `SuggestionAssetTests`, `suggestion.test.tsx`, `suggestionDecision.test.tsx` |
-| WB7 (F4) | Integrations and suggestions with sources | WB7-T, A02-T, A27-T, A30-T | WB7-T: the server part and the screens of the events of machines are written, not run yet. The tests of the server are `MachineEventTests` (order, repeats, a start from before an end that a person gave, spaces around codes and keys), `MachineAlarmTests` (new work for a new stop when the work before is finished or waits for its review, a mark while the alarm is open), `MachineSettingsTests` and `AssetSignalTests` (use of the submeters in 7 days, with their gaps). The tests of the screens are `codes.test.tsx`, `devices.test.tsx`, `events.test.tsx`, `signals.test.tsx`, `reliability.test.tsx`, `connections.test.tsx`, `machines.spec.ts` and `screens.spec.ts`. The server and the screens of A02 and A27 are written, not run yet. The server and the screens of A30 are written, not run yet. The tests of its screens are `manuals.test.tsx`, `manualSteps.test.tsx`, `manualReview.test.tsx`, `suggestion.test.tsx` and `manuals.spec.ts` |
-| D7 (F4) | Explanations and drafts from data | D7-T | Written, not run yet: `InsightReadingTests`, `InsightTests`, `InsightProtectionTests`, `InsightRemovalTests`, `newInsight.test.tsx`, `insight.test.tsx`, `insightDecision.test.tsx`, `insightNotes.test.tsx`, `settings.test.tsx`, `insights.spec.ts`, `screens.spec.ts` |
-| I4 (F4) | Reliability pilot | I4-T, I4-E, U13, U15 | The server part and the screens are written, not run yet. I4-T: `RiskMethodTests`, `RiskTests`, `IntervalMethodTests`, `IntervalProposalTests`, `ReliabilityIsolationTests`, `VendorIsolationTests`, `risks.test.tsx`, `health.test.tsx`, `intervals.test.tsx`, `intervals.spec.ts`. I4-E: `RiskMethodTests`, `IntervalProposalTests`, `health.test.tsx`, `timeline.test.ts`, `intervals.test.tsx`. Analyses of failures: `FailureAnalysisTests`, `analyses.test.tsx`. Production and effectiveness: `EffectivenessTests`, `production.test.tsx`, `intervals.spec.ts` |
-| D8 (F4) | Machine data and prediction pilot | D8-T, A24-T | The server part and the screens are written, not run yet. D8-T: `SensorPlacementTests`, `ConnectionEventTests`, `ConditionPilotTests`, `ReliabilityIsolationTests`, `channels.test.tsx`, `sensors.test.tsx`, `pilots.spec.ts`, `screens.spec.ts`. A24-T: `PilotMethodTests`, `ConditionPilotTests`, `pilots.test.tsx`, `pilots.spec.ts` |
+| I2 (F4) | Sensors and energy | I2-T, A25-T, U09, U16 | The server part and the screens passed |
+| I3 (F4) | Assisted work drafts | I3-T, I3-E, A01-T, A22-T, A29-T, U14 | The server part and the screens passed. I3-T: `SuggestionTests`, `SuggestionSourceTests`, `SuggestionIsolationTests`, `settings.test.tsx`, `suggestions.test.tsx`, `suggestionDecision.test.tsx`. I3-E and U14: `SuggestionOriginTests`, `suggestion.test.tsx`, `suggestions.test.tsx`, `assistance.spec.ts`. A01-T: `TranscriptTests`, `recording.test.tsx`, `assistance.spec.ts`. A22-T: `SuggestionDraftTests`, `SuggestionAssetTests`, `suggestion.test.tsx`. A29-T: `SuggestionAssetTests`, `suggestion.test.tsx`, `suggestionDecision.test.tsx` |
+| WB7 (F4) | Integrations and suggestions with sources | WB7-T, A02-T, A27-T, A30-T | WB7-T: the server part and the screens of the events of machines passed. The tests of the server are `MachineEventTests` (order, repeats, a start from before an end that a person gave, spaces around codes and keys), `MachineAlarmTests` (new work for a new stop when the work before is finished or waits for its review, a mark while the alarm is open), `MachineSettingsTests` and `AssetSignalTests` (use of the submeters in 7 days, with their gaps). The tests of the screens are `codes.test.tsx`, `devices.test.tsx`, `events.test.tsx`, `signals.test.tsx`, `reliability.test.tsx`, `connections.test.tsx`, `machines.spec.ts` and `screens.spec.ts`. The server and the screens of A02 and A27 passed. The server and the screens of A30 passed. The tests of its screens are `manuals.test.tsx`, `manualSteps.test.tsx`, `manualReview.test.tsx`, `suggestion.test.tsx` and `manuals.spec.ts` |
+| D7 (F4) | Explanations and drafts from data | D7-T | Passed: `InsightReadingTests`, `InsightTests`, `InsightProtectionTests`, `InsightRemovalTests`, `newInsight.test.tsx`, `insight.test.tsx`, `insightDecision.test.tsx`, `insightNotes.test.tsx`, `settings.test.tsx`, `insights.spec.ts`, `screens.spec.ts` |
+| I4 (F4) | Reliability pilot | I4-T, I4-E, U13, U15 | The server part and the screens passed. I4-T: `RiskMethodTests`, `RiskTests`, `IntervalMethodTests`, `IntervalProposalTests`, `ReliabilityIsolationTests`, `VendorIsolationTests`, `risks.test.tsx`, `health.test.tsx`, `intervals.test.tsx`, `intervals.spec.ts`. I4-E: `RiskMethodTests`, `IntervalProposalTests`, `health.test.tsx`, `timeline.test.ts`, `intervals.test.tsx`. Analyses of failures: `FailureAnalysisTests`, `analyses.test.tsx`. Production and effectiveness: `EffectivenessTests`, `production.test.tsx`, `intervals.spec.ts` |
+| D8 (F4) | Machine data and prediction pilot | D8-T, A24-T | The server part and the screens passed. D8-T: `SensorPlacementTests`, `ConnectionEventTests`, `ConditionPilotTests`, `ReliabilityIsolationTests`, `channels.test.tsx`, `sensors.test.tsx`, `pilots.spec.ts`, `screens.spec.ts`. A24-T: `PilotMethodTests`, `ConditionPilotTests`, `pilots.test.tsx`, `pilots.spec.ts` |
 | N1 (F5) | Android and iOS basics | N1-T, E15-T, E16-T, E17-T | Planned |
 | N2 (F5) | Offline synchronization | N2-T, E18-T | Planned |
 | G11 (F5) | Mobile feature parity | G11-T | Planned |
-| X1 | Limits and final acceptance | X1-T | The limits are written, not run yet. The final acceptance is planned |
+| X1 | Limits and final acceptance | X1-T | The limits passed. The final acceptance is planned |
