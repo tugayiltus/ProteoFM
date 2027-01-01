@@ -9,6 +9,7 @@ import { Switch } from '@astryxdesign/core/Switch';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
@@ -27,15 +28,18 @@ export default function NotificationsPage() {
   const isUnreadOnly = text('unread') === 'true';
   const { data, error } = useNotifications(page, isUnreadOnly);
   const mark = useMarkRead();
+  // Only a list that fits on one page tells that nothing is unread.
+  const isAllRead = data !== undefined && data.total <= data.items.length && data.items.every(({ readAt }) => readAt);
   return (
     <Page
       title={t('notifications.title')}
-      actions={<Button label={t('notifications.readAll')} onClick={() => mark.mutate(null)} isDisabled={mark.isPending} />}
+      actions={<Button label={t('notifications.readAll')} onClick={() => mark.mutate(null)} isDisabled={mark.isPending || isAllRead} />}
     >
       <ProblemBanner error={error ?? mark.error} />
+      {mark.isSuccess && mark.variables === null && <Done text={t('notifications.allRead')} />}
       <Switch label={t('notifications.unreadOnly')} value={isUnreadOnly} onChange={(value) => change('unread', value ? 'true' : null)} />
       {!data && !error && <Spinner label={t('common.loading')} />}
-      {data?.items.length === 0 && <EmptyState title={t('notifications.none')} />}
+      {data?.items.length === 0 && <EmptyState title={t(isUnreadOnly ? 'notifications.noneUnread' : 'notifications.none')} />}
       {data && data.items.length > 0 && (
         <Table<NotificationItem & Record<string, unknown>>
           aria-label={t('notifications.title')}
@@ -59,10 +63,17 @@ export default function NotificationsPage() {
                 const [title, below] = item.leave
                   ? [t('workforce.fromTo', { from: day(item.leave.firstDay), to: day(item.leave.lastDay) }), item.leave.name]
                   : [item.title, item.number];
-                // A message and an incident name nothing of what they are about, so the link says only what it opens.
+                // A message and an incident name nothing of what they are about, so the link says only what it opens, and its time tells it apart.
+                const what = t(item.incidentId ? 'incidents.one' : 'messages.open');
                 return address ? (
                   <VStack gap={0}>
-                    <Link href={address} onClick={() => !item.readAt && mark.mutate(item.id)}>{title ?? t(item.incidentId ? 'incidents.one' : 'messages.open')}</Link>
+                    <Link
+                      href={address}
+                      onClick={() => !item.readAt && mark.mutate(item.id)}
+                      {...(!title && { 'aria-label': t('notifications.linkAt', { what, time: dateTime(item.createdAt) }) })}
+                    >
+                      {title ?? what}
+                    </Link>
                     <Text type="supporting" color="secondary">{below}</Text>
                   </VStack>
                 ) : <Text color={item.title ? 'primary' : 'secondary'}>{item.title ?? t('notifications.hidden')}</Text>;
