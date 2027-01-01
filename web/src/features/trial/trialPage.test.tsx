@@ -48,7 +48,7 @@ const notice = () => screen.queryByRole('link', { name: 'About the trial', hidde
 test('without a trial on the server nothing of it can be seen', async () => {
   await openApp('/trial', trial(NOT_OFFERED));
   await heading('Page not found');
-  expect(screen.queryByRole('link', { name: 'Free trial' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Free trial', hidden: true })).not.toBeInTheDocument();
   expect(screen.queryByText(RUNS_TEXT)).not.toBeInTheDocument();
   expect(screen.queryByText(ENDED_TEXT)).not.toBeInTheDocument();
 });
@@ -370,7 +370,7 @@ test('only somebody who administers the trial finds it in the menu', async () =>
   first.unmount();
   await openApp('/menu', new FakeApi({ 'GET /me': account(), [STATE]: RUNNING }));
   expect(await screen.findByText(RUNS_TEXT)).toBeInTheDocument();
-  expect(screen.queryByRole('link', { name: 'Free trial' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Free trial', hidden: true })).not.toBeInTheDocument();
 });
 
 test('a trial that ends while somebody writes refuses the change with its reason, and the text stays', async () => {

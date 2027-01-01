@@ -43,10 +43,12 @@ test('an answer of the earlier organization never shows after a switch', async (
   const main = page.getByRole('main');
   await main.getByRole('link', { name: 'Assets', exact: true }).click();
   await expect(page).toHaveURL('/assets');
-  await page.getByRole('link', { name: 'Organizations' }).first().click();
+  await page.getByRole('link', { name: 'Menu', exact: true }).click();
+  await main.getByRole('link', { name: 'Organizations' }).click();
   await page.getByRole('button', { name: /South Clinic/ }).click();
   await expect(page).toHaveURL('/');
-  await page.getByRole('link', { name: 'Assets', exact: true }).first().click();
+  await page.getByRole('link', { name: 'Menu', exact: true }).click();
+  await main.getByRole('link', { name: 'Assets', exact: true }).click();
   await expect(page.getByText('Bed lift')).toBeVisible();
 
   release();

@@ -66,7 +66,7 @@ test('a person without the right does not see the page', async () => {
   await openApp('/integrations', api);
   expect(await screen.findByRole('heading', { level: 1, name: 'This page is not open to you' })).toBeInTheDocument();
   expect(api.asked(`GET ${CONNECTIONS}`)).toEqual([]);
-  expect(screen.queryByRole('link', { name: 'Integrations' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Integrations', hidden: true })).toBeNull();
 });
 
 test('a refusal of the server stands in words', async () => {

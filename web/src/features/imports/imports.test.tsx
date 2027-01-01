@@ -91,7 +91,7 @@ test('a person without the right finds no entry and no form', async () => {
   const api = server({ 'GET /me': account({ permissions }) });
   await openApp('/admin/imports', api);
   await expectAlert('You are not allowed to do this.');
-  expect(screen.queryByRole('link', { name: 'Import' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Import', hidden: true })).not.toBeInTheDocument();
   expect(screen.queryByRole('combobox', { name: 'Type of data' })).not.toBeInTheDocument();
   expect(api.calls.some(({ route }) => route.includes('/imports'))).toBe(false);
 });

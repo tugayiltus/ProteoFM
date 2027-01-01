@@ -76,3 +76,8 @@ export async function typeOverAndLeave(user: UserEvent, field: HTMLInputElement,
   await user.type(field, text, { initialSelectionStart: 0, initialSelectionEnd: field.value.length });
   await user.tab();
 }
+
+/** Opens a group of the side navigation that is folded. */
+export async function openGroup(user: UserEvent, title: string) {
+  await user.click(await screen.findByRole('button', { name: title, expanded: false }));
+}

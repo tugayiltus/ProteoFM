@@ -72,7 +72,7 @@ test('a person who does not plan reads a program and is offered no change', asyn
     expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
   }
 
-  expect(screen.queryByRole('link', { name: 'Weekly inspections' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Weekly inspections', hidden: true })).not.toBeInTheDocument();
 });
 
 test('a round by hand starts once, also when the answer of the server is lost', async () => {

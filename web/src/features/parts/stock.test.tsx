@@ -414,5 +414,5 @@ test('the menu names the parts and the stores only for whoever may see the stock
 
   await openApp('/parts', stores({}, [LOCATIONS]));
   await screen.findByRole('heading', { level: 1 });
-  expect(screen.queryByRole('link', { name: 'Stores' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Stores', hidden: true })).toBeNull();
 });

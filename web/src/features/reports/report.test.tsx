@@ -271,7 +271,7 @@ test('without the right there is no report and no file', async () => {
   await openApp('/reports/work-orders', server);
   await expectAlert('You are not allowed to do this.');
   expect(screen.queryByRole('button', { name: 'Export as CSV' })).toBeNull();
-  expect(screen.queryByRole('link', { name: 'Reports' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Reports', hidden: true })).not.toBeInTheDocument();
 });
 
 test('whoever may see reports finds them in the navigation', async () => {

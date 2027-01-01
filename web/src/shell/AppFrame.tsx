@@ -1,9 +1,8 @@
 import { AppShell } from '@astryxdesign/core/AppShell';
-import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Icon } from '@astryxdesign/core/Icon';
 import { NavIcon } from '@astryxdesign/core/NavIcon';
-import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
+import { SideNav, SideNavHeading } from '@astryxdesign/core/SideNav';
 import { VStack } from '@astryxdesign/core/Stack';
 import { ArrowRightStartOnRectangleIcon, BuildingOffice2Icon } from '@heroicons/react/24/outline';
 import { useMutation } from '@tanstack/react-query';
@@ -14,13 +13,13 @@ import { hasTrialNotice, useEntitlement, useReadAtTrialEnd } from '../api/entitl
 import { useSession, type Account } from '../api/session';
 import { SharingSign } from '../features/locationSharing/SharingSign';
 import { useSharingSender } from '../features/locationSharing/useSharingSender';
-import { MESSAGES_ADDRESS } from '../features/messages/messages';
 import { usePresenceSync, useUnread } from '../features/messages/usePresenceSync';
 import { LanguageMenu } from './LanguageMenu';
+import { NavigationGroups } from './NavigationGroups';
 import { OrganizationLogo } from './OrganizationLogo';
 import { ProblemBanner } from './ProblemBanner';
 import { TrialNotice } from './TrialNotice';
-import { entryOf, navigationFor } from './navigation';
+import { navigationFor } from './navigation';
 
 const LOGO_SIZE = 32;
 
@@ -36,8 +35,6 @@ export function AppFrame({ account, languageError, children }: { account: Accoun
   useSharingSender(account.organization.id);
   const unread = useUnread(account);
   const leaving = useMutation({ mutationFn: () => signOut(account) });
-  const groups = navigationFor(account, entitlement);
-  const entry = entryOf(groups, pathname);
   return (
     <AppShell
       contentPadding={0}
@@ -73,20 +70,7 @@ export function AppFrame({ account, languageError, children }: { account: Accoun
             </VStack>
           }
         >
-          {groups.map((group) => (
-            <SideNavSection key={group.title} title={t(`nav.${group.title}`)} isHeaderHidden={group.title === 'main'}>
-              {group.items.map((item) => (
-                <SideNavItem
-                  key={item.href}
-                  label={t(`nav.${item.text}`)}
-                  icon={item.icon}
-                  href={item.href}
-                  isSelected={item.href === entry}
-                  endContent={item.href === MESSAGES_ADDRESS && unread > 0 && <Badge variant="info" label={t('messages.unread', { count: unread })} />}
-                />
-              ))}
-            </SideNavSection>
-          ))}
+          <NavigationGroups groups={navigationFor(account, entitlement)} pathname={pathname} unread={unread} />
         </SideNav>
       }
     >

@@ -106,7 +106,7 @@ import { VENDORS_ADDRESS } from '../features/vendors/vendors';
 import type en from '../i18n/locales/en.json';
 
 export interface NavigationItem { href: string; text: keyof typeof en.nav; icon: typeof HomeIcon }
-export interface NavigationGroup { title: 'main' | 'work' | 'upkeep' | 'safety' | 'supply' | 'evaluation' | 'account' | 'administration'; items: NavigationItem[] }
+export interface NavigationGroup { title: 'main' | 'work' | 'upkeep' | 'safety' | 'supply' | 'evaluation' | 'account' | 'administration'; icon: typeof HomeIcon; items: NavigationItem[] }
 
 /** The pages that this person can open. The side navigation and the menu page show the same list. */
 export function navigationFor(account: Account, entitlement?: Entitlement): NavigationGroup[] {
@@ -323,14 +323,14 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
   }
 
   const groups: NavigationGroup[] = [
-    { title: 'main', items: main },
-    { title: 'work', items: work },
-    { title: 'upkeep', items: upkeep },
-    { title: 'safety', items: safety },
-    { title: 'supply', items: supply },
-    { title: 'evaluation', items: evaluation },
-    { title: 'account', items: own },
-    { title: 'administration', items: administration },
+    { title: 'main', icon: HomeIcon, items: main },
+    { title: 'work', icon: WrenchScrewdriverIcon, items: work },
+    { title: 'upkeep', icon: CubeIcon, items: upkeep },
+    { title: 'safety', icon: ShieldCheckIcon, items: safety },
+    { title: 'supply', icon: ArchiveBoxIcon, items: supply },
+    { title: 'evaluation', icon: PresentationChartBarIcon, items: evaluation },
+    { title: 'account', icon: UserCircleIcon, items: own },
+    { title: 'administration', icon: Cog6ToothIcon, items: administration },
   ];
   return groups.filter(({ items }) => items.length > 0);
 }
