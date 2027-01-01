@@ -7412,6 +7412,7 @@
     "filter": "Filtre",
     "noFilter": "Aucun. Tout ce que vous pouvez voir est compris.",
     "hiddenChoice": "Choisi, mais vous ne pouvez pas voir son nom",
+    "unreadChoice": "Choisi, mais son nom n’a pas pu être lu",
     "readAt": "Données du",
     "facts": "Faits",
     "factsHelp": "Le serveur les a lus dans les données. Aucune machine n’a ajouté quoi que ce soit.",

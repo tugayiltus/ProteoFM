@@ -256,3 +256,9 @@ test('something is received for the part of the page', async () => {
   await app.user.click(inDialog().getByRole('button', { name: 'Receive' }));
   await waitFor(() => expect(server.sent(route)).toEqual([{ partId: SMALL_SEAL.id, binId: SHELF.id, quantity: 6, reason: null }]));
 });
+
+test('warehouses that cannot be read for the filter are an error, and the parts stay', async () => {
+  await openApp('/parts', catalog({ [`GET ${WAREHOUSES}`]: () => problem(403, 'auth.forbidden') }));
+  await expectAlert('You are not allowed to do this.');
+  expect(await rowOf(SMALL_SEAL.sku)).toBeDefined();
+});

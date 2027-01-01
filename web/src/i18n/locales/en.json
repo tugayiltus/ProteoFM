@@ -7320,6 +7320,7 @@
     "filter": "Filter",
     "noFilter": "None. It covers everything that you may see.",
     "hiddenChoice": "Chosen, but you cannot see its name",
+    "unreadChoice": "Chosen, but its name could not be read",
     "readAt": "Data from",
     "facts": "Facts",
     "factsHelp": "The server read these in the data. No machine has added anything.",

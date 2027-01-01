@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { FakeApi } from '../../../test/fakeApi';
+import { expectAlert } from '../../../test/alerts';
+import { FakeApi, problem } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
 import { onOperationViews, OPERATION_ROUTE, POSTPONED, VIEWS } from '../../../test/operationViews';
 import { account } from '../../../test/people';
-import { COMPLETED_WORK, onReportCatalogue } from '../../../test/reportCatalogue';
+import { CATALOGUE, COMPLETED_WORK, onReportCatalogue } from '../../../test/reportCatalogue';
 
 const server = () => onOperationViews(onReportCatalogue(new FakeApi({
   'GET /me': account({ permissions: [{ permission: 'ViewReports', facilityIds: null }] }),
@@ -48,4 +49,10 @@ test('without the right to see reports the page is closed', async () => {
   await openApp('/reports/operations', api);
   expect(await screen.findByRole('heading', { level: 1, name: 'This page is not open to you' })).toBeInTheDocument();
   expect(document.querySelector('nav a[href="/reports/operations"]')).toBeNull();
+});
+
+test('a catalogue that cannot be read is an error, and the views stay', async () => {
+  await openApp('/reports/operations', server().on({ [`GET ${CATALOGUE}`]: () => problem(403, 'auth.forbidden') }));
+  await expectAlert('You are not allowed to do this.');
+  expect((await entries()).getByRole('link', { name: 'Productivity' })).toBeInTheDocument();
 });

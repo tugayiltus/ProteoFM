@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { expectAlert } from '../../../test/alerts';
+import { alertText, expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
@@ -278,4 +278,32 @@ test('whoever may see reports finds them in the navigation', async () => {
   await openApp('/reports/work-orders', reports());
   await rowOf(PUMP_CHECK.title);
   expect(screen.getAllByRole('link', { name: 'Reports' })[0]).toHaveAttribute('href', '/reports/work-orders');
+});
+
+test('a list of a filter that cannot be read is an error, and the report stays', async () => {
+  await openApp('/reports/work-orders', reports({ [`GET ${ORG}/teams`]: () => problem(403, 'auth.forbidden') }));
+  await expectAlert('You are not allowed to do this.');
+  expect(await rowOf(PUMP_CHECK.title)).toBeDefined();
+});
+
+test('the sites of a filter are read again after a failure', async () => {
+  let isDown = true;
+  const { user } = await openApp('/reports/work-orders', reports({
+    [`GET ${ORG}/locations/tree`]: () => (isDown ? problem(503, 'server.unavailable') : TREE),
+  }));
+  const retry = await screen.findByRole('button', { name: 'Try again' }, { timeout: 5_000 });
+  isDown = false;
+  await user.click(retry);
+  const site = screen.getByRole('button', { name: /^Site/ });
+  await user.click(site);
+  expect(await listOf(site).findByRole('option', { name: SITE.name, hidden: true })).toBeInTheDocument();
+});
+
+test('whoever may not see the places gets the report without a warning about them', async () => {
+  await openApp('/reports/work-orders', reports({
+    'GET /me': may(['ViewTeams', 'ViewWorkOrders', 'ViewReports']),
+    [`GET ${ORG}/locations/tree`]: () => problem(403, 'auth.forbidden'),
+  }));
+  expect(await rowOf(PUMP_CHECK.title)).toBeDefined();
+  expect(alertText()).toBe('');
 });

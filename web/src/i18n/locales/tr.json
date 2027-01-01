@@ -7320,6 +7320,7 @@
     "filter": "Filtre",
     "noFilter": "Yok. Görebildiğiniz her şeyi kapsar.",
     "hiddenChoice": "Seçili, ancak adını göremiyorsunuz",
+    "unreadChoice": "Seçili, ancak adı okunamadı",
     "readAt": "Verilerin zamanı",
     "facts": "Bilgiler",
     "factsHelp": "Sunucu bunları verilerden okudu. Hiçbir makine bir şey eklemedi.",

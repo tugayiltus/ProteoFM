@@ -275,3 +275,10 @@ test('what the person may not see is left out, not shown as zero', async () => {
     expect(screen.queryByRole('table', { name })).not.toBeInTheDocument();
   }
 });
+
+test('a refused daily view is said beside the figures', async () => {
+  await openApp('/dashboard', figures({ [DAILY]: () => problem(403, 'auth.forbidden') }));
+  expect(await figure('Overdue: 2')).toBeInTheDocument();
+  await expectAlert('You are not allowed to do this.');
+  await waitFor(() => expect(screen.queryByRole('status', { name: 'Loading' })).toBeNull());
+});

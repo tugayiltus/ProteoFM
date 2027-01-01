@@ -17,7 +17,6 @@ import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { DayInput } from '../assets/DayInput';
 import { AssetPicker } from '../assets/RecordPicker';
-import { assetEntry, useAsset } from '../assets/assets';
 import { ExplainLink } from '../insights/ExplainLink';
 import { InsightNotes } from '../insights/InsightNotes';
 import { ViewLinks } from '../operationViews/ViewLinks';
@@ -28,6 +27,7 @@ import { useAllTeams } from '../teams/teams';
 import { RecordTable, ReportResultView } from './ReportResultView';
 import { CATALOGUE_ADDRESS, useCatalogue, type ReportItem } from './catalogue';
 import { dimensionOf, REPORT_FORMATS, questionOf, useReportFile, useReportResult } from './result';
+import { useChosenAsset } from './useChosenAsset';
 
 const REPORT_RIGHTS = ['ViewReports'] as const;
 
@@ -38,8 +38,8 @@ function Filters({ report, address }: { report: ReportItem; address: ReturnType<
   const { facilityId: site, teamId, assetId } = questionOf(address, report);
   const canSeeTeams = report.hasTeam && isAllowedSomewhere(account, 'ViewTeams');
   const canSeeAssets = report.hasAsset && isAllowedSomewhere(account, 'ViewAssets');
-  const { data: teams } = useAllTeams(canSeeTeams);
-  const { data: asset } = useAsset(canSeeAssets ? assetId : null);
+  const { data: teams, error: teamsError } = useAllTeams(canSeeTeams);
+  const asset = useChosenAsset(canSeeAssets ? assetId : null);
   const period = periodOf(address.text);
   const day = (name: 'from' | 'to') => ({
     value: period[name] ?? '',
@@ -50,6 +50,7 @@ function Filters({ report, address }: { report: ReportItem; address: ReturnType<
   const siteAddress = { ...address, change: (name: string, value: string | null) => address.changeAll({ [name]: value, asset: null }) };
   return (
     <VStack gap={2}>
+      <ProblemBanner error={teamsError} />
       <HStack gap={3} wrap="wrap" vAlign="end">
         {report.time !== 'Now' && (
           <>
@@ -74,7 +75,7 @@ function Filters({ report, address }: { report: ReportItem; address: ReturnType<
             label={t('requests.asset')}
             placeholder={t('reportResult.anyAsset')}
             site={site}
-            value={assetId ? (asset ? assetEntry(t, asset) : { id: assetId, label: t('common.loading') }) : null}
+            value={asset}
             onChange={(next) => address.choose('asset', next?.id ?? null)}
             status={undefined}
           />

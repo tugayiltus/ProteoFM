@@ -19,10 +19,11 @@ import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { DayInput } from '../assets/DayInput';
 import { AssetPicker } from '../assets/RecordPicker';
-import { assetEntry, oneOf, useAsset, useOrgId } from '../assets/assets';
+import { oneOf, useOrgId } from '../assets/assets';
 import { useLocationTree } from '../locations/locations';
 import type { ReportItem } from '../reportCatalogue/catalogue';
 import { REPORT_FORMATS } from '../reportCatalogue/result';
+import { useChosenAsset } from '../reportCatalogue/useChosenAsset';
 import { useAllTeams } from '../teams/teams';
 import { minuteOf, timeOf } from '../workOrders/repetition';
 import { joined, parted } from '../workforce/choices';
@@ -54,10 +55,11 @@ export function ScheduleDialog({ schedule, reports, onClose }: Props) {
   const id = useId();
   const account = useSignedIn();
   const send = useSendSchedule();
-  const { data: tree } = useLocationTree();
+  const { data: tree, error: treeError } = useLocationTree();
   const [draft] = useState(() => crypto.randomUUID());
   const [version, setVersion] = useState(schedule?.version ?? 0);
   const isTimeWrong = useRef(false);
+  const isDayWrong = useRef(false);
   const find = (reportId: string) => reports.find((report) => report.id === reportId);
   const daily = schedule?.frequency === 'Daily';
   const day = schedule && !daily ? String(schedule.day ?? FIRST_DAY) : FIRST_DAY;
@@ -90,6 +92,10 @@ export function ScheduleDialog({ schedule, reports, onClose }: Props) {
 
       if (minute === null || isTimeWrong.current) {
         throw refused('minute', 'invalid');
+      }
+
+      if (isDayWrong.current) {
+        throw refused('validUntil', 'invalid');
       }
 
       if (chosen.length === 0) {
@@ -138,8 +144,8 @@ export function ScheduleDialog({ schedule, reports, onClose }: Props) {
   const { data: people, error: peopleError } = useRecipients(values.reportId, values.site);
   const canSeeTeams = Boolean(report?.hasTeam) && isAllowedSomewhere(account, 'ViewTeams');
   const canSeeAssets = Boolean(report?.hasAsset) && isAllowedSomewhere(account, 'ViewAssets');
-  const { data: teams } = useAllTeams(canSeeTeams);
-  const { data: asset } = useAsset(canSeeAssets && values.asset ? values.asset : null);
+  const { data: teams, error: teamsError } = useAllTeams(canSeeTeams);
+  const asset = useChosenAsset(canSeeAssets && values.asset ? values.asset : null);
   const sites = (tree ?? []).filter((item) => item.kind === 'Facility' && isAllowedIn(account, 'ViewReports', item.id));
   const zone = sites.find((item) => item.id === values.facilityId)?.timeZone ?? account.organization.timeZone;
   const options = (people ?? []).map(({ id: value, name }) => ({ value, label: name }));
@@ -174,6 +180,7 @@ export function ScheduleDialog({ schedule, reports, onClose }: Props) {
     >
       <Unconfirmed error={form.error} />
       <ProblemBanner error={catchUp.error} />
+      <ProblemBanner error={treeError ?? teamsError} />
       {catchUp.isSuccess && <Banner role="status" status="info" container="card" title={t('reportSchedules.caughtUp')} />}
       <form id={id} {...form.formProps}>
         <VStack gap={4}>
@@ -212,7 +219,7 @@ export function ScheduleDialog({ schedule, reports, onClose }: Props) {
               label={t('requests.asset')}
               placeholder={t('reportResult.anyAsset')}
               site={values.site}
-              value={values.asset ? (asset ? assetEntry(t, asset) : { id: values.asset, label: t('common.loading') }) : null}
+              value={asset}
               onChange={(next) => form.set('asset', next?.id ?? '')}
               status={undefined}
             />
@@ -283,7 +290,14 @@ export function ScheduleDialog({ schedule, reports, onClose }: Props) {
               ...LOCALES.map((value) => ({ value, label: t(`language.${value}`) })),
             ]}
           />
-          <DayInput label={t('reportSchedules.validUntil')} description={t('reportSchedules.validUntilHelp')} input={field('validUntil')} />
+          <DayInput
+            label={t('reportSchedules.validUntil')}
+            description={t('reportSchedules.validUntilHelp')}
+            input={field('validUntil')}
+            onEntryErrorChange={(error) => {
+              isDayWrong.current = error !== null;
+            }}
+          />
         </VStack>
       </form>
     </EditDialog>

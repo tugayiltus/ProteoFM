@@ -163,3 +163,18 @@ test('a reader of a shared dashboard cannot change it', async () => {
   expect(await screen.findByRole('heading', { name: 'Only the person who made this dashboard can change it.' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Save dashboard' })).not.toBeInTheDocument();
 });
+
+test('a card with a day that cannot be read is not taken over', async () => {
+  const { user } = await openApp(EDIT, editor());
+  await user.click(await screen.findByRole('button', { name: 'Add a card' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Add a card' }));
+  await chooseEntry(user, dialog.getByRole('button', { name: /^Report/ }), COMPLETED_WORK.name);
+  await user.click(dialog.getByRole('combobox', { name: /^Period/ }));
+  await user.click(await screen.findByRole('option', { name: 'Fixed days', hidden: true }));
+  const day = dialog.getByLabelText(/^First day/);
+  await user.type(day, 'sometime');
+  await user.tab();
+  await user.click(dialog.getByRole('button', { name: 'Add' }));
+  await waitFor(() => expect(day).toBeInvalid());
+  expect(cardNames()).toEqual([FIRST, SECOND]);
+});

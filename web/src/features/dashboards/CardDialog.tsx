@@ -6,18 +6,21 @@ import { TextInput } from '@astryxdesign/core/TextInput';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../api/client';
+import { isPassing } from '../../api/queries';
 import { isAllowedIn, isAllowedSomewhere } from '../../api/session';
 import { EditDialog } from '../../shell/EditDialog';
+import { ProblemBanner } from '../../shell/ProblemBanner';
 import { namedOption } from '../../shell/samples';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { DayInput } from '../assets/DayInput';
 import { AssetPicker } from '../assets/RecordPicker';
-import { assetEntry, oneOf, useAsset } from '../assets/assets';
+import { oneOf } from '../assets/assets';
 import { useLocationTree } from '../locations/locations';
 import { NumberField } from '../meters/MeterInputs';
 import { useMeterFields } from '../meters/useMeterFields';
 import type { ReportItem } from '../reportCatalogue/catalogue';
+import { useChosenAsset } from '../reportCatalogue/useChosenAsset';
 import { useAllTeams } from '../teams/teams';
 import type { DashboardCard } from './dashboards';
 import {
@@ -28,6 +31,7 @@ const BAD_REQUEST = 400;
 const YES = 'yes';
 const TIMES = ['Usual', 'Days', 'Fixed'] as const;
 const NUMBERS = ['days', 'target', 'refreshMinutes'] as const;
+const ENTRIES = [...NUMBERS, 'from', 'to'] as const;
 const FIRST_SIZE = 'Medium';
 
 const textOf = (value: number | null | undefined) => value?.toString() ?? '';
@@ -57,7 +61,7 @@ export function CardDialog({ card, reports, isPageUnsaved, onDone, onClose }: Pr
   const { t } = useTranslation();
   const id = useId();
   const account = useSignedIn();
-  const { data: tree } = useLocationTree();
+  const { data: tree, error: treeError } = useLocationTree();
   const fields = useMeterFields();
   const find = (reportId: string) => reports.find((report) => report.id === reportId);
   const shapeOf = (report: ReportItem, shape: string) => oneOf(shapesOf(report), shape) ?? 'Number';
@@ -98,7 +102,7 @@ export function CardDialog({ card, reports, isPageUnsaved, onDone, onClose }: Pr
         return;
       }
 
-      fields.check(NUMBERS);
+      fields.check(ENTRIES);
       const hasTime = report.time !== 'Now';
       const isFixed = hasTime && values.time === 'Fixed';
       const days = hasTime && values.time === 'Days' ? numberOf(values.days) : null;
@@ -146,8 +150,8 @@ export function CardDialog({ card, reports, isPageUnsaved, onDone, onClose }: Pr
   const dimensions = report && shape ? dimensionsOf(report, shape) : [];
   const canSeeTeams = Boolean(report?.hasTeam) && isAllowedSomewhere(account, 'ViewTeams');
   const canSeeAssets = Boolean(report?.hasAsset) && isAllowedSomewhere(account, 'ViewAssets');
-  const { data: teams } = useAllTeams(canSeeTeams);
-  const { data: asset } = useAsset(canSeeAssets && values.asset ? values.asset : null);
+  const { data: teams, error: teamsError } = useAllTeams(canSeeTeams);
+  const asset = useChosenAsset(canSeeAssets && values.asset ? values.asset : null);
   const sites = (tree ?? []).filter((item) => item.kind === 'Facility' && isAllowedIn(account, 'ViewReports', item.id));
   const clearable = (name: 'dimension' | 'site' | 'team') => ({
     ...field(name), value: values[name] || null, onChange: (value: string | null) => form.set(name, value ?? ''), hasClear: true as const,
@@ -166,6 +170,7 @@ export function CardDialog({ card, reports, isPageUnsaved, onDone, onClose }: Pr
       onReload={onClose}
       onClose={onClose}
     >
+      <ProblemBanner error={(isPassing(treeError) ? treeError : null) ?? teamsError} />
       <form id={id} {...form.formProps}>
         <VStack gap={4}>
           <Selector
@@ -212,8 +217,8 @@ export function CardDialog({ card, reports, isPageUnsaved, onDone, onClose }: Pr
               )}
               {report.time !== 'Now' && values.time === 'Fixed' && (
                 <>
-                  <DayInput label={t('period.from')} input={field('from')} />
-                  <DayInput label={t('period.to')} input={field('to')} />
+                  <DayInput label={t('period.from')} input={field('from')} onEntryErrorChange={fields.watch('from')} />
+                  <DayInput label={t('period.to')} input={field('to')} onEntryErrorChange={fields.watch('to')} />
                 </>
               )}
               {report.time !== 'Now' && (
@@ -249,7 +254,7 @@ export function CardDialog({ card, reports, isPageUnsaved, onDone, onClose }: Pr
                   label={t('requests.asset')}
                   placeholder={t('reportResult.anyAsset')}
                   site={values.site}
-                  value={values.asset ? (asset ? assetEntry(t, asset) : { id: values.asset, label: t('common.loading') }) : null}
+                  value={asset}
                   onChange={(next) => form.set('asset', next?.id ?? '')}
                   status={undefined}
                 />

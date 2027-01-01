@@ -242,3 +242,15 @@ test('cancelling a sent delivery says that the link stops, and tells when it is 
   await waitFor(() => expect(server.sent(cancel)).toEqual([{ version: SENT_RUN.version }]));
   await expectAlert('This is not possible any more, because the delivery has a result.');
 });
+
+test('a last day that cannot be read stops the plan', async () => {
+  const server = planning({ [CREATE]: () => WEEKLY_WORK });
+  const app = await openApp(PLANS, server);
+  const dialog = await plan(app);
+  const day = dialog.getByLabelText<HTMLInputElement>(/^Runs until/);
+  await app.user.type(day, 'sometime', { initialSelectionStart: 0, initialSelectionEnd: day.value.length });
+  await app.user.tab();
+  await save(app, dialog);
+  await waitFor(() => expect(day).toBeInvalid());
+  expect(server.sent(CREATE)).toEqual([]);
+});
