@@ -60,7 +60,7 @@ table, and each one is checked on GitHub when its turn comes.
 | D6 | Merged | #74 | 081a4eb6 | 0078 |
 | I1 | Merged | #76 | 573c4f85 | 0076 |
 | Focus after a dialog | Merged | #77 | a322abc4 | – |
-| Small gaps of F4 | Written, waits for its check | – | `f4/small-gaps` | – |
+| Small gaps of F4 | Merged | #78 | 53ce5c43 | – |
 | I2 | Written, waits for its check | – | `i2/sensors` | 0079 |
 | WB7, machine events | Written, waits for its check | – | `wb7/machine-events` | 0083 |
 | I3 | Written, waits for its check | – | `i3/assistance` | 0080 |
@@ -813,7 +813,7 @@ person. It could be short for 300 text answers of the full length.
   in the early run of pull request 75, so none of them is accepted.
 - The focus after a dialog is merged. Its run showed a fault of the worker: PostgreSQL can repeat the inner query of an `IN`
   for each row, so one worker could lease more messages to outside systems than one, and a slow receiver held up other
-  organizations. The lease reads an array now (`e1603335`). No test forces that plan of the database.
+  organizations. The lease reads an array now (`e1603335`). `OutboxTests` forces that plan of the database.
 - X1 keeps what the product leaves out in `tests/out-of-scope.json`, and tests compare menu, tables and paths with it.
 
 ## Open before a pilot
@@ -826,7 +826,7 @@ person. It could be short for 300 text answers of the full length.
 
 ## Where to resume
 
-1. Small gaps of F4: bring `f4/small-gaps` up to `main`, open its pull request, and merge it when its run is green.
+1. I2: bring `i2/sensors` up to `main`, open its pull request, and merge it when its run is green.
 2. Then the branches that wait, in the order of the table. A red one is corrected by its cause and never merged red.
 3. After the last merge: a tour of all web screens that corrects interface and use, then the tests by Tugay.
 4. The mobile phase F5 begins only when Tugay asks for it.
