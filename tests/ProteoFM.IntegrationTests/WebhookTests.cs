@@ -21,7 +21,8 @@ public sealed class WebhookTests(DatabaseFixture database) : WebhookTestBase(dat
         var connection = await ConnectAsync();
         var secret = await ListenAsync(connection, "OrderSent", "OrderCancelled");
         var order = IdOf((await SucceedAsync(SendEventAsync(connection, OrderEvent("PO-1")))).Body, "purchaseOrderId");
-        await SendAsync(order);
+        // An order of a connection belongs to whoever made the connection, so the administrator may not approve it.
+        await SendAsync(order, (await SignInAsync("chief", Role.FacilityAdmin)).Client);
 
         await DeliverAsync();
 
