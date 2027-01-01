@@ -64,14 +64,14 @@ test('the week shows each person with shift, load, absence and work', async () =
   const server = schedule();
   await openApp(WEEK, server);
   const wednesday = within(await cellOf(WEDNESDAY, CAN.name));
-  expect(wednesday.getByText('45 of 540 min booked')).toBeInTheDocument();
-  expect(wednesday.getByText('495 min free')).toBeInTheDocument();
+  expect(wednesday.getByText('45 min of 9 hr booked')).toBeInTheDocument();
+  expect(wednesday.getByText('8 hr 15 min free')).toBeInTheDocument();
   expect(wednesday.getByRole('link', { name: 'Check the pump' })).toHaveAttribute('href', `/work-orders/${PUMP_BOOKING.work.id}`);
   const thursday = within(await cellOf(THURSDAY, CAN.name));
   // Work that the planner may not see still takes time, and a shift can hold too much.
   expect(thursday.getAllByText('Other work')).toHaveLength(2);
   expect(thursday.queryByRole('button')).toBeNull();
-  expect(thursday.getByText('60 min too much')).toBeInTheDocument();
+  expect(thursday.getByText('1 hr too much')).toBeInTheDocument();
   expect(within(await cellOf(/Jan 22/, CAN.name)).getByText(/^Away from/)).toBeInTheDocument();
   expect(queryOf(server.asked(`GET ${CAPACITY}`)[0])).toMatchObject({ facilityId: SITE.id, from: '2027-01-18', days: '7' });
 });
@@ -103,7 +103,7 @@ test('the day is a timeline that follows a night shift past midnight', async () 
 test('the month shows the load of a day and leads to it', async () => {
   const app = await openApp(`${WEEK}&view=month`, schedule());
   const table = await board('Days of the month');
-  expect(table.getByText('105 of 1020 min booked')).toBeInTheDocument();
+  expect(table.getByText('1 hr 45 min of 17 hr booked')).toBeInTheDocument();
   await app.user.click(table.getByRole('link', { name: 'Jan 20' }));
   await board('Hours of the day');
   expect(app.address()).toContain('view=day');
@@ -169,10 +169,10 @@ test('the keyboard moves work to another person and date and shows the load befo
   await board();
   await choose(app.user, 'Check the pump', 'Move');
   const dialog = within(await screen.findByRole('dialog', { name: 'Move' }));
-  expect(await dialog.findByText('Before: 45 of 540 min')).toBeInTheDocument();
-  expect(dialog.getByText('After: 0 of 540 min')).toBeInTheDocument();
-  expect(dialog.getByText('Before: 60 of 480 min')).toBeInTheDocument();
-  expect(dialog.getByText('After: 105 of 480 min')).toBeInTheDocument();
+  expect(await dialog.findByText('Before: 45 min of 9 hr')).toBeInTheDocument();
+  expect(dialog.getByText('After: 0 min of 9 hr')).toBeInTheDocument();
+  expect(dialog.getByText('Before: 1 hr of 8 hr')).toBeInTheDocument();
+  expect(dialog.getByText('After: 1 hr 45 min of 8 hr')).toBeInTheDocument();
   expect(dialog.getByText('The state of the work stays as it is.')).toBeInTheDocument();
   const people = dialog.getByRole('button', { name: /^Person/ });
   await app.user.click(people);
@@ -401,7 +401,7 @@ test('proposals show person, load and reason, and each piece of work gets its ow
   await app.user.click(screen.getByRole('button', { name: 'Propose people (3)' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Proposals' }));
   expect(await dialog.findByText('Has the skills: Electrical work')).toBeInTheDocument();
-  expect(dialog.getByText('After: 105 of 540 min')).toBeInTheDocument();
+  expect(dialog.getByText('After: 1 hr 45 min of 9 hr')).toBeInTheDocument();
   expect(dialog.getByText('Nobody who fits has enough free time in the next two weeks.')).toBeInTheDocument();
   // Nobody can choose work without a person.
   expect(dialog.getAllByRole('checkbox')).toHaveLength(2);

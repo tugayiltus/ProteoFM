@@ -31,7 +31,7 @@ test('work is moved to another person with the keyboard only on a narrow screen'
   await press(page, board.getByRole('button', { name: `Actions for ${PUMP_CHECK.title}` }));
   await press(page, page.getByRole('menuitem', { name: 'Move' }));
   const dialog = page.getByRole('dialog', { name: 'Move' });
-  await expect(dialog.getByText('After: 105 of 480 min')).toBeVisible();
+  await expect(dialog.getByText('After: 1 hr 45 min of 8 hr')).toBeVisible();
   await expectUsable(page);
 
   await dialog.getByRole('button', { name: /^Person/ }).focus();
@@ -58,7 +58,7 @@ test('work that the mouse drops on a taken time goes back with its reason', asyn
   // Head, Can, Ece: the columns of the day.
   const [can, ece] = [day.getByRole('cell').nth(1), day.getByRole('cell').nth(2)];
   await expect(can.getByRole('link', { name: PUMP_CHECK.title })).toBeVisible();
-  await card.dragTo(ece.getByText('60 of 480 min booked'));
+  await card.dragTo(ece.getByText('1 hr of 8 hr booked'));
   const dialog = page.getByRole('dialog', { name: 'Move' });
   await expect(dialog.getByRole('button', { name: /^Person/ })).toHaveText(/Ece Arslan/);
   await dialog.getByRole('button', { name: 'Move' }).click();

@@ -18,6 +18,7 @@ import { problemText } from '../../shell/problemText';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useDebounced } from '../../shell/useDebounced';
+import { useMeasures } from '../fieldService/useMeasures';
 import { workOrderAddress } from '../workOrders/workOrders';
 import { POOL_KINDS, usePool, type PoolItem, type PoolKind, type ScheduleFilter } from './schedule';
 import type { ScheduleActions } from './scheduleActions';
@@ -43,6 +44,7 @@ export function Pool({ filter, timeZone, workType, kind, onKind, hold, onPlan, o
   onPropose: (workOrderIds: string[]) => void;
 }) {
   const { t } = useTranslation();
+  const { workTime } = useMeasures();
   const { dateTimeIn } = useDates();
   const [{ search, page }, setAsked] = useState({ search: '', page: 1 });
   const [chosen, setChosen] = useState<readonly string[]>([]);
@@ -122,7 +124,7 @@ export function Pool({ filter, timeZone, workType, kind, onKind, hold, onPlan, o
               key: 'needs', header: t('schedule.needs'), width: proportional(1, { minWidth: TEXT_WIDTH }),
               renderCell: ({ estimateMinutes, skills }) => (
                 <VStack gap={0}>
-                  <Text>{estimateMinutes === null ? t('schedule.noEstimate') : t('schedule.minutes', { minutes: estimateMinutes })}</Text>
+                  <Text>{estimateMinutes === null ? t('schedule.noEstimate') : workTime(estimateMinutes)}</Text>
                   {skills.length > 0 && <Text>{skills.join(', ')}</Text>}
                 </VStack>
               ),

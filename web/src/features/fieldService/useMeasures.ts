@@ -13,19 +13,24 @@ export function useMeasures() {
     new Intl.NumberFormat(i18n.language, { style: 'unit', unit: name, unitDisplay: 'short', maximumFractionDigits: name === 'kilometer' ? 1 : 0 }).format(value)
   );
   const degrees = (value: number) => new Intl.NumberFormat(i18n.language, { minimumFractionDigits: COORDINATE_DIGITS, maximumFractionDigits: COORDINATE_DIGITS }).format(value);
+  const write = (parts: readonly { value: number; name: 'day' | 'hour' | 'minute' }[]) => {
+    const first = parts.findIndex(({ value }) => value > 0);
+    return first < 0
+      ? unit(0, 'minute')
+      : parts.slice(first, first + 2).filter(({ value }) => value > 0).map(({ value, name }) => unit(value, name)).join(' ');
+  };
   return {
     /** The two largest parts are enough: nobody needs the minutes of a delay of days. */
-    span: (minutes: number) => {
-      const parts = [
-        { value: Math.floor(minutes / MINUTES_PER_DAY), name: 'day' as const },
-        { value: Math.floor((minutes % MINUTES_PER_DAY) / MINUTES_PER_HOUR), name: 'hour' as const },
-        { value: minutes % MINUTES_PER_HOUR, name: 'minute' as const },
-      ];
-      const first = parts.findIndex(({ value }) => value > 0);
-      return first < 0
-        ? unit(0, 'minute')
-        : parts.slice(first, first + 2).filter(({ value }) => value > 0).map(({ value, name }) => unit(value, name)).join(' ');
-    },
+    span: (minutes: number) => write([
+      { value: Math.floor(minutes / MINUTES_PER_DAY), name: 'day' },
+      { value: Math.floor((minutes % MINUTES_PER_DAY) / MINUTES_PER_HOUR), name: 'hour' },
+      { value: minutes % MINUTES_PER_HOUR, name: 'minute' },
+    ]),
+    /** Time of work in hours and minutes. Days would be misleading, because a day of work is no 24 hours. */
+    workTime: (minutes: number) => write([
+      { value: Math.floor(minutes / MINUTES_PER_HOUR), name: 'hour' },
+      { value: minutes % MINUTES_PER_HOUR, name: 'minute' },
+    ]),
     meters: (value: number) => unit(value, 'meter'),
     kilometers: (value: number) => unit(value, 'kilometer'),
     point: ({ latitude, longitude }: MapPoint) => `${degrees(latitude)} / ${degrees(longitude)}`,

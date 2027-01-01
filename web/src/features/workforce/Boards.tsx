@@ -5,6 +5,7 @@ import { Text } from '@astryxdesign/core/Text';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFirstDay } from '../../shell/usePreferences';
+import { useMeasures } from '../fieldService/useMeasures';
 import { weekFrom, weeksOfMonth } from '../maintenance/days';
 import { timeAt } from '../maintenance/maintenance';
 import { useDayNames } from '../maintenance/useDayNames';
@@ -112,6 +113,7 @@ export function WeekBoard({ people, day: monday, timeZone, actions }: Props) {
 
 function MonthDay({ people, day, timeZone, actions, dayLink }: Props & { dayLink: (day: string) => string }) {
   const { t } = useTranslation();
+  const { workTime } = useMeasures();
   const { short } = useDayNames();
   const shifts = people.flatMap((person) => person.shifts.filter(({ on }) => on === day));
   const sum = (read: (shift: (typeof shifts)[number]) => number) => shifts.reduce((total, shift) => total + read(shift), 0);
@@ -119,7 +121,9 @@ function MonthDay({ people, day, timeZone, actions, dayLink }: Props & { dayLink
     <DropZone onDrop={() => actions.drop({ day })}>
       <Link href={dayLink(day)}>{short(day)}</Link>
       <Text color="secondary">
-        {shifts.length > 0 ? t('schedule.load', { booked: sum((shift) => shift.bookedMinutes), minutes: sum((shift) => shift.minutes) }) : t('schedule.noShift')}
+        {shifts.length > 0
+          ? t('schedule.load', { booked: workTime(sum((shift) => shift.bookedMinutes)), whole: workTime(sum((shift) => shift.minutes)) })
+          : t('schedule.noShift')}
       </Text>
       {people.flatMap((person) => onDay(person, day).map((booking) => ({ booking, person })))
         .sort((one, other) => byStart(one.booking, other.booking))
