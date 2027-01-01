@@ -27,7 +27,7 @@ export default function ConnectionsPage() {
   const { t } = useTranslation();
   const address = useAddressFilter();
   const { data, error } = useConnections(address.page);
-  const siteNames = useSiteNames();
+  const { siteNames, error: sitesError } = useSiteNames();
   const [isCreating, setIsCreating] = useState(false);
   /** The key of the new connection. It lives here only as long as its dialog is open. */
   const [key, setKey] = useState<string | null>(null);
@@ -39,7 +39,7 @@ export default function ConnectionsPage() {
     >
       <IntegrationTabs current="connections" />
       <Text>{t('integrations.help')}</Text>
-      <ListFrame address={address} none={t('integrations.none')} error={error} data={data}>
+      <ListFrame address={address} none={t('integrations.none')} error={error ?? sitesError} data={data}>
         <Table<ConnectionRow>
           aria-label={t('integrations.connections')}
           idKey="id"

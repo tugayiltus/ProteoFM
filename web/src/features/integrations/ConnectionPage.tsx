@@ -28,10 +28,11 @@ import { useSiteNames } from './useSiteNames';
 function Details({ connection }: { connection: ConnectorItem }) {
   const { t } = useTranslation();
   const dates = useDates();
-  const siteNames = useSiteNames();
+  const { siteNames, error } = useSiteNames();
   const { id, sourceSystem, facilityIds, scopes, createdAt } = connection;
   return (
     <SettingsGroup title={t('integrations.details')} help={t('integrations.fixed')}>
+      <ProblemBanner error={error} />
       <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('locations.state')}><ConnectionState connection={connection} /></MetadataListItem>
         <MetadataListItem label={t('integrations.system')}>{sourceSystem}</MetadataListItem>

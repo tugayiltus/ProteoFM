@@ -33,6 +33,12 @@ test('the page says what the connection may do and that this is fixed', async ()
   expect(screen.getByText(/never change afterwards/)).toBeInTheDocument();
 });
 
+test('places that cannot be read are an error beside the details', async () => {
+  await openPage(server({ [`GET /orgs/${NORTH.id}/locations/tree`]: () => problem(503, 'server.unavailable') }));
+  expect(await screen.findByRole('button', { name: 'Try again' }, { timeout: 5_000 })).toBeInTheDocument();
+  expect(screen.getByText('2 sites')).toBeInTheDocument();
+});
+
 test('a new key names its effect first, is shown once and is then gone', async () => {
   const api = server();
   const { user, address } = await openPage(api);
