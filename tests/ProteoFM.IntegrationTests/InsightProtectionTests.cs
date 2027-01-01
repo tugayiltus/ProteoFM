@@ -222,7 +222,7 @@ public sealed class InsightProtectionTests(DatabaseFixture database, StorageFixt
         var run = await ReadRunAsync(await ExplainAsync(OfInspection(inspection)));
 
         Assert.Equal("Done", TextOf(run, "state"));
-        Assert.Equal("Open", TextOf(await ReadInspectionAsync(inspection), "status"));
+        Assert.Equal("Open", TextOf((await ReadInspectionAsync(inspection)).GetProperty("item"), "status"));
         Assert.NotEqual(
             "Closed", await Organization.ExecuteAsync("SELECT status FROM org.work_orders WHERE id = $1", work));
         Assert.Equal(works, await CountAsync(Works));
