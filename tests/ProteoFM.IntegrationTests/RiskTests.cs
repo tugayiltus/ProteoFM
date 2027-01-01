@@ -44,7 +44,9 @@ public sealed class RiskTests(DatabaseFixture database) : ChannelTestBase(databa
         Assert.NotEmpty(risk.GetProperty("factors").EnumerateArray());
         Assert.DoesNotContain("robabilit", risk.ToString(), StringComparison.Ordinal);
         Assert.Equal(risk.ToString(), (await Planner.ReadAsync($"risks/{IdOf(risk)}")).ToString());
-        Assert.Equal("Watch", await HealthAsync());
+
+        // One sign that rests on much data is enough for it.
+        Assert.Equal("Poor", await HealthAsync());
 
         Assert.Single(ItemsOf(await Planner.ReadAsync(
             $"risks?facilityId={Organization.FacilityId}&kind=ChannelAnomaly&confidence=High&isOpen=true")));
@@ -233,9 +235,12 @@ public sealed class RiskTests(DatabaseFixture database) : ChannelTestBase(databa
             .GetProperty("results").EnumerateArray()
             .Single(row => row.GetProperty("kind").GetString() == "FailureTrend");
 
+    /// <summary>A run ends after a full batch, and the assets of the other tests are due as well.</summary>
     private async Task LookAsync()
     {
         await using var worker = CreateWorker();
-        await worker.GetRequiredService<RiskSweep>().RunAsync(Token);
+        while (await worker.GetRequiredService<RiskSweep>().RunAsync(Token) > 0)
+        {
+        }
     }
 }
