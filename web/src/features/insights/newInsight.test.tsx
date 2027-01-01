@@ -39,11 +39,21 @@ const server = (more: Record<string, Handler | Reply> = {}) => onInsights(onRepo
 const send = () => screen.findByRole('button', SEND);
 const factsOf = async (name: string) => within(await screen.findByRole('list', { name })).getAllByRole('listitem').map(({ textContent }) => textContent);
 
+test('the days that a person chose at a measurement go along to the preview', async () => {
+  const { user } = await openApp(`/measurements/${METER}`, server());
+  const link = await screen.findByRole('link', EXPLAIN);
+  await user.type(screen.getByLabelText(/^Read from/), '2026-12-01{Enter}');
+  await waitFor(() => expect(link).toHaveAttribute('href', `${COLD_PAGE}&from=2026-12-01`));
+  await user.type(screen.getByLabelText(/^Read until/), '2026-12-15{Enter}');
+  await waitFor(() => expect(link).toHaveAttribute('href', `${COLD_PAGE}&from=2026-12-01&to=2026-12-15`));
+});
+
 test('a measurement leads to the preview with its days, and only the second button sends anything', async () => {
   const api = server({ [INSIGHT_START]: () => Response.json({ id: RUN }, { status: 201 }) });
   const { user, address } = await openApp(`/measurements/${METER}`, api);
   const link = await screen.findByRole('link', EXPLAIN);
-  expect(link.getAttribute('href')).toMatch(new RegExp(`^/insights/new\\?measurement=${METER}&from=\\d{4}-\\d\\d-\\d\\d&to=\\d{4}-\\d\\d-\\d\\d$`));
+  // Nobody chose a day here, so the server takes its usual period and the preview names the days.
+  expect(link).toHaveAttribute('href', COLD_PAGE);
   expect(api.sent(INSIGHT_PREVIEW)).toEqual([]);
   await user.click(link);
 
