@@ -6,6 +6,7 @@ using ProteoFM.Modules.Assistance;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>What the server says about data, what a model may add to it, and how a person makes a note of it.</summary>
+[Collection(nameof(RunsAlone))]
 public sealed class InsightTests(DatabaseFixture database, StorageFixture storage, MailFixture mail)
     : InsightTestBase(database, storage, mail), IClassFixture<StorageFixture>, IClassFixture<MailFixture>
 {

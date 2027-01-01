@@ -7,6 +7,7 @@ using ProteoFM.Modules.Identity;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>Findings and measured values as sources, and the work that they have already (I3-E).</summary>
+[Collection(nameof(RunsAlone))]
 public sealed class SuggestionSourceTests(DatabaseFixture database, StorageFixture storage, MailFixture mail)
     : SuggestionTestBase(database, storage, mail), IClassFixture<StorageFixture>, IClassFixture<MailFixture>
 {

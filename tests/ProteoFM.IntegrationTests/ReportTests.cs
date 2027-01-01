@@ -7,6 +7,7 @@ using ProteoFM.Modules.Identity;
 
 namespace ProteoFM.IntegrationTests;
 
+[Collection(nameof(RunsAlone))]
 public sealed class ReportTests(DatabaseFixture database) : ReportTestBase(database)
 {
     private const string Report = "reports/work-orders";

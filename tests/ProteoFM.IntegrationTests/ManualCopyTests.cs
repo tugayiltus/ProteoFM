@@ -6,6 +6,7 @@ using ProteoFM.Modules.Identity;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>A person copies chosen steps of a manual into a draft (A30, ADR-0086). Nothing else changes.</summary>
+[Collection(nameof(RunsAlone))]
 public sealed class ManualCopyTests(DatabaseFixture database, StorageFixture storage, MailFixture mail)
     : ManualTestBase(database, storage, mail), IClassFixture<StorageFixture>, IClassFixture<MailFixture>
 {
