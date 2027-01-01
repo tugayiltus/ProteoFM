@@ -53,7 +53,9 @@ public sealed class TranscriptRemovalTests(DatabaseFixture database, StorageFixt
             $"personal-data-requests/{asked.Id}/approve", new { reason = "Because.", version = 1 });
 
         Assert.True(approved.Status == HttpStatusCode.OK, $"approval: {approved.Status} {approved.Body}");
-        Assert.Equal(NotFound, (await Admin.GetAsync($"work-orders/{request}/transcript")).Refusal);
+        Assert.Equal(HttpStatusCode.NoContent, (await Admin.GetAsync($"work-orders/{request}/transcript")).Status);
+        var stranger = (await SignInAsync("stranger", Role.Requester)).Client;
+        Assert.Equal(NotFound, (await stranger.GetAsync($"work-orders/{request}/transcript")).Refusal);
         Assert.Equal(0L, await Organization.ExecuteAsync(
             "SELECT count(*) FROM org.transcripts WHERE id = ANY($1)", new[] { sent, draft }));
         Assert.Equal((1L, 1L), (await CountAsync("org.transcripts"), await CountAsync("org.files")));
