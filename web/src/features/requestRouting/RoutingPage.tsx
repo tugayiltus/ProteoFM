@@ -42,7 +42,7 @@ function Versions() {
       {data && data.items.length > 0 && (
         <List aria-label={t('requestCatalog.versions')} hasDividers>
           {data.items.map(({ id, number, publishedAt }) => (
-            <ListItem key={id} label={t('requestRouting.version', { number })} description={dateTime(publishedAt)} href={routingVersionAddress(number)} />
+            <ListItem key={id} label={t('requestRouting.version', { number })} description={<Text type="supporting">{dateTime(publishedAt)}</Text>} href={routingVersionAddress(number)} />
           ))}
         </List>
       )}

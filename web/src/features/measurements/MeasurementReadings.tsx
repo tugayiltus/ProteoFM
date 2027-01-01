@@ -18,6 +18,8 @@ import { useMeasurementReadings, type MeasurementItem, type MeasurementReading }
 
 /** The narrowest column, in pixels. On a phone the table scrolls inside its own frame. */
 const CELL_WIDTH = 150;
+/** The decision is a badge, which takes no second line. */
+const DECISION_WIDTH = 170;
 
 const isWaiting = ({ reviewReason, review }: MeasurementReading) => reviewReason !== null && review === null;
 
@@ -93,7 +95,7 @@ export function MeasurementReadings({ measurement, canManage }: { measurement: M
               renderCell: ({ value }) => <Text>{amount(value, unit)}</Text>,
             },
             {
-              key: 'review', header: t('measurements.decision'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              key: 'review', header: t('measurements.decision'), width: proportional(1, { minWidth: DECISION_WIDTH }),
               renderCell: (reading) => <Decision reading={reading} />,
             },
             {

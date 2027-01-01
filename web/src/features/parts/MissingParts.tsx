@@ -24,7 +24,7 @@ function Missing({ workOrderId }: { workOrderId: string }) {
       {missing.length > 0 && (
         <List hasDividers header={t('workMaterials.stopsStart')} aria-label={t('workMaterials.stopsStart')}>
           {missing.map((part) => (
-            <ListItem key={part.partId} label={partLabel(part)} description={amount(part.missing, part.unit)} />
+            <ListItem key={part.partId} label={partLabel(part)} description={<Text type="supporting">{amount(part.missing, part.unit)}</Text>} />
           ))}
         </List>
       )}

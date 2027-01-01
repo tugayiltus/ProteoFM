@@ -20,6 +20,8 @@ const VARIANTS: Record<ManualState, BadgeProps['variant']> = {
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TITLE_WIDTH = 220;
 const CELL_WIDTH = 140;
+/** As wide as the longest text of a badge. */
+const STATE_WIDTH = 180;
 
 /** Says in words whether an edition is in force, on the day that the organization has now. */
 export function ManualBadge({ manual }: { manual: ManualItem }) {
@@ -49,7 +51,7 @@ export function ManualTable({ label, items }: { label: string; items: ManualItem
           ),
         },
         {
-          key: 'isInForce', header: t('locations.state'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          key: 'isInForce', header: t('locations.state'), width: proportional(1, { minWidth: STATE_WIDTH }),
           renderCell: (manual) => <ManualBadge manual={manual} />,
         },
         {

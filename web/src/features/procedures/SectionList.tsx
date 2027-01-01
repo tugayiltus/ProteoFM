@@ -4,6 +4,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Heading } from '@astryxdesign/core/Heading';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { MAX_SECTIONS, move, newSection, type Definition } from './definition';
 import type { ProcedureFault } from './faults';
@@ -42,7 +43,7 @@ export function SectionList({ definition, chosen, faults, addVisit, onChange, on
                 key={section.id}
                 itemKey={section.id}
                 label={section.title.trim() || t('procedures.unnamedSection')}
-                description={t('procedures.fieldCount', { count: section.fields.length })}
+                description={<Text type="supporting">{t('procedures.fieldCount', { count: section.fields.length })}</Text>}
                 isSelected={section.id === chosen}
                 onClick={() => onChoose(section.id)}
                 {...(hasFault && { endContent: <Badge variant="warning" label={t('procedures.fault')} /> })}

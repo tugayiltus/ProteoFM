@@ -3558,7 +3558,7 @@
     "away": "En absence du {{from}} au {{to}}",
     "goesOn": "{{work}} continue",
     "otherWork": "Autre travail",
-    "automatic": "Affecté automatiquement",
+    "automatic": "Automatique",
     "noShift": "Aucun poste",
     "load": "Temps réservé : {{booked}} sur {{whole}}",
     "left": "Temps libre : {{time}}",
@@ -3653,7 +3653,7 @@
     "decision": "Décision",
     "onlyWaiting": "Seulement les relevés en attente d'une décision",
     "noneWaiting": "Aucun relevé n'attend de décision.",
-    "waits": "En attente d'une décision",
+    "waits": "Décision attendue",
     "accepted": "Accepté",
     "refused": "Refusé, ne compte pas",
     "reviewReason": {
@@ -7416,7 +7416,7 @@
       "Machine": "De la machine",
       "Person": "D’une personne"
     },
-    "unsure": "Incertain, à vérifier",
+    "unsure": "À vérifier",
     "sure": "Certitude : {{value}}",
     "proposed": "Proposé avant : {{value}}",
     "proposedOther": "Autre chose était proposé avant",
@@ -9426,10 +9426,10 @@
     "notInForce": "Pas en vigueur",
     "state": {
       "inForce": "En vigueur",
-      "ending": "En vigueur jusqu’à la prochaine édition",
-      "upcoming": "Pas encore en vigueur",
+      "ending": "Bientôt remplacée",
+      "upcoming": "À venir",
       "ended": "Terminé",
-      "replaced": "Remplacé par une édition plus récente",
+      "replaced": "Édition remplacée",
       "withdrawn": "Retiré"
     },
     "name": "Titre",

@@ -71,7 +71,7 @@ export function IdentitiesGroup({ security }: { security: AccountSecurity }) {
             <ListItem
               key={identity.id}
               label={identity.providerName}
-              description={t('security.connectedOn', { date: date(identity.createdAt) })}
+              description={<Text type="supporting">{t('security.connectedOn', { date: date(identity.createdAt) })}</Text>}
               endContent={
                 <ConfirmButton
                   label={t('security.disconnect', { name: identity.providerName })}

@@ -15,6 +15,8 @@ import { measurementAddress, type MeasurementItem } from './measurements';
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 200;
 const CELL_WIDTH = 150;
+/** As wide as the longest text of a badge. */
+const STATE_WIDTH = 190;
 
 /** The place of a measurement as a link. */
 export function PlaceLink({ asset, location }: { asset: MeasurementItem['asset']; location: { id: string; name: string } | null }) {
@@ -78,7 +80,7 @@ export function MeasurementTable({ label, items, hasPlace = true }: { label: str
           ),
         },
         {
-          key: 'state', header: t('locations.state'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          key: 'state', header: t('locations.state'), width: proportional(1, { minWidth: STATE_WIDTH }),
           renderCell: (item) => <State item={item} />,
         },
         ...(hasPlace ? [{

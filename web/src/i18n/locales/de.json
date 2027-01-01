@@ -3519,7 +3519,7 @@
     "away": "Abwesend von {{from}} bis {{to}}",
     "goesOn": "{{work}} geht weiter",
     "otherWork": "Andere Arbeit",
-    "automatic": "Automatisch zugewiesen",
+    "automatic": "Automatisch",
     "noShift": "Keine Schicht",
     "load": "{{booked}} von {{whole}} verplant",
     "left": "{{time}} frei",
@@ -3592,8 +3592,8 @@
     "since": "seit {{at}}",
     "late": "Ablesung überfällig",
     "inOrder": "In Ordnung",
-    "waitingCount_one": "{{count}} Ablesung wartet auf eine Entscheidung",
-    "waitingCount_other": "{{count}} Ablesungen warten auf eine Entscheidung",
+    "waitingCount_one": "{{count}} offene Ablesung",
+    "waitingCount_other": "{{count}} offene Ablesungen",
     "waitingHelp": "Sie zählen noch nicht: Sie ändern weder den aktuellen Wert noch einen Alarm.",
     "duringWorkHelp": "Die Arbeit, die diese Ablesung verlangt hat, oder die Arbeit des Alarms.",
     "valueHelp_one": "Höchstens {{count}} Nachkommastelle. Nichts wird gerundet.",
@@ -3610,7 +3610,7 @@
     "decision": "Entscheidung",
     "onlyWaiting": "Nur Ablesungen, die auf eine Entscheidung warten",
     "noneWaiting": "Keine Ablesung wartet auf eine Entscheidung.",
-    "waits": "Wartet auf eine Entscheidung",
+    "waits": "Wartet auf Entscheidung",
     "accepted": "Angenommen",
     "refused": "Abgelehnt, zählt nicht",
     "reviewReason": {
@@ -7318,7 +7318,7 @@
       "Machine": "Von der Maschine",
       "Person": "Von einer Person"
     },
-    "unsure": "Unsicher, bitte prüfen",
+    "unsure": "Bitte prüfen",
     "sure": "Zu {{value}} sicher",
     "proposed": "Vorher vorgeschlagen: {{value}}",
     "proposedOther": "Vorher war etwas anderes vorgeschlagen",
@@ -7890,7 +7890,7 @@
       "Waiting": "Wartet auf den Eintrag",
       "Missing": "Eintrag fehlt",
       "Within": "Innerhalb des Grenzwerts der Organisation",
-      "Outside": "Außerhalb des Grenzwerts der Organisation",
+      "Outside": "Interner Grenzwert verletzt",
       "Unjudged": "Nicht bewertet"
     },
     "limits": "Grenzwerte",
@@ -9100,7 +9100,7 @@
         "AmbiguousCode": "Zwei Lieferanten verwenden diese Nummer für verschiedene Teile."
       },
       "states": {
-        "Open": "Wartet auf eine Entscheidung",
+        "Open": "Wartet auf Entscheidung",
         "Mapped": "Mit einem Teil verknüpft",
         "Dismissed": "Nicht benötigt",
         "Resolved": "Von selbst gelöst"
@@ -9304,10 +9304,10 @@
     "notInForce": "Nicht gültig",
     "state": {
       "inForce": "Gültig",
-      "ending": "Gültig bis zur nächsten Ausgabe",
+      "ending": "Bald ersetzt",
       "upcoming": "Noch nicht gültig",
       "ended": "Abgelaufen",
-      "replaced": "Durch eine neuere Ausgabe ersetzt",
+      "replaced": "Durch neuere ersetzt",
       "withdrawn": "Zurückgezogen"
     },
     "name": "Titel",

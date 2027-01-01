@@ -88,7 +88,7 @@ function FollowUps({ workOrder, templateId }: { workOrder: WorkOrderDetails; tem
                 <ListItem
                   key={fieldId}
                   label={<Link href={followUpAddress(opens, workOrder, canSeeAssets)}>{t('workProcedure.enterFollowUp', { name: templateName })}</Link>}
-                  {...(question && { description: t('workProcedure.afterQuestion', { name: question }) })}
+                  {...(question && { description: <Text type="supporting">{t('workProcedure.afterQuestion', { name: question })}</Text> })}
                 />
               );
             })}

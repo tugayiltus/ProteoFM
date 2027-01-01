@@ -112,7 +112,7 @@ function Checkpoints({ round: { item, checkpoints } }: { round: RoundDetails }) 
         {checkpoints.map((one) => (
           <ListItem
             key={one.id}
-            label={`${one.position}. ${placeName(one.path)}`}
+            label={<Text>{`${one.position}. ${placeName(one.path)}`}</Text>}
             {...(one.inspectionId && { href: inspectionAddress(one.inspectionId) })}
             description={(
               <VStack gap={1}>

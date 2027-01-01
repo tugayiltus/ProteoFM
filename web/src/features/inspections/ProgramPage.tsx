@@ -86,7 +86,7 @@ function Checkpoints({ program: { terms, labels } }: { program: ProgramDetails }
             // The same place can stand in a program twice, so only the position tells them apart.
             <ListItem
               key={`${index}`}
-              label={`${index + 1}. ${placeName(path)}`}
+              label={<Text>{`${index + 1}. ${placeName(path)}`}</Text>}
               description={(
                 <VStack gap={0}>
                   <Text type="supporting">{[asset?.name, procedureTitle, assigneeName].filter(Boolean).join(' · ')}</Text>

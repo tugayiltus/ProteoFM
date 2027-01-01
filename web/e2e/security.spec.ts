@@ -144,6 +144,7 @@ test('the gate signs a visitor in and out with the keyboard', async ({ page }) =
   const departure = `Record departure: ${PRESENT_VISITOR.name}`;
   await press(page, 'button', departure);
   await page.getByRole('alertdialog').getByRole('button', { name: departure, exact: true }).press('Enter');
+  await expect(page.getByRole('alertdialog')).toBeHidden();
   await expect(page.getByRole('button', { name: /^Record departure: / })).toBeHidden();
   await expectSomethingFocused(page);
   await expectUsable(page);

@@ -21,8 +21,11 @@ import { AssetLink, CertificateBadge, Inspector, LastControlBadge, PlanState, To
 const TITLE_WIDTH = 220;
 const CELL_WIDTH = 140;
 const ASSIGN_WIDTH = 180;
+const STATE_WIDTH = 156;
 const wide = proportional(2, { minWidth: TITLE_WIDTH });
 const narrow = proportional(1, { minWidth: CELL_WIDTH });
+/** As wide as the longest text of a badge. */
+const badge = proportional(1, { minWidth: STATE_WIDTH });
 
 interface Props<T> { label: string; items: T[]; /** On the card of an asset every row is about that asset. */ isOfAsset?: boolean }
 
@@ -47,7 +50,7 @@ export function ControlTable({ label, items, isOfAsset = false }: Props<ControlP
         ...(isOfAsset ? [] : [{
           key: 'asset', header: t('requests.asset'), width: wide, renderCell: ({ asset }: ControlPlanItem) => <AssetLink asset={asset} />,
         }]),
-        { key: 'state', header: t('requests.status'), width: narrow, renderCell: ({ state }) => <PlanState state={state} /> },
+        { key: 'state', header: t('requests.status'), width: badge, renderCell: ({ state }) => <PlanState state={state} /> },
         { key: 'nextDueOn', header: t('checks.nextDueOn'), width: narrow, renderCell: ({ nextDueOn }) => <Text>{day(nextDueOn)}</Text> },
         { key: 'inspector', header: t('checks.inspector'), width: narrow, renderCell: (plan) => <Inspector of={plan} /> },
       ]}
@@ -68,7 +71,7 @@ export function CertificateTable({ label, items, isOfAsset = false }: Props<Cert
         ...(isOfAsset ? [] : [{
           key: 'asset', header: t('requests.asset'), width: wide, renderCell: ({ asset }: CertificateItem) => <AssetLink asset={asset} />,
         }]),
-        { key: 'state', header: t('requests.status'), width: narrow, renderCell: ({ state }) => <CertificateBadge state={state} /> },
+        { key: 'state', header: t('requests.status'), width: badge, renderCell: ({ state }) => <CertificateBadge state={state} /> },
         { key: 'validUntil', header: t('checks.validUntil'), width: narrow, renderCell: ({ validUntil }) => <Text>{day(validUntil)}</Text> },
       ]}
     />
@@ -111,7 +114,7 @@ export function CalibrationTable({ label, items, isOfAsset = false }: Props<Cali
           ),
         },
         {
-          key: 'isWithinTolerance', header: t('inspections.result'), width: narrow,
+          key: 'isWithinTolerance', header: t('inspections.result'), width: badge,
           renderCell: ({ isWithinTolerance, findingId, facilityId }) => (
             <VStack gap={1}>
               <HStack><ToleranceBadge isWithin={isWithinTolerance} /></HStack>
@@ -153,7 +156,7 @@ export function LastControlTable({ label, items, onAssign }: Props<LastControlIt
           ),
         },
         {
-          key: 'state', header: t('requests.status'), width: narrow,
+          key: 'state', header: t('requests.status'), width: badge,
           renderCell: ({ state, previousId }) => (
             <HStack gap={1} wrap="wrap">
               <LastControlBadge state={state} />

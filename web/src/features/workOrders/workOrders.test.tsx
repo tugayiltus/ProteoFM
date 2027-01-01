@@ -119,9 +119,9 @@ test('on a narrow screen the filters stand behind one button that counts them', 
   const { user } = await openApp(`/work-orders?priority=High&site=${SITE.id}&search=pump&page=2`, work());
   const button = await screen.findByRole('button', { name: 'Filters (2)' });
   expect(screen.getByRole('searchbox', { name: /^Search/ })).toHaveValue('pump');
-  expect(screen.queryByRole('button', { name: /^Priority/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('combobox', { name: /^Priority/ })).not.toBeInTheDocument();
   await user.click(button);
-  expect(await screen.findByRole('button', { name: /^Priority/ })).toBeInTheDocument();
+  expect(await screen.findByRole('combobox', { name: /^Priority/ })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'More filters' })).toBeInTheDocument();
 });
 

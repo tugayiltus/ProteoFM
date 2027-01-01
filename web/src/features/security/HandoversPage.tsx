@@ -22,6 +22,8 @@ import { INCIDENTS_ADDRESS } from './incidents';
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TITLE_WIDTH = 180;
 const CELL_WIDTH = 140;
+/** As wide as the longest text of a badge. */
+const STATE_WIDTH = 160;
 const SITE_RIGHTS = ['HandleIncidents'] as const;
 
 /** Who gave a shift to whom, the newest first. */
@@ -73,7 +75,7 @@ export default function HandoversPage() {
               ),
             },
             {
-              key: 'state', header: t('requests.status'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              key: 'state', header: t('requests.status'), width: proportional(1, { minWidth: STATE_WIDTH }),
               renderCell: ({ state }) => <HStack><Badge variant={HANDOVER_COLORS[state]} label={t(`handovers.states.${state}`)} /></HStack>,
             },
             {

@@ -36,7 +36,7 @@ export function LinkOpenings({ link: { id, recipientName }, onClose }: { link: R
         {data && data.items.length > 0 && (
           <List hasDividers aria-label={title}>
             {data.items.map((opening) => (
-              <ListItem key={opening.id} label={dateTime(opening.openedAt)} description={t(`resultLinks.kind.${opening.kind}`)} />
+              <ListItem key={opening.id} label={dateTime(opening.openedAt)} description={<Text type="supporting">{t(`resultLinks.kind.${opening.kind}`)}</Text>} />
             ))}
           </List>
         )}

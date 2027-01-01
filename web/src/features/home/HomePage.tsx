@@ -47,27 +47,27 @@ export default function HomePage() {
       <VStack gap={2}>
         <Heading level={3} accessibilityLevel={2}>{t('home.tasks')}</Heading>
         <List aria-label={t('home.tasks')} hasDividers>
-          {canRequest && <ListItem label={t('requests.new')} description={t('home.newRequestHint')} href={newRequestAddress()} />}
-          {canRequest && <ListItem label={t('nav.requests')} description={t('home.requestsHint')} href="/portal/requests" />}
+          {canRequest && <ListItem label={t('requests.new')} description={<Text type="supporting">{t('home.newRequestHint')}</Text>} href={newRequestAddress()} />}
+          {canRequest && <ListItem label={t('nav.requests')} description={<Text type="supporting">{t('home.requestsHint')}</Text>} href="/portal/requests" />}
           {hasWork && (
-            <ListItem label={t('nav.myJobs')} description={t('home.myJobsHint')} href="/field/my-jobs" />
+            <ListItem label={t('nav.myJobs')} description={<Text type="supporting">{t('home.myJobsHint')}</Text>} href="/field/my-jobs" />
           )}
           {plans && (
-            <ListItem label={t('nav.approvals')} description={t('home.approvalsHint')} href="/operations/approvals" />
+            <ListItem label={t('nav.approvals')} description={<Text type="supporting">{t('home.approvalsHint')}</Text>} href="/operations/approvals" />
           )}
-          <ListItem label={t('nav.notifications')} description={t('home.notificationsHint')} href="/notifications" />
+          <ListItem label={t('nav.notifications')} description={<Text type="supporting">{t('home.notificationsHint')}</Text>} href="/notifications" />
         </List>
       </VStack>
       <VStack gap={2}>
         <Heading level={3} accessibilityLevel={2}>{t('home.next')}</Heading>
         <List hasDividers>
-          <ListItem label={t('nav.profile')} description={t('home.profileHint')} href="/profile" />
-          <ListItem label={t('nav.security')} description={t('home.securityHint')} href="/profile/security" />
+          <ListItem label={t('nav.profile')} description={<Text type="supporting">{t('home.profileHint')}</Text>} href="/profile" />
+          <ListItem label={t('nav.security')} description={<Text type="supporting">{t('home.securityHint')}</Text>} href="/profile/security" />
           {isAllowed(account, 'ManageOrgSettings') && (
-            <ListItem label={t('nav.organization')} description={t('home.organizationHint')} href="/admin/organization" />
+            <ListItem label={t('nav.organization')} description={<Text type="supporting">{t('home.organizationHint')}</Text>} href="/admin/organization" />
           )}
           {isAllowed(account, 'ManageOrgSettings') && (
-            <ListItem label={t('nav.authentication')} description={t('home.authenticationHint')} href="/admin/authentication" />
+            <ListItem label={t('nav.authentication')} description={<Text type="supporting">{t('home.authenticationHint')}</Text>} href="/admin/authentication" />
           )}
         </List>
       </VStack>

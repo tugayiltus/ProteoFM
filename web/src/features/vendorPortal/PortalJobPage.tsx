@@ -92,7 +92,7 @@ function Job({ job }: { job: PortalJob }) {
               <ListItem
                 key={file.id}
                 label={<FileName jobId={job.id} file={file} />}
-                description={`${t(file.isOwn ? 'portal.ownFile' : 'portal.sharedFile')} · ${dateTime(file.addedAt)}`}
+                description={<Text type="supporting">{`${t(file.isOwn ? 'portal.ownFile' : 'portal.sharedFile')} · ${dateTime(file.addedAt)}`}</Text>}
               />
             ))}
           </List>

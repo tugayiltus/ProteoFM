@@ -22,6 +22,8 @@ import { REVIEW_STATES, REVIEW_TONES, useReviews, type SkuReviewItem } from './i
 const TEXT_WIDTH = 180;
 const SHORT_WIDTH = 140;
 const ACTION_WIDTH = 100;
+/** As wide as the longest text of a badge. */
+const STATE_WIDTH = 160;
 
 type ReviewRow = SkuReviewItem & Record<string, unknown>;
 
@@ -80,7 +82,7 @@ export default function ReviewsPage() {
             {
               key: 'state',
               header: t('locations.state'),
-              width: proportional(1, { minWidth: SHORT_WIDTH }),
+              width: proportional(1, { minWidth: STATE_WIDTH }),
               renderCell: (item) => <HStack><Badge variant={REVIEW_TONES[item.state]} label={t(`integrations.reviews.states.${item.state}`)} /></HStack>,
             },
             {

@@ -19,6 +19,8 @@ import { newRequestAddress, requestAddress, STATUS_COLORS, useMyRequests, type P
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TITLE_WIDTH = 200;
 const CELL_WIDTH = 140;
+/** As wide as the longest text of a badge. */
+const STATE_WIDTH = 170;
 
 /** The way of a request that is not rejected or cancelled. */
 const STEPS: PortalRequestItem['status'][] = ['Waiting', 'Accepted', 'InProgress', 'Done'];
@@ -51,7 +53,7 @@ export default function MyRequestsPage() {
               ),
             },
             {
-              key: 'status', header: t('requests.status'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              key: 'status', header: t('requests.status'), width: proportional(1, { minWidth: STATE_WIDTH }),
               renderCell: ({ status }) => (
                 <VStack gap={1}>
                   <HStack><Badge variant={STATUS_COLORS[status]} label={t(`requests.${status}`)} /></HStack>

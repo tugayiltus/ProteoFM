@@ -8,6 +8,7 @@ import { chosenFile, PHOTO } from '../../../test/files';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { listOf } from '../../../test/queries';
+import { screenOf } from '../../../test/screens';
 import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { CLOSURE_CODES } from '../../../test/workCatalog';
 import { BY_HAND, JOB, MEASURED, RUNNING, sideRoutes, WORK_HISTORY, workItem } from '../../../test/workOrders';
@@ -678,6 +679,7 @@ test('time by hand says what it was for, and time that is there already is refus
 });
 
 test('recorded time shows its activity, and its cost only to somebody who gets one', async () => {
+  screenOf(1600);
   const cost = { hourlyRate: 300, currency: 'TRY', rateId: MEASURED.id, rateStartsOn: '2026-12-01', total: 450 };
   const server = field(JOB, { [`GET ${ONE}/time-entries`]: () => items([{ ...MEASURED, activity: 'Preparation', minutes: 90, cost }, RUNNING]) });
   const { unmount } = await openApp(PAGE, server);

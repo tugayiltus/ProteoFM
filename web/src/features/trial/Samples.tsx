@@ -116,7 +116,7 @@ function Removal({ removal: { removed, kept }, isBlocking }: { removal: SampleRe
           {isBlocking && <Text>{t('trial.keptBlocks')}</Text>}
           <List aria-label={t('trial.keptList')} hasDividers>
             {kept.map(({ kind, id, name }) => (
-              <ListItem key={id} label={name} description={t(`trial.kind.${kind}`)} href={PAGES[kind](id)} />
+              <ListItem key={id} label={name} description={<Text type="supporting">{t(`trial.kind.${kind}`)}</Text>} href={PAGES[kind](id)} />
             ))}
           </List>
         </VStack>

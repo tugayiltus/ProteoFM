@@ -147,7 +147,7 @@ function Versions({ typeId }: { typeId: string }) {
             <ListItem
               key={number}
               label={t('fieldRules.version', { number })}
-              description={[dateTime(publishedAt), publishedByName].filter(Boolean).join(' · ')}
+              description={<Text type="supporting">{[dateTime(publishedAt), publishedByName].filter(Boolean).join(' · ')}</Text>}
               endContent={<Button label={t('fieldRules.showVersion', { number })} variant="ghost" onClick={() => setShown(number)} />}
             />
           ))}

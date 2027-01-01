@@ -29,7 +29,7 @@ export function Suggestions({ title }: { title: string }) {
             <ListItem
               key={form.code}
               label={<Link href={readyFormAddress(form.code, language)} isExternalLink>{form.title}</Link>}
-              description={`${form.code} · ${form.subSector.name}`}
+              description={<Text type="supporting">{`${form.code} · ${form.subSector.name}`}</Text>}
             />
           ))}
         </List>

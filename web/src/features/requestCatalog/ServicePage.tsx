@@ -107,7 +107,7 @@ function Versions({ service }: { service: ServiceItem }) {
             <ListItem
               key={number}
               label={t('requestCatalog.versionNumber', { number })}
-              description={`${title} · ${dateTime(publishedAt)}`}
+              description={<Text type="supporting">{`${title} · ${dateTime(publishedAt)}`}</Text>}
               onClick={() => setOpen(number)}
               {...(number === service.publishedNumber && { endContent: <Badge variant="success" label={t('requestCatalog.newest')} /> })}
             />

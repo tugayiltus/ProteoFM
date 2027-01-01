@@ -25,6 +25,8 @@ import { PERIOD_COLORS, PERIOD_STATES, useAmount, useObligationSteps, usePeriods
 const CELL_WIDTH = 170;
 /** The column with the button. A button that does not fit cuts its text off. */
 const RECORD_WIDTH = 230;
+/** As wide as the longest text of a badge. */
+const STATE_WIDTH = 222;
 
 /** What was measured in each period. The filter and the page stand in the address. */
 export function Periods({ obligationId, canRecord }: { obligationId: string; canRecord: boolean }) {
@@ -88,7 +90,7 @@ export function Periods({ obligationId, canRecord }: { obligationId: string; can
               ),
             },
             {
-              key: 'state', header: t('requests.status'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              key: 'state', header: t('requests.status'), width: proportional(1, { minWidth: STATE_WIDTH }),
               renderCell: ({ state: result, isLate, thresholdNumber }) => (
                 <VStack gap={1}>
                   <HStack gap={1} wrap="wrap">

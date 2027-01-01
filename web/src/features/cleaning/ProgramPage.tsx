@@ -86,7 +86,7 @@ function Places({ program: { program: { terms, labels } } }: { program: ProgramD
           return (
             <ListItem
               key={`${index}`}
-              label={`${index + 1}. ${placeName(path)}`}
+              label={<Text>{`${index + 1}. ${placeName(path)}`}</Text>}
               description={(
                 <VStack gap={0}>
                   <Text type="supporting">{[procedureTitle, assigneeName].filter(Boolean).join(' · ')}</Text>

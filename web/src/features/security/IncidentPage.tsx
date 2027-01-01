@@ -91,7 +91,7 @@ function Evidence({ incident: { id, item, files } }: { incident: IncidentDetails
             <ListItem
               key={one.id}
               label={one.file ? <FileLink file={one.file} /> : t('incidents.fileGone')}
-              description={`${one.addedByName ?? t('workPage.formerMember')}, ${dateTimeIn(item.timeZone, one.addedAt)}`}
+              description={<Text type="supporting">{`${one.addedByName ?? t('workPage.formerMember')}, ${dateTimeIn(item.timeZone, one.addedAt)}`}</Text>}
             />
           ))}
         </List>
@@ -120,7 +120,7 @@ function Notices({ incident: { item, notices, nextNoticeAt } }: { incident: Inci
             <ListItem
               key={level}
               label={t(`incidents.levels.${level}`)}
-              description={`${t('incidents.told', { count: recipients })} · ${dateTimeIn(item.timeZone, sentAt)}`}
+              description={<Text type="supporting">{`${t('incidents.told', { count: recipients })} · ${dateTimeIn(item.timeZone, sentAt)}`}</Text>}
             />
           ))}
         </List>

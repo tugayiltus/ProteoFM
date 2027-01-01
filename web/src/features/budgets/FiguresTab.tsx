@@ -107,7 +107,7 @@ function Figures({ figures, group, onGroup }: { figures: AnnualFigures; group: G
       </Text>
       <VStack gap={2}>
         <Heading level={2}>{t('annualBudgets.total')}</Heading>
-        <MetadataList columns="multi">
+        <MetadataList columns="multi" label={{ position: 'top' }}>
           {SERIES.map((series) => (
             <MetadataListItem key={series} label={t(`annualBudgets.series.${series}`)}>
               <FigureValue value={total[series]} currency={currency} hidden={hiddenFrom(series, hidden)} hasOver={series === 'available'} isStrong />

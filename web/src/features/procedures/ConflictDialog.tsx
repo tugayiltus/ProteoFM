@@ -42,9 +42,9 @@ export function ConflictDialog({ differences, isSaving, error, onOverwrite, onTa
                     <ListItem
                       key={`${what} ${id}`}
                       label={name.trim() || t(UNNAMED[what])}
-                      description={kind === 'changed' && parts.length > 0
+                      description={<Text type="supporting">{kind === 'changed' && parts.length > 0
                         ? t('procedures.conflict.changed', { parts: parts.map((part) => t(`procedures.part.${part}`)).join(', ') })
-                        : t(`procedures.conflict.${kind === 'changed' ? 'other' : kind}`)}
+                        : t(`procedures.conflict.${kind === 'changed' ? 'other' : kind}`)}</Text>}
                     />
                   ))}
                 </List>

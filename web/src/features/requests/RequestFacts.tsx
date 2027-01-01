@@ -59,7 +59,7 @@ export function RequestFacts({ item }: { item: ApprovalItem }) {
       {item.similar.length > 0 && (
         <List header={<Text weight="semibold">{t('approvals.similar')}</Text>} aria-label={t('approvals.similar')} density="compact">
           {item.similar.map(({ id, number, title, status }) => (
-            <ListItem key={id} label={title} description={`${number} · ${statusName(status)}`} />
+            <ListItem key={id} label={title} description={<Text type="supporting">{`${number} · ${statusName(status)}`}</Text>} />
           ))}
         </List>
       )}

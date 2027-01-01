@@ -70,7 +70,7 @@ export function RuleDetails({ rule, names }: { rule: Rule; names: RoutingNames }
             <ListItem
               key={approverId}
               label={nameIn(names.personEntries, approverId)}
-              description={typeof allowedMinutes === 'number' ? t('requestRouting.within', { count: allowedMinutes }) : t('requestRouting.noLimit')}
+              description={<Text type="supporting">{typeof allowedMinutes === 'number' ? t('requestRouting.within', { count: allowedMinutes }) : t('requestRouting.noLimit')}</Text>}
             />
           ))}
         </List>

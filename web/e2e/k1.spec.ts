@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { BOOSTER, itemOf } from '../test/assets';
 import { STEPS } from '../test/files';
+import { NO_FIGURES } from '../test/overview';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
 import { open, server } from './app';
 
@@ -28,6 +29,7 @@ test('an answer of the earlier organization never shows after a switch', async (
     [`GET ${south}/assets`]: () => ({ items: [LIFT], total: 1 }),
     [`GET ${south}/asset-categories`]: () => ({ items: [], total: 0 }),
     [`GET ${south}/locations/tree`]: () => [],
+    [`GET ${south}/work-orders/summary`]: () => NO_FIGURES,
   });
   const answer = api.handle;
   api.handle = async (input, init) => {

@@ -83,7 +83,7 @@ function Points({ patrol: { item, points } }: { patrol: PatrolDetails }) {
         {points.map((one) => (
           <ListItem
             key={one.stop.id}
-            label={`${one.stop.position}. ${placeName(one.stop.path)}`}
+            label={<Text>{`${one.stop.position}. ${placeName(one.stop.path)}`}</Text>}
             description={<PointState point={one} timeZone={item.round.timeZone} />}
           />
         ))}

@@ -177,7 +177,7 @@ test('the list and the page of the own jobs mark work and asset', async () => {
     },
   });
   const app = await openApp('/field/my-jobs', api);
-  const jobs = within(await screen.findByRole('list', { name: 'My jobs' }));
+  const jobs = within(await screen.findByRole('group', { name: 'My jobs' }));
   expect(jobs.getAllByText('Sample')).toHaveLength(1);
   expect(jobs.getByText('Booster pump (P-1) · Sample')).toBeInTheDocument();
   app.unmount();

@@ -17,6 +17,8 @@ import { HOLD_COLORS, HOLD_STATES, holdAddress, useHolds, type QualityHoldItem }
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 200;
 const CELL_WIDTH = 140;
+/** As wide as the longest text of a badge. */
+const STATE_WIDTH = 170;
 
 /** The batches that wait for a decision, the oldest first, and those that got one. */
 export default function QualityHoldsPage() {
@@ -60,7 +62,7 @@ export default function QualityHoldsPage() {
               ),
             },
             {
-              key: 'state', header: t('requests.status'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              key: 'state', header: t('requests.status'), width: proportional(1, { minWidth: STATE_WIDTH }),
               renderCell: (hold) => <Badge variant={HOLD_COLORS[hold.state]} label={t(`qualityHolds.state.${hold.state}`)} />,
             },
             {

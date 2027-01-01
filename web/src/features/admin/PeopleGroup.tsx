@@ -27,7 +27,7 @@ export function PeopleGroup({ id }: { id: string }) {
             <ListItem
               key={identityId}
               label={name}
-              description={`${email ?? subjectId} · ${t('security.connectedOn', { date: date(createdAt) })}`}
+              description={<Text type="supporting">{`${email ?? subjectId} · ${t('security.connectedOn', { date: date(createdAt) })}`}</Text>}
               endContent={
                 <ConfirmButton
                   label={t('providers.disconnectPerson', { name })}

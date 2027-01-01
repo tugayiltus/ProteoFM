@@ -75,7 +75,7 @@ export function WorkNeedsDialog({ workOrder: { id: workOrderId, title }, permits
                 value={one.id}
                 label={permitTypeName(t, one)}
                 isDisabled={!canLift && own.includes(one.id)}
-                {...(!canLift && own.includes(one.id) && { description: t('permits.othersLift') })}
+                {...(!canLift && own.includes(one.id) && { description: <Text type="supporting">{t('permits.othersLift')}</Text> })}
               />
             ))}
           </CheckboxList>

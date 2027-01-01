@@ -11,8 +11,8 @@ const MENU_WIDTH = 260;
 /** How far the columns shrink when even their least widths are too much together. A longer text then takes one more line. */
 const SMALLEST_SHARE = 0.75;
 
-/** The text of a button takes no second line, so the column with the buttons never shrinks. */
-const ACTIONS = 'actions';
+/** The text of a button or a badge takes no second line, so the columns that hold them never shrink. */
+const RIGID = new Set(['actions', 'state', 'status', 'outcome', 'review', 'isInForce', 'isWithinTolerance']);
 
 /**
  * The same columns for a place without room to spare. The space is shared by the least widths, so no column with a small share and a
@@ -20,7 +20,7 @@ const ACTIONS = 'actions';
  */
 const tight = <T extends Row>(columns: TableColumn<T>[], share = 1) => columns.map((column) => {
   const own = column.width?.type === 'proportional' ? column.width.minWidth ?? 0 : 0;
-  const least = column.key === ACTIONS ? own : own * share;
+  const least = RIGID.has(column.key) ? own : own * share;
   return least > 0 ? { ...column, width: proportional(least, { minWidth: least }) } : column;
 });
 

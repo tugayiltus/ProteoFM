@@ -107,7 +107,7 @@ export function PeopleChoice({ label, help, chosen, onChange, isSingle = false, 
               <ListItem
                 key={id}
                 label={name}
-                description={email}
+                description={email && <Text type="supporting">{email}</Text>}
                 endContent={(
                   <Button
                     label={t(`people.${action}`, { name })}

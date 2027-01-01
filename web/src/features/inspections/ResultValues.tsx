@@ -1,6 +1,6 @@
-import { Badge } from '@astryxdesign/core/Badge';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
+import { StatusDot } from '@astryxdesign/core/StatusDot';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { SettingsGroup } from '../../shell/SettingsGroup';
@@ -21,6 +21,7 @@ export function ResultValues({ summary: { completion }, conformityScore, hasCrit
   const { t } = useTranslation();
   const write = useScore();
   const { answered, applicable, percent } = completion;
+  const critical = t(hasCriticalFailure ? 'inspectionResult.criticalFailed' : 'inspectionResult.noCriticalFailed');
   return (
     <SettingsGroup title={t('inspections.result')} help={t('inspectionResult.valuesHelp')}>
       <MetadataList label={HALF_FOR_LABELS}>
@@ -33,10 +34,7 @@ export function ResultValues({ summary: { completion }, conformityScore, hasCrit
           {conformityScore === null ? t('inspections.noScore') : write(conformityScore)}
         </MetadataListItem>
         <MetadataListItem label={t('inspections.critical')}>
-          <Badge
-            variant={hasCriticalFailure ? 'error' : 'success'}
-            label={t(hasCriticalFailure ? 'inspectionResult.criticalFailed' : 'inspectionResult.noCriticalFailed')}
-          />
+          <StatusDot variant={hasCriticalFailure ? 'error' : 'success'} label={critical} /> <Text type="body">{critical}</Text>
         </MetadataListItem>
       </MetadataList>
     </SettingsGroup>
@@ -60,7 +58,7 @@ export function ResultGaps({ summary: { unanswered, notApplicable }, read = read
               <ListItem
                 key={question.fieldId}
                 label={nameOf(question)}
-                description={`${t(question.isRequired ? 'inspectionResult.required' : 'inspectionResult.optional')} · ${t(`inspectionResult.gap.${question.reason}`)}`}
+                description={<Text type="supporting">{`${t(question.isRequired ? 'inspectionResult.required' : 'inspectionResult.optional')} · ${t(`inspectionResult.gap.${question.reason}`)}`}</Text>}
                 onClick={() => goToQuestion(question.fieldId)}
               />
             ))}
@@ -74,7 +72,7 @@ export function ResultGaps({ summary: { unanswered, notApplicable }, read = read
               <ListItem
                 key={question.fieldId}
                 label={nameOf(question)}
-                description={question.reason}
+                description={<Text type="supporting">{question.reason}</Text>}
                 onClick={() => goToQuestion(question.fieldId)}
               />
             ))}

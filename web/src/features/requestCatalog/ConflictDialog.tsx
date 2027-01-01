@@ -38,7 +38,7 @@ export function ConflictDialog({ mine, theirs, isSaving, error, onOverwrite, onT
                   <ListItem
                     key={id}
                     label={name.trim() || t(what === 'field' ? 'requestCatalog.unnamedField' : 'requestCatalog.unnamedSection')}
-                    description={t(`requestCatalog.conflict.${kind}`)}
+                    description={<Text type="supporting">{t(`requestCatalog.conflict.${kind}`)}</Text>}
                   />
                 ))}
               </List>

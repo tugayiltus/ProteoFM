@@ -3519,7 +3519,7 @@
     "away": "{{from}} – {{to}} arasında yok",
     "goesOn": "{{work}} sürüyor",
     "otherWork": "Başka iş",
-    "automatic": "Otomatik atandı",
+    "automatic": "Otomatik",
     "noShift": "Vardiya yok",
     "load": "Dolu: {{booked}} / {{whole}}",
     "left": "{{time}} boş",

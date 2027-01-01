@@ -57,7 +57,7 @@ export function Approvers({ approvers, people, site, status, onChange }: Props) 
                 key={id}
                 itemKey={id}
                 label={name}
-                description={typeof allowedMinutes === 'number' ? t('requestRouting.within', { count: allowedMinutes }) : t('requestRouting.noLimit')}
+                description={<Text type="supporting">{typeof allowedMinutes === 'number' ? t('requestRouting.within', { count: allowedMinutes }) : t('requestRouting.noLimit')}</Text>}
               />
             );
           })}

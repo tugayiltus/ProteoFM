@@ -103,7 +103,7 @@ function Places({ round: { item, checkpoints } }: { round: RoundDetails }) {
         {checkpoints.map((one) => (
           <ListItem
             key={one.stop.id}
-            label={`${one.stop.position}. ${placeName(one.stop.path)}`}
+            label={<Text>{`${one.stop.position}. ${placeName(one.stop.path)}`}</Text>}
             description={<PlaceState place={one} timeZone={item.round.timeZone} />}
           />
         ))}

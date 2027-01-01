@@ -32,7 +32,7 @@ function ReportEntry({ report }: { report: ReportItem }) {
   return (
     <ListItem
       label={obstacle ? <Text weight="semibold">{name}</Text> : <Link href={reportAddress(id)}>{name}</Link>}
-      description={text}
+      description={<Text type="supporting">{text}</Text>}
       {...(obstacle && { endContent: <Badge variant="neutral" label={t('reportCatalogue.closed')} /> })}
     />
   );
@@ -68,7 +68,7 @@ export default function CataloguePage() {
       {(reports ?? error) && ownPages.length > 0 && (
         <Group title={t('reportCatalogue.ownPages')}>
           {ownPages.map(({ href, name, description }) => (
-            <ListItem key={href} label={<Link href={href}>{name}</Link>} description={description} />
+            <ListItem key={href} label={<Link href={href}>{name}</Link>} description={<Text type="supporting">{description}</Text>} />
           ))}
         </Group>
       )}

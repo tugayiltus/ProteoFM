@@ -40,8 +40,9 @@ export function ConversationList({ openId }: { openId?: string }) {
   ].join(' · ');
   return (
     <>
-      {/* The field keeps its own text, so a search that is cleared from outside starts with a new one. */}
-      <ListSearch key={cleared} label={t('messages.search')} value={search} onChange={(value) => change('search', value)} />
+      {/* The field keeps its own text, so a search that is cleared from outside starts with a new, empty one.
+          The address still has the old search at that moment. */}
+      <ListSearch key={cleared} label={t('messages.search')} value={cleared > 0 ? '' : search} onChange={(value) => change('search', value)} />
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.items.length === 0 && (

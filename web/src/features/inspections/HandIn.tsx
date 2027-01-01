@@ -59,7 +59,6 @@ export function HandIn({ inspection, form, isSaved, isChecked, onCheck, onPendin
         throw error;
       }
     },
-    onSettled: () => setIsAsking(false),
   });
   const faultOf = (field: Field) => states.get(field.id)?.fault ?? (isUnseen(field, inspection) ? 'NotReviewed' : null);
   const open = fields.filter((field) => faultOf(field) !== null);
@@ -83,7 +82,7 @@ export function HandIn({ inspection, form, isSaved, isChecked, onCheck, onPendin
                 <ListItem
                   key={field.id}
                   label={<span lang={lang}>{text}</span>}
-                  {...(fault && { description: t(`procedures.answerFaults.${fault}`) })}
+                  {...(fault && { description: <Text type="supporting">{t(`procedures.answerFaults.${fault}`)}</Text> })}
                   onClick={() => goToQuestion(field.id)}
                 />
               );
@@ -101,17 +100,20 @@ export function HandIn({ inspection, form, isSaved, isChecked, onCheck, onPendin
           ? <Text role="status" weight="semibold">{t('inspections.handIn.first')}</Text>
           : <Text color="secondary">{t('inspections.handIn.left', { count: open.length })}</Text>)}
       </StickyBar>
-        <AlertDialog
-          isOpen={isAsking}
-          onOpenChange={setIsAsking}
-          title={t('inspections.handIn.send')}
-          description={t('inspections.handIn.question')}
-          actionLabel={t('inspections.handIn.send')}
-          actionVariant="primary"
-          cancelLabel={t('common.cancel')}
-          isActionLoading={handIn.isPending}
-          onAction={() => handIn.mutate()}
-        />
+      <AlertDialog
+        isOpen={isAsking}
+        onOpenChange={setIsAsking}
+        title={t('inspections.handIn.send')}
+        description={t('inspections.handIn.question')}
+        actionLabel={t('inspections.handIn.send')}
+        actionVariant="primary"
+        cancelLabel={t('common.cancel')}
+        onAction={() => {
+          // Closed first, so that the focus is back on the button. A question that leaves together with the form leads it to some other control.
+          setIsAsking(false);
+          handIn.mutate();
+        }}
+      />
     </>
   );
 }

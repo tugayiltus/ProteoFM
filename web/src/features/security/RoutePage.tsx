@@ -86,7 +86,7 @@ function Points({ route: { program: { terms, labels } } }: { route: RouteDetails
             // A route can pass the same place twice, so only the position tells them apart.
             <ListItem
               key={`${index}`}
-              label={`${index + 1}. ${placeName(path)}`}
+              label={<Text>{`${index + 1}. ${placeName(path)}`}</Text>}
               description={(
                 <VStack gap={0}>
                   <Text type="supporting">{[procedureTitle, assigneeName].filter(Boolean).join(' · ')}</Text>

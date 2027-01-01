@@ -252,7 +252,7 @@ export function GuestRequest({ code, place }: { code: string; place: GuestPlace 
                 <ListItem
                   key={item.versionId}
                   label={item.title}
-                  description={item.description}
+                  description={item.description && <Text type="supporting">{item.description}</Text>}
                   startContent={<Icon icon={iconOf(item.icon)} />}
                   onClick={() => {
                     const lost = goOn(item);

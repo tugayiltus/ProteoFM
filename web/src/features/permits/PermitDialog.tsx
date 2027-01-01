@@ -4,6 +4,7 @@ import { FieldStatus } from '@astryxdesign/core/FieldStatus';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -141,7 +142,7 @@ export function PermitDialog({ work, edited, typeId, onSaved, onClose }: Props) 
                   key={id}
                   value={id}
                   label={name}
-                  {...((!isQualified || !isActive) && { description: t('permits.unqualified') })}
+                  {...((!isQualified || !isActive) && { description: <Text type="supporting">{t('permits.unqualified')}</Text> })}
                 />
               ))}
             </CheckboxList>

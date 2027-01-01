@@ -22,7 +22,7 @@ export function AssetSection({ critical, site }: { critical: NonNullable<Dashboa
       {assets.length > 0 && (
         <List hasDividers aria-label={t('assets.criticalTitle')}>
           {assets.map(({ id, name, code, operatingStatus }) => (
-            <ListItem key={id} label={name} description={`${code} · ${t(`assets.${operatingStatus}`)}`} href={assetAddress(id)} />
+            <ListItem key={id} label={name} description={<Text type="supporting">{`${code} · ${t(`assets.${operatingStatus}`)}`}</Text>} href={assetAddress(id)} />
           ))}
         </List>
       )}

@@ -19,6 +19,8 @@ type Row = WorkOrderItem & Record<string, unknown>;
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TITLE_WIDTH = 220;
 const CELL_WIDTH = 140;
+/** As wide as the longest text of a badge. */
+const STATE_WIDTH = 160;
 
 /** Work below each other, with a link to the page of each. */
 export function WorkOrderTable({ label, items, plugins }: {
@@ -46,7 +48,7 @@ export function WorkOrderTable({ label, items, plugins }: {
           ),
         },
         {
-          key: 'status', header: t('requests.status'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          key: 'status', header: t('requests.status'), width: proportional(1, { minWidth: STATE_WIDTH }),
           renderCell: ({ status: state }) => <Badge variant={STATUS_COLORS[state]} label={statusName(state)} />,
         },
         {

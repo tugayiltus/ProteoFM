@@ -44,7 +44,7 @@ function Versions({ id }: { id: string }) {
             <ListItem
               key={number}
               label={t('permitTypes.versionNumber', { number })}
-              description={`${publishedByName ?? t('workPage.formerMember')}, ${dateTime(publishedAt)}`}
+              description={<Text type="supporting">{`${publishedByName ?? t('workPage.formerMember')}, ${dateTime(publishedAt)}`}</Text>}
             />
           ))}
         </List>
@@ -62,7 +62,7 @@ function Needs({ requirements }: { requirements: PermitTypeDetails['requirements
         <ListItem
           key={id}
           label={workType ? typeName(t, workType) : category?.name ?? '–'}
-          description={t(workType ? 'approvals.workType' : 'requests.category')}
+          description={<Text type="supporting">{t(workType ? 'approvals.workType' : 'requests.category')}</Text>}
         />
       ))}
     </List>

@@ -53,7 +53,7 @@ export function PlaceList({ texts, drafts, faults, outside, status, canAdd, addV
               <ListItem
                 key={draft.id}
                 itemKey={draft.id}
-                label={`${index + 1}. ${nameOf(draft)}`}
+                label={<Text>{`${index + 1}. ${nameOf(draft)}`}</Text>}
                 onClick={() => onOpen(draft.id)}
                 description={(
                   <VStack gap={0}>

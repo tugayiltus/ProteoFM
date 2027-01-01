@@ -3558,7 +3558,7 @@
     "away": "De ausencia del {{from}} al {{to}}",
     "goesOn": "{{work}} sigue",
     "otherWork": "Otro trabajo",
-    "automatic": "Asignado automáticamente",
+    "automatic": "Automático",
     "noShift": "Sin turno",
     "load": "Tiempo reservado: {{booked}} de {{whole}}",
     "left": "Tiempo libre: {{time}}",
@@ -7416,7 +7416,7 @@
       "Machine": "De la máquina",
       "Person": "De una persona"
     },
-    "unsure": "Dudoso, compruébalo",
+    "unsure": "Por comprobar",
     "sure": "Seguridad: {{value}}",
     "proposed": "Propuesto antes: {{value}}",
     "proposedOther": "Antes se propuso otra cosa",
@@ -9426,10 +9426,10 @@
     "notInForce": "No vigente",
     "state": {
       "inForce": "Vigente",
-      "ending": "Vigente hasta la próxima edición",
+      "ending": "Pronto sustituida",
       "upcoming": "Todavía no vigente",
       "ended": "Terminado",
-      "replaced": "Sustituido por una edición más nueva",
+      "replaced": "Edición sustituida",
       "withdrawn": "Retirado"
     },
     "name": "Título",

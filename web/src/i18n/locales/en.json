@@ -3519,7 +3519,7 @@
     "away": "Away from {{from}} to {{to}}",
     "goesOn": "{{work}} goes on",
     "otherWork": "Other work",
-    "automatic": "Assigned automatically",
+    "automatic": "Automatic",
     "noShift": "No shift",
     "load": "{{booked}} of {{whole}} booked",
     "left": "{{time}} free",

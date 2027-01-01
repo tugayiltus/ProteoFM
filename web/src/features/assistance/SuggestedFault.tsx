@@ -35,7 +35,7 @@ export function SuggestedFault({ item: { fields, grounds, confirmedCause } }: { 
               <ListItem
                 key={`${kind}-${id}`}
                 label={<Link href={kind === 'Work' ? workOrderAddress(id) : `${PROCEDURES_ADDRESS}/${id}`}>{`${number} ${title}`}</Link>}
-                description={`${t(`suggestions.groundKinds.${kind}`)} · ${text}`}
+                description={<Text type="supporting">{`${t(`suggestions.groundKinds.${kind}`)} · ${text}`}</Text>}
                 endContent={isCited && <Badge variant="info" label={t('suggestions.cited')} />}
               />
             ))}

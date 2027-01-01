@@ -8,7 +8,7 @@ import { FakeEventSource, say } from '../../../test/live';
 import { BORA, CEM, CONVERSATIONS, DIRECT, message, ONE, onMessages, SELF, THREAD, WORKSHOP } from '../../../test/messages';
 import { openApp } from '../../../test/openApp';
 import { account, administrator, NORTH, WHOLE_ORGANIZATION } from '../../../test/people';
-import { screenWith } from '../../../test/screens';
+import { screenOf } from '../../../test/screens';
 import { giveMicrophone, giveSound, takeSound } from '../../../test/sound';
 import { PUMP_CHECK } from '../../../test/workOrders';
 
@@ -52,7 +52,7 @@ test('a search without a hit can be cleared', async () => {
 });
 
 test('a wide screen shows the other conversations beside the open one, and the search stays', async () => {
-  screenWith('(min-width: 64rem)');
+  screenOf(1280);
   await openApp(`${PAGE}?search=o`, signedIn());
   await thread();
   const list = within(await screen.findByRole('list', { name: 'Messages' }));
@@ -61,6 +61,7 @@ test('a wide screen shows the other conversations beside the open one, and the s
 });
 
 test('a narrow screen shows the open conversation alone', async () => {
+  screenOf(768);
   await openApp(PAGE, signedIn());
   await thread();
   expect(screen.queryByRole('list', { name: 'Messages' })).not.toBeInTheDocument();

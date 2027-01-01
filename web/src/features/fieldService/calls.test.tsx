@@ -69,9 +69,9 @@ test('the way from the list into a call and back keeps the filters and the page'
 test('the filters that are needed less often are folded, and their button counts those that are set', async () => {
   const { user } = await openApp('/field-service?priority=High', callCentre());
   await rowOf(PUMP_CHECK.title);
-  expect(screen.queryByRole('button', { name: /^Priority/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('combobox', { name: /^Priority/ })).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'More filters (1)' }));
-  expect(screen.getByRole('button', { name: /^Priority/ })).toHaveTextContent('High');
+  expect(screen.getByRole('combobox', { name: /^Priority/ })).toHaveTextContent('High');
 });
 
 test('the filter can be cleared in one step', async () => {

@@ -132,7 +132,7 @@ function Facts({ permit: { item, typeVersion, gap, stopReason, renewedFromId, cr
       </MetadataList>
       <List aria-label={t('permits.crew')} header={t('permits.crew')} hasDividers>
         {crew.map(({ id, name, isActive, isQualified }) => (
-          <ListItem key={id} label={name} {...((!isActive || !isQualified) && { description: t('permits.unqualified') })} />
+          <ListItem key={id} label={name} {...((!isActive || !isQualified) && { description: <Text type="supporting">{t('permits.unqualified')}</Text> })} />
         ))}
       </List>
       {extraMeasures && <Text style={WRITTEN}>{`${t('permits.extraMeasures')}: ${extraMeasures}`}</Text>}

@@ -22,6 +22,8 @@ import { useIntervalText } from './useIntervalText';
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 220;
 const CELL_WIDTH = 140;
+/** As wide as the longest text of a badge. */
+const STATE_WIDTH = 160;
 const PLAN_RIGHTS = ['ManageWorkOrders'] as const;
 
 /** The proposed intervals, the open ones and those that a person decided. */
@@ -76,7 +78,7 @@ export default function ProposalsPage() {
               ),
             },
             {
-              key: 'state', header: t('locations.state'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              key: 'state', header: t('locations.state'), width: proportional(1, { minWidth: STATE_WIDTH }),
               renderCell: ({ state }) => <ProposalBadge state={state} />,
             },
             {

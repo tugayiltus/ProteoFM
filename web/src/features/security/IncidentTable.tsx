@@ -13,6 +13,8 @@ import { INCIDENT_COLORS, incidentAddress, type IncidentItem } from './incidents
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TITLE_WIDTH = 200;
 const CELL_WIDTH = 150;
+/** As wide as the longest text of a badge. */
+const STATE_WIDTH = 160;
 
 /** Incidents one below the other, in the list and in a handover. */
 export function IncidentTable({ label, incidents }: { label: string; incidents: readonly IncidentItem[] }) {
@@ -38,7 +40,7 @@ export function IncidentTable({ label, incidents }: { label: string; incidents: 
           renderCell: ({ severity }) => <HStack><Badge variant={SEVERITY_COLORS[severity]} label={t(`assets.${severity}`)} /></HStack>,
         },
         {
-          key: 'state', header: t('requests.status'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          key: 'state', header: t('requests.status'), width: proportional(1, { minWidth: STATE_WIDTH }),
           renderCell: ({ state, firstResponseAt }) => (
             <VStack gap={0}>
               <HStack><Badge variant={INCIDENT_COLORS[state]} label={t(`incidents.states.${state}`)} /></HStack>
