@@ -9,6 +9,7 @@ namespace ProteoFM.IntegrationTests;
 /// Steps from the manual of exactly the model, each with its version, page and quote (A30, ADR-0086), and what WB7-T says
 /// about instructions.
 /// </summary>
+[Collection(nameof(RunsAlone))]
 public sealed class ManualSuggestionTests(DatabaseFixture database, StorageFixture storage, MailFixture mail)
     : ManualTestBase(database, storage, mail), IClassFixture<StorageFixture>, IClassFixture<MailFixture>
 {

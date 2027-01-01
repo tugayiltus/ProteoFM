@@ -5,6 +5,7 @@ using ProteoFM.Modules.Identity;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>The manuals of the manufacturers with their editions (A30, ADR-0086).</summary>
+[Collection(nameof(RunsAlone))]
 public sealed class ManualTests(DatabaseFixture database, StorageFixture storage, MailFixture mail)
     : ManualTestBase(database, storage, mail), IClassFixture<StorageFixture>, IClassFixture<MailFixture>
 {
