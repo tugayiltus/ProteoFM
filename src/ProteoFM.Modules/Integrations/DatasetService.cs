@@ -107,6 +107,16 @@ public sealed class DatasetService(
         return connector.FacilityIds.ConvertAll<AccessGrant>(site => new ProfileGrant(rights, site));
     }
 
+    /// <summary>
+    /// The right to see work alone shows a person only the own work and the open work of the own teams. A connection has
+    /// neither, so it reads its datasets with the right that shows all work of a site. The right opens no further dataset.
+    /// </summary>
+    private static List<AccessGrant> WideGrantsOf(Connector connector) =>
+    [
+        .. GrantsOf(connector),
+        .. connector.FacilityIds.Select(site => new ProfileGrant(new HashSet<Permission> { Permission.ManageWorkOrders }, site)),
+    ];
+
     private static bool HasDays(ReportDefinition report) => report.Time is not ReportTime.Now;
 
     private static bool HasPrice(Connector connector, string datasetId) =>
@@ -167,7 +177,7 @@ public sealed class DatasetService(
         var filter = earlier?.Filter ?? new ReportFilter(question.From, question.To, question.FacilityId);
         var language = earlier is null ? question.Language : earlier.Language;
         var answer = await reports.AskAsync(
-            ReaderOf(connector), GrantsOf(connector), report.Id, filter, language, cancellationToken, UsualDays);
+            ReaderOf(connector), WideGrantsOf(connector), report.Id, filter, language, cancellationToken, UsualDays);
         var prices = HasPrice(connector, report.Id) ? await PricesAsync(answer, cancellationToken) : [];
         var uses = new Dictionary<string, int>(StringComparer.Ordinal);
         var rows = answer.Facts.ConvertAll(fact =>
