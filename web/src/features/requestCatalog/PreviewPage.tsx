@@ -1,6 +1,7 @@
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
@@ -41,8 +42,8 @@ function sendable(definition: FormDefinition, answers: Answers) {
 function TryOut({ service, draft: { definition, version } }: { service: ServiceItem; draft: ServiceDraft }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
-  const { data: tree } = useLocationTree();
-  const { data: departments } = useAllDepartments();
+  const { data: tree, error: treeError } = useLocationTree();
+  const { data: departments, error: departmentsError } = useAllDepartments();
   const [facility, setFacility] = useState<string | null>(null);
   const [role, setRole] = useState<Role>('Requester');
   const [departmentId, setDepartmentId] = useState<string | null>(null);
@@ -93,8 +94,9 @@ function TryOut({ service, draft: { definition, version } }: { service: ServiceI
           hasSearch
         />
       </HStack>
-      <ProblemBanner error={error} />
-      {!data && !error && facilityId && <Spinner label={t('common.loading')} />}
+      <ProblemBanner error={error ?? treeError ?? departmentsError} />
+      {tree && !facilityId && <EmptyState title={t('requestCatalog.noFacilities')} description={t('requestCatalog.noFacilitiesHelp')} />}
+      {!data && !error && !treeError && (!tree || facilityId) && <Spinner label={t('common.loading')} />}
       {data && (
         <Banner
           role="status" status={data.isOffered ? 'success' : 'warning'} container="card"

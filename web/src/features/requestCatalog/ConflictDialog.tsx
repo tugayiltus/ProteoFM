@@ -48,9 +48,9 @@ export function ConflictDialog({ mine, theirs, isSaving, error, onOverwrite, onT
         footer={(
           <LayoutFooter hasDivider>
             <HStack gap={2} hAlign="end" wrap="wrap">
-              <Button label={t('requestCatalog.conflict.keepEditing')} isDisabled={isSaving} onClick={onClose} />
-              <Button label={t('requestCatalog.conflict.takeTheirs')} isDisabled={isSaving} onClick={onTakeTheirs} />
-              <Button label={t('requestCatalog.conflict.overwrite')} variant="primary" isLoading={isSaving} onClick={onOverwrite} />
+              <Button label={t('requestCatalog.conflict.keepEditing')} variant="primary" isDisabled={isSaving} onClick={onClose} />
+              <Button label={t('requestCatalog.conflict.takeTheirs')} variant="destructive" isDisabled={isSaving} onClick={onTakeTheirs} />
+              <Button label={t('requestCatalog.conflict.overwrite')} variant="destructive" isLoading={isSaving} onClick={onOverwrite} />
             </HStack>
           </LayoutFooter>
         )}

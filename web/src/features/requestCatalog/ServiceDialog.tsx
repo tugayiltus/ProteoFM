@@ -8,6 +8,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { EditDialog } from '../../shell/EditDialog';
+import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useForm } from '../../shell/useForm';
 import { useOrgId } from '../assets/assets';
 import { fullName } from '../departments/departments';
@@ -32,8 +33,8 @@ export function ServiceDialog({ service, onSaved, onClose }: Props) {
   const formId = useId();
   // What the person saw stays the base, also when the page behind it is read again.
   const [start] = useState(service);
-  const { data: tree } = useLocationTree();
-  const { data: departments } = useAllDepartments();
+  const { data: tree, error: treeError } = useLocationTree();
+  const { data: departments, error: departmentsError } = useAllDepartments();
   const { watch, requireReadable } = useNumberEntries();
   const form = useForm({
     initial: {
@@ -83,6 +84,7 @@ export function ServiceDialog({ service, onSaved, onClose }: Props) {
     >
       <form id={formId} {...form.formProps}>
         <VStack gap={4}>
+          <ProblemBanner error={treeError ?? departmentsError} />
           <CategorySelector
             label={t('requestCatalog.category')}
             placeholder={t('common.choose')}

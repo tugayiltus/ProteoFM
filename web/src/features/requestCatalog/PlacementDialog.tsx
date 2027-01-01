@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { EditDialog } from '../../shell/EditDialog';
+import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useForm } from '../../shell/useForm';
 import { useOrgId } from '../assets/assets';
 import { useNumberEntries } from '../fieldRules/useNumberEntries';
@@ -51,8 +52,8 @@ function PlacementForm({ category, placement, onClose }: Props & { placement: Ca
   const [start] = useState(placement);
   const [isAsking, setIsAsking] = useState(false);
   const { data: categories } = useAllRequestCategories();
-  const { data: tree } = useLocationTree();
-  const { data: teams } = useAllTeams(true);
+  const { data: tree, error: treeError } = useLocationTree();
+  const { data: teams, error: teamsError } = useAllTeams(true);
   const { watch, requireReadable } = useNumberEntries();
   const form = useForm({
     initial: {
@@ -107,6 +108,7 @@ function PlacementForm({ category, placement, onClose }: Props & { placement: Ca
       onClose={onClose}
     >
       <VStack gap={4}>
+        <ProblemBanner error={treeError ?? teamsError} />
         <CategorySelector
           label={t('requestCatalog.parent')}
           placeholder={t('requestCatalog.noParent')}
@@ -144,7 +146,7 @@ function PlacementForm({ category, placement, onClose }: Props & { placement: Ca
         {isSensitive && (
           <>
             <Banner status="warning" container="card" title={t('requestCatalog.sensitiveWarning')} description={t('requestCatalog.sensitiveWho')} />
-            {facilities.length === 0 && <Banner status="info" container="card" title={t('requestCatalog.noTeams')} />}
+            {facilities.length === 0 && !treeError && !teamsError && <Banner status="info" container="card" title={t('requestCatalog.noTeams')} />}
             {facilities.map(({ id, name }) => {
               const offered = teamsOf(id);
               const here = offered.map((team) => team.id);

@@ -5,6 +5,7 @@ import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
+import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useTranslation } from 'react-i18next';
 import { usePartErrors } from '../../shell/usePartErrors';
@@ -29,7 +30,7 @@ interface Props {
 
 /** The input for one field. It fits the kind of the field, and its rules come from the state. */
 export function AnswerInput({ field, state, answer = NO_ANSWER, isChecked, refusal, onAnswer, onEntryErrorChange }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const watchPart = usePartErrors(onEntryErrorChange);
   const fault = state.fault && (state.fault !== 'Missing' || isChecked) ? t(`requestCatalog.answerFaults.${state.fault}`) : refusal;
   const status = fault ? { type: 'error' as const, message: fault } : undefined;
@@ -38,9 +39,12 @@ export function AnswerInput({ field, state, answer = NO_ANSWER, isChecked, refus
   const common = { label, isRequired: state.isRequired, ...(description && { description }), ...(status && { status }) };
 
   if (isOfType(field, 'number', 'score')) {
+    const numbers = new Intl.NumberFormat(i18n.language);
+    const limits = t('requestCatalog.limits', { least: numbers.format(field.minimum), most: numbers.format(field.maximum) });
     return (
       <NumberInput
         {...common}
+        description={description ? `${description} ${limits}` : limits}
         value={answer.number ?? null}
         hasClear
         {...(isOfType(field, 'number') ? field.unit && { units: field.unit } : { isIntegerOnly: true })}
@@ -134,6 +138,9 @@ export function AnswerInput({ field, state, answer = NO_ANSWER, isChecked, refus
     return <Text>{label}</Text>;
   }
 
-  const longest = isOfType(field, 'barcode') ? LONGEST.barcode : LONGEST.text;
-  return <TextInput {...common} value={answer.text ?? ''} onChange={(text) => onAnswer(text ? { text: text.slice(0, longest) } : null)} />;
+  const input = { ...common, value: answer.text ?? '' };
+  const keep = (longest: number) => (text: string) => onAnswer(text ? { text: text.slice(0, longest) } : null);
+  return isOfType(field, 'barcode')
+    ? <TextInput {...input} onChange={keep(LONGEST.barcode)} />
+    : <TextArea {...input} onChange={keep(LONGEST.text)} maxLength={LONGEST.text} />;
 }
