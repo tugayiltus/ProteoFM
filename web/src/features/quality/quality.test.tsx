@@ -149,6 +149,9 @@ test('the rule of a procedure takes its batch from a question of the published f
   expect(api.sent(save)).toEqual([{
     version: 0, trigger: 'CriticalOnly', batchFieldId: CAUSE, productFieldId: null, isolationTitle: 'Set the batch apart',
   }]);
+
+  await user.type(screen.getByRole('textbox', { name: /^Title of the isolation work/ }), ' at once');
+  expect(screen.queryByText('Your changes are saved.')).not.toBeInTheDocument();
 });
 
 test('a rule that somebody else has changed is read again', async () => {

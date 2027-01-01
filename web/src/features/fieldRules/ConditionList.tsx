@@ -1,3 +1,4 @@
+import { Banner } from '@astryxdesign/core/Banner';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { VStack } from '@astryxdesign/core/Stack';
@@ -5,6 +6,7 @@ import { Text } from '@astryxdesign/core/Text';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import en from '../../i18n/locales/en.json';
+import { ProblemBanner } from '../../shell/ProblemBanner';
 import { fullName, useAllDepartments } from '../departments/departments';
 import { useMemberName } from '../members/members';
 import { useAllTeams } from '../teams/teams';
@@ -26,10 +28,10 @@ function faultText(t: TFunction, { kind, field, categoryName }: FieldRuleFault):
 
 function GroupNames({ condition: { teamIds, departmentIds } }: { condition: FieldCondition }) {
   const { t } = useTranslation();
-  const teams = useAllTeams(true).data;
-  const departments = useAllDepartments().data;
+  const { data: teams, error: teamsError } = useAllTeams(true);
+  const { data: departments, error: departmentsError } = useAllDepartments();
   if (!teams || !departments) {
-    return null;
+    return <ProblemBanner error={teamsError ?? departmentsError} />;
   }
 
   const unknown = t('fieldRules.unknownGroup');
@@ -58,7 +60,7 @@ function Description({ condition, faults }: { condition: FieldCondition; faults:
       {condition.memberId && <PersonName id={condition.memberId} />}
       {condition.keepDays && <Text type="supporting" color="secondary">{t('fieldRules.keptFor', { count: condition.keepDays })}</Text>}
       {faults.map((fault) => (
-        <Text key={`${fault.kind}${fault.field ?? ''}${fault.categoryId ?? ''}`} type="supporting" weight="semibold">{faultText(t, fault)}</Text>
+        <Banner key={`${fault.kind}${fault.field ?? ''}${fault.categoryId ?? ''}`} status="error" container="card" title={faultText(t, fault)} />
       ))}
     </VStack>
   );

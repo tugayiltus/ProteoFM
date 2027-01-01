@@ -6,6 +6,7 @@ import { api, readAll, unwrap } from '../../api/client';
 import { isAllowedIn } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf, useOrgId } from '../assets/assets';
@@ -41,13 +42,14 @@ export default function FindingsPage() {
   const { page } = address;
   const findings = useFindings({ queue, severity, site, program, mine: isMine, page });
   const forms = useFormQueue(formQueue, { site, program, page });
-  const { data: tree } = useLocationTree();
-  const { data: programs } = usePrograms(site);
+  const { data: tree, error: treeError } = useLocationTree();
+  const { data: programs, error: programsError } = usePrograms(site);
   const sites = (tree ?? []).filter(({ id, kind }) => kind === 'Facility' && isAllowedIn(account, 'ViewWorkOrders', id));
   const shown = formQueue ?? queue ?? FIRST_QUEUE;
   const label = t(`findings.queues.${shown}`);
   return (
     <Page title={t('findings.title')}>
+      <ProblemBanner error={treeError ?? programsError} />
       <ListFrame
         address={address}
         filters={(

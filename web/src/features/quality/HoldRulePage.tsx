@@ -28,10 +28,11 @@ interface Props {
   rule: HoldRule;
   /** The questions that can name a batch or a product: a text, typed or scanned. */
   names: Field[];
-  onSaved: () => void;
+  isSaved: boolean;
+  onSaved: (isSaved: boolean) => void;
 }
 
-function RuleForm({ procedureId, rule, names, onSaved }: Props) {
+function RuleForm({ procedureId, rule, names, isSaved, onSaved }: Props) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const client = useQueryClient();
@@ -44,12 +45,13 @@ function RuleForm({ procedureId, rule, names, onSaved }: Props) {
     },
     required: ['trigger', 'batchFieldId', 'isolationTitle'],
     submit: async ({ trigger, batchFieldId, productFieldId, isolationTitle }) => {
+      onSaved(false);
       const body = {
         version: rule.version, trigger: oneOf(AUTOMATIC_WORK, trigger) ?? rule.trigger, batchFieldId, productFieldId: productFieldId || null,
         isolationTitle: isolationTitle.trim(),
       };
       await unwrap(api.PUT('/api/v1/orgs/{orgId}/procedures/{id}/hold-rule', { params: { path: { orgId, id: procedureId } }, body }));
-      onSaved();
+      onSaved(true);
       await refresh();
     },
   });
@@ -58,6 +60,7 @@ function RuleForm({ procedureId, rule, names, onSaved }: Props) {
     <form {...form.formProps}>
       <UnsavedChanges isUnsaved={form.isUnsaved} />
       <VStack gap={6}>
+        {isSaved && !form.isUnsaved && <Done text={t('common.saved')} />}
         <ProblemBanner
           error={form.error}
           endContent={isConflict(form.error) ? <Button label={t('common.reload')} onClick={() => void refresh()} /> : undefined}
@@ -101,10 +104,9 @@ function Rule({ id }: { id: string }) {
       <ProblemBanner error={error} />
       {!error && !isUseless && !(names && rule.data) && <Spinner label={t('common.loading')} />}
       {!error && isUseless && <EmptyState title={t('holdRule.noQuestion')} description={t('holdRule.noQuestionHelp')} headingLevel={2} />}
-      {isSaved && <Done text={t('common.saved')} />}
       {/* The form starts again with the saved values, also after somebody else has changed them. */}
       {!isUseless && names && rule.data && (
-        <RuleForm key={rule.data.version} procedureId={id} rule={rule.data} names={names} onSaved={() => setIsSaved(true)} />
+        <RuleForm key={rule.data.version} procedureId={id} rule={rule.data} names={names} isSaved={isSaved} onSaved={setIsSaved} />
       )}
     </Page>
   );

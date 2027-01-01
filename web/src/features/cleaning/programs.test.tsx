@@ -169,6 +169,19 @@ test('only free places inside the zone are offered', async () => {
   expect(names).toEqual([BUILDING.name]);
 });
 
+test('another zone says which places do not belong to it', async () => {
+  const { user } = await openApp(`${PAGE}/edit`, server());
+  const zone = await screen.findByRole('button', { name: /^Zone/ });
+  const wrong = 'Outside the zone. Choose another place or remove this one.';
+  expect(screen.queryByText(wrong)).not.toBeInTheDocument();
+  await choose(user, zone, 'Laboratory / Entrance hall');
+  expect(await screen.findByText('2 places are outside this zone. Change them before you save.')).toBeInTheDocument();
+  expect(places().getAllByText(wrong)).toHaveLength(2);
+
+  await choose(user, zone, 'Laboratory');
+  await waitFor(() => expect(screen.queryByText(wrong)).not.toBeInTheDocument());
+});
+
 test('a change sends the version, and a removed place leaves the others in their order', async () => {
   const api = server({ [CHANGE]: () => MORNING_CLEANING });
   const { user, address } = await openApp(`${PAGE}/edit`, api);

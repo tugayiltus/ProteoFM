@@ -17,6 +17,7 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useDates } from '../../shell/useDates';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { typeName, useAllWorkTypes } from '../workCatalog/workCatalog';
 import { ConditionDialog } from './ConditionDialog';
 import { ConditionList } from './ConditionList';
@@ -27,7 +28,7 @@ import {
   type FieldCondition, type FieldRuleItem, type FieldStage,
 } from './fieldRules';
 
-type Open = { what: 'edit'; stage: FieldStage; condition: FieldCondition | null } | { what: 'remove'; condition: FieldCondition } | null;
+type Open = { what: 'edit'; stage: FieldStage; condition: FieldCondition | null } | { what: 'remove'; condition: FieldCondition } | { what: 'publish' } | null;
 
 /** The draft: every change is saved at once, and nothing counts for work before it is published. */
 function Draft({ rules }: { rules: FieldRuleItem }) {
@@ -41,12 +42,19 @@ function Draft({ rules }: { rules: FieldRuleItem }) {
     mutationFn: ({ id }: FieldCondition) => change.save(version, conditions.filter((one) => one.id !== id)),
     onSettled: close,
   });
-  const publish = useMutation({ mutationFn: () => change.publish(version) });
+  const publish = useMutation({ mutationFn: () => change.publish(version), onSettled: close });
   // Both lists come from the server in the same form, so the same text is the same rules.
   const isSame = JSON.stringify(published.data?.conditions) === JSON.stringify(conditions);
   const isPublished = publishedNumber !== null;
   const canPublish = version > 0 && faults.length === 0 && (isPublished ? published.isSuccess && !isSame : conditions.length > 0);
   const error = publish.error ?? remove.error;
+  const reload = async () => {
+    await change.refresh();
+    publish.reset();
+    remove.reset();
+  };
+  // The offer of the current version goes away with the error.
+  useFocusAfter(isConflict(error));
   const save = (condition: FieldCondition) => change.save(version, conditions.some(({ id }) => id === condition.id)
     ? conditions.map((one) => (one.id === condition.id ? condition : one))
     : [...conditions, condition]);
@@ -62,7 +70,7 @@ function Draft({ rules }: { rules: FieldRuleItem }) {
       <ProblemBanner error={published.error} />
       <ProblemBanner
         error={error}
-        endContent={isConflict(error) ? <Button label={t('common.reload')} onClick={() => void change.refresh()} /> : undefined}
+        endContent={isConflict(error) ? <Button label={t('common.reload')} onClick={() => void reload()} /> : undefined}
       />
       <Unconfirmed error={error} />
       {publish.isSuccess && isSame && <Done text={t('fieldRules.published')} />}
@@ -71,7 +79,7 @@ function Draft({ rules }: { rules: FieldRuleItem }) {
         {(!isPublished || published.isSuccess) && <Text role="status">{status()}</Text>}
         <Button
           label={t('fieldRules.publish')} variant="primary" isDisabled={!canPublish} isLoading={publish.isPending}
-          onClick={() => publish.mutate()}
+          onClick={() => setOpen({ what: 'publish' })}
         />
       </HStack>
       {STAGES.map((stage) => (
@@ -107,6 +115,17 @@ function Draft({ rules }: { rules: FieldRuleItem }) {
         cancelLabel={t('common.cancel')}
         isActionLoading={remove.isPending}
         onAction={() => open?.what === 'remove' && remove.mutate(open.condition)}
+      />
+      <AlertDialog
+        isOpen={open?.what === 'publish'}
+        onOpenChange={close}
+        title={t('fieldRules.publish')}
+        description={t('fieldRules.publishQuestion')}
+        actionLabel={t('fieldRules.publish')}
+        actionVariant="primary"
+        cancelLabel={t('common.cancel')}
+        isActionLoading={publish.isPending}
+        onAction={() => publish.mutate()}
       />
     </VStack>
   );

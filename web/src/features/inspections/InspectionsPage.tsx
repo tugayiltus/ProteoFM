@@ -8,6 +8,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { ProblemBanner } from '../../shell/ProblemBanner';
 import { inSite, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -32,7 +33,7 @@ export default function InspectionsPage() {
   const shown = oneOf([MINE], address.text('show'));
   const status = oneOf(INSPECTION_STATES, address.text('status'));
   const site = address.id('site');
-  const { data: tree } = useLocationTree();
+  const { data: tree, error: treeError } = useLocationTree();
   const sites = tree?.filter(({ kind }) => kind === 'Facility') ?? [];
   const { data, error } = useInspections({ mine: shown === MINE, state: status, site, page: address.page });
   return (
@@ -42,6 +43,7 @@ export default function InspectionsPage() {
         <Button label={t('inspections.new')} variant="primary" href={inSite(NEW_INSPECTION_ADDRESS, site)} />
       )}
     >
+      <ProblemBanner error={treeError} />
       <ListFrame
         address={address}
         filters={(

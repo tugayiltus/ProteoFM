@@ -60,7 +60,7 @@ export default function VisitorsPage() {
   const { dateTimeIn } = useDates();
   const account = useSignedIn();
   const address = useAddressFilter();
-  const { data: tree } = useLocationTree();
+  const { data: tree, error: treeError } = useLocationTree();
   const { remove } = useVisitorSteps();
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [hasSaved, setHasSaved] = useState(false);
@@ -86,6 +86,7 @@ export default function VisitorsPage() {
     >
       <Text color="secondary">{t('visitors.help')}</Text>
       {hasSaved && <Done text={t('common.saved')} />}
+      <ProblemBanner error={treeError} />
       <ListFrame
         address={address}
         filters={(

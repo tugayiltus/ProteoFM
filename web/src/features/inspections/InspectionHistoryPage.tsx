@@ -41,7 +41,7 @@ export default function InspectionHistoryPage() {
   const team = address.id('team');
   const program = address.id('program');
   const canSeeTeams = isAllowedSomewhere(account, 'ViewTeams');
-  const { data: teams } = useAllTeams(canSeeTeams);
+  const { data: teams, error: teamsError } = useAllTeams(canSeeTeams);
   const { data, error } = useInspectionHistory({ from, to, by, site: address.id('site'), team, program });
   // Only a history by program names the program.
   const programName = data?.by === 'Program' ? data.groups.find(({ id }) => id === program)?.name : undefined;
@@ -82,7 +82,7 @@ export default function InspectionHistoryPage() {
             />
           )}
         </HStack>
-        <ProblemBanner error={error} />
+        <ProblemBanner error={error ?? teamsError} />
         {!data && !error && <Spinner label={t('common.loading')} />}
         {data && !error && data.groups.length === 0 && <EmptyState title={t('inspectionHistory.none')} />}
         {data && !error && data.groups.length > 0 && (
