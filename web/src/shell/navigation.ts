@@ -343,7 +343,9 @@ const REACHED_FROM: Readonly<Record<string, string>> = {
   '/outside-people/conflicts': '/workforce',
   '/ready-forms': PROCEDURES_ADDRESS,
   '/security/routes': PATROLS_ADDRESS,
-  '/stock': WAREHOUSES_ADDRESS,
+  '/stock/proposals': WAREHOUSES_ADDRESS,
+  '/stock/slow': WAREHOUSES_ADDRESS,
+  '/stock/window-needs': WAREHOUSES_ADDRESS,
 };
 
 const isAtOrBelow = (pathname: string, href: string) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));

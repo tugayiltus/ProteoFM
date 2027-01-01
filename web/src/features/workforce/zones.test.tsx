@@ -21,7 +21,7 @@ const CHANGE = `PUT ${ZONES}/${LAB_ZONE.id}`;
 test('a zone stands with its places, whole sites and people', async () => {
   await openApp('/workforce?tab=zones', zones());
   const lab = await rowOf(LAB_ZONE.name);
-  expect(await lab.findByText(`${SITE.name} / ${BUILDING.name}`)).toBeInTheDocument();
+  expect(await lab.findByText(`${SITE.name} › ${BUILDING.name}`)).toBeInTheDocument();
   expect(lab.getByText(CAN.name)).toBeInTheDocument();
   const wide = await rowOf(WIDE_ZONE.name);
   expect(wide.getByText(`${SITE.name}, whole site`)).toBeInTheDocument();

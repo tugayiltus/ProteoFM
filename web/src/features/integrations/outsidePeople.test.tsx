@@ -136,8 +136,15 @@ test('a removal asks first and says what goes with the match', async () => {
   await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'People' })).toHaveFocus());
 });
 
-test('whoever may not manage integrations gets the refusal of the server and no button', async () => {
-  await openPage(server({ [LIST]: () => problem(403, 'auth.forbidden') }, []));
+test('whoever may not manage integrations finds the page closed, without a button or a question to the server', async () => {
+  const api = server({}, []);
+  await openApp(PAGE, api);
   await expectAlert('You are not allowed to do this.');
   expect(screen.queryByRole('button', { name: 'Match a person' })).toBeNull();
+  expect(api.sent(LIST)).toEqual([]);
+});
+
+test('the page shows the refusal of the server', async () => {
+  await openPage(server({ [LIST]: () => problem(403, 'auth.forbidden') }));
+  await expectAlert('You are not allowed to do this.');
 });

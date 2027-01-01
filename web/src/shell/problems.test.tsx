@@ -62,7 +62,7 @@ function refusing(refuse: () => Response): FakeApi {
   const api = new FakeApi({ 'GET /me': administrator({
     permissions: [
       ...WHOLE_ORGANIZATION,
-      ...(['ViewReports', 'RequestPurchases', 'ViewStockCosts', 'HandleIncidents', 'ManageVisitors', 'ViewLiveLocations'] as const)
+      ...(['ViewReports', 'RequestPurchases', 'ManagePurchases', 'ViewStockCosts', 'HandleIncidents', 'ManageVisitors', 'ViewLiveLocations'] as const)
         .map((permission) => ({ permission, facilityIds: null })),
     ],
   }) });

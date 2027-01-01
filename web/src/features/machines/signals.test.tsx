@@ -105,7 +105,8 @@ test('an alarm is ended with a reason, and the question says what stays open', a
   await app.user.click(dialog.getByRole('button', { name: 'End the alarm' }));
   await waitFor(() => expect(server.sent(END)).toEqual([{ version: 6, reason: 'The sensor was replaced' }]));
   await waitFor(() => expect(screen.queryByText('F-12')).not.toBeInTheDocument());
-  await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: /^Signals/ })).toHaveFocus());
+  // The next alarm takes the place of the one that is over.
+  await waitFor(() => expect(screen.getByRole('button', { name: /^End the alarm: W-3/ })).toHaveFocus());
 });
 
 test('an alarm that is over already says so and offers the current state', async () => {
