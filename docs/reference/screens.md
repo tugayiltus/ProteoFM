@@ -61,7 +61,9 @@ answer never says whether the account, the password or the organization was wron
 
 - **Actor:** every member. **API:** `GET /me`. **Tests:** `shell.test.tsx`.
 - Links to the pages the person may open. The link to the connections appears with `ManageOrgSettings` only.
-- **Next steps:** after an organization was opened, people with `ManageOrgSettings` see locations, people, import and
+- **Critical assets:** with `ViewAssets`, up to five critical assets that are down or faulty, and the way to all of them. When all of
+  them work, the page says so. **API:** `GET /assets/critical`. **Tests:** `home.test.tsx`.
+- **Next steps:** the last part of the page, after an organization was opened: people with `ManageOrgSettings` see locations, people, import and
   labels, each with a link and whether it is done. The server derives that from the records. All administrators share the
   list. Hiding it is no loss: `/admin/organization` brings it back. **API:** `GET` and `PUT settings/setup-tour`.
   **Tests:** `onboarding.test.tsx`, `OnboardingTests`.
@@ -247,6 +249,7 @@ connection shows.
 - **Who:** `ViewLocations` in the site. The sections with assets and measurements need `ViewAssets`, and a
   site has no measurements of its own. Changing the details and adding or
   deleting files need `ManageLocations`.
+- **Details:** the facts stand first. "Edit" opens the inputs, and "Cancel" closes them. It asks first when something was typed.
 - **New work:** a request with `CreateRequests` and a work order with `ManageWorkOrders`, both with this place filled in.
 - **Inactive:** the page says so and keeps every section, because the history stays. It offers no new request or work order.
 - **Not there yet:** maintenance plans (card M1), approved instructions and the binding of procedures to a location (after
@@ -275,6 +278,7 @@ connection shows.
   the own sites, and only those roles.
 - **List:** search by name or email address, filters for role, site and access, 25 people on each page. Filters and page
   stand in the address, so the view can be shared. On a phone the table scrolls inside its own frame.
+- **Row:** everything that can be done with a person stands in one menu of the row.
 - **Close access:** asks first, ends the sessions of the person in this organization at once and keeps the history.
   **Open access** works without a question. Both need `ManageMembers`.
 - **Change roles:** one dialog with all roles of a person, saved in one step. Only sites that the person at the screen
@@ -355,11 +359,15 @@ connection shows.
   person can see.
 - **Filters:** search, category, site, operating status, criticality and state stand in the address. A value that is
   unknown is left out. The critical list has only assets in use, so it has no filter for criticality and state.
+- **Signs:** the operating status has a dot and the criticality a badge. The word always stands beside the color.
 - **Actions:** scan a label, open the critical list, and add an asset with `ManageAssets`.
 - **Tests:** `assets.test.tsx`, `assets.spec.ts`, `screens.spec.ts`.
 
 ## `/assets/:id` One asset
 
+- **At a glance:** the facts also say the health, the next maintenance in the time zone of its plan and, with `ViewWorkOrders` in the site,
+  how much work is open, with a link to it. **API:** `GET /assets/{id}/health`, `/maintenance`, `GET /work-orders`.
+- **Head:** the less frequent actions stand in "More actions". On a narrow screen everything except the main button stands there.
 - **Sections:** technical data, service and warranty, life, parts, maintenance, measurements, files, history. The open one stands in the address.
 - **Maintenance:** the last and the next maintenance, and the plans of the asset. People with `ManageWorkOrders` in the site
   start a new plan here, and suspend and resume one.
@@ -525,6 +533,7 @@ connection shows.
   organization.
 - **Views:** a list, cards with the photo, and groups by category, store, bin or supplier. A group leads to the list of its
   parts. View, search and filters stand in the address.
+- **Low stock:** a part in use says so as soon as what is free is not above its reorder point. Parts on order count as not here yet.
 - **Alike parts:** the SKU stands beside the name everywhere, because two parts can have the same name.
 - **Search:** name, SKU, barcode, supplier code, category, supplier and place. "Find by code" reads a code with the camera or
   takes what a scanner types. It only opens the part and never moves stock.
@@ -543,6 +552,7 @@ connection shows.
 
 ## `/parts/:id` One part
 
+- **Figures:** on hand, reserved, available and the reorder point stand first, with the same sign for low stock.
 - **Details:** properties, levels, costs, equivalent parts with the reason, and the assets that take the part.
 - **Stock, ledger, files:** the stock in each bin, each movement, and pictures. The server chooses the picture of the cards.
 - **Supply:** each store with on hand, reserved and available, the vendors, the last purchase and the last ten movements. With
@@ -669,6 +679,8 @@ connection shows.
 
 ## `/vendors/:id` One vendor
 
+- **Next step:** who may change the vendor sees what keeps it from its next job, the most urgent only: no contract in force, an expired
+  document, or no way to reach it. A button leads there.
 - **Details:** contact, web address, sites and services covered, related parts and assets, first answer, service level and
   rating. Spending shows only the amounts that the server gives. Without amounts the page says so and shows no zero.
 - **Contracts, documents:** targets, the warning before a renewal, and for each document its own warning.
@@ -782,7 +794,7 @@ connection shows.
 - **Shows:** the people who share right now, with coordinates, accuracy, time, break and end of the shift. An old or inaccurate
   position says so in words. There is no map and no link to one, because a position never leaves the installation.
 - **Looks:** each one is recorded for the people on the board (ADR-0074), so nothing is read before a site is chosen, and
-  nothing while the page is not visible.
+  nothing while the page is not visible. For somebody with a single site the page opens that one.
 - **Live:** the stream says only that something has changed, and the board is read again. When the connection, the right or the
   session is gone, the positions disappear at once. They are never in the cache of the queries.
 - **API:** `GET /dispatch/live`, `GET /dispatch/live/stream`.
@@ -1638,12 +1650,16 @@ connection shows.
   their owner sees them. The first and last due day are not kept, because the server keeps the days of a figure only.
 - **Board:** `view=board` shows new, read, started and completed work in columns, with the same filters. A card names priority,
   place, responsible person, person who entered it, estimate and the time left or late, all in words. "Move" opens the steps
-  that the server allows for this work, the same ones as on its page, for mouse and keyboard alike. There is no drag and drop.
+  that the server allows for this work, the same ones as on its page, for mouse and keyboard alike. A card can also be dragged to another column. That opens the same
+  steps and changes nothing by itself.
   Work that waits for approval, was rejected or was cancelled has no column. A column shows the first 25 and leads to the rest.
 - **Coming from a figure:** a link of the dashboard also brings the figure (`measure`), the work type (`type`) and the period
   (`today`, or `from` and `to`, in the time zone of the site). The page names each of them, and each one can be removed.
 - **Left out:** a request that waits for a decision. It stands under Approvals.
 - **Due date:** list and page show it in the time zone of the site.
+- **Progress:** the page shows the four stages of the board as a line of steps. Work without a stage has none.
+- **Blocked:** a missing work permit and a request for support that waits stand above everything else, until the work is over. A button
+  leads to that part of the page.
 - **Page:** state, planning, the work, photos and history. Changing and cancelling show only when the server allows them.
 - **Cancelling:** needs a reason, which stays on the page.
 - **Assigning:** a planner chooses a person, a team or a department. Only active technicians of the site are offered. A new
@@ -1967,6 +1983,7 @@ connection shows.
 
 - **Shows:** title, asset, state, how often, who maintains and the next time, in the time zone of each plan. Search finds
   the title and the asset. The filters are the site and the state. All stand in the address.
+- **Row:** a menu with the steps that the plan allows now, so nobody has to leave the list for them.
 - **Who:** `ManageWorkOrders`, each person for their sites.
 - **Tests:** `plans.test.tsx`, `maintenance.spec.ts`, `screens.spec.ts`.
 
@@ -2186,7 +2203,7 @@ connection shows.
   counts from the target. No telephone number stands here; when there is one, only the opened call shows it.
 - **Filters:** period, site, source, state, priority, type of work, measure, team, department of the caller and a search. They and
   the page stand in the address, so the way back from a call finds the same list. One button clears them. CSV and Excel
-  files have the same rows as the list.
+  files stand in the menu "More actions" and have the same rows as the list.
 - **Day plan:** the people of one site on one day, their visits and the work that nobody has, all with the same filter. A person
   shows shifts, absences (also whether an outside system sent them), what they work on and the last place that they gave, always with its time and age. The page does not
   read again by itself: it says of which time it is, and a button reads it again. It is a list, because no map service is
@@ -2571,6 +2588,7 @@ connection shows.
   the page behind it. Sound is recorded inside the work, where a field rule asks for it.
 - **Row:** subject, state, priority, number, place, asset and due date in the time zone of the site. Late work says so. The
   server decides what is late, with the same rule as the dashboard and the report: also work that waits for a review.
+- **Start:** work that nobody has started yet starts from its row, and its page opens.
 - **Tests:** `field.test.tsx`, `field.spec.ts`, `screens.spec.ts`.
 
 ## `/field/my-jobs/:id` One of my jobs

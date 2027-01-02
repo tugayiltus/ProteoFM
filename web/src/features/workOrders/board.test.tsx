@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { FakeApi, type Handler, type Reply } from '../../../test/fakeApi';
 import { SITE, TREE } from '../../../test/locations';
@@ -28,6 +28,9 @@ function board(stages: Record<string, object[]>, more: Record<string, Handler | 
     ...more,
   });
 }
+
+/** What a browser gives with each step of a drag. */
+const DRAG = { dataTransfer: { setData: () => undefined, effectAllowed: 'move' } };
 
 const column = async (name: string) => within(await screen.findByRole('region', { name }));
 
@@ -99,6 +102,22 @@ test('a move uses the step of the work, and the card stands in the next column w
   expect(await started.findByText(JOB.title)).toBeInTheDocument();
   await user.click(dialog.getAllByRole('button', { name: 'Close' }).at(-1) ?? document.body);
   await waitFor(() => expect(started.getByRole('button', { name: `Move ${JOB.title}` })).toHaveFocus());
+});
+
+test('a card that is dragged to another column opens the steps of the work, and nothing changes by itself', async () => {
+  const server = board({ New: [workItem(ASSIGNED)] });
+  await openApp('/work-orders?view=board', server);
+  const card = await (await column('New')).findByRole('listitem');
+
+  fireEvent.dragStart(card, DRAG);
+  fireEvent.drop(screen.getByRole('region', { name: 'New' }), DRAG);
+  expect(screen.queryByRole('dialog')).toBeNull();
+
+  fireEvent.dragStart(card, DRAG);
+  fireEvent.drop(screen.getByRole('region', { name: 'Started' }), DRAG);
+  const dialog = within(await screen.findByRole('dialog', { name: 'Move the work' }));
+  expect(await dialog.findByRole('button', { name: 'Start the work' })).toBeVisible();
+  expect(server.calls.filter(({ route }) => route.startsWith('POST '))).toEqual([]);
 });
 
 test('the dialog offers only the steps that the server allows', async () => {

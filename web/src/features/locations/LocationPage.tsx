@@ -92,7 +92,7 @@ function placesFor(t: TFunction, items: LocationItem[], location: LocationDetail
   });
 }
 
-function Changes({ location }: { location: LocationDetails }) {
+function Changes({ location, onCancel }: { location: LocationDetails; onCancel: () => void }) {
   const { data: items, error } = useLocationTree();
   const { t } = useTranslation();
   const refresh = useRefresh();
@@ -128,6 +128,7 @@ function Changes({ location }: { location: LocationDetails }) {
       {...(location.kind !== 'Facility' && { parents: placesFor(t, items, location) })}
       isSaved={isSaved}
       onSave={save}
+      onCancel={onCancel}
       onReload={reload}
     />
   );
@@ -177,10 +178,11 @@ function Activate({ location }: { location: LocationDetails }) {
   );
 }
 
-/** What belongs to the location itself: its facts, and the inputs for people who may change them. */
+/** What belongs to the location itself: its facts, and the inputs for people who may change them and ask for them. */
 function General({ location }: { location: LocationDetails }) {
   const { t } = useTranslation();
   const account = useSignedIn();
+  const [isEditing, setIsEditing] = useState(false);
   const { kind, code, timeZone, isActive, facilityId } = location;
   const mayChange = isAllowedIn(account, 'ManageLocations', facilityId);
   // A site as a whole belongs to the organization, not to the people who run it.
@@ -189,13 +191,14 @@ function General({ location }: { location: LocationDetails }) {
     <VStack gap={6}>
       <MetadataList label={HALF_FOR_LABELS}>
         <MetadataListItem label={t('locations.kind')}>{t(`locations.${kind}`)}</MetadataListItem>
-        {!mayChange && <MetadataListItem label={t('locations.code')}>{code}</MetadataListItem>}
-        {!mayChange && timeZone && <MetadataListItem label={t('locations.timeZone')}>{timeZone}</MetadataListItem>}
+        <MetadataListItem label={t('locations.code')}>{code}</MetadataListItem>
+        {timeZone && <MetadataListItem label={t('locations.timeZone')}>{timeZone}</MetadataListItem>}
         <MetadataListItem label={t('locations.state')}>
           <Badge variant={isActive ? 'success' : 'neutral'} label={t(isActive ? 'locations.active' : 'locations.inactive')} />
         </MetadataListItem>
       </MetadataList>
-      {mayChange && <Changes location={location} />}
+      {mayChange && !isEditing && <HStack><Button label={t('departments.edit')} onClick={() => setIsEditing(true)} /></HStack>}
+      {mayChange && isEditing && <Changes location={location} onCancel={() => setIsEditing(false)} />}
       {mayChange && kind === 'Facility' && <PlaceCenter target="Facility" id={location.id} />}
       {maySwitch && (
         <SettingsGroup title={t('locations.state')} help={t('locations.stateHelp')}>

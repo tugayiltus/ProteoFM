@@ -21,7 +21,7 @@ import { oneOf } from '../assets/assets';
 import { FindPartDialog } from './FindPartDialog';
 import { PartName, PartPhoto } from './PartName';
 import {
-  freeOf, GROUPINGS, NEW_PART_ADDRESS, partAddress, partLabel, useAllWarehouses, usePartGroups, useParts, type PartItem,
+  freeOf, GROUPINGS, isLow, NEW_PART_ADDRESS, partAddress, partLabel, useAllWarehouses, usePartGroups, useParts, type PartItem,
 } from './parts';
 import { useAmounts } from './useAmounts';
 
@@ -49,6 +49,7 @@ function PartCard({ part }: { part: PartItem }) {
         <PartName id={part.id} sku={part.sku} name={part.name} isLinked={false} />
         {part.supplierCode && <Text>{`${t('parts.supplierCode')}: ${part.supplierCode}`}</Text>}
         <Text>{`${t('stock.available')}: ${amount(freeOf(part), part.unit)}`}</Text>
+        {isLow(part) && <HStack><Badge variant="warning" label={t('parts.low')} /></HStack>}
         {!part.isActive && <HStack><Badge label={t('assets.inactive')} /></HStack>}
       </VStack>
     </ClickableCard>
@@ -72,11 +73,12 @@ function PartTable({ parts }: { parts: PartItem[] }) {
           key: 'name',
           header: t('parts.part'),
           width: proportional(2, { minWidth: NAME_WIDTH }),
-          renderCell: ({ id, sku, name, photoId, isActive }) => (
+          renderCell: ({ id, sku, name, photoId, isActive, onHand, reserved, reorderPoint }) => (
             <HStack gap={2} vAlign="center">
               <PartPhoto photoId={photoId} size={LIST_PHOTO} />
               <VStack gap={1}>
                 <PartName id={id} sku={sku} name={name} />
+                {isLow({ isActive, onHand, reserved, reorderPoint }) && <HStack><Badge variant="warning" label={t('parts.low')} /></HStack>}
                 {!isActive && <HStack><Badge label={t('assets.inactive')} /></HStack>}
               </VStack>
             </HStack>

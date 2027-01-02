@@ -51,7 +51,7 @@ export function RecordPicker<T extends Entry>({ label, placeholder, none, find, 
 interface SiteProps extends Props { site: string; ownId?: string | undefined }
 
 /** Finds an active asset of the site. */
-export function AssetPicker({ site, ownId, ...props }: SiteProps & { label: string; placeholder: string }) {
+export function AssetPicker({ site, ownId, ...props }: SiteProps & { label: string; placeholder: string; isRequired?: boolean }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const find = useMemo(() => async (search: string) => {

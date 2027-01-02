@@ -36,6 +36,8 @@ test('two parts with the same name stand in the list with their SKU, and the qua
   expect(small.getByText('3 pcs')).toBeVisible();
   expect(small.getByText('1 pcs')).toBeVisible();
   expect(small.getByText('€12.50')).toBeVisible();
+  // One is free, and the order is due at three.
+  expect(small.getByText('Low stock')).toBeVisible();
   expect((await rowOf(LARGE_SEAL.sku)).getByRole('link', { name: 'Shaft seal' })).toHaveAttribute('href', `/parts/${LARGE_SEAL.id}`);
   const grease = await rowOf(GREASE.sku);
   expect(grease.getAllByText('1.5 kg')).toHaveLength(2);
@@ -120,6 +122,9 @@ test('the page of a part shows its details, its levels, its equivalents with the
   expect(screen.getByText('25 mm')).toBeVisible();
   expect(screen.getByText('7 days')).toBeVisible();
   expect(screen.getByText('10 pcs')).toBeVisible();
+  const figure = (name: string) => screen.getByText(name).parentElement;
+  expect(figure('On hand')).toHaveTextContent('4 pcs');
+  expect(figure('Available')).toHaveTextContent(/1 pcs.*Low stock/);
   const equivalents = within(screen.getByRole('list', { name: 'Equivalent parts' }));
   expect(equivalents.getByRole('link', { name: 'Shaft seal' })).toHaveAttribute('href', `/parts/${LARGE_SEAL.id}`);
   expect(equivalents.getByText(LARGE_SEAL.sku)).toBeVisible();

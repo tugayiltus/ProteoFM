@@ -140,6 +140,30 @@ test('the list puts what runs, what is late and what is due today above the rest
   expect(group.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['running', 'late', 'today', 'rest'].map((id) => `/field/my-jobs/${id}`));
 });
 
+test('work starts from its row, once, and its page opens', async () => {
+  const start = `POST ${ONE}/start`;
+  const job = { ...workItem(JOB), status: 'Assigned' as const };
+  const running = { ...job, id: 'running', title: 'Runs already', status: 'InProgress' as const };
+  const server = field(JOB, { [start]: problem(409, 'version.conflict') });
+  server.on({ [LIST]: () => {
+    const query = new URLSearchParams(server.asked(LIST).at(-1));
+    return items(query.has('measure') ? [] : [job, running].filter((item) => item.status === query.get('status')));
+  } });
+  const app = await openApp('/field/my-jobs', server);
+
+  const list = within(await screen.findByRole('group', { name: 'My jobs' }));
+  // Work that runs has nothing to start.
+  expect(list.getAllByRole('button')).toHaveLength(1);
+  await app.user.click(list.getByRole('button', { name: 'Start the work' }));
+  await expectAlert('Someone else has changed this in the meantime.');
+  expect(app.address()).toBe('/field/my-jobs');
+
+  server.on({ [start]: () => JOB });
+  await app.user.click(list.getByRole('button', { name: 'Start the work' }));
+  await waitFor(() => expect(app.address()).toBe(PAGE));
+  expect(server.sent(start)).toEqual([{ version: job.version }, { version: job.version }]);
+});
+
 test('without work the list says so', async () => {
   await openApp('/field/my-jobs', field(JOB, { [LIST]: () => items([]) }));
   expect(await screen.findByText('No unfinished work is assigned to you.')).toBeInTheDocument();

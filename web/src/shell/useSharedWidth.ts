@@ -21,7 +21,7 @@ const CELL_EDGES = 24;
 
 /** The text of a button or a badge takes no second line, so the columns that hold them never shrink. */
 const RIGID = new Set([
-  'actions', 'base', 'copy', 'correct', 'decide', 'isInForce', 'isWithinTolerance', 'needsReview', 'outcome', 'review', 'score', 'state', 'status',
+  'actions', 'base', 'copy', 'correct', 'criticality', 'decide', 'isInForce', 'isWithinTolerance', 'needsReview', 'outcome', 'review', 'score', 'state', 'status',
   'visited',
 ]);
 

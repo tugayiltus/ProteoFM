@@ -1,6 +1,5 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
-import { Link } from '@astryxdesign/core/Link';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
@@ -12,6 +11,7 @@ import { useParams } from 'react-router';
 import { ApiError } from '../../api/client';
 import { isAllowedIn } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
+import { MoreActions } from '../../shell/MoreActions';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useAddressFilter } from '../../shell/useAddressFilter';
@@ -93,9 +93,13 @@ export default function WarehousePage() {
       actions={(
         <HStack gap={2} vAlign="center" wrap="wrap">
           {warehouse?.isActive && may('ReceiveStock') && <Button label={t('stock.receive')} variant="primary" onClick={() => setOpen('receive')} />}
-          {warehouse?.isActive && may('CountStock') && <Button label={t('stock.count')} onClick={() => setOpen('count')} />}
-          {may('ManageParts') && <Button label={t('departments.edit')} onClick={() => setOpen('edit')} />}
-          <Link href={WAREHOUSES_ADDRESS}>{t('warehouses.all')}</Link>
+          <MoreActions
+            items={[
+              warehouse?.isActive === true && may('CountStock') && { label: t('stock.count'), onClick: () => setOpen('count') },
+              may('ManageParts') && { label: t('departments.edit'), onClick: () => setOpen('edit') },
+              { label: t('warehouses.all'), href: WAREHOUSES_ADDRESS },
+            ]}
+          />
         </HStack>
       )}
     >

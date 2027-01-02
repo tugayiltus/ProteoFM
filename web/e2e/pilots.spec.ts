@@ -70,7 +70,7 @@ test('a sensor is taken off, put at the next machine and looked back at in a pil
   const main = page.getByRole('main');
   await main.getByRole('link', { name: MOTOR.name }).first().click();
   await title(page, MOTOR.name);
-  await main.getByRole('button', { name: `Actions for ${MOTOR.name}` }).click();
+  await main.getByRole('button', { name: 'More actions' }).click();
   await page.getByRole('menuitem', { name: 'Health', exact: true }).click();
   await title(page, `Health: ${MOTOR.name}`);
   await main.getByRole('link', { name: 'Pilot runs of the asset' }).click();

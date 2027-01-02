@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { Done } from '../../shell/Done';
+import { MoreActions } from '../../shell/MoreActions';
 import { Page } from '../../shell/Page';
 import { RecordTable } from '../../shell/RecordTable';
 import { useAddressFilter } from '../../shell/useAddressFilter';
@@ -50,8 +51,12 @@ export default function ProceduresPage() {
       actions={(
         <>
           {canWrite && <Button label={t('procedures.new')} variant="primary" onClick={() => setIsNew(true)} />}
-          <Link href={READY_FORMS_ADDRESS}>{t('procedures.readyForms')}</Link>
-          <Link href={FORMS_ADDRESS}>{t('procedures.forms')}</Link>
+          <MoreActions
+            items={[
+              { label: t('procedures.readyForms'), href: READY_FORMS_ADDRESS },
+              { label: t('procedures.forms'), href: FORMS_ADDRESS },
+            ]}
+          />
         </>
       )}
     >

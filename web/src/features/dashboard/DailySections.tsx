@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { inSite } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
+import { StatusSign } from '../assets/AssetSigns';
 import { assetAddress } from '../assets/assets';
 import { FigureCard } from '../reports/FigureCard';
 import type { Period } from '../reports/period';
@@ -170,7 +171,7 @@ export function WarningSection({ assets }: { assets: WorkOverview['criticalAsset
           },
           {
             key: 'status', header: t('assets.operatingStatus'), width: proportional(1, { minWidth: FACT_WIDTH }),
-            renderCell: ({ operatingStatus }) => <Text>{t(`assets.${operatingStatus}`)}</Text>,
+            renderCell: ({ operatingStatus }) => <StatusSign status={operatingStatus} />,
           },
           {
             key: 'fault', header: t('dashboard.lastFault'), width: proportional(1, { minWidth: FACT_WIDTH }),

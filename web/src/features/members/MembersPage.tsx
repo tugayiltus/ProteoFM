@@ -1,5 +1,6 @@
 import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { Button } from '@astryxdesign/core/Button';
+import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { HStack } from '@astryxdesign/core/Stack';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -46,7 +47,12 @@ export default function MembersPage() {
   });
   const canManage = isAllowed(account, 'ManageMembers');
   const canHandOver = isAllowed(account, 'AssignRoles');
-  const named = (action: string, { displayName }: MemberItem) => t('common.actionFor', { action, name: displayName });
+  const stepsOf = (member: MemberItem) => [
+    ...(canManage ? [member.isActive
+      ? { label: t('members.close'), onClick: () => setClosing(member) }
+      : { label: t('members.open'), onClick: () => access.mutate(member) }] : []),
+    ...(canHandOver && member.isActive ? [{ label: t('members.handOver'), onClick: () => setSuccessor(member) }] : []),
+  ];
   return (
     <Page
       title={t('members.title')}
@@ -64,23 +70,9 @@ export default function MembersPage() {
       <MemberList
         label={t('members.title')}
         renderActions={(member) => (
-          <HStack gap={1} wrap="wrap">
-            {canManage && member.userId !== account.user.id && (
-              <Button
-                label={named(t(member.isActive ? 'members.close' : 'members.open'), member)}
-                variant="ghost"
-                onClick={() => (member.isActive ? setClosing(member) : access.mutate(member))}
-              >
-                {t(member.isActive ? 'members.close' : 'members.open')}
-              </Button>
-            )}
-            {member.userId === account.user.id && (
-              <Button label={t('personalData.leave', { name: account.organization.name })} variant="ghost" href="/profile/data" />
-            )}
-            {canHandOver && member.isActive && member.userId !== account.user.id && (
-              <Button label={named(t('members.handOver'), member)} variant="ghost" onClick={() => setSuccessor(member)}>{t('members.handOver')}</Button>
-            )}
-          </HStack>
+          member.userId === account.user.id
+            ? <Button label={t('personalData.leave', { name: account.organization.name })} variant="ghost" href="/profile/data" />
+            : stepsOf(member).length > 0 && <MoreMenu label={t('people.actionsFor', { name: member.displayName })} items={stepsOf(member)} />
         )}
       />
       <AlertDialog

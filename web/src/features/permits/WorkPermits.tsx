@@ -3,7 +3,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import { useState } from 'react';
+import { useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { Done } from '../../shell/Done';
@@ -18,7 +18,11 @@ import { WorkNeedsDialog } from './WorkNeedsDialog';
 import { permitAddress, permitTypeName, useWorkOrderPermits } from './permits';
 
 /** Which permits the work needs, what is missing before it may begin, which needs somebody lifted, and the permits it has. */
-export function WorkPermits({ workOrder }: { workOrder: WorkOrderDetails }) {
+export function WorkPermits({ workOrder, headingRef }: {
+  workOrder: WorkOrderDetails;
+  /** Gets the focus from the notice at the top of the page. */
+  headingRef?: Ref<HTMLHeadingElement>;
+}) {
   const { t } = useTranslation();
   const { dateTimeIn } = useDates();
   const navigate = useNavigate();
@@ -47,7 +51,7 @@ export function WorkPermits({ workOrder }: { workOrder: WorkOrderDetails }) {
   const missing = needs.filter(({ gap }) => gap === 'Missing');
   const only = missing.length === 1 ? missing[0]?.type.id : undefined;
   return (
-    <SettingsGroup title={t('permits.title')} help={t('permits.workHelp')}>
+    <SettingsGroup title={t('permits.title')} help={t('permits.workHelp')} {...(headingRef && { headingRef })}>
       <ProblemBanner error={error} />
       {hasSaved && !open && <Done text={t('common.saved')} />}
       {needs.length === 0 && <Text color="secondary">{t('permits.noNeeds')}</Text>}

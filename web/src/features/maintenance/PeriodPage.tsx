@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import type { components } from '../../api/schema';
+import { MoreActions } from '../../shell/MoreActions';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { RecordTable } from '../../shell/RecordTable';
@@ -99,8 +100,12 @@ export default function PeriodPage() {
       actions={(
         <>
           {period?.status && canMove(period.status) && <Button label={t('maintenance.move')} variant="primary" onClick={() => setIsMoving(true)} />}
-          <Link href={planAddress(id)}>{t('maintenance.back')}</Link>
-          <Link href={CALENDAR_ADDRESS}>{t('maintenance.calendar')}</Link>
+          <MoreActions
+            items={[
+              { label: t('maintenance.back'), href: planAddress(id) },
+              { label: t('maintenance.calendar'), href: CALENDAR_ADDRESS },
+            ]}
+          />
         </>
       )}
     >

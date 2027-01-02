@@ -178,6 +178,7 @@ export function PlanForm({ tree, edited, asset: firstAsset = null, onSave, onRel
                   form.set('assetId', next?.id ?? '');
                 }}
                 status={form.field('assetId').status}
+                isRequired
               />
             )}
           </SettingsGroup>

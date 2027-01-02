@@ -1,4 +1,4 @@
-import { Badge, type BadgeVariant } from '@astryxdesign/core/Badge';
+import { Badge } from '@astryxdesign/core/Badge';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Link } from '@astryxdesign/core/Link';
@@ -20,15 +20,14 @@ import { Waiting } from '../assets/Waiting';
 import { assetAddress, useAsset, type AssetDetails } from '../assets/assets';
 import { ConfidenceBadge } from './ConfidenceBadge';
 import { Factors } from './Factors';
+import { HealthBadge } from './HealthBadge';
 import { RiskReview } from './RiskReview';
-import { useAssetHealth, type AssetHealthState, type HealthBasis } from './health';
+import { useAssetHealth, type HealthBasis } from './health';
 import { pilotsAddress } from './pilots';
 import { riskAddress } from './risks';
 import { useMethodName } from './useMethodName';
 
 type AssetHealth = components['schemas']['AssetHealth'];
-
-const STATES: Record<AssetHealthState, BadgeVariant> = { Good: 'success', Watch: 'warning', Poor: 'error', Unknown: 'neutral' };
 
 /** One comparison that the assessment rests on. Without enough data it says so, and never that nothing stands out. */
 function Basis({ basis: { kind, isSign, confidence, reason, horizonDays, factors } }: { basis: HealthBasis }) {
@@ -65,7 +64,7 @@ function Assessment({ health }: { health: AssetHealth }) {
     <VStack gap={6}>
       {state === 'Unknown' && <Banner status="info" container="card" title={t('health.noAssessment')} />}
       <MetadataList label={HALF_FOR_LABELS}>
-        <MetadataListItem label={t('health.state')}><Badge variant={STATES[state]} label={t(`health.state${state}`)} /></MetadataListItem>
+        <MetadataListItem label={t('health.state')}><HealthBadge state={state} /></MetadataListItem>
         <MetadataListItem label={t('risks.confidence')}><ConfidenceBadge confidence={confidence} /></MetadataListItem>
         <MetadataListItem label={t('health.lastValueAt')}>{lastValueAt ? dateTime(lastValueAt) : t('health.neverValue')}</MetadataListItem>
         <MetadataListItem label={t('health.assessedAt')}>{dateTime(assessedAt)}</MetadataListItem>

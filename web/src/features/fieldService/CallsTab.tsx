@@ -8,13 +8,10 @@ import { FoldedFilters } from '../../shell/FoldedFilters';
 import { ListFrame } from '../../shell/ListFrame';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
-import { useDebounced } from '../../shell/useDebounced';
 import { useSignedIn } from '../../shell/useSignedIn';
-import { oneOf } from '../assets/assets';
 import { fullName } from '../departments/departments';
 import { PeriodFilter } from '../reports/PeriodFilter';
 import { SiteFilter } from '../reports/SiteFilter';
-import { periodOf } from '../reports/period';
 import { useAllTeams } from '../teams/teams';
 import { PRIORITIES } from '../workCatalog/workCatalog';
 import { useStatusName } from '../workOrders/useStatusName';
@@ -22,7 +19,7 @@ import { MEASURES, WORK_STATUSES } from '../workOrders/workOrders';
 import { useAllDepartments } from '../workforce/schedule';
 import { useTypeOptions } from '../workforce/useTypeOptions';
 import { CallTable } from './CallTable';
-import { CALL_SOURCES, useCallExport, useCalls } from './fieldService';
+import { CALL_SOURCES, useCalls, type CallFilter, type useCallExport } from './fieldService';
 
 const CALL_RIGHTS = ['ManageWorkOrders'] as const;
 /** Everything that narrows the list. The part of the page is no filter. */
@@ -32,29 +29,20 @@ const FILTERS = ['search', 'site', 'source', 'status', 'priority', 'team', 'call
 const FOLDED = ['priority', 'type', 'measure', 'team', 'callerDepartment'] as const;
 
 /** Every call and request that the call centre looks after, with the filters in the address. */
-export function CallsTab({ address }: { address: ReturnType<typeof useAddressFilter> }) {
+export function CallsTab({ address, filter, file }: {
+  address: ReturnType<typeof useAddressFilter>;
+  filter: CallFilter;
+  /** The file of this list. Its button stands at the top of the page. */
+  file: ReturnType<typeof useCallExport>;
+}) {
   const { t } = useTranslation();
   const statusName = useStatusName();
   // One right shows teams and departments.
   const canSeeTeams = isAllowedSomewhere(useSignedIn(), 'ViewTeams');
   const { data: teams, error: teamsError } = useAllTeams(canSeeTeams);
   const { data: departments, error: departmentsError } = useAllDepartments(canSeeTeams);
-  const type = address.id('type');
-  const { options: types, error: typesError } = useTypeOptions(type ? [type] : []);
-  const filter = {
-    search: useDebounced(address.search),
-    site: address.id('site'),
-    source: oneOf(CALL_SOURCES, address.text('source')),
-    status: oneOf(WORK_STATUSES, address.text('status')),
-    priority: oneOf(PRIORITIES, address.text('priority')),
-    team: address.id('team'),
-    callerDepartment: address.id('callerDepartment'),
-    type,
-    measure: oneOf(MEASURES, address.text('measure')),
-    period: periodOf(address.text),
-  };
+  const { options: types, error: typesError } = useTypeOptions(filter.type ? [filter.type] : []);
   const { data, error } = useCalls(filter, address.page);
-  const file = useCallExport(filter);
   const choice = <T extends string>(name: string, label: string, any: string, value: T | null, options: { value: string; label: string }[], hasSearch = false) => (
     <Selector
       label={label}
@@ -66,29 +54,19 @@ export function CallsTab({ address }: { address: ReturnType<typeof useAddressFil
       hasSearch={hasSearch}
     />
   );
-  const exportAs = (format: 'Csv' | 'Xlsx', label: string) => (
-    <Button
-      label={label}
-      onClick={() => file.mutate(format)}
-      isLoading={file.isPending && file.variables === format}
-      isDisabled={file.isPending || !data}
-    />
-  );
   return (
     <VStack gap={6}>
       <ProblemBanner error={teamsError ?? departmentsError ?? typesError} />
       <ProblemBanner error={file.error} />
       {file.data && <Done text={t('reports.saved', { name: file.data })} />}
-      <HStack gap={2} wrap="wrap">
-        {exportAs('Csv', t('reports.csv'))}
-        {exportAs('Xlsx', t('reports.xlsx'))}
-        {FILTERS.some((name) => address.text(name)) && (
+      {FILTERS.some((name) => address.text(name)) && (
+        <HStack>
           <Button
             label={t('fieldService.clearFilter')}
             onClick={() => address.changeAll(Object.fromEntries(FILTERS.map((name) => [name, null])))}
           />
-        )}
-      </HStack>
+        </HStack>
+      )}
       <ListFrame
         address={address}
         searchLabel={t('fieldService.searchCalls')}

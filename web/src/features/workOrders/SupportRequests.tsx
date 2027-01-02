@@ -3,7 +3,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import { useState } from 'react';
+import { useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowedIn } from '../../api/session';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -19,7 +19,11 @@ import type { WorkOrderDetails } from './workOrders';
 type Open = { what: 'ask' } | { what: 'approve' | 'refuse'; request: SupportRequestItem };
 
 /** The requests for support or for a handover, with what was tried, what is needed and what became of them. */
-export function SupportRequests({ workOrder }: { workOrder: WorkOrderDetails }) {
+export function SupportRequests({ workOrder, headingRef }: {
+  workOrder: WorkOrderDetails;
+  /** Gets the focus from the notice at the top of the page. */
+  headingRef?: Ref<HTMLHeadingElement>;
+}) {
   const { t } = useTranslation();
   const { dateTimeIn } = useDates();
   const account = useSignedIn();
@@ -37,7 +41,7 @@ export function SupportRequests({ workOrder }: { workOrder: WorkOrderDetails }) 
 
   const at = (name: string | null, time: string) => t('support.byAt', { name: name ?? t('workPage.formerMember'), time: dateTimeIn(timeZone, time) });
   return (
-    <SettingsGroup title={t('support.title')} help={t('support.help')}>
+    <SettingsGroup title={t('support.title')} help={t('support.help')} {...(headingRef && { headingRef })}>
       <ProblemBanner error={error} />
       {data && data.length > 0 && (
         <List hasDividers aria-label={t('support.title')}>

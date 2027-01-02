@@ -15,6 +15,7 @@ import { SetupTour } from '../onboarding/SetupTour';
 import { newRequestAddress } from '../requests/requests';
 import { WorkFigures } from '../workOrders/WorkFigures';
 import { jobGroups, MY_JOBS_ADDRESS, useMyJobs } from '../workOrders/fulfilment';
+import { CriticalAssets } from './CriticalAssets';
 
 /** What of the own work cannot wait. */
 function OwnWork() {
@@ -79,15 +80,16 @@ export default function HomePage() {
         <Heading level={2}>{t('home.welcome', { name: account.user.displayName })}</Heading>
         <Text type="body" color="secondary">{t('home.organization', { name: account.organization.name })}</Text>
       </VStack>
-      {isAllowed(account, 'ManageOrgSettings') && <SetupTour />}
       {hasWork
         ? (
           <DetailColumns rest={lists}>
             {plans && <WorkFigures />}
             <OwnWork />
+            {isAllowedSomewhere(account, 'ViewAssets') && <CriticalAssets />}
           </DetailColumns>
         )
         : lists}
+      {isAllowed(account, 'ManageOrgSettings') && <SetupTour />}
     </Page>
   );
 }

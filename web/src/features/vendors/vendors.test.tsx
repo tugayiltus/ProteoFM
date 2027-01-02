@@ -9,12 +9,14 @@ import { onParts } from '../../../test/parts';
 import { account, NORTH } from '../../../test/people';
 import { chooseAction, listOf, rowOf } from '../../../test/queries';
 import {
-  CERTIFICATE, FLOW_WORKS, INSURANCE, INVITED_PERSON, LEO, onVendors, OVERVIEW, page, PUMP_CARE, SUBMITTED, VENDORS, YEARLY,
+  CERTIFICATE, FLOW_WORKS, INSURANCE, INVITED_PERSON, LEO, OLD_CONTRACT, onVendors, OVERVIEW, page, PUMP_CARE, SUBMITTED, VENDORS,
+  YEARLY,
 } from '../../../test/vendors';
 import { REQUEST_CATEGORIES, WATER } from '../../../test/workCatalog';
 
 const ONE = `${VENDORS}/${PUMP_CARE.id}`;
 const PAGE = `/vendors/${PUMP_CARE.id}`;
+const NOTICE = /^No contract is in force|has expired\.$|^There is no email address/;
 const PURCHASER = ['ViewVendors', 'ManageVendors', 'ViewStock', 'ViewLocations', 'ManagePersonalData'] as const;
 
 const vendors = (more: Record<string, Handler | Reply> = {}, permissions: readonly (typeof PURCHASER)[number][] = PURCHASER) => (
@@ -241,4 +243,36 @@ test('an unknown vendor is said plainly', async () => {
   await openApp(PAGE, vendors({ [`GET ${ONE}`]: () => problem(404, 'not_found') }));
 
   await expectAlert('This item does not exist any more.');
+});
+
+test('the page leads to what keeps the vendor from its next job, the most urgent first', async () => {
+  const withoutContract = await openApp(PAGE, vendors({ [`GET ${ONE}/contracts`]: () => page([OLD_CONTRACT]) }));
+  expect(await screen.findByText(/^No contract is in force/)).toBeVisible();
+  expect(screen.queryByText('A document of this vendor has expired.')).toBeNull();
+  await withoutContract.user.click(screen.getByRole('button', { name: 'Contracts' }));
+  await waitFor(() => expect(withoutContract.address()).toContain('tab=contracts'));
+  withoutContract.unmount();
+
+  const withOldPaper = await openApp(PAGE, vendors());
+  await screen.findByText('A document of this vendor has expired.');
+  await withOldPaper.user.click(screen.getByRole('button', { name: 'Documents' }));
+  await waitFor(() => expect(withOldPaper.address()).toContain('tab=documents'));
+  withOldPaper.unmount();
+
+  const silent = { ...PUMP_CARE, contactEmail: null, contactPhone: null };
+  await openApp(PAGE, vendors({ [`GET ${ONE}`]: () => silent, [`GET ${ONE}/documents`]: () => page([CERTIFICATE]) }));
+  expect(await screen.findByText('There is no email address and no phone number for this vendor.')).toBeVisible();
+});
+
+test('a vendor that lacks nothing, or that the person may not change, has no notice', async () => {
+  const api = vendors({ [`GET ${ONE}/documents`]: () => page([CERTIFICATE]) });
+  const complete = await openApp(PAGE, api);
+  await screen.findByText('Mia Lang');
+  await waitFor(() => expect(api.asked(`GET ${ONE}/documents`)).toHaveLength(1));
+  expect(screen.queryByText(NOTICE)).toBeNull();
+  complete.unmount();
+
+  await openApp(PAGE, vendors({ [`GET ${ONE}`]: () => ({ ...PUMP_CARE, canEdit: false }) }));
+  await screen.findByText('Mia Lang');
+  expect(screen.queryByText(NOTICE)).toBeNull();
 });

@@ -12,6 +12,7 @@ import { namedOption } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDebounced } from '../../shell/useDebounced';
 import { useLocationTree } from '../locations/locations';
+import { CriticalitySign, StatusSign } from './AssetSigns';
 import { CategoryFilter } from './CategoryFilter';
 import { assetAddress, CRITICALITIES, oneOf, placeName, STATUSES, useAssets, type AssetItem } from './assets';
 
@@ -57,13 +58,13 @@ export function AssetTable({ label, items }: { label: string; items: AssetItem[]
           key: 'operatingStatus',
           header: t('assets.operatingStatus'),
           width: proportional(1, { minWidth: SHORT_WIDTH }),
-          renderCell: ({ operatingStatus }) => <Text>{t(`assets.${operatingStatus}`)}</Text>,
+          renderCell: ({ operatingStatus }) => <StatusSign status={operatingStatus} />,
         },
         {
           key: 'criticality',
           header: t('assets.criticality'),
           width: proportional(1, { minWidth: SHORT_WIDTH }),
-          renderCell: ({ criticality }) => <Text>{t(`assets.${criticality}`)}</Text>,
+          renderCell: ({ criticality }) => <CriticalitySign criticality={criticality} />,
         },
       ]}
     />

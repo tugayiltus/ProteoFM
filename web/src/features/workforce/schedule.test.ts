@@ -1,10 +1,13 @@
-import { expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { CAN_LOAD, DAY_SHIFT, ECE_LOAD, NIGHT_BOOKING, NIGHT_SHIFT, PUMP_BOOKING } from '../../../test/workforce';
 import { placedAt, questionOf } from './booking';
 import { daysOf, firstTimeOn, hoursOf, instantFor, partIn, placeBooking, sameTimeOn, startAt, stateIn, stepFrom } from './schedule';
 
 const ZONE = 'Europe/Istanbul';
 const PEOPLE = [CAN_LOAD, ECE_LOAD];
+
+afterEach(() => void vi.useRealTimers());
+
 const idsOf = (people: typeof PEOPLE) => people.map(({ bookings }) => bookings.map(({ id }) => id));
 
 test('a view asks for its days, and a month for whole weeks', () => {
@@ -82,6 +85,17 @@ test('new work is offered at the start of the shift', () => {
   expect(firstTimeOn('2027-01-20', ECE_LOAD, ZONE)).toEqual({ startsAt: '2027-01-20T22:00', instant: '2027-01-20T19:00:00Z' });
   expect(firstTimeOn('2027-01-23', CAN_LOAD, ZONE)).toEqual({ startsAt: '2027-01-23T08:00', instant: null });
   expect(firstTimeOn('2027-01-23', undefined, ZONE)).toEqual({ startsAt: '2027-01-23T08:00', instant: null });
+});
+
+test('new work is offered soon when the start of the day has passed', () => {
+  // It is 10:07 in Istanbul.
+  vi.useFakeTimers({ now: new Date('2027-01-20T07:07:00Z'), toFake: ['Date'] });
+  expect(firstTimeOn('2027-01-20', undefined, ZONE)).toEqual({ startsAt: '2027-01-20T10:15', instant: '2027-01-20T07:15:00.000Z' });
+  expect(firstTimeOn('2027-01-20', CAN_LOAD, ZONE).startsAt).toBe('2027-01-20T10:15');
+  // The night shift of this day is still to come, and another day keeps its usual time.
+  expect(firstTimeOn('2027-01-20', ECE_LOAD, ZONE).startsAt).toBe('2027-01-20T22:00');
+  expect(firstTimeOn('2027-01-21', undefined, ZONE).startsAt).toBe('2027-01-21T08:00');
+  expect(firstTimeOn('2027-01-19', undefined, ZONE).startsAt).toBe('2027-01-19T08:00');
 });
 
 test('the server is asked only for a person and a time that exists', () => {

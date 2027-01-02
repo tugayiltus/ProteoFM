@@ -4,6 +4,7 @@ import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { ApiError } from '../../api/client';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { problemText } from '../../shell/problemText';
 import { useDates } from '../../shell/useDates';
@@ -22,9 +23,10 @@ export function LoadPreview({ question, timeZone }: { question: BookingQuestion 
     return <Text color="secondary">{t('schedule.previewHelp')}</Text>;
   }
 
+  const isStartRefused = error instanceof ApiError && error.fields.startsAt !== undefined;
   return (
     <VStack gap={2} aria-live="polite">
-      <ProblemBanner error={error} />
+      <ProblemBanner error={error} {...(isStartRefused && { texts: { 'validation.failed': t('fieldError.booking_time') } })} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.refusal && <Banner status="warning" container="card" title={problemText(t, data.refusal)} />}
       {data && (
