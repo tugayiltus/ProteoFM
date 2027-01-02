@@ -73,6 +73,7 @@ table, and each one is checked on GitHub when its turn comes.
 | Gate F4 | Merged | #75 | f6f684a8 | – |
 | Gate F3 | Merged | #75 | f6f684a8 | – |
 | Tour of all web screens | Merged | #81 | 6db35a76 | – |
+| Five walks and sixteen screen targets | Merged | #83 | 15362a85 | – |
 | N1, N2, G11 (F5, mobile) | Second version, not started | – | – | – |
 
 ## F0
@@ -829,5 +830,7 @@ person. It could be short for 300 text answers of the full length.
 
 1. Every card of the first version is in `main`, and so is the tour of all web screens: 249 addresses, 218 of them on a local
    server and 31 with invented data only. The guides have pictures in five languages.
+   Five ways of work were then walked from start to end on a local server: planning, stock, contracts, reports and settings.
+   Their faults are corrected, and the sixteen screen targets that need no change of the server are done.
 2. Next come the tests by Tugay. A fault that they find is corrected first.
 3. The mobile phase F5 begins only when Tugay asks for it.
