@@ -271,6 +271,7 @@ test('a procedure can be written for a sample category, and the choice says that
 
 test('the places that can hold a location name the samples', async () => {
   const app = await openApp(`/locations/${FLOOR.id}`, server());
+  await app.user.click(await screen.findByRole('button', { name: 'Edit' }));
   expect(await choicesOf(app, /^Located in/)).toEqual(['Main site · Sample', 'Main site › Laboratory · Sample']);
 });
 

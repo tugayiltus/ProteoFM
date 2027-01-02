@@ -173,11 +173,12 @@ function Inspection({ id }: { id: string }) {
         <>
           {data?.canCancel && <Button label={t('inspections.cancel')} onClick={() => setIsCancelling(true)} />}
           {data && <ExplainLink subject={{ inspectionId: id }} isAllowed={isAllowedIn(account, 'ManageWorkOrders', data.item.facilityId)} />}
+          {/* The next step of somebody who walks a round, so it stays in sight on a phone. */}
+          {data?.item.roundId && (
+            <Link href={addressOfRound(data.item, data.item.roundId)}>{t('inspectionRounds.back')}</Link>
+          )}
           <MoreActions
             items={[
-              Boolean(data?.item.roundId) && {
-                label: t('inspectionRounds.back'), ...(data?.item.roundId && { href: addressOfRound(data.item, data.item.roundId) }),
-              },
               data?.item.status === 'HandedIn' && { label: t('inspectionResult.open'), href: resultAddress(id) },
               { label: t('inspections.all'), href: INSPECTIONS_ADDRESS },
             ]}

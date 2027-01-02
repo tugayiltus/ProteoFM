@@ -9,7 +9,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Tab, TabList } from '@astryxdesign/core/TabList';
 import { useMutation } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
@@ -22,6 +22,7 @@ import { SettingsGroup } from '../../shell/SettingsGroup';
 import { HALF_FOR_LABELS } from '../../shell/labelWidth';
 import { namedOption } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf } from '../assets/assets';
 import { PlaceCenter } from '../fieldRules/PlaceCenter';
@@ -183,6 +184,8 @@ function General({ location }: { location: LocationDetails }) {
   const { t } = useTranslation();
   const account = useSignedIn();
   const [isEditing, setIsEditing] = useState(false);
+  const edit = useRef<HTMLButtonElement>(null);
+  useFocusAfter(isEditing, edit);
   const { kind, code, timeZone, isActive, facilityId } = location;
   const mayChange = isAllowedIn(account, 'ManageLocations', facilityId);
   // A site as a whole belongs to the organization, not to the people who run it.
@@ -197,7 +200,7 @@ function General({ location }: { location: LocationDetails }) {
           <Badge variant={isActive ? 'success' : 'neutral'} label={t(isActive ? 'locations.active' : 'locations.inactive')} />
         </MetadataListItem>
       </MetadataList>
-      {mayChange && !isEditing && <HStack><Button label={t('departments.edit')} onClick={() => setIsEditing(true)} /></HStack>}
+      {mayChange && !isEditing && <HStack><Button ref={edit} label={t('departments.edit')} onClick={() => setIsEditing(true)} /></HStack>}
       {mayChange && isEditing && <Changes location={location} onCancel={() => setIsEditing(false)} />}
       {mayChange && kind === 'Facility' && <PlaceCenter target="Facility" id={location.id} />}
       {maySwitch && (

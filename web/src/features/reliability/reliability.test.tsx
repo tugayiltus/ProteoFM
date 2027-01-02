@@ -258,7 +258,7 @@ test('the operating state shows its start, source and reason, and a change sends
   const { user } = await openApp(`/assets/${BOOSTER.id}`, server);
   expect(await screen.findByText(/^Since .* · Told by somebody$/)).toBeInTheDocument();
   expect(screen.getByText('Belt broke')).toBeInTheDocument();
-  const more = screen.getByRole('button', { name: `Actions for ${BOOSTER.name}` });
+  const more = screen.getByRole('button', { name: 'More actions' });
   await user.click(more);
   expect(listOf(more).getByRole('menuitem', { name: 'Downtimes', hidden: true })).toHaveAttribute('href', PAGE);
 

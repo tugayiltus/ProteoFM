@@ -38,8 +38,8 @@ test('on a phone work is cancelled with the keyboard only', async ({ page }) => 
   await page.setViewportSize(NARROW_SCREEN);
   const api = server().on({ [CANCEL]: () => ({ id: PUMP_CHECK.id, number: PUMP_CHECK.number, status: 'Cancelled', version: 5 }) });
   await open(page, `/work-orders/${PUMP_CHECK.id}`, api);
-  await page.getByRole('button', { name: 'Cancel the work order' }).focus();
-  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'More actions' }).press('Enter');
+  await page.getByRole('menuitem', { name: 'Cancel the work order' }).press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Cancel the work order' });
   await expect(dialog).toBeVisible();
   await expectAccessible(page);

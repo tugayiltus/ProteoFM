@@ -43,6 +43,7 @@ export default function HomePage() {
   const canRequest = isAllowedSomewhere(account, 'CreateRequests');
   const hasWork = isAllowedSomewhere(account, 'ViewWorkOrders');
   const plans = isAllowedSomewhere(account, 'ManageWorkOrders');
+  const seesAssets = isAllowedSomewhere(account, 'ViewAssets');
   const lists = (
     <>
       <VStack gap={2}>
@@ -80,12 +81,12 @@ export default function HomePage() {
         <Heading level={2}>{t('home.welcome', { name: account.user.displayName })}</Heading>
         <Text type="body" color="secondary">{t('home.organization', { name: account.organization.name })}</Text>
       </VStack>
-      {hasWork
+      {hasWork || seesAssets
         ? (
           <DetailColumns rest={lists}>
             {plans && <WorkFigures />}
-            <OwnWork />
-            {isAllowedSomewhere(account, 'ViewAssets') && <CriticalAssets />}
+            {hasWork && <OwnWork />}
+            {seesAssets && <CriticalAssets />}
           </DetailColumns>
         )
         : lists}

@@ -27,7 +27,8 @@ test('on a phone a control is found, recorded, and its certificate and measureme
   await expect(dialog).toBeHidden();
   expect(api.sent(record)).toEqual([{ version: YEARLY.version, performedOn: '2027-01-03', outcome: 'Passed', note: null }]);
 
-  await page.getByRole('link', { name: 'All controls' }).click();
+  await page.getByRole('button', { name: 'More actions' }).click();
+  await page.getByRole('menuitem', { name: 'All controls' }).click();
   await page.getByRole('button', { name: /^Filters/ }).click();
   await page.getByRole('combobox', { name: /^List/ }).click();
   await page.getByRole('option', { name: 'Certificates' }).click();

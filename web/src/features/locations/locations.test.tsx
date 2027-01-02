@@ -133,16 +133,20 @@ test('a place shows its facts first, and its inputs close again after a question
   await openInputs({ user });
   await user.type(await nameField(), ' 2');
   await user.click(screen.getByRole('button', { name: 'Cancel' }));
-  const question = within(await screen.findByRole('alertdialog'));
+  const question = within(await screen.findByRole('alertdialog', { name: 'Close without saving?' }));
   expect(screen.getByRole('textbox', { name: /^Name/, hidden: true })).toHaveValue(`${SITE.name} 2`);
-  await user.click(question.getByRole('button', { name: 'Cancel' }));
+  await user.click(question.getByRole('button', { name: 'Keep editing' }));
   expect(await nameField()).toHaveValue(`${SITE.name} 2`);
 
-  await user.clear(await nameField());
-  await user.type(await nameField(), SITE.name);
+  await user.click(screen.getByRole('button', { name: 'Cancel' }));
+  await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Close without saving' }));
+  await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull());
+  await openInputs({ user });
+  expect(await nameField()).toHaveValue(SITE.name);
+
   await user.click(screen.getByRole('button', { name: 'Cancel' }));
   await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull());
-  expect(screen.getByRole('button', { name: 'Edit' })).toBeVisible();
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Edit' })).toHaveFocus());
 });
 
 test('a location can only move to a place where it fits', async () => {
@@ -382,6 +386,7 @@ test('a file is added by a person who manages the location, and read by everybod
 
 test('another section takes unsaved text away only after a question', async () => {
   const { user } = await openApp(at(BUILDING), locations());
+  await openInputs({ user });
   await user.type(await nameField(), ' 2');
   await user.click(screen.getByRole('tab', { name: 'Locations below' }));
   await user.click(within(await screen.findByRole('alertdialog', { name: 'Leave without saving?' })).getByRole('button', { name: 'Cancel' }));
@@ -407,6 +412,7 @@ test('an active location leads to new work and its label, an inactive one only t
 
 test('a click on the open section asks nothing about unsaved text', async () => {
   const { user, address } = await openApp(at(BUILDING), locations());
+  await openInputs({ user });
   await user.type(await nameField(), ' 2');
   await user.click(screen.getByRole('tab', { name: 'Details' }));
   // A question would come a moment later.
