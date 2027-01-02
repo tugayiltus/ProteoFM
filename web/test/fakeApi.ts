@@ -14,8 +14,15 @@ const API = '/api/v1';
 export const problem = (status: number, code: string, more: object = {}, headers: Record<string, string> = {}) =>
   Response.json({ status, code, ...more }, { status, headers });
 
+/** The sample risks need this file, so this stands here. */
+const HEALTH_UNKNOWN = {
+  asset: { id: '0199b3a0-0000-7000-8000-000000009401', code: 'P-1', name: 'Pump' }, state: 'Unknown', confidence: 'Insufficient',
+  assessedAt: '2026-12-30T10:00:00Z', lastValueAt: null, method: 'comparison_with_own_past', methodVersion: 1, basis: [], risks: [],
+};
+
 /** What a server answers when nobody wrote a field rule, no place has a center, no work needs a last control, support or a permit, none went to a
- * vendor, no template gave materials, no piece has a number, no source sends to a meter, nothing has cost anything, translation has nothing to say, no operation view is offered and nobody accepted a note. */
+ * vendor, no template gave materials, no piece has a number, no source sends to a meter, nothing has cost anything, translation has nothing to say, no operation view is offered,
+ * nobody accepted a note, no work is written down, no critical asset stands still, and nobody knows how an asset is or plans its maintenance. */
 const WITHOUT_RULES: readonly [RegExp, Reply][] = [
   [/^GET \/orgs\/[^/]+\/field-rules\/(conflicts|creation)$/, []],
   [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/field-conditions$/, []],
@@ -47,6 +54,10 @@ const WITHOUT_RULES: readonly [RegExp, Reply][] = [
   // The question by which a page finds out whether explanations are on. They are off at first.
   [/^GET \/orgs\/[^/]+\/insights\/offer$/, { isOffered: false }],
   [/^GET \/orgs\/[^/]+\/insights\/notes$/, []],
+  [/^GET \/orgs\/[^/]+\/work-orders$/, { items: [], total: 0 }],
+  [/^GET \/orgs\/[^/]+\/assets\/critical$/, { items: [], total: 0 }],
+  [/^GET \/orgs\/[^/]+\/assets\/[^/]+\/health$/, HEALTH_UNKNOWN],
+  [/^GET \/orgs\/[^/]+\/assets\/[^/]+\/maintenance$/, { lastDoneAt: null, nextDueAt: null, plans: [] }],
 ];
 
 /** Answers like the server, for unit tests and for browser tests. A call without a handler is an error. */

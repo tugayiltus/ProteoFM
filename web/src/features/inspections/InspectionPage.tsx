@@ -13,6 +13,7 @@ import { useParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
 import { isAllowedIn } from '../../api/session';
 import { ConfirmButton } from '../../shell/ConfirmButton';
+import { MoreActions } from '../../shell/MoreActions';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
@@ -172,11 +173,16 @@ function Inspection({ id }: { id: string }) {
         <>
           {data?.canCancel && <Button label={t('inspections.cancel')} onClick={() => setIsCancelling(true)} />}
           {data && <ExplainLink subject={{ inspectionId: id }} isAllowed={isAllowedIn(account, 'ManageWorkOrders', data.item.facilityId)} />}
+          {/* The next step of somebody who walks a round, so it stays in sight on a phone. */}
           {data?.item.roundId && (
             <Link href={addressOfRound(data.item, data.item.roundId)}>{t('inspectionRounds.back')}</Link>
           )}
-          {data?.item.status === 'HandedIn' && <Link href={resultAddress(id)}>{t('inspectionResult.open')}</Link>}
-          <Link href={INSPECTIONS_ADDRESS}>{t('inspections.all')}</Link>
+          <MoreActions
+            items={[
+              data?.item.status === 'HandedIn' && { label: t('inspectionResult.open'), href: resultAddress(id) },
+              { label: t('inspections.all'), href: INSPECTIONS_ADDRESS },
+            ]}
+          />
         </>
       )}
     >

@@ -15,6 +15,7 @@ import { SetupTour } from '../onboarding/SetupTour';
 import { newRequestAddress } from '../requests/requests';
 import { WorkFigures } from '../workOrders/WorkFigures';
 import { jobGroups, MY_JOBS_ADDRESS, useMyJobs } from '../workOrders/fulfilment';
+import { CriticalAssets } from './CriticalAssets';
 
 /** What of the own work cannot wait. */
 function OwnWork() {
@@ -42,6 +43,7 @@ export default function HomePage() {
   const canRequest = isAllowedSomewhere(account, 'CreateRequests');
   const hasWork = isAllowedSomewhere(account, 'ViewWorkOrders');
   const plans = isAllowedSomewhere(account, 'ManageWorkOrders');
+  const seesAssets = isAllowedSomewhere(account, 'ViewAssets');
   const lists = (
     <>
       <VStack gap={2}>
@@ -79,15 +81,16 @@ export default function HomePage() {
         <Heading level={2}>{t('home.welcome', { name: account.user.displayName })}</Heading>
         <Text type="body" color="secondary">{t('home.organization', { name: account.organization.name })}</Text>
       </VStack>
-      {isAllowed(account, 'ManageOrgSettings') && <SetupTour />}
-      {hasWork
+      {hasWork || seesAssets
         ? (
           <DetailColumns rest={lists}>
             {plans && <WorkFigures />}
-            <OwnWork />
+            {hasWork && <OwnWork />}
+            {seesAssets && <CriticalAssets />}
           </DetailColumns>
         )
         : lists}
+      {isAllowed(account, 'ManageOrgSettings') && <SetupTour />}
     </Page>
   );
 }

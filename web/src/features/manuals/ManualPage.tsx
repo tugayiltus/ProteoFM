@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
 import { DetailColumns } from '../../shell/DetailColumns';
+import { MoreActions } from '../../shell/MoreActions';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
@@ -125,8 +126,12 @@ function Manual({ id }: { id: string }) {
           {canWrite && data?.replacedById === null && (
             <Button label={t('manuals.next')} variant="primary" onClick={() => setOpen('next')} />
           )}
-          {canWrite && data?.withdrawnAt === null && <Button label={t('manuals.withdraw')} onClick={() => setOpen('withdraw')} />}
-          <Link href={MANUALS_ADDRESS}>{t('manuals.all')}</Link>
+          <MoreActions
+            items={[
+              canWrite && data?.withdrawnAt === null && { label: t('manuals.withdraw'), onClick: () => setOpen('withdraw') },
+              { label: t('manuals.all'), href: MANUALS_ADDRESS },
+            ]}
+          />
         </>
       )}
     >

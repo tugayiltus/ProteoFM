@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { isPassing } from '../../api/queries';
 import { isAllowedSomewhere } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
+import { MoreActions } from '../../shell/MoreActions';
 import { Page } from '../../shell/Page';
 import { RecordTable } from '../../shell/RecordTable';
 import { namedOption } from '../../shell/samples';
@@ -40,9 +41,13 @@ export default function WarehousesPage() {
           {isAllowedSomewhere(account, 'ManageParts') && (
             <Button label={t('warehouses.add')} variant="primary" onClick={() => setIsAdding(true)} />
           )}
-          <Link href={PROPOSALS_ADDRESS}>{t('proposals.title')}</Link>
-          <Link href={SLOW_ADDRESS}>{t('slow.title')}</Link>
-          <Link href={WINDOW_NEEDS_ADDRESS}>{t('windowNeeds.title')}</Link>
+          <MoreActions
+            items={[
+              { label: t('proposals.title'), href: PROPOSALS_ADDRESS },
+              { label: t('slow.title'), href: SLOW_ADDRESS },
+              { label: t('windowNeeds.title'), href: WINDOW_NEEDS_ADDRESS },
+            ]}
+          />
         </HStack>
       )}
     >

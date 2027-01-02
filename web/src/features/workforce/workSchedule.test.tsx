@@ -222,6 +222,18 @@ test('work is not moved while its start cannot be read, and the start before it 
   expect(server.sent(MOVE)).toEqual([]);
 });
 
+test('a start that has passed is told in words, before and after somebody saves', async () => {
+  const passed = problem(400, 'validation.failed', { errors: { startsAt: ['not_supported'] } });
+  const app = await openApp(WEEK, schedule({ [`POST ${BOOKINGS}/preview`]: passed, [MOVE]: passed }));
+  await board();
+  await choose(app.user, 'Check the pump', 'Move');
+  const words = 'The work must end after now and begin within the next two years.';
+  expect(await screen.findByText(words)).toBeInTheDocument();
+  const dialog = within(await screen.findByRole('dialog', { name: 'Move' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Move' }));
+  await waitFor(() => expect(dialog.getAllByText(words)).toHaveLength(2));
+});
+
 test('a refused time is told before anybody saves', async () => {
   const app = await openApp(WEEK, schedule({ [`POST ${BOOKINGS}/preview`]: { ...PREVIEW, refusal: 'schedule.overlap' } }));
   await board();

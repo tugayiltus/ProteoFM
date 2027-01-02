@@ -1,7 +1,7 @@
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { useOrgId } from '../assets/assets';
-import type { BulkResult } from './schedule';
+import { explainStart, type BulkResult } from './schedule';
 import { useSendWorkforce } from './workforce';
 
 type Schemas = components['schemas'];
@@ -12,15 +12,15 @@ export function useScheduleChanges() {
   const send = useSendWorkforce();
   const path = (id: string) => ({ params: { path: { orgId, id } } });
   return {
-    book: (body: Schemas['NewBooking']) => send(['booking', orgId, body], (headers) => (
+    book: (body: Schemas['NewBooking']) => explainStart(() => send(['booking', orgId, body], (headers) => (
       unwrap(api.POST('/api/v1/orgs/{orgId}/bookings', { params: { path: { orgId } }, headers, body }))
-    )),
-    move: (id: string, body: Schemas['BookingMove']) => send(['booking-move', orgId, id, body], (headers) => (
+    ))),
+    move: (id: string, body: Schemas['BookingMove']) => explainStart(() => send(['booking-move', orgId, id, body], (headers) => (
       unwrap(api.POST('/api/v1/orgs/{orgId}/bookings/{id}/move', { ...path(id), headers, body }))
-    )),
-    handOver: (id: string, body: Schemas['BookingHandover']) => send(['booking-handover', orgId, id, body], (headers) => (
+    ))),
+    handOver: (id: string, body: Schemas['BookingHandover']) => explainStart(() => send(['booking-handover', orgId, id, body], (headers) => (
       unwrap(api.POST('/api/v1/orgs/{orgId}/bookings/{id}/handover', { ...path(id), headers, body }))
-    )),
+    ))),
     release: (id: string, body: Schemas['BookingRelease']) => send(['booking-release', orgId, id, body], (headers) => (
       unwrap(api.POST('/api/v1/orgs/{orgId}/bookings/{id}/release', { ...path(id), headers, body }))
     )),

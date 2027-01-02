@@ -33,6 +33,10 @@ function locations(more: Record<string, Handler | Reply> = {}, who = person(null
 
 const at = (item: { id: string }) => `/locations/${item.id}`;
 const inMenu = (name: string) => screen.findByRole('menuitem', { name, hidden: true });
+/** The inputs of an existing place stay closed until somebody asks for them. */
+const openInputs = async ({ user }: Pick<Awaited<ReturnType<typeof openApp>>, 'user'>) => (
+  user.click(await screen.findByRole('button', { name: 'Edit' }))
+);
 const nameField = () => screen.findByRole('textbox', { name: /^Name/ });
 
 test('the tree shows every location with its code, and the search keeps the way to a hit', async () => {
@@ -106,6 +110,7 @@ test('a code that is already in use is explained', async () => {
 test('a change is saved with the version that was read', async () => {
   const server = locations({ [`PUT ${BUILDING_ROUTE}`]: () => ({ ...details(BUILDING), name: 'Research', version: 2 }) });
   const app = await openApp(at(BUILDING), server);
+  await openInputs(app);
   const name = await nameField();
   await app.user.clear(name);
   await app.user.type(name, 'Research');
@@ -119,8 +124,34 @@ test('a change is saved with the version that was read', async () => {
   expect(screen.queryByText('Your changes are saved.')).toBeNull();
 });
 
+test('a place shows its facts first, and its inputs close again after a question', async () => {
+  const { user } = await openApp(at(SITE), locations());
+  expect(await screen.findByText('Europe/Istanbul')).toBeVisible();
+  expect(screen.getByText(SITE.code)).toBeVisible();
+  expect(screen.queryByRole('textbox')).toBeNull();
+
+  await openInputs({ user });
+  await user.type(await nameField(), ' 2');
+  await user.click(screen.getByRole('button', { name: 'Cancel' }));
+  const question = within(await screen.findByRole('alertdialog', { name: 'Close without saving?' }));
+  expect(screen.getByRole('textbox', { name: /^Name/, hidden: true })).toHaveValue(`${SITE.name} 2`);
+  await user.click(question.getByRole('button', { name: 'Keep editing' }));
+  expect(await nameField()).toHaveValue(`${SITE.name} 2`);
+
+  await user.click(screen.getByRole('button', { name: 'Cancel' }));
+  await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Close without saving' }));
+  await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull());
+  await openInputs({ user });
+  expect(await nameField()).toHaveValue(SITE.name);
+
+  await user.click(screen.getByRole('button', { name: 'Cancel' }));
+  await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull());
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Edit' })).toHaveFocus());
+});
+
 test('a location can only move to a place where it fits', async () => {
   const app = await openApp(at(FLOOR), locations());
+  await openInputs(app);
   await app.user.click(await screen.findByRole('button', { name: /^Located in/ }));
   const choices = (await screen.findAllByRole('option', { hidden: true })).map((option) => option.textContent);
   expect(choices).toEqual(['Main site', 'Main site › Laboratory']);
@@ -129,6 +160,7 @@ test('a location can only move to a place where it fits', async () => {
 test('a site in UTC shows its time zone, which the list of a browser may lack', async () => {
   const server = locations({ [`GET ${ROOT}/${SITE.id}`]: () => ({ ...details(SITE), timeZone: 'UTC' }) });
   const app = await openApp(at(SITE), server);
+  await openInputs(app);
   const zone = await screen.findByRole('button', { name: /^Time zone/ });
   expect(zone).toHaveTextContent('UTC');
   await app.user.click(zone);
@@ -139,6 +171,7 @@ test('a site in UTC shows its time zone, which the list of a browser may lack', 
 
 test('leaving with unsaved changes asks first', async () => {
   const app = await openApp(at(BUILDING), locations());
+  await openInputs(app);
   await app.user.type(await nameField(), ' 2');
   await app.user.click(screen.getByRole('link', { name: 'All locations' }));
 
@@ -172,6 +205,7 @@ test('text that is not saved survives a new state and is saved with the new vers
     [`PUT ${BUILDING_ROUTE}`]: () => building,
   });
   const { user } = await openApp(at(BUILDING), server);
+  await openInputs({ user });
   await user.type(await nameField(), ' 2');
   await user.click(screen.getByRole('button', { name: 'Deactivate' }));
   await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Deactivate' }));
@@ -189,6 +223,7 @@ test('a change by another person is not overwritten', async () => {
     [`PUT ${BUILDING_ROUTE}`]: problem(409, 'version.conflict'),
   });
   const { user } = await openApp(at(BUILDING), server);
+  await openInputs({ user });
   await user.type(await nameField(), ' 2');
   building = { ...building, name: 'Workshop', version: 2 };
   await user.click(screen.getByRole('button', { name: 'Deactivate' }));
@@ -209,6 +244,7 @@ test('after a conflict the current version is loaded after a question, and can t
     },
   });
   const { user } = await openApp(at(BUILDING), server);
+  await openInputs({ user });
   await user.type(await nameField(), ' 2');
   building = { ...building, name: 'Workshop', version: 2 };
   await user.click(screen.getByRole('button', { name: 'Save' }));
@@ -243,7 +279,7 @@ test('a person who may only see locations gets no inputs', async () => {
   await openApp(at(BUILDING), locations({}, person([SITE.id], ['ViewLocations'])));
   expect(await screen.findByRole('link', { name: 'Main site' })).toHaveAttribute('href', at(SITE));
   expect(screen.queryByRole('textbox')).toBeNull();
-  expect(screen.queryByRole('button', { name: /Save|Deactivate/ })).toBeNull();
+  expect(screen.queryByRole('button', { name: /Edit|Save|Deactivate/ })).toBeNull();
 });
 
 test('rights in one site give no inputs in another', async () => {
@@ -350,6 +386,7 @@ test('a file is added by a person who manages the location, and read by everybod
 
 test('another section takes unsaved text away only after a question', async () => {
   const { user } = await openApp(at(BUILDING), locations());
+  await openInputs({ user });
   await user.type(await nameField(), ' 2');
   await user.click(screen.getByRole('tab', { name: 'Locations below' }));
   await user.click(within(await screen.findByRole('alertdialog', { name: 'Leave without saving?' })).getByRole('button', { name: 'Cancel' }));
@@ -375,6 +412,7 @@ test('an active location leads to new work and its label, an inactive one only t
 
 test('a click on the open section asks nothing about unsaved text', async () => {
   const { user, address } = await openApp(at(BUILDING), locations());
+  await openInputs({ user });
   await user.type(await nameField(), ' 2');
   await user.click(screen.getByRole('tab', { name: 'Details' }));
   // A question would come a moment later.

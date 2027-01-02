@@ -59,6 +59,11 @@ export const warehouseOption = ({ id, code, name, facilityName }: WarehouseItem)
 /** What nobody has reserved. */
 export const freeOf = ({ onHand, reserved }: { onHand: number; reserved: number }) => onHand - reserved;
 
+/** Nobody has to order yet when an order is on its way, but whoever needs the part now should know. */
+export const isLow = (part: Pick<PartItem, 'isActive' | 'onHand' | 'reserved' | 'reorderPoint'>) => (
+  part.isActive && part.reorderPoint !== null && freeOf(part) <= part.reorderPoint
+);
+
 /** What was issued and has not come back yet. */
 export const outstandingOf = ({ quantity, returned }: MovementItem) => -quantity - returned;
 

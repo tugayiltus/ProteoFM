@@ -6,7 +6,10 @@ import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
+import { PUMP_PERMITS } from '../../../test/permits';
+import { HANDOVER_REQUEST } from '../../../test/workBoard';
 import { CAN, ECE, JOB, LATE, sideRoutes } from '../../../test/workOrders';
+import en from '../../i18n/locales/en.json';
 import { saveFile } from '../../shell/saveFile';
 import type { WorkOrderDetails } from './workOrders';
 
@@ -172,4 +175,39 @@ test('a recipient without an address is refused at the field', async () => {
   await user.click(await dialog.findByRole('button', { name: `Add ${CAN.name}` }));
   await user.click(dialog.getByRole('button', { name: 'Send' }));
   expect(await dialog.findByText('One of these people cannot open this work or has no email address.')).toBeInTheDocument();
+});
+
+const marked = (name: string) => within(screen.getByRole('list', { name: 'Stage' })).getByText(name).closest('li');
+
+test('the page shows how far the work is, and work outside the line has no steps', async () => {
+  const { unmount } = await openApp(PAGE, server({ ...JOB, status: 'InProgress' }));
+  await screen.findByRole('list', { name: 'Stage' });
+  expect(marked('Started')).toHaveAttribute('aria-current', 'step');
+  unmount();
+
+  const closed = await openApp(PAGE, server({ ...JOB, status: 'Closed' }));
+  await screen.findByRole('list', { name: 'Stage' });
+  expect(document.querySelector('[aria-current="step"]')).toBeNull();
+  closed.unmount();
+
+  await openApp(PAGE, server({ ...JOB, status: 'Cancelled' }));
+  await screen.findByRole('heading', { level: 1 });
+  expect(screen.queryByRole('list', { name: 'Stage' })).toBeNull();
+});
+
+test('what stops the work stands above it and leads to its part of the page', async () => {
+  const blocked = { [`GET ${ONE}/permits`]: () => PUMP_PERMITS, [`GET ${ONE}/support-requests`]: () => [HANDOVER_REQUEST] };
+  const { user, unmount } = await openApp(PAGE, server(JOB, blocked));
+  expect(await screen.findByText('A work permit is missing or does not cover this work.')).toBeVisible();
+  expect(await screen.findByText('A request for support waits for a planner.')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: en.permits.title }));
+  expect(screen.getByRole('heading', { name: en.permits.title })).toHaveFocus();
+  await user.click(screen.getByRole('button', { name: en.support.title }));
+  expect(screen.getByRole('heading', { name: en.support.title })).toHaveFocus();
+  unmount();
+
+  // Nothing stops work that is over.
+  await openApp(PAGE, server({ ...JOB, status: 'Closed' }, blocked));
+  await screen.findByRole('heading', { name: en.permits.title });
+  expect(screen.queryByText('A work permit is missing or does not cover this work.')).toBeNull();
 });

@@ -1,7 +1,9 @@
+import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { TextInput } from '@astryxdesign/core/TextInput';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isConflict } from '../../api/queries';
 import { ConfirmButton } from '../../shell/ConfirmButton';
@@ -24,6 +26,8 @@ interface Props {
   /** Whether the values of the form were saved a moment ago. */
   isSaved?: boolean;
   onSave: (values: LocationValues) => Promise<unknown>;
+  /** Closes the inputs where they stand on a page of their record. */
+  onCancel?: () => void;
   /** Starts again from the current state after another person has changed the location. */
   onReload?: () => Promise<unknown>;
 }
@@ -31,9 +35,10 @@ interface Props {
 const FIXED: readonly LocationKind[] = [];
 
 /** The inputs of a new or an existing location. */
-export function LocationForm({ initial, kinds = FIXED, parents, isSaved = false, onSave, onReload }: Props) {
+export function LocationForm({ initial, kinds = FIXED, parents, isSaved = false, onSave, onCancel, onReload }: Props) {
   const { t } = useTranslation();
   const isSite = initial.kind === 'Facility';
+  const [isAsked, setIsAsked] = useState(false);
   const form = useForm({
     initial: { kind: initial.kind, parentId: initial.parentId ?? '', code: initial.code, name: initial.name, timeZone: initial.timeZone ?? '' },
     required: isSite ? ['name', 'code', 'timeZone'] : ['name', 'code'],
@@ -70,9 +75,25 @@ export function LocationForm({ initial, kinds = FIXED, parents, isSaved = false,
           {isSite && (
             <Selector {...form.field('timeZone')} label={t('locations.timeZone')} options={timeZonesWith(initial.timeZone)} hasSearch />
           )}
-          <HStack><Button type="submit" variant="primary" label={t('common.save')} isLoading={form.isPending} /></HStack>
+          <HStack gap={2} wrap="wrap">
+            <Button type="submit" variant="primary" label={t('common.save')} isLoading={form.isPending} />
+            {onCancel && (
+              <Button label={t('common.cancel')} isDisabled={form.isPending} onClick={form.isUnsaved ? () => setIsAsked(true) : onCancel} />
+            )}
+          </HStack>
         </SettingsGroup>
       </VStack>
+      {onCancel && (
+        <AlertDialog
+          isOpen={isAsked}
+          onOpenChange={() => setIsAsked(false)}
+          title={t('unsaved.closeTitle')}
+          description={t('unsaved.closeText')}
+          actionLabel={t('unsaved.close')}
+          cancelLabel={t('unsaved.keepEditing')}
+          onAction={onCancel}
+        />
+      )}
     </form>
   );
 }

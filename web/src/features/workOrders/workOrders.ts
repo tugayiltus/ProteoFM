@@ -35,6 +35,13 @@ export const COUNTED = [...MEASURES, 'Due', 'CompletedLastSevenDays'] as const s
 /** How far work has come: the columns of the board. Work that waits for a decision, was refused or was cancelled has no stage. */
 export const STAGES = ['New', 'Read', 'Started', 'Completed'] as const satisfies readonly WorkStage[];
 
+/** The stage of each state, like `WorkLabels.StageOf` of the server. Work that waits for approval, or that was refused or cancelled, has none. */
+const STAGE_OF: Partial<Record<WorkOrderStatus, WorkStage>> = {
+  Open: 'New', Assigned: 'New', Viewed: 'Read', InProgress: 'Started', OnHold: 'Started', Postponed: 'Started', PendingReview: 'Started',
+  Closed: 'Completed',
+};
+export const stageOf = (status: WorkOrderStatus) => STAGE_OF[status] ?? null;
+
 /** The columns of the board of the day. The states beside them have a counter and a filter of their own. */
 export const MAIN_COLUMNS = ['New', 'Read', 'Started', 'Paused', 'Finished', 'Cancelled'] as const satisfies readonly WorkColumn[];
 export const WORK_COLUMNS = [...MAIN_COLUMNS, 'Postponed', 'InReview', 'Rejected'] as const satisfies readonly WorkColumn[];

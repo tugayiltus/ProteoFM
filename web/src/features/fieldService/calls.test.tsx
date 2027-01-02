@@ -6,7 +6,7 @@ import { CALLER_PHONE, CALLS, CANDIDATES, onFieldService, PUMP_CALL, VISITS } fr
 import { OTHER_SITE, SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
-import { chooseEntry, rowOf } from '../../../test/queries';
+import { chooseEntry, listOf, rowOf } from '../../../test/queries';
 import { DEPARTMENTS, ELECTRIC, TEAMS } from '../../../test/teams';
 import { enterNoTime, expectUnreadRefused } from '../../../test/unreadTime';
 import { INSPECTION, WORK_TYPES } from '../../../test/workCatalog';
@@ -96,7 +96,9 @@ test('the Excel file has the same question as the list', async () => {
   });
   const { user } = await openApp(`/field-service?source=Phone&site=${SITE.id}&page=2`, server);
   await rowOf(PUMP_CHECK.title);
-  await user.click(screen.getByRole('button', { name: 'Export as Excel file' }));
+  const menu = screen.getByRole('button', { name: 'More actions' });
+  await user.click(menu);
+  await user.click(await listOf(menu).findByRole('menuitem', { name: 'Export as Excel file', hidden: true }));
   expect(await screen.findByText('The file calls.xlsx was handed to the browser.')).toBeInTheDocument();
   expect(queryOf(server.asked(route)[0])).toEqual({ source: 'Phone', facilityId: SITE.id, format: 'Xlsx', language: 'en' });
 });

@@ -23,6 +23,7 @@ import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress, oneOf } from '../assets/assets';
 import { partAddress } from '../parts/parts';
+import { NextStep } from './NextStep';
 import { VendorAccesses } from './VendorAccesses';
 import { VendorContracts } from './VendorContracts';
 import { VendorDocuments } from './VendorDocuments';
@@ -145,6 +146,7 @@ export default function VendorPage() {
       {data && (
         <>
           {!data.isActive && <HStack><Badge label={t('assets.inactive')} /></HStack>}
+          {data.isActive && data.canEdit && <NextStep vendor={data} onOpen={(value) => address.changeAll({ tab: value })} />}
           <TabList role="tablist" aria-label={t('vendors.sections')} value={tab} onChange={(value) => address.changeAll({ tab: value })} hasDivider>
             {TABS.map((value) => <Tab key={value} value={value} label={t(`vendors.tabs.${value}`)} panelId={panelId} />)}
           </TabList>

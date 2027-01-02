@@ -16,7 +16,8 @@ test('a ready form is found, tried out and copied with the keyboard on a narrow 
     [COPY]: gallery.copyInto(copied, HEATING_PUMP.code),
   });
   await open(page, '/procedures', api);
-  await page.getByRole('link', { name: 'Ready forms' }).press('Enter');
+  await page.getByRole('button', { name: 'More actions' }).press('Enter');
+  await page.getByRole('menuitem', { name: 'Ready forms' }).press('Enter');
 
   await expect(page.getByText(LIFT_CHECK.code)).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search ready forms' }).focus();

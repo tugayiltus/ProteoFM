@@ -74,6 +74,12 @@ test('nothing is read before a site is chosen', async () => {
   expect(api.asked(`GET ${BOARD}`)).toEqual([]);
 });
 
+test('somebody with one site sees it at once', async () => {
+  const { address } = await openApp('/dispatch/live', server().on({ [`GET /orgs/${NORTH.id}/locations/tree`]: () => [SITE] }));
+  await waitFor(() => expect(address()).toBe(PAGE));
+  await waitFor(() => expect(stream().url).toContain(`facilityId=${SITE.id}`));
+});
+
 test('the board names the person, the time, the accuracy and the end of the shift, without a map', async () => {
   await openBoard();
 

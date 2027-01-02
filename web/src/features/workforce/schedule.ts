@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { api, readAll, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
+import { explained } from '../../shell/explained';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import type { FirstDay } from '../../shell/usePreferences';
 import { clockTime, onlyInstantOf, startOfDay } from '../../shell/zonedTime';
@@ -26,6 +27,7 @@ export type BulkResult = Schemas['BulkResult'];
 export const POOL_KINDS = ['Unassigned', 'Unscheduled'] as const satisfies readonly PoolKind[];
 
 const MINUTE_MS = 60_000;
+const QUARTER_MS = 15 * MINUTE_MS;
 const HOUR_MS = 60 * MINUTE_MS;
 /** What a day without a shift shows. */
 const USUAL_HOURS = { from: 8, to: 18 };
@@ -209,11 +211,19 @@ export function sameTimeOn(day: string, { startsAt, shiftOn }: Pick<CapacityBook
   return next === present.startsAt ? present : { startsAt: next, instant: null };
 }
 
-/** The first time that is offered for new work on a day: the start of the shift of that day. */
+/** The next full quarter of an hour. */
+const nextQuarter = () => new Date(Math.ceil(Date.now() / QUARTER_MS) * QUARTER_MS).toISOString();
+
+/** The first time that is offered for new work on a day: the start of the shift of that day, or soon when that has passed today. */
 export function firstTimeOn(day: string, person: Pick<PersonCapacity, 'shifts'> | undefined, timeZone: string): Start {
   const shift = person?.shifts.find(({ on }) => on === day);
-  return shift ? startAt(shift.startsAt, timeZone) : { startsAt: `${day}T${USUAL_START}`, instant: null };
+  const usual: Start = shift ? startAt(shift.startsAt, timeZone) : { startsAt: `${day}T${USUAL_START}`, instant: null };
+  const soon = startAt(nextQuarter(), timeZone);
+  return soon.startsAt.startsWith(day) && soon.startsAt > usual.startsAt ? soon : usual;
 }
+
+/** A start that the server refuses has passed or is too far away. */
+export const explainStart = <T>(send: () => Promise<T>) => explained(['startsAt'], 'booking_time', send);
 
 /** The day that it is now at the site. It stays the same while the page is open. */
 export const useToday = (timeZone: string) => useMemo(() => todayIn(timeZone), [timeZone]);

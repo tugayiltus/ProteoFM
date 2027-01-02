@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
+import { BOOSTER, itemOf } from '../../../test/assets';
 import { FakeApi } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
 import { NO_FIGURES } from '../../../test/overview';
@@ -61,4 +62,32 @@ test('the first page says when nothing of the own work is urgent', async () => {
   await openApp('/', planner([{ ...workItem(JOB), dueAt: null, status: 'Assigned' }]));
   expect(await screen.findByText('Nothing is running, late or due today.')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'All my jobs' })).toHaveAttribute('href', '/field/my-jobs');
+});
+
+const STOPPED = { ...itemOf(BOOSTER), operatingStatus: 'Down' as const, criticality: 'Critical' as const };
+const LOOKS_AT_ASSETS = account({ permissions: [{ permission: 'ViewAssets', facilityIds: null }] });
+const CRITICAL = `GET /orgs/${NORTH.id}/assets/critical`;
+
+test('the first page names the critical assets that are down or faulty', async () => {
+  const api = new FakeApi({ 'GET /me': LOOKS_AT_ASSETS }).on({ [CRITICAL]: (_body, _path, query) => {
+    const items = query?.get('operatingStatus') === 'Down' ? [STOPPED] : [];
+    return { items, total: items.length };
+  } });
+  await openApp('/', api);
+  const list = within(await screen.findByRole('list', { name: 'Critical assets' }));
+  expect(list.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([`/assets/${BOOSTER.id}`]);
+  expect(list.getByText('Down')).toBeVisible();
+  expect(screen.getByRole('link', { name: 'All critical assets' })).toHaveAttribute('href', '/assets/critical');
+  expect(api.asked(CRITICAL).map((query) => new URLSearchParams(query).get('operatingStatus')).sort()).toEqual(['Down', 'Faulty']);
+});
+
+test('the first page says when every critical asset works, and is silent for somebody who may not see assets', async () => {
+  const app = await openApp('/', new FakeApi({ 'GET /me': LOOKS_AT_ASSETS }));
+  expect(await screen.findByText('No critical asset is down or faulty.')).toBeVisible();
+  app.unmount();
+
+  const api = new FakeApi({ 'GET /me': account({ permissions: [] }) });
+  await openApp('/', api);
+  await screen.findByRole('list', { name: 'What you can do' });
+  expect(api.asked(CRITICAL)).toEqual([]);
 });

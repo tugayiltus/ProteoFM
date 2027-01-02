@@ -1,5 +1,6 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
+import { Grid } from '@astryxdesign/core/Grid';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
@@ -20,6 +21,7 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf, useOrgId } from '../assets/assets';
 import { FileList } from '../files/FileList';
 import { fileBody } from '../files/files';
+import { FigureCard } from '../reports/FigureCard';
 import { MovementList } from './MovementList';
 import { PartLinks } from './PartLinks';
 import { PartPhoto } from './PartName';
@@ -27,11 +29,14 @@ import { PartSupplyTab } from './PartSupplyTab';
 import { SerialList } from './SerialList';
 import { EntryDialog } from './StockDialogs';
 import { StockList } from './StockList';
-import { editPartAddress, freeOf, partEntry, usePart, usePartFiles, useRefreshStock, type PartDetails } from './parts';
+import { editPartAddress, freeOf, isLow, partEntry, usePart, usePartFiles, useRefreshStock, type PartDetails } from './parts';
 import { useAmounts } from './useAmounts';
 
 const TABS = ['details', 'supply', 'stock', 'movements', 'serials', 'files'] as const;
 const PHOTO = 160;
+/** The narrowest figure, in pixels. */
+const FIGURE_WIDTH = 130;
+const FIGURES_IN_A_ROW = 4;
 
 function Details({ details, canManage }: { details: PartDetails; canManage: boolean }) {
   const { t } = useTranslation();
@@ -59,12 +64,14 @@ function Details({ details, canManage }: { details: PartDetails; canManage: bool
       )}
     >
       <SettingsGroup title={t('parts.tabs.stock')}>
+        <Grid columns={{ minWidth: FIGURE_WIDTH, max: FIGURES_IN_A_ROW }} gap={3}>
+          <FigureCard name={t('stock.onHand')} value={amount(part.onHand, part.unit)} />
+          <FigureCard name={t('stock.reserved')} value={amount(part.reserved, part.unit)} />
+          <FigureCard name={t('stock.available')} value={amount(freeOf(part), part.unit)} {...(isLow(part) && { note: t('parts.low') })} />
+          <FigureCard name={t('parts.reorderPoint')} value={level(part.reorderPoint)} />
+        </Grid>
         <MetadataList label={HALF_FOR_LABELS}>
-          <MetadataListItem label={t('stock.onHand')}>{amount(part.onHand, part.unit)}</MetadataListItem>
-          <MetadataListItem label={t('stock.reserved')}>{amount(part.reserved, part.unit)}</MetadataListItem>
-          <MetadataListItem label={t('stock.available')}>{amount(freeOf(part), part.unit)}</MetadataListItem>
           <MetadataListItem label={t('parts.minimumStock')}>{level(part.minimumStock)}</MetadataListItem>
-          <MetadataListItem label={t('parts.reorderPoint')}>{level(part.reorderPoint)}</MetadataListItem>
           <MetadataListItem label={t('parts.maximumStock')}>{level(part.maximumStock)}</MetadataListItem>
         </MetadataList>
       </SettingsGroup>

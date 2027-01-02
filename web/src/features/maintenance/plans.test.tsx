@@ -13,7 +13,7 @@ import {
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { OLD_ROUND, PROCEDURES, procedureServer, PUMP_ROUND } from '../../../test/procedures';
-import { chooseEntry, listOf, rowOf } from '../../../test/queries';
+import { chooseAction, chooseEntry, listOf, rowOf } from '../../../test/queries';
 import { TEAMS } from '../../../test/teams';
 import { WATER, WORK_TYPES } from '../../../test/workCatalog';
 import { CAN, ECE } from '../../../test/workOrders';
@@ -71,6 +71,40 @@ test('the list shows the state in words, who maintains, how often and when next'
   expect(active.getByText('Jan 20, 2027, 8:00 AM')).toBeInTheDocument();
   expect((await rowOf('Grease the motor')).getByText('Suspended')).toBeInTheDocument();
   expect((await rowOf('Clean the pump')).getByText('Draft')).toBeInTheDocument();
+});
+
+test('a plan is published, suspended and resumed in its row, with the version of its page', async () => {
+  const step = (plan: { id: string }, name: string) => `POST ${PLANS}/${plan.id}/${name}`;
+  const [publish, suspend, resume] = [step(DRAFT_PLAN, 'publish'), step(ACTIVE_PLAN, 'suspend'), step(SUSPENDED_PLAN, 'resume')];
+  const server = plans({ [publish]: () => DRAFT_PLAN, [suspend]: () => ACTIVE_PLAN, [resume]: () => SUSPENDED_PLAN });
+  const app = await openApp('/maintenance/plans', server);
+
+  await chooseAction(app.user, 'Clean the pump', 'Publish');
+  const asked = within(await screen.findByRole('dialog', { name: 'Publish' }));
+  expect(asked.getByText('From now on this plan makes work orders at its dates.')).toBeInTheDocument();
+  expect(server.sent(publish)).toEqual([]);
+  await app.user.click(asked.getByRole('button', { name: 'Publish' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  expect(server.sent(publish)).toEqual([{ version: 1 }]);
+
+  await chooseAction(app.user, 'Check the pump', 'Suspend');
+  await app.user.type(await screen.findByRole('textbox', { name: /^Reason/ }), 'The pump is in repair.');
+  await app.user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Suspend' }));
+  await waitFor(() => expect(server.sent(suspend)).toEqual([{ version: 4, reason: 'The pump is in repair.' }]));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+  await chooseAction(app.user, 'Grease the motor', 'Resume');
+  await app.user.click(within(await screen.findByRole('dialog', { name: 'Resume' })).getByRole('button', { name: 'Resume' }));
+  await waitFor(() => expect(server.sent(resume)).toEqual([{ version: 7 }]));
+});
+
+test('a step that the server refuses in the list leads to the page of the plan', async () => {
+  const resume = `POST ${PLANS}/${SUSPENDED_PLAN.id}/resume`;
+  const app = await openApp('/maintenance/plans', plans({ [resume]: () => problem(409, 'maintenance.conflict') }));
+  await chooseAction(app.user, 'Grease the motor', 'Resume');
+  const dialog = within(await screen.findByRole('dialog', { name: 'Resume' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Resume' }));
+  expect(await dialog.findByRole('link', { name: 'Back to the plan' })).toHaveAttribute('href', pageOf(SUSPENDED_PLAN));
 });
 
 test('search, state and site go to the server and stay in the address', async () => {

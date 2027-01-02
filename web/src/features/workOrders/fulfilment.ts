@@ -141,6 +141,20 @@ const STEPS = {
 } as const;
 export type Step = keyof typeof STEPS;
 
+/** Starts a job from a list. The row moves to another group with it, so the answer belongs to the list and not to the row. */
+export function useStartJob() {
+  const orgId = useOrgId();
+  const refresh = useRefreshWorkOrders();
+  return useMutation({
+    mutationFn: ({ id, version }: Pick<MyJob, 'id' | 'version'>) => (
+      sendOnce([orgId, id, { step: 'start', version }], (headers) => (
+        unwrap(api.POST(STEPS.start, { params: { path: { orgId, id } }, body: { version }, headers }))
+      ))
+    ),
+    onSettled: refresh,
+  });
+}
+
 /** The steps that need nothing but a press of a button. */
 export function useStep({ id, version }: Pick<WorkOrderDetails, 'id' | 'version'>) {
   const orgId = useOrgId();

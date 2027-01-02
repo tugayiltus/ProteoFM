@@ -10,6 +10,7 @@ import { BORA, MEMBERS } from '../../../test/members';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry, listOf, rowOf, typeOver } from '../../../test/queries';
+import { HEALTH_OF_PUMP } from '../../../test/risks';
 import type { Permission } from '../../api/session';
 import en from '../../i18n/locales/en.json';
 
@@ -382,4 +383,28 @@ test('a technician reads the card and its history, and changes nothing', async (
   expect(app.address()).toBe(`/assets/${BOOSTER.id}?tab=history`);
   expect((await rowOf('Card changed')).getByText('Ada Yılmaz')).toBeInTheDocument();
   expect(await rowOf('Created')).toBeDefined();
+});
+
+test('the page of an asset says how it is, when its maintenance comes and how much work is open', async () => {
+  const work = `GET ${ORG}/work-orders`;
+  const one = `GET ${ROOT}/${BOOSTER.id}`;
+  const server = assets({
+    [`${one}/health`]: () => HEALTH_OF_PUMP,
+    [`${one}/maintenance`]: () => ({ lastDoneAt: null, nextDueAt: '2027-01-20T05:00:00Z', plans: [] }),
+    [work]: () => ({ items: [], total: 4 }),
+  }, [...MANAGER, 'ViewWorkOrders']);
+  const { unmount } = await openApp(`/assets/${BOOSTER.id}`, server);
+
+  expect(await screen.findByText(en.health.stateWatch)).toBeVisible();
+  expect(await screen.findByText(/Jan 20, 2027/)).toBeVisible();
+  expect(await screen.findByRole('link', { name: '4' })).toHaveAttribute('href', `/work-orders?measure=Open&asset=${BOOSTER.id}`);
+  const asked = new URLSearchParams(server.asked(work).at(-1));
+  expect([asked.get('assetId'), asked.get('measure')]).toEqual([BOOSTER.id, 'Open']);
+  unmount();
+
+  const withoutWork = assets();
+  await openApp(`/assets/${BOOSTER.id}`, withoutWork);
+  expect(await screen.findByText(en.health.stateUnknown)).toBeVisible();
+  expect(screen.queryByText('Open work orders')).toBeNull();
+  expect(withoutWork.asked(work)).toEqual([]);
 });

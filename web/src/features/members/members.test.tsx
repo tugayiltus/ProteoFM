@@ -7,7 +7,7 @@ import { OTHER_SITE, SITE, TREE } from '../../../test/locations';
 import { ADA, BORA, CEM, MEMBERS } from '../../../test/members';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
-import { listOf, rowOf } from '../../../test/queries';
+import { chooseAction, listOf, rowOf } from '../../../test/queries';
 import type { Permission } from '../../api/session';
 
 const ROOT = `/orgs/${NORTH.id}/members`;
@@ -72,7 +72,7 @@ test('closing an access asks first and sends the version', async () => {
   const route = `POST ${ROOT}/${BORA.id}/deactivate`;
   const server = members({ [route]: () => ({ ...BORA, isActive: false }) });
   const app = await openApp('/admin/members', server);
-  await app.user.click((await rowOf('Bora Kaya')).getByRole('button', { name: 'Close access: Bora Kaya' }));
+  await chooseAction(app.user, 'Bora Kaya', 'Close access');
   const question = await screen.findByRole('alertdialog');
   expect(question).toHaveTextContent('Bora Kaya is signed out at once');
   expect(server.sent(route)).toEqual([]);
@@ -84,7 +84,7 @@ test('closing an access asks first and sends the version', async () => {
 test('the last administrator stays, and the page says why', async () => {
   const server = members({ [`POST ${ROOT}/${ADA.id}/deactivate`]: () => problem(409, 'member.last_admin') });
   const app = await openApp('/admin/members', server);
-  await app.user.click((await rowOf('Ada Yılmaz')).getByRole('button', { name: 'Close access: Ada Yılmaz' }));
+  await chooseAction(app.user, 'Ada Yılmaz', 'Close access');
   await app.user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Close access' }));
   await expectAlert('The organization needs at least one administrator.');
 });
@@ -93,7 +93,7 @@ test('handing over administration asks first and sends the version and a key', a
   const route = `POST ${ROOT}/${BORA.id}/hand-over`;
   const server = members({ [route]: () => undefined });
   const app = await openApp('/admin/members', server);
-  await app.user.click((await rowOf('Bora Kaya')).getByRole('button', { name: 'Hand over administration: Bora Kaya' }));
+  await chooseAction(app.user, 'Bora Kaya', 'Hand over administration');
   const question = await screen.findByRole('alertdialog');
   expect(question).toHaveTextContent('Bora Kaya becomes an administrator of the whole organization');
   expect(server.sent(route)).toEqual([]);
@@ -105,17 +105,20 @@ test('handing over administration asks first and sends the version and a key', a
 
 test('nobody hands over to a closed access or without the right for the whole organization', async () => {
   const app = await openApp('/admin/members', members());
-  expect((await rowOf('Cem Aksoy')).queryByRole('button', { name: 'Hand over administration: Cem Aksoy' })).toBeNull();
+  const trigger = (await rowOf('Cem Aksoy')).getByRole('button', { name: 'Actions for Cem Aksoy' });
+  await app.user.click(trigger);
+  const steps = await listOf(trigger).findAllByRole('menuitem', { hidden: true });
+  expect(steps.map(({ textContent }) => textContent)).toEqual(['Open access']);
   app.unmount();
   await openApp('/admin/members', members({}, siteAdministrator()));
-  expect((await rowOf('Bora Kaya')).queryByRole('button', { name: 'Hand over administration: Bora Kaya' })).toBeNull();
+  expect((await rowOf('Bora Kaya')).queryByRole('button')).toBeNull();
 });
 
 test('a closed access can be opened again', async () => {
   const route = `POST ${ROOT}/${CEM.id}/activate`;
   const server = members({ [route]: () => ({ ...CEM, isActive: true }) });
   const app = await openApp('/admin/members', server);
-  await app.user.click((await rowOf('Cem Aksoy')).getByRole('button', { name: 'Open access: Cem Aksoy' }));
+  await chooseAction(app.user, 'Cem Aksoy', 'Open access');
   await waitFor(() => expect(server.sent(route)).toEqual([{ version: CEM.version }]));
   expect(await screen.findByText('Cem Aksoy can open this organization again.')).toBeInTheDocument();
 });
@@ -124,7 +127,7 @@ test('nobody closes the own access here, but is led to the way out', async () =>
   const who = person(null);
   await openApp('/admin/members', members({ [LIST]: () => ({ items: [{ ...BORA, userId: who.user.id }], total: 1 }) }, who));
   const row = await rowOf('Bora Kaya');
-  expect(row.queryByRole('button', { name: /Close access/ })).toBeNull();
+  expect(row.queryByRole('button')).toBeNull();
   expect(row.getByRole('link', { name: 'Leave North Campus' })).toHaveAttribute('href', '/profile/data');
 });
 
@@ -207,8 +210,7 @@ test('a refused change keeps the choice and tells the reason', async () => {
 
 test('a site administrator changes roles of the own site only and cannot close an access', async () => {
   const app = await openApp('/admin/members', members({}, siteAdministrator()));
-  const row = await rowOf('Bora Kaya');
-  expect(row.queryByRole('button', { name: 'Close access: Bora Kaya' })).toBeNull();
+  expect((await rowOf('Bora Kaya')).queryByRole('button')).toBeNull();
   await app.user.click(screen.getByRole('link', { name: 'Manage roles' }));
   await screen.findByRole('heading', { level: 1, name: 'Roles' });
   await app.user.click(await (await rowOf('Bora Kaya')).findByRole('button', { name: 'Change roles: Bora Kaya' }));

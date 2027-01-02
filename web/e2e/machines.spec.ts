@@ -94,7 +94,7 @@ test('on a phone an alarm leads to its downtime and is ended with a reason', asy
     },
   });
   await open(page, `/assets/${BOOSTER.id}`, api);
-  await page.getByRole('button', { name: `Actions for ${BOOSTER.name}` }).click();
+  await page.getByRole('button', { name: 'More actions' }).click();
   await page.getByRole('menuitem', { name: 'Signals', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: /^Signals/ })).toBeVisible();
   await expect(page.getByRole('table', { name: 'Last values' }).getByText('Uncertain')).toBeVisible();

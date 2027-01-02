@@ -1,7 +1,7 @@
 import { Button } from '@astryxdesign/core/Button';
-import { Link } from '@astryxdesign/core/Link';
 import { useTranslation } from 'react-i18next';
 import { isAllowedSomewhere } from '../../api/session';
+import { MoreActions } from '../../shell/MoreActions';
 import { Page } from '../../shell/Page';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { AssetList } from './AssetList';
@@ -17,9 +17,13 @@ export default function AssetsPage() {
       actions={(
         <>
           {canAdd && <Button label={t('assets.add')} variant="primary" href="/assets/new" />}
-          <Button label={t('nav.scan')} variant="secondary" href="/scan" />
-          <Link href="/assets/critical">{t('assets.criticalTitle')}</Link>
-          <Link href={TRANSFERS_ADDRESS}>{t('transfers.title')}</Link>
+          <MoreActions
+            items={[
+              { label: t('nav.scan'), href: '/scan', isButton: true },
+              { label: t('assets.criticalTitle'), href: '/assets/critical' },
+              { label: t('transfers.title'), href: TRANSFERS_ADDRESS },
+            ]}
+          />
         </>
       )}
     >

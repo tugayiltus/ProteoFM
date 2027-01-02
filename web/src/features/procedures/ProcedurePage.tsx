@@ -3,7 +3,6 @@ import { Button } from '@astryxdesign/core/Button';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Link } from '@astryxdesign/core/Link';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
-import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { proportional } from '@astryxdesign/core/Table';
@@ -13,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { Done } from '../../shell/Done';
 import { ListFrame } from '../../shell/ListFrame';
+import { MoreActions } from '../../shell/MoreActions';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { RecordTable } from '../../shell/RecordTable';
@@ -113,27 +113,22 @@ function LoadedProcedure({ procedure }: { procedure: ProcedureItem }) {
       actions={(
         <>
           {canWrite && isActive && (
-            <>
-              <Button label={t('procedures.editDraft')} variant="primary" href={editProcedureAddress(id)} />
-              <Button label={t('procedures.step.publish.action')} isDisabled={draft.data === undefined || faults > 0} onClick={() => choose('publish')} />
-            </>
+            <Button label={t('procedures.editDraft')} variant="primary" href={editProcedureAddress(id)} />
           )}
-          {canWrite && (
-            <MoreMenu
-              label={t('people.actionsFor', { name: title })}
-              items={isActive
-                ? [
-                  { label: t('procedures.details'), onClick: () => choose('details') },
-                  { label: t('procedures.copy'), onClick: () => choose('copy') },
-                  { label: t('procedures.step.archive.action'), onClick: () => choose('archive') },
-                ]
-                : [
-                  { label: t('procedures.copy'), onClick: () => choose('copy') },
-                  { label: t('procedures.step.activate.action'), onClick: () => choose('activate') },
-                ]}
-            />
-          )}
-          <Link href={PROCEDURES_ADDRESS}>{t('procedures.title')}</Link>
+          <MoreActions
+            items={[
+              canWrite && isActive && {
+                label: t('procedures.step.publish.action'), isDisabled: draft.data === undefined || faults > 0, onClick: () => choose('publish'),
+              },
+              { label: t('procedures.title'), href: PROCEDURES_ADDRESS },
+            ]}
+            menu={[
+              canWrite && isActive && { label: t('procedures.details'), onClick: () => choose('details') },
+              canWrite && { label: t('procedures.copy'), onClick: () => choose('copy') },
+              canWrite && isActive && { label: t('procedures.step.archive.action'), onClick: () => choose('archive') },
+              canWrite && !isActive && { label: t('procedures.step.activate.action'), onClick: () => choose('activate') },
+            ]}
+          />
         </>
       )}
     >

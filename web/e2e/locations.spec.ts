@@ -26,6 +26,7 @@ test('a location is found and opened with the keyboard only', async ({ page }) =
 test('unsaved changes are kept until the person decides', async ({ page }) => {
   await open(page, '/locations', server());
   await page.goto(`/locations/${BUILDING.id}`);
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
   await page.getByRole('textbox', { name: /^Name/ }).fill('Research');
   await page.getByRole('link', { name: 'All locations' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Cancel' }).click();

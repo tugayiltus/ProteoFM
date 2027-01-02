@@ -3,7 +3,6 @@ import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Link } from '@astryxdesign/core/Link';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
-import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Tab, TabList } from '@astryxdesign/core/TabList';
@@ -17,6 +16,7 @@ import { isAllowedIn } from '../../api/session';
 import { ChangeHistory } from '../../shell/ChangeHistory';
 import { ConfirmButton } from '../../shell/ConfirmButton';
 import { DetailColumns } from '../../shell/DetailColumns';
+import { MoreActions } from '../../shell/MoreActions';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SampleMark } from '../../shell/SampleMark';
@@ -41,6 +41,8 @@ import { newWorkOrderAddress } from '../workOrders/workOrders';
 import { AssetFiles } from './AssetFiles';
 import { AssetLife } from './AssetLife';
 import { AssetTable } from './AssetList';
+import { HealthNow, NextMaintenance, OpenWork } from './AssetOutlook';
+import { CriticalitySign } from './AssetSigns';
 import { BackInUseDialog } from './BackInUseDialog';
 import { OperatingState } from './OperatingState';
 import { OperatingStatusForm } from './OperatingStatusForm';
@@ -186,21 +188,22 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
         <>
           {canOrder && <Button variant="primary" label={t('workOrders.new')} href={newWorkOrderAddress(id)} />}
           {canReport && !canOrder && <Button variant="primary" label={t('requests.report')} href={newRequestAddress(id)} />}
-          {canManage && <Button label={t('departments.edit')} href={editAddress(id)} />}
-          <MoreMenu
-            label={t('people.actionsFor', { name })}
+          <MoreActions
             items={[
-              ...(canReport && canOrder ? [{ label: t('requests.report'), href: newRequestAddress(id) }] : []),
+              canManage && { label: t('departments.edit'), href: editAddress(id), isButton: true },
+              { label: t('assets.all'), href: '/assets' },
+            ]}
+            menu={[
+              canReport && canOrder && { label: t('requests.report'), href: newRequestAddress(id) },
               { label: t('reliability.downtimes'), href: downtimeAddress(id) },
               { label: t('health.title'), href: healthAddress(id) },
               { label: t('production.title'), href: productionAddress(id) },
               { label: t('machines.signals'), href: signalsAddress(id) },
-              ...(isAllowedIn(account, 'ViewStock', asset.facilityId) ? [{ label: t('parts.ofAsset'), href: partsOfAssetAddress(id) }] : []),
+              isAllowedIn(account, 'ViewStock', asset.facilityId) && { label: t('parts.ofAsset'), href: partsOfAssetAddress(id) },
               { label: t('labels.label'), href: labelAddress(id) },
-              ...(canManage ? [{ label: t('assets.copy'), href: copyAddress(id) }] : []),
+              canManage && { label: t('assets.copy'), href: copyAddress(id) },
             ]}
           />
-          <Link href="/assets">{t('assets.all')}</Link>
         </>
       )}
     >
@@ -212,7 +215,12 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
             {parent && <MetadataListItem label={t('assets.parent')}><Link href={assetAddress(parent.id)}>{sampleName(t, parent)}</Link></MetadataListItem>}
             <MetadataListItem label={t('categories.category')}>{categoryName}</MetadataListItem>
             <MetadataListItem label={t('assets.operatingStatus')}><OperatingState asset={asset} /></MetadataListItem>
-            <MetadataListItem label={t('assets.criticality')}>{t(`assets.${criticality}`)}</MetadataListItem>
+            <MetadataListItem label={t('health.title')}><HealthNow id={id} /></MetadataListItem>
+            {isActive && <MetadataListItem label={t('maintenance.next')}><NextMaintenance id={id} /></MetadataListItem>}
+            {isAllowedIn(account, 'ViewWorkOrders', asset.facilityId) && (
+              <MetadataListItem label={t('assets.openWork')}><OpenWork id={id} /></MetadataListItem>
+            )}
+            <MetadataListItem label={t('assets.criticality')}><CriticalitySign criticality={criticality} /></MetadataListItem>
             <MetadataListItem label={t('locations.state')}>
               <HStack gap={1} wrap="wrap">
                 <Badge variant={isActive ? 'success' : 'neutral'} label={t(isActive ? 'assets.active' : 'assets.inactive')} />
