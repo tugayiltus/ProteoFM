@@ -69,9 +69,8 @@ const LOOKS_AT_ASSETS = account({ permissions: [{ permission: 'ViewAssets', faci
 const CRITICAL = `GET /orgs/${NORTH.id}/assets/critical`;
 
 test('the first page names the critical assets that are down or faulty', async () => {
-  const api = new FakeApi({ 'GET /me': LOOKS_AT_ASSETS });
-  api.on({ [CRITICAL]: () => {
-    const items = new URLSearchParams(api.asked(CRITICAL).at(-1)).get('status') === 'Down' ? [STOPPED] : [];
+  const api = new FakeApi({ 'GET /me': LOOKS_AT_ASSETS }).on({ [CRITICAL]: (_body, _path, query) => {
+    const items = query?.get('operatingStatus') === 'Down' ? [STOPPED] : [];
     return { items, total: items.length };
   } });
   await openApp('/', api);
@@ -79,7 +78,7 @@ test('the first page names the critical assets that are down or faulty', async (
   expect(list.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([`/assets/${BOOSTER.id}`]);
   expect(list.getByText('Down')).toBeVisible();
   expect(screen.getByRole('link', { name: 'All critical assets' })).toHaveAttribute('href', '/assets/critical');
-  expect(api.asked(CRITICAL).map((query) => new URLSearchParams(query).get('status')).sort()).toEqual(['Down', 'Faulty']);
+  expect(api.asked(CRITICAL).map((query) => new URLSearchParams(query).get('operatingStatus')).sort()).toEqual(['Down', 'Faulty']);
 });
 
 test('the first page says when every critical asset works, and is silent for somebody who may not see assets', async () => {
